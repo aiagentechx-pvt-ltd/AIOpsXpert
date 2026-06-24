@@ -35,9 +35,9 @@ module.exports = {
       from: {
         orphan: true,
         pathNot: [
-          '(?:^|/)\\.[^/]+\\.(?:cjs|js|ts)$', // dotfiles
+          '/\\.[^./]+\\.(?:cjs|js|ts)$',
           '\\.d\\.ts$',
-          '(?:^|/)tsconfig(?:\\.[^/]+)?\\.json$',
+          '/tsconfig(?:\\.[^./]+)?\\.json$',
           '\\.spec\\.ts$',
           '\\.test\\.ts$',
           'apps/[^/]+/src/main\\.ts$',
