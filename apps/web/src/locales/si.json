@@ -1,0 +1,91 @@
+{
+  "app": {
+    "title": "AIAgentX MMS"
+  },
+  "dashboard": {
+    "title": "පද්ධති දළ විශ්ලේෂණය",
+    "subtitle": "නැවත සාදරයෙන් පිළිගනිමු. අද ඔබේ පහසුකම් හරහා සිදුවෙමින් පවතින්නේ මෙයයි.",
+    "welcome": "නැවත සාදරයෙන් පිළිගනිමු. අද ඔබේ පහසුකම් හරහා සිදුවෙමින් පවතින්නේ මෙයයි.",
+    "totalAssets": "මුළු වත්කම්",
+    "activeSites": "සක්‍රීය අඩවි",
+    "currentDowntime": "වත්මන් අක්‍රීය කාලය",
+    "slaCompliance": "SLA අනුකූලතාව",
+    "assetMaster": "වත්කම් මාස්ටර්",
+    "siteMaster": "අඩවි මාස්ටර්",
+    "takeAction": "පියවර ගන්න"
+  },
+  "menu": {
+    "dashboard": "උපකරණ පුවරුව",
+    "assets": "වත්කම් මාස්ටර්",
+    "sites": "අඩවි මාස්ටර්",
+    "workforce": "ශ්‍රම බලකාය",
+    "calendar": "මාරුවීම් සහ දින දර්ශනය",
+    "contracts": "කොන්ත්‍රාත්තු",
+    "settings": "සැකසුම්",
+    "fieldService": "ක්ෂේත්‍ර සේවාව",
+    "audit": "විගණන මාර්ගය",
+    "pricing": "සැලසුම් සහ මිල",
+    "calibration": "මාපනය"
+  },
+  "common": {
+    "search": "සොයන්න",
+    "filter": "පෙරහන්",
+    "export": "අපනයනය",
+    "addNew": "අලුතින් එකතු කරන්න",
+    "previous": "පෙර",
+    "next": "ඊළඟ",
+    "logout": "ඉවත් වන්න",
+    "adminPanel": "පරිපාලක පැනලය",
+    "save": "සුරකින්න",
+    "cancel": "අවලංගු කරන්න",
+    "delete": "මකන්න",
+    "loading": "පූරණය වෙමින් පවතී...",
+    "noData": "දත්ත නොමැත"
+  },
+  "fieldService": {
+    "title": "ක්ෂේත්‍ර සේවා යැවීම",
+    "activeWorkers": "සක්‍රීය සේවකයින්",
+    "geofenceAlerts": "ජියෝෆෙන්ස් ඇඟවීම්",
+    "liveMap": "සජීවී සිතියම",
+    "refreshLocations": "ස්ථාන යාවත්කාලීන කරන්න",
+    "assignNearest": "ළඟම ඇති අය අනුයුක්ත කරන්න",
+    "checkIn": "පැමිණීම සටහන් කරන්න",
+    "checkOut": "පිටවීම සටහන් කරන්න",
+    "onSite": "අඩවියේ",
+    "inTransit": "ගමනේ",
+    "idle": "නිෂ්ක්‍රීය"
+  },
+  "audit": {
+    "title": "විගණන මාර්ගය",
+    "description": "21 CFR 11 වන කොටසට අනුකූල පද්ධති විගණන ලොග.",
+    "exportCsv": "CSV අපනයනය කරන්න",
+    "exportPdf": "PDF අපනයනය කරන්න",
+    "systemActivity": "පද්ධති ක්‍රියාකාරිත්වය",
+    "timestamp": "වේලා මුද්දරය",
+    "action": "ක්‍රියාව",
+    "entity": "ආයතනය",
+    "user": "පරිශීලක හැඳුනුම්පත",
+    "changes": "වෙනස්කම්",
+    "ipAddress": "IP ලිපිනය"
+  },
+  "pricing": {
+    "title": "සැලසුම් සහ මිල",
+    "subtitle": "ඔබේ නඩත්තු මෙහෙයුම් සඳහා නිවැරදි සැලැස්ම තෝරන්න.",
+    "free": "නොමිලේ",
+    "starter": "ආරම්භක",
+    "professional": "වෘත්තීය",
+    "enterprise": "ව්‍යවසාය",
+    "perMonth": "/මාසය",
+    "currentPlan": "වත්මන් සැලැස්ම",
+    "upgrade": "යාවත්කාලීන කරන්න",
+    "contactSales": "විකුණුම් අමතන්න"
+  },
+  "settings": {
+    "title": "සැකසුම්",
+    "language": "භාෂාව",
+    "theme": "තේමාව",
+    "notifications": "දැනුම්දීම්",
+    "account": "ගිණුම",
+    "selectLanguage": "භාෂාව තෝරන්න"
+  }
+}

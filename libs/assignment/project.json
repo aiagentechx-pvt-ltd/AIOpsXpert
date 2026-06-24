@@ -1,0 +1,9 @@
+{
+  "name": "assignment",
+  "projectType": "library",
+  "sourceRoot": "libs/assignment/src",
+  "targets": {
+    "build": { "executor": "nx:run-commands", "options": { "command": "tsc -p libs/assignment/tsconfig.lib.json" } },
+    "test": { "executor": "nx:run-commands", "options": { "command": "vitest run libs/assignment" } }
+  }
+}

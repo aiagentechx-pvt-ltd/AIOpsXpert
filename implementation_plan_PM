@@ -1,0 +1,619 @@
+# PM Scheduling — Full Implementation Plan
+
+> **Goal:** Take PM scheduling from ~14% to production-ready across all 24 audit categories.  
+> **Architecture:** All code follows `AGENTS.md` — pure engines in `libs/`, no framework leakage.  
+> **Phases:** 7 phases, ordered by dependency. Each task is self-contained for any agent.
+
+---
+
+## Phase 0: PM Domain Model Expansion
+
+> **Why first:** Every later phase depends on a rich `PmSchedule` domain model. Current model is too thin.
+
+### Task 0.1 — Expand `MaintenanceSchedule` domain model
+
+**File:** `libs/domain/src/index.ts`
+
+Add these fields to the `MaintenanceSchedule` interface:
+
+```typescript
+export interface MaintenanceSchedule extends TenantScoped, Versioned {
+  id: string;
+  code: string;                    // Auto-generated PM code (e.g., PM-2026-0001)
+  name: string;                    // Human-readable name
+  description?: string;
+  category: PmCategory;            // electrical, mechanical, hvac, calibration, safety, facility
+  // Existing fields kept...
+  assetId: string;
+  assetIds?: string[];             // NEW: multi-asset support
+  siteId: string;                  // NEW: plant/location mapping
+  checklistTemplateId: string;
+  procedureId?: string;            // NEW: SOP link
+  // Scheduling
+  intervalType: IntervalType;
+  intervalValue: number;
+  rrule?: string;                  // NEW: RFC 5545 recurrence rule string
+  timezone: string;                // NEW: tenant/site timezone (IANA)
+  // Meter fields (existing)
+  lastExecutedDate?: Date;
+  lastExecutedOdometer?: number;
+  lastExecutedRuntimeHours?: number;
+  nextDueDate?: Date;
+  nextDueOdometer?: number;
+  nextDueRuntimeHours?: number;
+  // Dual trigger
+  dualTriggerMode: 'time_only' | 'meter_only' | 'whichever_first';
+  // Resource
+  estimatedDurationMinutes?: number;
+  requiredManpower?: number;
+  assignedPoolId?: string;         // Technician group
+  assignedVendorId?: string;       // Vendor/contractor
+  skillIds?: string[];             // Required skills
+  // Safety
+  requiresLoto: boolean;
+  requiresPermit: boolean;
+  safetyInstructions?: string;
+  // Lifecycle
+  status: PmScheduleStatus;        // draft, active, inactive, archived
+  priorityOverride?: WorkOrderPriority;
+  autoCreateWorkOrder: boolean;
+  // Compliance
+  riskClassification?: 'low' | 'medium' | 'high' | 'critical';
+  departmentTag?: string;
+  // Attachments & versioning
+  attachmentUrls?: string[];
+  revisionHistory?: PmRevision[];
+  isActive: boolean;
+}
+```
+
+Add new enums:
+
+```typescript
+export enum PmCategory {
+  Electrical = 'electrical', Mechanical = 'mechanical', Hvac = 'hvac',
+  Calibration = 'calibration', Safety = 'safety', Facility = 'facility', General = 'general'
+}
+
+export enum PmScheduleStatus {
+  Draft = 'draft', Active = 'active', Inactive = 'inactive', Archived = 'archived'
+}
+
+export interface PmRevision {
+  version: number;
+  changedBy: string;
+  changedAt: Date;
+  changeDescription: string;
+}
+```
+
+### Task 0.2 — Add `PmExecutionLog` domain model
+
+**File:** `libs/domain/src/index.ts`
+
+```typescript
+export interface PmExecutionLog extends TenantScoped {
+  id: string;
+  scheduleId: string;
+  workOrderId: string;
+  executionDate: Date;
+  scheduledDate: Date;
+  idempotencyKey: string;     // "schedule:{id}:cycle:{YYYY-MM-DD}" — prevents duplicates
+  status: 'generated' | 'skipped' | 'failed';
+  skipReason?: string;
+  failureReason?: string;
+  generatedBy: string;        // 'system-cron' | userId
+  meterValueAtExecution?: number;
+  createdAt: Date;
+}
+```
+
+### Task 0.3 — Add `ShutdownWindow` domain model
+
+**File:** `libs/domain/src/index.ts`
+
+```typescript
+export interface ShutdownWindow extends TenantScoped {
+  id: string;
+  siteId: string;
+  name: string;
+  startDate: Date;
+  endDate: Date;
+  reason: string;
+  isRecurring: boolean;
+  recurrenceRule?: string;
+}
+```
+
+### Task 0.4 — Expand PM repository interface
+
+**File:** `libs/domain/src/pm-schedule.repository.ts`
+
+```typescript
+export interface PmScheduleRepository {
+  // Existing
+  findById(tenantId: string, id: string): Promise<MaintenanceSchedule | null>;
+  findByAssetId(tenantId: string, assetId: string): Promise<MaintenanceSchedule[]>;
+  findAllActive(tenantId: string): Promise<MaintenanceSchedule[]>;
+  save(schedule: MaintenanceSchedule): Promise<MaintenanceSchedule>;
+  delete(tenantId: string, id: string): Promise<void>;
+  findDueSchedules(tenantId: string, now: Date): Promise<MaintenanceSchedule[]>;
+  // NEW
+  findBySiteId(tenantId: string, siteId: string): Promise<MaintenanceSchedule[]>;
+  findByStatus(tenantId: string, status: PmScheduleStatus): Promise<MaintenanceSchedule[]>;
+  findDueByMeter(tenantId: string, assetId: string, currentValue: number, meterType: IntervalType): Promise<MaintenanceSchedule[]>;
+  generateNextCode(tenantId: string): Promise<string>;
+  bulkUpdateNextDueDate(updates: Array<{ id: string; nextDueDate: Date }>): Promise<void>;
+}
+
+export interface PmExecutionLogRepository {
+  save(log: PmExecutionLog): Promise<PmExecutionLog>;
+  findByIdempotencyKey(tenantId: string, key: string): Promise<PmExecutionLog | null>;
+  findByScheduleId(tenantId: string, scheduleId: string, limit?: number): Promise<PmExecutionLog[]>;
+  findMissedExecutions(tenantId: string, since: Date): Promise<PmExecutionLog[]>;
+}
+
+export interface ShutdownWindowRepository {
+  findActiveBySite(tenantId: string, siteId: string, date: Date): Promise<ShutdownWindow[]>;
+  save(window: ShutdownWindow): Promise<ShutdownWindow>;
+  delete(tenantId: string, id: string): Promise<void>;
+}
+```
+
+### Task 0.5 — Add repository tokens
+
+**File:** `libs/domain/src/repository.tokens.ts` — Add:
+
+```typescript
+export const PM_EXECUTION_LOG_REPOSITORY = 'PM_EXECUTION_LOG_REPOSITORY';
+export const SHUTDOWN_WINDOW_REPOSITORY = 'SHUTDOWN_WINDOW_REPOSITORY';
+export const PM_SCHEDULE_ENGINE = 'PM_SCHEDULE_ENGINE';
+```
+
+### Task 0.6 — TypeORM entities + mappers
+
+**Files to create:**
+- `libs/database/src/entities/pm-execution-log.entity.ts`
+- `libs/database/src/entities/shutdown-window.entity.ts`
+
+**Files to update:**
+- `libs/database/src/entities/pm-schedule.entity.ts` — add all new columns
+- `libs/database/src/repositories/typeorm-pm-schedule.repository.ts` — implement new methods + mapper updates
+- Create `libs/database/src/repositories/typeorm-pm-execution-log.repository.ts`
+- Create `libs/database/src/repositories/typeorm-shutdown-window.repository.ts`
+- `libs/database/src/data-source.ts` — register new entities
+
+**Pattern:** Follow `BaseTenantEntity`, add unique index on `idempotency_key` for execution logs.
+
+---
+
+## Phase 1: Recurrence Rule Engine
+
+> **Dependency:** Phase 0 (expanded model with `rrule` field)
+
+### Task 1.1 — Install `rrule` dependency
+
+```bash
+npm install rrule
+```
+
+### Task 1.2 — Build `RecurrenceEngine` in `libs/preventive-maintenance`
+
+**File:** `libs/preventive-maintenance/src/recurrence.engine.ts`
+
+Pure engine, no framework imports. Methods:
+
+```typescript
+export class RecurrenceEngine {
+  /**
+   * Parses rrule string and computes next N occurrences after a given date.
+   * Uses IANA timezone for DST safety.
+   */
+  getNextOccurrences(rruleString: string, after: Date, timezone: string, count: number): Date[];
+
+  /**
+   * For simple interval schedules (no rrule), compute next due date.
+   * Handles: daily, weekly, monthly, quarterly, yearly, custom interval.
+   * Uses dayjs with timezone plugin for DST safety.
+   */
+  calculateNextDueDate(schedule: MaintenanceSchedule, lastCompletion: Date | null, timezone: string): Date;
+
+  /**
+   * Checks if a date falls in a shutdown window or holiday.
+   * If so, shifts to next available work day using business calendar.
+   */
+  adjustForCalendar(date: Date, calendar: BusinessCalendar, holidays: Holiday[], shutdowns: ShutdownWindow[]): Date;
+
+  /**
+   * Generates a forecast of all PM occurrences for a date range.
+   * Used for calendar view and resource planning.
+   */
+  forecast(schedule: MaintenanceSchedule, from: Date, to: Date, timezone: string, calendar?: BusinessCalendar, holidays?: Holiday[], shutdowns?: ShutdownWindow[]): Date[];
+
+  /**
+   * Validates rrule string. Returns errors if invalid.
+   */
+  validateRRule(rruleString: string): { valid: boolean; errors: string[] };
+}
+```
+
+**Key rules:**
+- All date math via `dayjs` with `utc` + `timezone` plugins (already in project)
+- Never use native JS `Date.setDate()` — it's DST-unsafe
+- `rrule` library handles RFC 5545 (weekly on Mon/Wed, last Friday of month, etc.)
+
+### Task 1.3 — Unit tests for `RecurrenceEngine`
+
+**File:** `libs/preventive-maintenance/src/recurrence.engine.spec.ts`
+
+Test cases:
+- Daily/weekly/monthly/quarterly/yearly intervals
+- Custom rrule: "every 2nd Tuesday", "last Friday of month"
+- DST transition (spring forward/fall back) — verify no skipped or doubled dates
+- Holiday collision → shifts to next work day
+- Shutdown window collision → shifts past window
+- Forecast for 90-day window generates correct count
+- Invalid rrule string returns validation errors
+
+---
+
+## Phase 2: Idempotent & Retry-Safe WO Generation
+
+> **Dependency:** Phase 0 (PmExecutionLog), Phase 1 (RecurrenceEngine)
+
+### Task 2.1 — Refactor `PmScheduleEngine` for idempotency
+
+**File:** `libs/preventive-maintenance/src/pm-schedule.engine.ts` (rename from index.ts)
+
+```typescript
+export class PmScheduleEngine {
+  constructor(
+    private readonly recurrence: RecurrenceEngine
+  ) {}
+
+  /**
+   * Generates idempotency key for a schedule cycle.
+   * Format: "pm:{scheduleId}:{YYYY-MM-DD}" for time-based
+   * Format: "pm:{scheduleId}:meter:{value}" for meter-based
+   */
+  generateIdempotencyKey(schedule: MaintenanceSchedule, dueDate: Date): string;
+
+  /**
+   * Determines if a schedule should generate a WO right now.
+   * Checks: isActive, status=Active, dueDate <= now, not in shutdown window.
+   */
+  shouldGenerate(schedule: MaintenanceSchedule, now: Date, shutdowns: ShutdownWindow[]): boolean;
+
+  /**
+   * Prepares a WO + execution log entry from a schedule.
+   * Returns both so the caller can persist them in a single transaction.
+   */
+  prepareWorkOrder(schedule: MaintenanceSchedule, tenantId: string, createdBy: string, now: Date): {
+    workOrder: Partial<WorkOrder>;
+    executionLog: PmExecutionLog;
+    updatedSchedule: MaintenanceSchedule;  // with recalculated nextDueDate
+  };
+}
+```
+
+### Task 2.2 — Build `PmGenerationOrchestrator` (application service)
+
+**File:** `apps/api/src/modules/preventive-maintenance/pm.service.ts` — refactor
+
+The orchestrator:
+1. Loads due schedules via repository
+2. For each schedule, generates idempotency key
+3. Checks `PmExecutionLogRepository.findByIdempotencyKey()` — **skip if already exists**
+4. Calls `PmScheduleEngine.prepareWorkOrder()`
+5. Saves WO + execution log + updated schedule in a **single DB transaction**
+6. If transaction fails → logs error, continues to next schedule (retry-safe)
+7. Returns count of generated WOs
+
+### Task 2.3 — Missed PM recovery logic
+
+**File:** `libs/preventive-maintenance/src/pm-recovery.engine.ts`
+
+```typescript
+export class PmRecoveryEngine {
+  /**
+   * Detects schedules that missed their due date during cron downtime.
+   * Strategy: find active schedules where nextDueDate < now AND
+   * no execution log exists for that cycle.
+   */
+  findMissedSchedules(schedules: MaintenanceSchedule[], executionLogs: PmExecutionLog[], now: Date): MaintenanceSchedule[];
+
+  /**
+   * For each missed schedule, decide: generate WO now, or skip to next cycle?
+   * Rule: if missed by < 2x interval, generate. If missed by > 2x, skip to next future date.
+   */
+  resolveRecoveryAction(schedule: MaintenanceSchedule, missedDate: Date, now: Date): 'generate_now' | 'skip_to_next';
+}
+```
+
+---
+
+## Phase 3: Timezone, Shift & Multi-Tenant Cron
+
+> **Dependency:** Phase 2
+
+### Task 3.1 — Tenant-aware cron scheduler
+
+**File:** `apps/api/src/modules/preventive-maintenance/pm-cron.service.ts` — rewrite
+
+```typescript
+@Injectable()
+export class PmCronService {
+  // Inject: TenantListService (or query all distinct tenantIds), PmService, DistributedLock
+
+  @Cron(CronExpression.EVERY_10_MINUTES)
+  async handleAutoGeneration() {
+    // 1. Acquire distributed lock (Redis SETNX or pg advisory lock)
+    //    Key: "pm-cron-lock" — prevents duplicate runs across nodes
+    // 2. Load all distinct tenantIds from schedules table
+    // 3. For each tenant:
+    //    a. Load tenant's business calendar + timezone
+    //    b. Convert "now" to tenant's local timezone
+    //    c. Call pmService.runAutoGeneration(tenantId, tenantNow)
+    // 4. Run missed PM recovery
+    // 5. Release lock
+  }
+}
+```
+
+### Task 3.2 — Distributed lock service
+
+**File:** `libs/utils/src/distributed-lock.ts`
+
+```typescript
+export interface DistributedLock {
+  acquire(key: string, ttlMs: number): Promise<boolean>;
+  release(key: string): Promise<void>;
+}
+```
+
+**Implementation options:**
+- `libs/database/src/pg-advisory-lock.ts` — uses PostgreSQL advisory locks (no Redis needed for MVP)
+- Future: Redis-based lock via `ioredis`
+
+### Task 3.3 — Shift-based PM generation
+
+Update `PmScheduleEngine` to accept shift context:
+
+```typescript
+shouldGenerateForShift(
+  schedule: MaintenanceSchedule,
+  currentShift: { start: Date; end: Date; shiftId: string },
+  timezone: string
+): boolean;
+```
+
+Rule: If schedule is tagged with a specific shift window, only generate during that shift.
+
+---
+
+## Phase 4: Meter-Based & Dual-Trigger PM
+
+> **Dependency:** Phase 2
+
+### Task 4.1 — Meter reading API
+
+**Files:**
+- `libs/api-contracts/src/dto/meter-reading.dto.ts` — DTO
+- `apps/api/src/modules/preventive-maintenance/pm.controller.ts` — add endpoint
+
+```
+POST /pm/meter-readings
+Body: { assetId, meterType: IntervalType, value: number }
+```
+
+Logic:
+1. Record the meter reading
+2. Query `PmScheduleRepository.findDueByMeter(tenantId, assetId, value, meterType)`
+3. For each matched schedule → trigger WO generation (idempotent)
+
+### Task 4.2 — Dual trigger engine logic
+
+**File:** `libs/preventive-maintenance/src/pm-schedule.engine.ts`
+
+```typescript
+/**
+ * Evaluates dual trigger: whichever comes first (time or meter).
+ * Returns true if EITHER condition is met.
+ */
+isDueByDualTrigger(
+  schedule: MaintenanceSchedule,
+  now: Date,
+  currentMeterValue?: number
+): { isDue: boolean; trigger: 'time' | 'meter' | 'none' };
+```
+
+### Task 4.3 — Meter event deduplication
+
+In `PmExecutionLog`, the idempotency key for meter-based triggers:
+- Key format: `pm:{scheduleId}:meter:{roundedValue}` 
+- Rounded to interval (e.g., every 5000km → round to nearest 5000)
+- Prevents duplicate WOs if multiple meter readings arrive for the same threshold
+
+---
+
+## Phase 5: Forecasting & Calendar
+
+> **Dependency:** Phase 1 (RecurrenceEngine)
+
+### Task 5.1 — Forecast endpoint
+
+**File:** `apps/api/src/modules/preventive-maintenance/pm.controller.ts`
+
+```
+GET /pm/forecast?from=2026-06-01&to=2026-08-31&siteId=optional
+```
+
+Response: Array of `{ scheduleId, scheduleName, assetId, assetName, forecastDate, category, estimatedDuration }`
+
+Logic: Uses `RecurrenceEngine.forecast()` for each active schedule in date range.
+
+### Task 5.2 — PM calendar endpoint (enhanced)
+
+Replace the existing basic `getCalendarData`:
+
+```
+GET /pm/calendar?month=6&year=2026&siteId=optional
+```
+
+Response includes: scheduled PMs, shutdown windows, holidays — all overlaid.
+
+### Task 5.3 — Resource forecast
+
+```
+GET /pm/forecast/resources?from=&to=
+```
+
+Returns: estimated labor hours, skill requirements, spare parts needed per week.
+
+---
+
+## Phase 6: PM Lifecycle & Approval Workflow
+
+> **Dependency:** Phase 0
+
+### Task 6.1 — PM status machine
+
+**File:** `libs/preventive-maintenance/src/pm-lifecycle.engine.ts`
+
+```typescript
+export class PmLifecycleEngine {
+  private static transitions: Record<PmScheduleStatus, PmScheduleStatus[]> = {
+    draft: ['active'],
+    active: ['inactive', 'archived'],
+    inactive: ['active', 'archived'],
+    archived: []
+  };
+
+  activate(schedule: MaintenanceSchedule, byUserId: string): MaintenanceSchedule;
+  deactivate(schedule: MaintenanceSchedule, byUserId: string, reason: string): MaintenanceSchedule;
+  archive(schedule: MaintenanceSchedule, byUserId: string): MaintenanceSchedule;
+}
+```
+
+### Task 6.2 — PM skip with approval
+
+Add to engine:
+
+```typescript
+skipExecution(schedule: MaintenanceSchedule, reason: string, approvedBy: string): {
+  executionLog: PmExecutionLog;  // status: 'skipped'
+  updatedSchedule: MaintenanceSchedule;  // nextDueDate advanced
+};
+```
+
+### Task 6.3 — PM versioning & revision history
+
+On every update to a PM schedule, push a `PmRevision` entry to the `revisionHistory` array. Store as JSONB column.
+
+---
+
+## Phase 7: PM API & Controller Expansion
+
+> **Dependency:** All previous phases
+
+### Task 7.1 — Expanded PM Controller
+
+**File:** `apps/api/src/modules/preventive-maintenance/pm.controller.ts`
+
+New endpoints:
+
+| Method | Path | Purpose |
+|---|---|---|
+| `POST` | `/pm/schedules` | Create PM (with rrule validation) |
+| `GET` | `/pm/schedules` | List with filters (status, category, siteId, assetId) |
+| `GET` | `/pm/schedules/:id` | Get by ID |
+| `PUT` | `/pm/schedules/:id` | Update (creates revision) |
+| `DELETE` | `/pm/schedules/:id` | Soft delete |
+| `POST` | `/pm/schedules/:id/activate` | Draft → Active |
+| `POST` | `/pm/schedules/:id/deactivate` | Active → Inactive |
+| `POST` | `/pm/schedules/:id/skip` | Skip with reason |
+| `POST` | `/pm/schedules/:id/generate` | Manual WO generation |
+| `GET` | `/pm/schedules/:id/history` | Execution history |
+| `POST` | `/pm/meter-readings` | Submit meter reading |
+| `GET` | `/pm/forecast` | Forecast future PMs |
+| `GET` | `/pm/calendar` | Calendar view |
+| `POST` | `/pm/auto-generate` | Manual trigger of cron |
+| `GET` | `/pm/overdue` | All overdue PMs |
+| `POST` | `/pm/shutdown-windows` | Create shutdown window |
+| `GET` | `/pm/shutdown-windows` | List shutdown windows |
+
+### Task 7.2 — DTOs
+
+**File:** `libs/api-contracts/src/dto/pm-schedule.dto.ts`
+
+Create request/response DTOs for all endpoints above with `class-validator` decorators.
+
+### Task 7.3 — Module wiring
+
+**File:** `apps/api/src/modules/preventive-maintenance/preventive-maintenance.module.ts`
+
+Register all new providers: engines, repositories, tokens.
+
+---
+
+## Cross-Cutting Tasks (Any Phase)
+
+### Task X.1 — PM notification triggers
+
+When a PM WO is auto-generated, publish event → notification system sends:
+- Push notification to assigned pool/technician
+- `NotificationType.PmDue` via configured channels
+
+### Task X.2 — PM + Inventory integration
+
+When PM WO is generated:
+1. Look up checklist template → find linked spare parts (BOM)
+2. Check stock levels via `SparePartRepository`
+3. If below `minStock` → create low-stock alert
+4. Future: auto-reserve parts
+
+### Task X.3 — PM compliance dashboard metrics
+
+Add repository queries for:
+- PM compliance % = (completed on time / total due) × 100
+- PM overdue count
+- Average PM completion time
+- PM cost per asset (from `SparePartUsage` + labor time)
+
+---
+
+## File Summary Table
+
+| Phase | New Files | Modified Files |
+|---|---|---|
+| 0 | `pm-execution-log.entity.ts`, `shutdown-window.entity.ts`, `typeorm-pm-execution-log.repository.ts`, `typeorm-shutdown-window.repository.ts` | `index.ts` (domain), `pm-schedule.repository.ts`, `repository.tokens.ts`, `pm-schedule.entity.ts`, `typeorm-pm-schedule.repository.ts`, `data-source.ts` |
+| 1 | `recurrence.engine.ts`, `recurrence.engine.spec.ts` | `package.json` (add `rrule`) |
+| 2 | `pm-schedule.engine.ts` (rewrite), `pm-recovery.engine.ts` | `pm.service.ts` |
+| 3 | `distributed-lock.ts`, `pg-advisory-lock.ts` | `pm-cron.service.ts` |
+| 4 | `meter-reading.dto.ts` | `pm.controller.ts`, `pm-schedule.engine.ts` |
+| 5 | — | `pm.controller.ts`, `pm.service.ts` |
+| 6 | `pm-lifecycle.engine.ts` | `pm-schedule.engine.ts` |
+| 7 | `pm-schedule.dto.ts` | `pm.controller.ts`, `preventive-maintenance.module.ts` |
+
+---
+
+## Verification Plan
+
+### Automated Tests
+- `libs/preventive-maintenance/src/*.spec.ts` — pure unit tests for all engines
+- DST test: schedule across March clock change in `America/New_York`
+- Idempotency test: call `generateWorkOrder` twice with same schedule → only 1 WO
+- Concurrent test: simulate 2 cron nodes → only 1 acquires lock
+- Recovery test: simulate 48h cron downtime → missed PMs detected and resolved
+
+### Integration Tests
+- `apps/api/test/pm.e2e-spec.ts` — full CRUD + auto-generation + forecast
+- Create schedule → activate → wait for cron → verify WO created → verify execution log
+
+### Manual Verification
+- Create a PM with rrule "every Tuesday and Thursday" → verify forecast shows correct dates
+- Submit meter reading at threshold → verify WO auto-created
+- Stop cron for 2 hours → restart → verify missed PMs recovered
+
+> [!IMPORTANT]
+> **Execution order:** Phase 0 → 1 → 2 → 3 → 4 can run in parallel after Phase 2. Phases 5, 6, 7 depend on earlier phases. Cross-cutting tasks (X.1–X.3) can be done anytime after Phase 2.

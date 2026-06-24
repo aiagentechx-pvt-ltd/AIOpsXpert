@@ -1,0 +1,14 @@
+{
+  "toolSummary": "Implementation Plan",
+  "toolAction": "Creating implementation plan",
+  "TargetFile": "d:/Personal/my-start-up/aiopsxpert/implementation_plan.md",
+  "Overwrite": true,
+  "IsArtifact": true,
+  "ArtifactMetadata": {
+    "Summary": "Plan to complete the remaining competitive readiness gaps in the MMS platform, covering GPS enforcement, Audit UI, i18n stabilization, and Work Request portal.",
+    "ArtifactType": "implementation_plan",
+    "RequestFeedback": true
+  },
+  "Description": "Finalizing competitive readiness gaps (WS1-WS6).",
+  "CodeContent": "# Remaining Competitive Readiness Gaps\n\nThis plan addresses the remaining items from the Phase 4 audit, focusing on high-priority production gaps in GPS, Audit, i18n, and Pricing.\n\n## Proposed Changes\n\n### Workstream 1: GPS / Field Service Dispatch\n- **API**: Add `GeofenceViolationError` mapping to the global exception filter in `apps/api/src/common/filters/domain-exception.filter.ts`.\n- **Mobile**: Implement `BackgroundGeolocation` in `apps/mobile/src/services/gps-service.ts`.\n\n### Workstream 2: Audit Persistence\n- **Web UI**: Wire the `AuditTimeline.tsx` component into `AssetDetail` and `WorkOrderDetail` pages to show a live change trail.\n\n### Workstream 3: i18n Stabilization\n- **Web UI**: Standardize on `next-intl` and remove residual `react-intl` dependencies.\n- **Mobile**: Initialize `i18next` and wire the first set of screens (`Dashboard`, `TaskExecution`).\n\n### Workstream 4: Free Tier & Pricing\n- **Web UI**: Implement the `SubscriptionManagement` page with usage meters (Assets used, Users count).\n\n### Workstream 5: OEE Tracking\n- **API**: Add `POST /oee/production-runs` endpoint to `OeeController` to log manual production quantity/quality data.\n- **Web UI**: Implement the OEE Trend Chart using `recharts`.\n\n### Workstream 6: Work Request Portal\n- **Domain**: Add `publicAccessToken` to `TenantConfig` interface and entity.\n- **API**: Implement `POST /work-requests/public` which uses the token for unauthenticated submission.\n\n## Verification Plan\n\n### Automated Tests\n- `npx nx run api:build` to ensure no regression in contracts.\n- `npx nx test gps` to verify geofence error propagation.\n\n### Manual Verification\n- Submit a public work request via Postman using a tenant's public access token.\n- Verify the OEE gauge updates after posting a production run."
+}

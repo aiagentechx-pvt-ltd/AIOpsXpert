@@ -1,0 +1,142 @@
+# Runbook: Hotfix Deployment
+
+**Severity**: Any production bug requiring a fix faster than the normal sprint cycle  
+**Owner**: Engineer who found the bug + on-call reviewer  
+**Escalation**: If hotfix itself causes a regression, revert immediately (Step 7)
+
+---
+
+## When to use this runbook
+
+- A crash affects > 5% of API requests or blocks a pilot customer workflow.
+- A security vulnerability (auth bypass, data leak) is confirmed in production.
+- Data corruption is actively happening and must be stopped now.
+
+For cosmetic bugs or minor UX issues, use the normal PR → staging → deploy flow.
+
+---
+
+## Prerequisite checklist
+
+- [ ] Bug is confirmed reproducible in production (not just staging).
+- [ ] Root cause is understood (not guessed).
+- [ ] Fix is ≤ 50 lines of code. If larger, escalate to CTO — consider a feature-flag kill-switch instead.
+- [ ] At least one other engineer has reviewed the fix (async OK, no waiting for sync review).
+
+---
+
+## Steps
+
+### 1. Create a hotfix branch from production commit
+
+```bash
+# Find the current production commit
+git log --oneline -5
+
+# Branch from it (not from main, which may have unreleased changes)
+git checkout -b hotfix/<short-description> <production-commit-sha>
+```
+
+### 2. Apply the fix
+
+- Make the minimum change needed. No refactoring, no cleanup.
+- If the fix touches a TypeORM entity or schema: create a migration.
+  ```bash
+  npm run migration:generate -- --name=hotfix-<description>
+  # Verify the generated SQL before committing
+  ```
+
+### 3. Run targeted tests
+
+```bash
+# Run only the test file(s) related to the change
+npx jest --testPathPattern="<module-name>" --runInBand
+
+# If the bug was a missing tenantId guard:
+npx jest --testPathPattern="tenant-isolation"
+```
+
+If tests fail: **fix the tests or fix the fix — do not skip tests**.
+
+### 4. Push and open a PR targeting `main`
+
+```bash
+git push origin hotfix/<short-description>
+gh pr create --title "hotfix: <description>" --base main \
+  --body "## Problem\n<one line>\n## Fix\n<one line>\n## Test\n<what was run>"
+```
+
+Merge only after reviewer approval. If the reviewer is unavailable for > 30 min and the issue is P0, the on-call engineer may self-merge with a comment explaining the emergency.
+
+### 5. Deploy to staging first
+
+```bash
+# Trigger staging deploy (CI auto-deploys main → staging)
+# Or manually:
+git checkout staging && git merge hotfix/<short-description> && git push
+```
+
+Run the smoke suite:
+```bash
+curl -s https://staging.<domain>/readiness | jq .
+curl -s https://staging.<domain>/api/v1/work-orders \
+  -H "Authorization: Bearer $STAGING_JWT" | jq '.success'
+```
+
+### 6. Deploy to production
+
+```bash
+# If using CI/CD with manual promotion gate:
+gh workflow run deploy.yml --ref main
+
+# If direct SSH deploy:
+ssh deploy@<prod-server> "cd /opt/mms && git pull && npm run migration:run && pm2 restart mms-api"
+```
+
+Watch logs for 5 min after deploy:
+```bash
+docker compose logs -f api | grep -E "(ERROR|WARN|startup)"
+```
+
+### 7. Revert if the hotfix causes a regression
+
+```bash
+# Revert the merge commit on main
+git revert <hotfix-merge-commit-sha> --no-edit
+git push origin main
+
+# Redeploy the reverted main immediately
+gh workflow run deploy.yml --ref main
+```
+
+Do not attempt to fix the fix in production. Revert, stabilise, then fix properly.
+
+### 8. Backport to active feature branches
+
+```bash
+# Cherry-pick the fix onto any open feature branches that diverged before the hotfix
+git checkout feature/<branch>
+git cherry-pick <hotfix-commit-sha>
+```
+
+---
+
+## Post-hotfix
+
+1. Within 24 h: write a postmortem in `docs/incidents/YYYY-MM-DD-<description>.md`.
+2. Add a regression test so this exact bug cannot recur.
+3. Review whether the CI suite (unit + integration) should have caught this.
+4. If the fix touched auth, billing, or tenant isolation: notify CTO and log in the security audit trail.
+
+---
+
+## Feature-flag kill-switch (alternative to hotfix)
+
+If the buggy code is behind a feature flag (`libs/feature-flags`), disable it instantly without a deploy:
+
+```sql
+UPDATE feature_flags SET enabled = false WHERE name = '<flag-name>';
+```
+
+Redis cache TTL for `tenantConfig` is 5 min — the flag takes effect within one TTL window.  
+Use this as a first-response for non-security bugs while the proper fix is prepared.

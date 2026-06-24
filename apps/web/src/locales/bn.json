@@ -1,0 +1,91 @@
+{
+  "app": {
+    "title": "AIAgentX MMS"
+  },
+  "dashboard": {
+    "title": "সিস্টেম ওভারভিউ",
+    "subtitle": "ফিরে আসার জন্য স্বাগতম। আজ আপনার সুবিধাগুলিতে কী ঘটছে তা এখানে।",
+    "welcome": "ফিরে আসার জন্য স্বাগতম। আজ আপনার সুবিধাগুলিতে কী ঘটছে তা এখানে।",
+    "totalAssets": "মোট সম্পদ",
+    "activeSites": "সক্রিয় সাইট",
+    "currentDowntime": "বর্তমান ডাউনটাইম",
+    "slaCompliance": "SLA সম্মতি",
+    "assetMaster": "অ্যাসেট মাস্টার",
+    "siteMaster": "সাইট মাস্টার",
+    "takeAction": "পদক্ষেপ নিন"
+  },
+  "menu": {
+    "dashboard": "ড্যাশবোর্ড",
+    "assets": "অ্যাসেট মাস্টার",
+    "sites": "সাইট মাস্টার",
+    "workforce": "কর্মশক্তি",
+    "calendar": "শিফট ও ক্যালেন্ডার",
+    "contracts": "চুক্তি",
+    "settings": "সেটিংস",
+    "fieldService": "ফিল্ড সার্ভিস",
+    "audit": "অডিট ট্রেইল",
+    "pricing": "পরিকল্পনা ও মূল্য",
+    "calibration": "ক্যালিব্রেশন"
+  },
+  "common": {
+    "search": "অনুসন্ধান",
+    "filter": "ফিল্টার",
+    "export": "রপ্তানি",
+    "addNew": "নতুন যোগ করুন",
+    "previous": "পূর্ববর্তী",
+    "next": "পরবর্তী",
+    "logout": "লগআউট",
+    "adminPanel": "অ্যাডমিন প্যানেল",
+    "save": "সংরক্ষণ করুন",
+    "cancel": "বাতিল করুন",
+    "delete": "মুছে ফেলুন",
+    "loading": "লোড হচ্ছে...",
+    "noData": "কোনো ডেটা উপলব্ধ নেই"
+  },
+  "fieldService": {
+    "title": "ফিল্ড সার্ভিস ডিসপ্যাচ",
+    "activeWorkers": "সক্রিয় কর্মী",
+    "geofenceAlerts": "জিওফেন্স অ্যালার্ট",
+    "liveMap": "লাইভ ম্যাপ",
+    "refreshLocations": "অবস্থান রিফ্রেশ করুন",
+    "assignNearest": "নিকটতম অ্যাসাইন করুন",
+    "checkIn": "চেক ইন",
+    "checkOut": "চেক আউট",
+    "onSite": "সাইটে",
+    "inTransit": "ট্রানজিটে",
+    "idle": "অলস"
+  },
+  "audit": {
+    "title": "অডিট ট্রেইল",
+    "description": "21 CFR পার্ট 11 অনুগত সিস্টেম অডিট লগ।",
+    "exportCsv": "CSV রপ্তানি করুন",
+    "exportPdf": "PDF রপ্তানি করুন",
+    "systemActivity": "সিস্টেম কার্যক্রম",
+    "timestamp": "টাইমস্ট্যাম্প",
+    "action": "অ্যাকশন",
+    "entity": "এনটিটি",
+    "user": "ব্যবহারকারী আইডি",
+    "changes": "পরিবর্তন",
+    "ipAddress": "আইপি ঠিকানা"
+  },
+  "pricing": {
+    "title": "পরিকল্পনা ও মূল্য",
+    "subtitle": "আপনার রক্ষণাবেক্ষণ কাজের জন্য সঠিক পরিকল্পনা চয়ন করুন।",
+    "free": "ফ্রি",
+    "starter": "স্টার্টার",
+    "professional": "প্রফেশনাল",
+    "enterprise": "এন্টারপ্রাইজ",
+    "perMonth": "/মাস",
+    "currentPlan": "বর্তমান পরিকল্পনা",
+    "upgrade": "আপগ্রেড করুন",
+    "contactSales": "বিক্রয়ের সাথে যোগাযোগ করুন"
+  },
+  "settings": {
+    "title": "সেটিংস",
+    "language": "ভাষা",
+    "theme": "থিম",
+    "notifications": "বিজ্ঞপ্তি",
+    "account": "অ্যাকাউন্ট",
+    "selectLanguage": "ভাষা নির্বাচন করুন"
+  }
+}

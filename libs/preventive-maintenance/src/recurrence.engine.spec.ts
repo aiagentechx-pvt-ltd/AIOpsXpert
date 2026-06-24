@@ -1,0 +1,126 @@
+import { RecurrenceEngine } from './recurrence.engine';
+import { BusinessCalendar, Holiday, ShutdownWindow, MaintenanceSchedule, IntervalType, PmCategory, PmScheduleStatus } from '@aiopsxpert/domain';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+import timezone from 'dayjs/plugin/timezone';
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+
+describe('RecurrenceEngine', () => {
+  let engine: RecurrenceEngine;
+
+  beforeEach(() => {
+    engine = new RecurrenceEngine();
+  });
+
+  describe('getNextOccurrences', () => {
+    it('should calculate next occurrences based on rrule and timezone', () => {
+      // FREQ=MONTHLY;BYMONTHDAY=1 -> 1st of every month
+      const rrule = 'FREQ=MONTHLY;BYMONTHDAY=1';
+      const after = new Date('2026-01-15T00:00:00Z');
+      const occurrences = engine.getNextOccurrences(rrule, after, 'UTC', 3);
+
+      expect(occurrences).toHaveLength(3);
+      expect(occurrences[0].toISOString()).toBe('2026-02-01T00:00:00.000Z');
+      expect(occurrences[1].toISOString()).toBe('2026-03-01T00:00:00.000Z');
+      expect(occurrences[2].toISOString()).toBe('2026-04-01T00:00:00.000Z');
+    });
+
+    it('should validate valid rrule', () => {
+      const result = engine.validateRRule('FREQ=WEEKLY;BYDAY=MO,WE,FR');
+      expect(result.valid).toBe(true);
+      expect(result.errors).toHaveLength(0);
+    });
+
+    it('should reject invalid rrule', () => {
+      const result = engine.validateRRule('FREQ=INVALID;BYDAY=MO,WE,FR');
+      expect(result.valid).toBe(false);
+      expect(result.errors.length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('calculateNextDueDate', () => {
+    const baseSchedule: Partial<MaintenanceSchedule> = {
+      intervalType: IntervalType.Days,
+      intervalValue: 10,
+    };
+
+    it('should add days correctly respecting timezone', () => {
+      const lastCompletion = new Date('2026-01-01T10:00:00Z'); // 3:30 PM IST
+      const nextDate = engine.calculateNextDueDate(baseSchedule as MaintenanceSchedule, lastCompletion, 'Asia/Kolkata');
+      // Should be 10 days later exactly
+      expect(nextDate.toISOString()).toBe('2026-01-11T10:00:00.000Z');
+    });
+
+    it('should start from current time if no last completion', () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-05-10T12:00:00Z'));
+      const nextDate = engine.calculateNextDueDate(baseSchedule as MaintenanceSchedule, null, 'UTC');
+      expect(nextDate.toISOString()).toBe('2026-05-20T12:00:00.000Z');
+      vi.useRealTimers();
+    });
+  });
+
+  describe('adjustForCalendar', () => {
+    const calendar: BusinessCalendar = {
+      id: 'cal1',
+      tenantId: 't1',
+      name: 'Standard Mon-Fri',
+      timezone: 'UTC',
+      workDays: [1, 2, 3, 4, 5], // Mon-Fri
+      workStartTime: '09:00',
+      workEndTime: '17:00',
+      is24x7: false
+    };
+
+    it('should shift weekend date to Monday', () => {
+      const saturday = new Date('2026-05-09T10:00:00Z'); // Saturday
+      const adjusted = engine.adjustForCalendar(saturday, calendar, [], []);
+      expect(adjusted.getDay()).toBe(1); // Monday
+      expect(adjusted.toISOString()).toBe('2026-05-11T10:00:00.000Z');
+    });
+
+    it('should skip over holidays', () => {
+      const monday = new Date('2026-05-11T10:00:00Z');
+      const holidays: Holiday[] = [
+        { id: 'h1', tenantId: 't1', calendarId: 'cal1', date: new Date('2026-05-11T00:00:00Z'), name: 'Holiday', isHalfDay: false }
+      ];
+      const adjusted = engine.adjustForCalendar(monday, calendar, holidays, []);
+      expect(adjusted.toISOString()).toBe('2026-05-12T10:00:00.000Z'); // Tuesday
+    });
+
+    it('should shift past shutdown windows', () => {
+       const wednesday = new Date('2026-05-13T10:00:00Z');
+       const shutdowns: ShutdownWindow[] = [
+         {
+           id: 'sd1', tenantId: 't1', siteId: 's1', name: 'Plant Maint',
+           startDate: new Date('2026-05-12T00:00:00Z'),
+           endDate: new Date('2026-05-15T23:59:59Z'), // Ends Friday night
+           reason: 'Annual', isRecurring: false
+         }
+       ];
+       const adjusted = engine.adjustForCalendar(wednesday, calendar, [], shutdowns);
+       // Should skip to Saturday, then weekend logic pushes to Monday
+       expect(adjusted.toISOString()).toBe('2026-05-18T00:00:00.000Z'); // Monday May 18
+    });
+  });
+
+  describe('forecast', () => {
+    it('should forecast dates based on interval', () => {
+       const schedule: Partial<MaintenanceSchedule> = {
+         intervalType: IntervalType.Days,
+         intervalValue: 10,
+       };
+       const from = new Date('2026-05-01T00:00:00Z');
+       const to = new Date('2026-05-31T00:00:00Z');
+       const dates = engine.forecast(schedule as MaintenanceSchedule, from, to, 'UTC');
+
+       expect(dates.length).toBe(3);
+       expect(dates[0].toISOString()).toBe('2026-05-11T00:00:00.000Z');
+       expect(dates[1].toISOString()).toBe('2026-05-21T00:00:00.000Z');
+       expect(dates[2].toISOString()).toBe('2026-05-31T00:00:00.000Z');
+    });
+  });
+});

@@ -1,0 +1,20 @@
+You MUST read and follow ALL of the following specification files before writing or modifying any code:
+
+1. AGENTS.md — Master architecture rules, non-negotiable boundaries
+2. FEATURES.md — Feature tracker, domain models, business rules
+3. FRONTEND_RULES.md — Mobile-first, Lighthouse, i18n, a11y, design system
+4. BACKEND_RULES.md — Layer architecture, controller/service/engine rules
+5. DATABASE_RULES.md — Domain models, repositories, tenant isolation, migrations
+6. API_SPEC.md — Routes, BaseResponse, pagination, auth headers
+7. SECURITY.md — JWT, RBAC, tenant isolation, encryption
+8. ERROR_HANDLING.md — Domain errors, HTTP mapping, intlCode
+9. TESTING_STRATEGY.md — Test pyramid, coverage, GMP validation
+
+Critical constraints:
+- libs/domain, libs/workflow, libs/assignment, libs/audit must NEVER import NestJS, TypeORM, or any framework
+- Every repository query MUST filter by tenantId
+- No business logic in controllers — delegate to services and engines
+- No hardcoded strings in UI — use i18n (next-intl for web, react-i18next for mobile)
+- Mobile-first responsive design with Lighthouse Performance >= 90
+- Soft delete only, never hard delete
+- Domain errors propagate to global exception filter, no catch-and-rethrow in services

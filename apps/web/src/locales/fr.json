@@ -1,0 +1,91 @@
+{
+  "app": {
+    "title": "AIAgentX MMS"
+  },
+  "dashboard": {
+    "title": "Vue d'ensemble du système",
+    "subtitle": "Bienvenue. Voici ce qui se passe dans vos installations aujourd'hui.",
+    "welcome": "Bienvenue. Voici ce qui se passe dans vos installations aujourd'hui.",
+    "totalAssets": "Total des actifs",
+    "activeSites": "Sites actifs",
+    "currentDowntime": "Temps d'arrêt actuel",
+    "slaCompliance": "Conformité SLA",
+    "assetMaster": "Maître des actifs",
+    "siteMaster": "Maître des sites",
+    "takeAction": "AGIR"
+  },
+  "menu": {
+    "dashboard": "Tableau de bord",
+    "assets": "Maître des actifs",
+    "sites": "Maître des sites",
+    "workforce": "Effectifs",
+    "calendar": "Postes et calendrier",
+    "contracts": "Contrats",
+    "settings": "Paramètres",
+    "fieldService": "Service terrain",
+    "audit": "Piste d'audit",
+    "pricing": "Plans et tarifs",
+    "calibration": "Étalonnage"
+  },
+  "common": {
+    "search": "Rechercher",
+    "filter": "Filtres",
+    "export": "Exporter",
+    "addNew": "Ajouter",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "logout": "Déconnexion",
+    "adminPanel": "Panneau d'administration",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "loading": "Chargement...",
+    "noData": "Aucune donnée disponible"
+  },
+  "fieldService": {
+    "title": "Dispatch service terrain",
+    "activeWorkers": "Travailleurs actifs",
+    "geofenceAlerts": "Alertes de géoclôture",
+    "liveMap": "Carte en direct",
+    "refreshLocations": "Actualiser les positions",
+    "assignNearest": "Assigner le plus proche",
+    "checkIn": "Pointer l'arrivée",
+    "checkOut": "Pointer le départ",
+    "onSite": "Sur site",
+    "inTransit": "En transit",
+    "idle": "Inactif"
+  },
+  "audit": {
+    "title": "Piste d'audit",
+    "description": "Journaux d'audit système conformes à 21 CFR Part 11.",
+    "exportCsv": "Exporter CSV",
+    "exportPdf": "Exporter PDF",
+    "systemActivity": "Activité système",
+    "timestamp": "Horodatage",
+    "action": "Action",
+    "entity": "Entité",
+    "user": "ID utilisateur",
+    "changes": "Modifications",
+    "ipAddress": "Adresse IP"
+  },
+  "pricing": {
+    "title": "Plans et tarifs",
+    "subtitle": "Choisissez le plan adapté à vos opérations de maintenance.",
+    "free": "Gratuit",
+    "starter": "Démarrage",
+    "professional": "Professionnel",
+    "enterprise": "Entreprise",
+    "perMonth": "/mois",
+    "currentPlan": "Plan actuel",
+    "upgrade": "Mettre à niveau",
+    "contactSales": "Contacter les ventes"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "language": "Langue",
+    "theme": "Thème",
+    "notifications": "Notifications",
+    "account": "Compte",
+    "selectLanguage": "Choisir la langue"
+  }
+}

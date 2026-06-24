@@ -1,0 +1,416 @@
+# Role Architecture: Grouping, Asset-Category Scoping & Screen Segregation
+
+## How the Industry Does It — What We Should Learn
+
+### The Universal Pattern: 5 Functional Role Types
+
+Every major CMMS/FSM platform (MaintainX, UpKeep, Fiix, ServiceNow, SAP PM, Limble) uses the **same fundamental grouping** — they just name them differently. Here's the pattern:
+
+```mermaid
+graph TB
+    subgraph "🎯 ROLE TYPES (Functional Groups)"
+        R["🔴 RAISER<br/>Submits work requests/tickets"]
+        P["🟡 PLANNER / DISPATCHER<br/>Triages, plans, schedules"]
+        E["🟢 EXECUTOR<br/>Performs physical maintenance work"]
+        A["🟠 APPROVER<br/>Reviews, approves, closes"]
+        V["🔵 VIEWER / EXTERNAL<br/>Read-only or limited external access"]
+    end
+    
+    R -->|"submits to"| P
+    P -->|"assigns to"| E
+    E -->|"submits work for"| A
+    A -->|"closes / revokes"| R
+    V -.->|"can only view"| R
+```
+
+### How Competitors Map This
+
+| Role Type | MaintainX | UpKeep | Fiix | ServiceNow FSM | SAP PM |
+|---|---|---|---|---|---|
+| **Raiser** | Requester (FREE) | Requester (FREE) | Work Request User | Requester | Notification Creator |
+| **Planner** | — (Full User does this) | — (Admin does this) | Planner | Dispatcher | Maintenance Planner |
+| **Executor** | Full User (PAID) | Technician (PAID) | Technician | Fulfiller | Maintenance Technician |
+| **Approver** | Admin (PAID) | Administrator (PAID) | Manager | Approver | Maintenance Supervisor |
+| **External** | — | Third-Party (FREE) | Contractor | — | — |
+
+> [!IMPORTANT]
+> **Key insight:** Nobody stores "Mechanic", "Electrician", "Plumber" as separate roles in the permission system. Those are **skills/job titles**. The permission system only cares about "Can this person RAISE, EXECUTE, APPROVE, or VIEW?"
+
+---
+
+## Why "Mechanic" vs "Electrician" is NOT a Role — It's a Skill
+
+This is the critical distinction most people miss:
+
+```
+❌ WRONG: UserRole = Mechanic | Electrician | Plumber | HVAC_Tech | ...
+   Problem: 50+ job titles → 50+ role entries → unmaintainable permission matrix
+
+✅ RIGHT: RoleType = Raiser | Executor | Approver | Planner | Viewer
+          + Skills = ["electrical", "mechanical", "hvac", "plumbing", ...]
+          + AssetCategoryScope = ["pumps", "conveyors", "HVAC_units", ...]
+```
+
+### The 3-Layer Architecture (Industry Best Practice)
+
+```mermaid
+graph LR
+    subgraph "Layer 1: ROLE TYPE"
+        direction TB
+        RT["What can you DO?<br/>Raise / Execute / Approve / Plan / View"]
+    end
+    
+    subgraph "Layer 2: JOB TITLE"
+        direction TB
+        JT["What is your designation?<br/>Mechanic / Electrician / Foreman / Manager"]
+    end
+    
+    subgraph "Layer 3: SCOPE"
+        direction TB
+        SC["What can you see/touch?<br/>Which asset categories? Which sites?"]
+    end
+    
+    RT --> JT --> SC
+```
+
+| Layer | Purpose | Example | Where it lives |
+|---|---|---|---|
+| **Role Type** | Controls **permissions** (what actions) | `executor` can start/complete tasks | `libs/auth` — permission engine |
+| **Job Title** | Controls **assignment** (who gets the task) | `electrician` gets electrical tasks | `libs/assignment` — skill matching |
+| **Scope** | Controls **visibility** (what data) | Can only see `pumps` and `motors` at `Site A` | Repository queries — tenant+scope filter |
+
+---
+
+## How Asset Categories Drive Everything
+
+You asked: *"those will also come based on asset categories right?"* — **Yes, absolutely.** Here's how:
+
+### The Asset Category → Skill → Role Scope Chain
+
+```mermaid
+graph TD
+    AC["🏭 Asset Category<br/>(e.g., CNC Machines)"] --> RSK["Required Skills<br/>(e.g., cnc_operation, electrical)"]
+    RSK --> TT["Task Template<br/>(what work needs to be done)"]
+    TT --> REQ["Required Role Type + Skills<br/>(executor with 'cnc_operation')"]
+    REQ --> ASS["Assignment Engine<br/>Finds eligible workers"]
+    ASS --> W["👷 Worker<br/>(has matching skills + active session)"]
+    
+    AC --> RS["🔒 Role Scope<br/>(who can RAISE tickets for CNC?)"]
+    RS --> SUP["👔 Supervisor<br/>(scoped to CNC asset category)"]
+```
+
+### Real-World Example
+
+A factory has these asset categories:
+- **Electrical Systems** (motors, transformers, panels)
+- **Mechanical Systems** (pumps, conveyors, compressors)  
+- **HVAC** (chillers, AHUs, cooling towers)
+- **Vehicles** (forklifts, trucks)
+
+The role setup would be:
+
+| Person | Role Type | Job Title | Skills | Asset Category Scope | Site Scope |
+|---|---|---|---|---|---|
+| Raju | `executor` | Electrician | `electrical`, `motor_rewinding` | Electrical Systems | Site A |
+| Venkat | `executor` | Mechanic | `mechanical`, `welding`, `hydraulics` | Mechanical Systems | Site A, B |
+| Suresh | `executor` | Senior Mechanic | `mechanical`, `electrical`, `hydraulics` | Mechanical + Electrical | All sites |
+| Priya | `raiser` + `approver` | Supervisor | — | Electrical + Mechanical | Site A |
+| Kumar | `approver` + `planner` | Manager | — | All categories | All sites |
+| Amit | `executor` + `raiser` | Foreman | `mechanical`, `leadership` | Mechanical Systems | Site A |
+| ABC Services | `external` | Vendor | `hvac_specialist` | HVAC | Site A |
+| Lakshmi | `viewer` + `approver` | Finance | — | All (cost data only) | All sites |
+
+> [!TIP]
+> **Notice:** Suresh the "Senior Mechanic" has the SAME `executor` role type as Raju the "Electrician". The difference is Suresh has **broader skills** and **wider asset category scope**. The permission system doesn't need separate roles for them.
+
+---
+
+## Recommended MMS Architecture
+
+### Domain Model Design
+
+```typescript
+// ===== LAYER 1: Role Types (Controls PERMISSIONS) =====
+enum RoleType {
+  Raiser    = 'raiser',     // Can create work requests / tickets
+  Executor  = 'executor',   // Can accept and perform tasks
+  Approver  = 'approver',   // Can approve / revoke / close work
+  Planner   = 'planner',    // Can triage, schedule, reassign
+  Viewer    = 'viewer',     // Read-only access
+  External  = 'external',   // Vendor/contractor limited access
+}
+
+// A user can have MULTIPLE role types (e.g., Foreman = executor + raiser)
+// This is configured per user, NOT per job title
+
+// ===== LAYER 2: Job Titles (Controls ASSIGNMENT + DISPLAY) =====
+enum JobTitle {
+  // Field workers (typically executor role type)
+  Mechanic            = 'mechanic',
+  Electrician         = 'electrician',
+  Technician          = 'technician',
+  MaintenanceEngineer = 'maintenance_engineer',
+  HvacTechnician      = 'hvac_technician',
+  Plumber             = 'plumber',
+  
+  // Senior field workers (typically executor + raiser role types)
+  SeniorMechanic      = 'senior_mechanic',
+  Foreman             = 'foreman',
+  LeadTechnician      = 'lead_technician',
+  
+  // Management (typically approver + planner role types)
+  Supervisor          = 'supervisor',
+  Manager             = 'manager',
+  FacilityManager     = 'facility_manager',
+  PlantManager        = 'plant_manager',
+  
+  // Support roles
+  Dispatcher          = 'dispatcher',
+  
+  // External
+  VendorTechnician    = 'vendor_technician',
+  Contractor          = 'contractor',
+  
+  // Back office
+  FinanceOfficer      = 'finance_officer',
+  
+  // System
+  Admin               = 'admin',
+}
+
+// ===== LAYER 3: Role Scope (Controls VISIBILITY) =====
+interface RoleScope {
+  assetCategoryIds: string[];  // Which asset categories can this user see/act on?
+                                // Empty array = ALL categories
+  siteIds: string[];            // Which sites?
+                                // Empty array = ALL sites
+  canViewCosts: boolean;        // Can see financial data?
+  canViewAllTickets: boolean;   // Or only their own / their team's?
+}
+
+// ===== COMBINED: User Permission Profile =====
+interface UserPermissionProfile {
+  userId: string;
+  tenantId: string;
+  roleTypes: RoleType[];        // Multiple! Foreman = [executor, raiser]
+  jobTitle: JobTitle;           // Single job title for display + assignment
+  skills: string[];             // For assignment engine skill matching
+  skillLevel: number;           // 1-5 proficiency
+  scope: RoleScope;             // What they can see
+}
+```
+
+### How the Permission Engine Works
+
+```mermaid
+sequenceDiagram
+    participant U as User (Raju, Electrician)
+    participant API as API Controller
+    participant Auth as Permission Engine
+    participant Repo as Repository
+    
+    U->>API: POST /work-orders/:id/tasks/:id/start
+    API->>Auth: can(user, 'task:execute', assetCategoryId)
+    Auth->>Auth: 1. Does user have RoleType 'executor'? ✅
+    Auth->>Auth: 2. Is assetCategoryId in user's scope? ✅
+    Auth->>Auth: 3. Is siteId in user's scope? ✅
+    Auth-->>API: ALLOWED
+    API->>Repo: updateTask(tenantId, taskId, ...)
+```
+
+### Permission Matrix by Role Type
+
+| Permission | Raiser | Executor | Approver | Planner | Viewer | External |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **Work Requests** | | | | | | |
+| Create work request | ✅ | — | — | ✅ | — | — |
+| View own requests | ✅ | — | ✅ | ✅ | ✅ | — |
+| View all requests | — | — | ✅ | ✅ | ✅ | — |
+| **Work Orders** | | | | | | |
+| Create work order | — | — | — | ✅ | — | — |
+| View assigned WOs | — | ✅ | — | — | — | ✅ |
+| View all WOs | — | — | ✅ | ✅ | ✅ | — |
+| **Tasks** | | | | | | |
+| Accept task | — | ✅ | — | — | — | ✅ |
+| Start/complete task | — | ✅ | — | — | — | ✅ |
+| Log parts used | — | ✅ | — | — | — | ✅ |
+| Upload photos/comments | ✅ | ✅ | — | ✅ | — | ✅ |
+| **Approvals** | | | | | | |
+| Approve completed work | — | — | ✅ | — | — | — |
+| Revoke (not fixed) | — | — | ✅ | — | — | — |
+| **Planning** | | | | | | |
+| Assign/reassign tasks | — | — | — | ✅ | — | — |
+| Schedule PM | — | — | — | ✅ | — | — |
+| Triage work requests | — | — | — | ✅ | — | — |
+| **Parts & Inventory** | | | | | | |
+| Request parts | — | ✅ | — | — | — | — |
+| Raise indent | — | ✅ | — | ✅ | — | — |
+| Approve indent | — | — | ✅ | — | — | — |
+| **Assets** | | | | | | |
+| View asset details | ✅ | ✅ | ✅ | ✅ | ✅ | ✅* |
+| View asset history | — | ✅ | ✅ | ✅ | ✅ | — |
+| Decide postmortem/scrap | — | — | ✅ | — | — | — |
+| **Dashboard & Reports** | | | | | | |
+| View KPIs/MTTR/MTBF | — | — | ✅ | ✅ | ✅ | — |
+| View workforce availability | — | — | ✅ | ✅ | — | — |
+| View financial reports | — | — | — | — | — | — |
+| **Contracts & Finance** | | | | | | |
+| View contracts | — | — | ✅ | ✅ | — | ✅ |
+| Raise invoice | — | — | — | — | — | ✅ |
+| Approve invoice | — | — | ✅** | — | — | — |
+| Process payment | — | — | ✅** | — | — | — |
+
+\* Scoped to contracted assets only  
+\*\* Only for users with `canViewCosts: true` in scope (Finance role)
+
+---
+
+## Mapping Your 6 Personas to Role Types
+
+Now your original 6 personas map cleanly:
+
+| # | Your Persona | Role Types | Job Title | Primary Device | Asset Category Scope |
+|---|---|---|---|---|---|
+| 1 | Mechanic/Technician/Electrician | `[executor]` | Mechanic / Electrician / Technician | 📱 Mobile | Assigned categories only |
+| 2 | Supervisor (Breakdown Raiser) | `[raiser, approver]` | Supervisor | 📱 Mobile | Their department's categories |
+| 3 | Manager/Admin/Facility Manager | `[approver, planner, viewer]` | Manager / FacilityManager | 💻 Web + 📱 Mobile | All categories |
+| 4 | Senior Mechanic/Foreman | `[executor, raiser, planner]` | SeniorMechanic / Foreman | 📱 Mobile + 💻 Web | Broader than regular executor |
+| 5 | Vendor/Contractor | `[external]` | VendorTechnician / Contractor | 💻 Web + 📱 Mobile | Contracted categories only |
+| 6 | Finance | `[viewer, approver]` + `canViewCosts` | FinanceOfficer | 💻 Web | All (financial data only) |
+
+---
+
+## Screen & Device Matrix (Grouped by Role Type)
+
+### 📱 Mobile App Screens — by Role Type
+
+| Screen | Raiser | Executor | Approver | Planner | External |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Scan QR → Raise Ticket | ✅ | — | — | — | — |
+| Manual Ticket Creation | ✅ | — | — | ✅ | — |
+| My Raised Tickets | ✅ | — | — | — | — |
+| Assigned Tasks List | — | ✅ | — | — | ✅ |
+| Accept Task | — | ✅ | — | — | ✅ |
+| Scan QR → Start Work | — | ✅ | — | — | ✅ |
+| Task Execution + Photos | — | ✅ | — | — | ✅ |
+| Request Parts | — | ✅ | — | — | — |
+| Mark Unable to Fix | — | ✅ | — | — | — |
+| Pending Approvals | — | — | ✅ | — | — |
+| Approve / Revoke | — | — | ✅ | — | — |
+| Quick KPI View | — | — | ✅ | ✅ | — |
+| Reassign Task | — | — | — | ✅ | — |
+| Raise Indent | — | ✅ | — | ✅ | — |
+
+### 💻 Web App Screens — by Role Type
+
+| Screen | Approver | Planner | Viewer | External (Vendor) | Finance* |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Dashboard (all tickets) | ✅ | ✅ | ✅ | — | — |
+| MTTR / MTBF / KPIs | ✅ | ✅ | ✅ | — | — |
+| Workforce Availability | ✅ | ✅ | — | — | — |
+| Workforce Utilization | ✅ | ✅ | — | — | — |
+| Reassign Tickets | — | ✅ | — | — | — |
+| Asset Breakdown History | ✅ | ✅ | ✅ | — | — |
+| Asset Postmortem/Scrap | ✅ | — | — | — | — |
+| Escalation Panel (L3) | ✅ | ✅ | — | — | — |
+| Parts Indent Mgmt | ✅ | ✅ | — | — | — |
+| Contracts List | ✅ | ✅ | — | ✅ | — |
+| Contract Details | ✅ | ✅ | — | ✅ | — |
+| Raise Invoice | — | — | — | ✅ | — |
+| Invoice List | — | — | — | ✅ | ✅ |
+| Approve Invoice | — | — | — | — | ✅ |
+| Process Payment | — | — | — | — | ✅ |
+| Financial Reports | — | — | — | — | ✅ |
+
+\* Finance is technically `[viewer, approver]` with `canViewCosts: true`
+
+---
+
+## Impact on Current Codebase
+
+### What Changes
+
+| Current | Proposed | Migration |
+|---|---|---|
+| `UserRole` enum (6 values: Mechanic, Electrician, Supervisor, Admin, Driver, FleetMechanic) | `RoleType` enum (6 values) + `JobTitle` enum (18+ values) + `RoleScope` interface | Rename `UserRole` → `JobTitle`, add `RoleType` and `RoleScope` |
+| `Permission` type (9 flat permissions) | Permissions scoped by `(RoleType, AssetCategoryId, SiteId)` | Expand `can()` function to accept context |
+| `rolePermissions` map (role → permissions[]) | `roleTypePermissions` map (roleType → permissions[]) | Simpler map — only 6 entries instead of N job titles |
+| Assignment filters by `user.role === requiredRole` | Assignment filters by `user.skills` matching `task.requiredSkills` | Already partially done — `allowCrossSkill` uses `user.skills` |
+| `AuthenticatedPrincipal` has single `role` | Has `roleTypes: RoleType[]` + `jobTitle` + `scope` | Expand interface |
+
+### What Stays the Same
+
+- Assignment engine's load/idle/preemption logic — unchanged
+- Workflow engine's state machine — unchanged  
+- Event bus / audit / integration — unchanged
+- Repository interfaces — add `assetCategoryIds` filter to existing queries
+- Frontend routes — same pages, but visibility controlled by role type
+
+---
+
+## Open Questions for You
+
+> [!IMPORTANT]
+> 1. **Do you want the Supervisor to be `[raiser, approver]` or `[raiser, approver, planner]`?**
+>    - If Supervisor can also assign/reassign tasks → add `planner`
+>    - If only Manager can assign → keep Supervisor as `[raiser, approver]`
+>
+> 2. **Should asset category scoping be mandatory from Day 1, or optional?**
+>    - Day 1: Every user must be scoped to specific categories → more setup work for tenants
+>    - Optional: Empty scope = all categories (simpler onboarding, add scoping later)
+>    - **Recommendation:** Optional — empty = all. Scoping is a Phase 2 refinement.
+>
+> 3. **Foreman: Can a Foreman approve their OWN completed work?**
+>    - Best practice says NO (separation of duties for compliance)
+>    - But in small teams, the Foreman may be the only senior person available
+>    - **Recommendation:** Configurable per tenant in `TENANT_CONFIG`
+>
+> 4. **Vendor portal: Separate app or same web app with role filtering?**
+>    - Separate portal URL = cleaner security boundary, no accidental data exposure
+>    - Same app with role filtering = less code to maintain
+>    - **Recommendation:** Same web app, separate route group (`/vendor-portal/*`), filtered by `external` role type
+
+## Proposed Changes
+
+### 1. libs/domain — Role Architecture Refactor
+
+#### [MODIFY] [index.ts](file:///d:/Personal/my-start-up/aiagentechx-mms/libs/domain/src/index.ts)
+- Rename `UserRole` → `JobTitle` (backward-compatible alias kept)
+- Add `RoleType` enum
+- Add `RoleScope` interface
+- Add `UserPermissionProfile` interface
+- Expand job title values
+
+### 2. libs/auth — Permission Engine Upgrade
+
+#### [MODIFY] [index.ts](file:///d:/Personal/my-start-up/aiagentechx-mms/libs/auth/src/index.ts)
+- Replace flat `Permission` type with scoped permissions
+- Replace `rolePermissions` map with `roleTypePermissions`
+- Update `can()` to accept `(principal, permission, context?)` where context includes `assetCategoryId` and `siteId`
+- Keep `buildPrincipal` backward-compatible
+
+### 3. FEATURES.md — Role-Based Screen Matrix
+
+#### [MODIFY] [FEATURES.md](file:///d:/Personal/my-start-up/aiagentechx-mms/FEATURES.md)
+- Add new `## Role Architecture & Screen Segregation` section
+- Document Role Type → Device → Screen matrix
+- Add per-role feature tracking entries under existing sections
+
+### 4. libs/assignment — Skill-Based Assignment
+
+#### [MODIFY] [index.ts](file:///d:/Personal/my-start-up/aiagentechx-mms/libs/assignment/src/index.ts)
+- Update `getEligibleWorkers` to filter by skills array match (already partially done with `allowCrossSkill`)
+- Add `assetCategoryId` to `AssignmentInput` for category-scoped assignment
+
+---
+
+## Verification Plan
+
+### Automated Tests
+- `npx nx test assignment` — verify skill-based filtering still works
+- `npx nx test domain` — verify no breakage from enum rename
+- `npx nx build api` — full compilation check
+
+### Manual Verification
+- Review updated FEATURES.md for completeness of all 6 persona mappings
+- Cross-reference permission matrix against existing `libs/auth` coverage

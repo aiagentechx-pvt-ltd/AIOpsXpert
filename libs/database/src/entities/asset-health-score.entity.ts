@@ -1,0 +1,33 @@
+import { Column, Entity, Index } from 'typeorm';
+import { BaseTenantEntity } from './base.entity';
+import { HealthRiskBand, AssetHealthComponent } from '@aiopsxpert/domain';
+
+@Entity('asset_health_scores')
+@Index(['tenantId', 'assetId', 'computedAt'])
+@Index(['tenantId', 'riskBand'])
+export class AssetHealthScoreEntity extends BaseTenantEntity {
+  @Column({ name: 'asset_id', type: 'uuid' })
+  assetId!: string;
+
+  @Column({ name: 'score', type: 'int' })
+  score!: number;
+
+  @Column({ name: 'risk_band', type: 'varchar', length: 10 })
+  riskBand!: HealthRiskBand;
+
+  @Column({ name: 'components', type: 'jsonb' })
+  components!: AssetHealthComponent[];
+
+  @Column({ name: 'computed_at', type: 'timestamptz' })
+  computedAt!: Date;
+
+  @Column({ name: 'valid_until', type: 'timestamptz' })
+  validUntil!: Date;
+
+  @Column({ name: 'model_version', type: 'varchar', length: 20, default: '1.0' })
+  modelVersion!: string;
+
+  // Keep backward compat with original column
+  @Column({ name: 'last_calculated_at', type: 'timestamptz', nullable: true })
+  lastCalculatedAt?: Date;
+}

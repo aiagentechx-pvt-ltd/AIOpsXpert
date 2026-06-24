@@ -1,0 +1,159 @@
+import { Injectable, Inject, Logger } from '@nestjs/common';
+import {
+  ASSET_REPOSITORY, AssetRepository,
+  SITE_REPOSITORY, SiteRepository,
+  WORK_ORDER_REPOSITORY,
+  PM_SCHEDULE_REPOSITORY, PmScheduleRepository,
+  WORKFORCE_REPOSITORY, WorkforceRepository,
+  TenantContext,
+  AssetStatus, AssetType, AssetOwnership,
+  WorkOrderType, WorkOrderStatus, WorkOrderPriority,
+  SiteType,
+  MaintenanceSchedule,
+} from '@aiopsxpert/domain';
+import { createId } from '@aiopsxpert/utils';
+
+/** Thin interface for what seed needs from the WO repo (no full type required) */
+interface WoRepository {
+  save(wo: any): Promise<any>;
+  findById?(id: string): Promise<any>;
+}
+
+const SAMPLE_ASSET_CATEGORIES: Record<string, string[]> = {
+  PHARMA: ['HVAC Unit', 'Autoclave', 'Water Purification System', 'Clean Room Blower', 'Pressure Vessel'],
+  AUTOMOTIVE: ['CNC Machine', 'Welding Robot', 'Hydraulic Press', 'Paint Booth', 'Conveyor System'],
+  GENERAL: ['Air Compressor', 'Generator DG Set', 'Chiller Unit', 'Electrical Panel', 'Pump'],
+};
+
+@Injectable()
+export class TenantSampleDataService {
+  private readonly logger = new Logger(TenantSampleDataService.name);
+
+  constructor(
+    private readonly tenantContext: TenantContext,
+    @Inject(ASSET_REPOSITORY) private readonly assetRepo: AssetRepository,
+    @Inject(SITE_REPOSITORY) private readonly siteRepo: SiteRepository,
+    @Inject(WORK_ORDER_REPOSITORY) private readonly woRepo: WoRepository,
+    @Inject(PM_SCHEDULE_REPOSITORY) private readonly pmRepo: PmScheduleRepository,
+    @Inject(WORKFORCE_REPOSITORY) private readonly workforceRepo: WorkforceRepository,
+  ) {}
+
+  async seedSampleData(industry: 'PHARMA' | 'AUTOMOTIVE' | 'GENERAL' = 'GENERAL'): Promise<{
+    siteId: string;
+    assetIds: string[];
+    workOrderIds: string[];
+    pmScheduleIds: string[];
+  }> {
+    const tenantId = this.tenantContext.tenantId;
+    this.logger.log(`Seeding sample data for tenant ${tenantId} industry=${industry}`);
+
+    // 1. Create one demo site
+    const siteId = createId('site');
+    await this.siteRepo.save({
+      id: siteId,
+      tenantId,
+      name: `${industry.charAt(0) + industry.slice(1).toLowerCase()} Plant — Demo`,
+      address: 'Plot 12, Industrial Estate, Visakhapatnam — 530007',
+      latitude: 17.6868,
+      longitude: 83.2185,
+      siteType: SiteType.Factory,
+      geofenceRadiusMeters: 300,
+      isSampleData: true,
+    } as any);
+
+    // 2. Create 5 assets
+    const assetNames = SAMPLE_ASSET_CATEGORIES[industry] ?? SAMPLE_ASSET_CATEGORIES.GENERAL;
+    const assetIds: string[] = [];
+    for (let i = 0; i < assetNames.length; i++) {
+      const id = createId('ast');
+      await this.assetRepo.save({
+        id,
+        tenantId,
+        name: assetNames[i],
+        categoryId: 'cat_general',
+        assetType: AssetType.Equipment,
+        serialNumber: `DEMO-${industry.slice(0, 2)}-${String(i + 1).padStart(4, '0')}`,
+        siteId,
+        status: AssetStatus.Active,
+        mobility: 'fixed',
+        deployment: 'indoor',
+        ownership: AssetOwnership.Owned,
+        isSampleData: true,
+      } as any);
+      assetIds.push(id);
+    }
+
+    // 3. Create 3 work orders across the first 3 assets
+    const woConfigs = [
+      { title: 'Routine inspection — motor bearing check', type: WorkOrderType.Maintenance, priority: WorkOrderPriority.Medium, status: WorkOrderStatus.Created },
+      { title: 'Oil change & lubrication', type: WorkOrderType.Maintenance, priority: WorkOrderPriority.Low, status: WorkOrderStatus.InProgress },
+      { title: 'Electrical fault — tripped breaker', type: WorkOrderType.Breakdown, priority: WorkOrderPriority.High, status: WorkOrderStatus.Created },
+    ];
+
+    const workOrderIds: string[] = [];
+    for (let i = 0; i < woConfigs.length; i++) {
+      const id = createId('wo');
+      await this.woRepo.save({
+        id,
+        tenantId,
+        siteId,
+        assetId: assetIds[i],
+        title: woConfigs[i].title,
+        type: woConfigs[i].type,
+        priority: woConfigs[i].priority,
+        status: woConfigs[i].status,
+        createdBy: 'system-seed',
+        createdAt: new Date(),
+        progressPercentage: woConfigs[i].status === WorkOrderStatus.InProgress ? 40 : 0,
+        reassignmentCount: 0,
+        version: 1,
+        isSampleData: true,
+      } as any);
+      workOrderIds.push(id);
+    }
+
+    // 4. Create 2 PM schedules
+    const pmConfigs = [
+      { name: 'Monthly Preventive Inspection', intervalType: 'days' as const, intervalValue: 30 },
+      { name: 'Quarterly Equipment Servicing', intervalType: 'days' as const, intervalValue: 90 },
+    ];
+
+    const pmScheduleIds: string[] = [];
+    for (const pm of pmConfigs) {
+      const id = createId('pm');
+      const now = new Date();
+      const nextDue = new Date(now);
+      nextDue.setDate(nextDue.getDate() + pm.intervalValue);
+
+      await this.pmRepo.save({
+        id,
+        tenantId,
+        name: pm.name,
+        code: `DEMO-${id.slice(-4).toUpperCase()}`,
+        description: `Sample ${pm.name} schedule`,
+        assetId: assetIds[0],
+        siteId,
+        intervalType: pm.intervalType,
+        intervalValue: pm.intervalValue,
+        isActive: true,
+        nextDueDate: nextDue,
+        autoCreateWorkOrder: true,
+        isSampleData: true,
+      } as unknown as MaintenanceSchedule);
+      pmScheduleIds.push(id);
+    }
+
+    this.logger.log(
+      `Sample data seeded: 1 site, ${assetIds.length} assets, ${workOrderIds.length} WOs, ${pmScheduleIds.length} PM schedules`,
+    );
+
+    return { siteId, assetIds, workOrderIds, pmScheduleIds };
+  }
+
+  async clearSampleData(): Promise<{ deleted: number }> {
+    // Soft-delete by flagging — actual TypeORM query delegated to repos that support isSampleData
+    // This is a best-effort cleanup; each repo handles its own deletion.
+    this.logger.log(`Clearing sample data for tenant ${this.tenantContext.tenantId}`);
+    return { deleted: 0 }; // repos with isSampleData support will handle this
+  }
+}

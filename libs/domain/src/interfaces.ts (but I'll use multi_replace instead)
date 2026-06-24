@@ -1,0 +1,8 @@
+export interface AssetRiskScore extends TenantScoped {
+  id: string;
+  assetId: string;
+  score: number;
+  criticality: 'low' | 'medium' | 'high' | 'critical';
+  factors: JsonObject;
+  calculatedAt: Date;
+}

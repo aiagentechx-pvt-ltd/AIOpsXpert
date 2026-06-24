@@ -1,0 +1,133 @@
+{
+  "app": {
+    "title": "AIAgentX MMS"
+  },
+  "dashboard": {
+    "title": "సిస్టమ్ స్థూలదృష్టి",
+    "subtitle": "తిరిగి స్వాగతం. ఈ రోజు మీ సౌకర్యాలలో ఏమి జరుగుతోందో ఇక్కడ ఉంది.",
+    "welcome": "తిరిగి స్వాగతం. ఈ రోజు మీ సౌకర్యాలలో ఏమి జరుగుతోందో ఇక్కడ ఉంది.",
+    "totalAssets": "మొత్తం ఆస్తులు",
+    "activeSites": "క్రియాశీల సైట్‌లు",
+    "currentDowntime": "ప్రస్తుత డౌన్‌టైమ్",
+    "slaCompliance": "SLA సమ్మతి",
+    "assetMaster": "ఆస్తి మాస్టర్",
+    "siteMaster": "సైట్ మాస్టర్",
+    "takeAction": "చర్య తీసుకోండి"
+  },
+  "menu": {
+    "dashboard": "డాష్‌బోర్డ్",
+    "assets": "ఆస్తి మాస్టర్",
+    "sites": "సైట్ మాస్టర్",
+    "workforce": "వర్క్‌ఫోర్స్",
+    "calendar": "షిఫ్ట్‌లు & క్యాలెండర్",
+    "contracts": "కాంట్రాక్ట్‌లు",
+    "settings": "సెట్టింగ్‌లు",
+    "fieldService": "ఫీల్డ్ సర్వీస్",
+    "audit": "ఆడిట్ ట్రెయిల్",
+    "pricing": "ప్లాన్‌లు & ధరలు",
+    "calibration": "క్యాలిబ్రేషన్",
+    "workOrders": "వర్క్ ఆర్డర్‌లు",
+    "procedures": "ప్రొసీజర్‌లు",
+    "automations": "ఆటోమేషన్‌లు",
+    "oee": "OEE"
+  },
+  "common": {
+    "search": "శోధన",
+    "filter": "ఫిల్టర్‌లు",
+    "export": "ఎగుమతి",
+    "addNew": "కొత్తది జోడించండి",
+    "previous": "మునుపటి",
+    "next": "తదుపరి",
+    "logout": "లాగ్అవుట్",
+    "adminPanel": "అడ్మిన్ ప్యానెల్",
+    "save": "సేవ్ చేయండి",
+    "cancel": "రద్దు చేయండి",
+    "delete": "తొలగించండి",
+    "loading": "లోడ్ అవుతోంది...",
+    "noData": "డేటా అందుబాటులో లేదు",
+    "submit": "సమర్పించండి",
+    "confirm": "నిర్ధారించండి",
+    "success": "విజయవంతం",
+    "error": "లోపం",
+    "back": "వెనుకకు",
+    "id": "ID",
+    "status": "స్థితి",
+    "lastUpdated": "చివరిగా నవీకరించబడింది",
+    "actions": "చర్యలు"
+  },
+  "fieldService": {
+    "title": "ఫీల్డ్ సర్వీస్ డిస్పాచ్",
+    "activeWorkers": "క్రియాశీల కార్మికులు",
+    "geofenceAlerts": "జియోఫెన్స్ అలర్ట్‌లు",
+    "liveMap": "లైవ్ మ్యాప్",
+    "refreshLocations": "స్థానాలను రిఫ్రెష్ చేయండి",
+    "assignNearest": "సమీపంలోని వారిని కేటాయించండి",
+    "checkIn": "చెక్ ఇన్ చేయండి",
+    "checkOut": "చెక్ అవుట్ చేయండి",
+    "onSite": "సైట్‌లో",
+    "inTransit": "ట్రాన్సిట్‌లో",
+    "idle": "ఖాళీగా ఉన్నారు"
+  },
+  "audit": {
+    "title": "ఆడిట్ ట్రెయిల్",
+    "description": "21 CFR పార్ట్ 11 కంప్లైంట్ సిస్టమ్ ఆడిట్ లాగ్‌లు.",
+    "exportCsv": "CSVని ఎగుమతి చేయండి",
+    "exportPdf": "PDFని ఎగుమతి చేయండి",
+    "systemActivity": "సిస్టమ్ యాక్టివిటీ",
+    "timestamp": "టైమ్‌స్టాంప్",
+    "action": "యాక్షన్",
+    "entity": "ఎంటిటీ",
+    "user": "యూజర్ ID",
+    "changes": "మార్పులు",
+    "ipAddress": "IP చిరునామా"
+  },
+  "pricing": {
+    "title": "ప్లాన్‌లు & ధరలు",
+    "subtitle": "మీ నిర్వహణ కార్యకలాపాలకు సరైన ప్లాన్‌ను ఎంచుకోండి.",
+    "free": "ఉచితం",
+    "starter": "స్టార్టర్",
+    "professional": "ప్రొఫెషనల్",
+    "enterprise": "ఎంటర్‌ప్రైజ్",
+    "perMonth": "/నెల",
+    "currentPlan": "ప్రస్తుత ప్లాన్",
+    "upgrade": "అప్‌గ్రేడ్ చేయండి",
+    "contactSales": "సేల్స్‌ను సంప్రదించండి"
+  },
+  "settings": {
+    "title": "సెట్టింగ్‌లు",
+    "language": "భాష",
+    "theme": "థీమ్",
+    "notifications": "నోటిఫికేషన్‌లు",
+    "account": "ఖాతా",
+    "selectLanguage": "భాషను ఎంచుకోండి"
+  },
+  "assets": {
+    "title": "ఆస్తి మాస్టర్",
+    "assetName": "ఆస్తి పేరు",
+    "ownership": "యాజమాన్యం",
+    "health": "ఆరోగ్యం",
+    "details": "వివరాలు",
+    "transfer": "బదిలీ"
+  },
+  "workOrders": {
+    "title": "వర్క్ ఆర్డర్‌లు",
+    "create": "వర్క్ ఆర్డర్ సృష్టించండి",
+    "priority": "ప్రాధాన్యత",
+    "assignedTo": "కేటాయించబడింది",
+    "dueDate": "గడువు తేదీ",
+    "status": {
+      "pending": "పెండింగ్‌లో ఉంది",
+      "in_progress": "ప్రగతిలో ఉంది",
+      "completed": "పూర్తయింది",
+      "cancelled": "రద్దు చేయబడింది"
+    }
+  },
+  "oee": {
+    "title": "OEE పనితీరు",
+    "availability": "లభ్యత",
+    "performance": "పనితీరు",
+    "quality": "నాణ్యత",
+    "logProduction": "ఉత్పత్తి రన్ లాగ్ చేయండి",
+    "logDowntime": "డౌన్‌టైమ్‌ను లాగ్ చేయండి"
+  }
+}

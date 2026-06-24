@@ -1,0 +1,133 @@
+name: Production Deployment
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Architecture lint (dependency-cruiser)
+        run: npm run depcruise:validate
+
+      - name: Build monorepo
+        run: npm run build
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Docker build (API)
+        run: docker build -t aiagentechx/aiopsxpert-api:${{ github.sha }} -t aiagentechx/aiopsxpert-api:latest -f Dockerfile .
+
+      - name: Docker build (Web)
+        run: docker build -t aiagentechx/aiopsxpert-web:${{ github.sha }} -t aiagentechx/aiopsxpert-web:latest -f Dockerfile.web .
+
+  deploy-staging:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Run database migrations on staging
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        run: npm run migration:run
+
+      - name: Deploy to staging
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.STAGING_HOST }}
+          username: ${{ secrets.STAGING_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          script: |
+            cd /opt/mms
+            docker-compose pull
+            docker-compose up -d
+            docker system prune -f
+
+      - name: Wait for staging readiness
+        run: |
+          for i in {1..30}; do
+            if curl -fsS https://${{ secrets.STAGING_DOMAIN }}/readiness; then
+              echo "Staging is ready"
+              exit 0
+            fi
+            echo "Waiting for staging readiness... ($i/30)"
+            sleep 10
+          done
+          echo "Staging did not become ready"
+          exit 1
+
+  deploy-production:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment: production
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Run database migrations on production
+        env:
+          DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+        run: npm run migration:run
+
+      - name: Deploy to production
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.DO_HOST }}
+          username: ${{ secrets.DO_USER }}
+          key: ${{ secrets.DO_SSH_KEY }}
+          script: |
+            cd /opt/mms
+            docker-compose pull
+            docker-compose up -d
+            docker system prune -f
+
+      - name: Wait for production readiness
+        run: |
+          for i in {1..30}; do
+            if curl -fsS https://${{ secrets.PROD_DOMAIN }}/readiness; then
+              echo "Production is ready"
+              exit 0
+            fi
+            echo "Waiting for production readiness... ($i/30)"
+            sleep 10
+          done
+          echo "Production did not become ready"
+          exit 1

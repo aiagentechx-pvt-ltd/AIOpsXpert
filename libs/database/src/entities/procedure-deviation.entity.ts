@@ -1,0 +1,34 @@
+import { Column, Entity, Index } from 'typeorm';
+import { BaseTenantEntity } from './base.entity';
+import { ProcedureDeviationReason } from '@aiopsxpert/domain';
+
+@Entity({ name: 'procedure_deviations' })
+@Index(['tenantId', 'procedureId', 'occurredAt'])
+export class ProcedureDeviationEntity extends BaseTenantEntity {
+  @Column({ name: 'procedure_id' })
+  procedureId!: string;
+
+  @Column({ name: 'procedure_step_id', nullable: true })
+  procedureStepId?: string;
+
+  @Column({ name: 'work_order_id', nullable: true })
+  workOrderId?: string;
+
+  @Column({ name: 'reported_by' })
+  reportedBy!: string;
+
+  @Column({ name: 'reason', type: 'varchar', length: 30 })
+  reason!: ProcedureDeviationReason;
+
+  @Column({ type: 'text' })
+  description!: string;
+
+  @Column({ name: 'correction_taken', type: 'text', nullable: true })
+  correctionTaken?: string;
+
+  @Column({ name: 'capa_id', nullable: true })
+  capaId?: string;
+
+  @Column({ name: 'occurred_at', type: 'timestamptz' })
+  occurredAt!: Date;
+}

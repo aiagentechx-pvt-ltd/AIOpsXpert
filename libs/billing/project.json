@@ -1,0 +1,9 @@
+{
+  "name": "billing",
+  "projectType": "library",
+  "sourceRoot": "libs/billing/src",
+  "targets": {
+    "build": { "executor": "nx:run-commands", "options": { "command": "tsc -p libs/billing/tsconfig.lib.json" } },
+    "test": { "executor": "nx:run-commands", "options": { "command": "vitest run libs/billing" } }
+  }
+}

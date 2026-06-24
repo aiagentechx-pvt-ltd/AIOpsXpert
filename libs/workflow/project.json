@@ -1,0 +1,9 @@
+{
+  "name": "workflow",
+  "projectType": "library",
+  "sourceRoot": "libs/workflow/src",
+  "targets": {
+    "build": { "executor": "nx:run-commands", "options": { "command": "tsc -p libs/workflow/tsconfig.lib.json" } },
+    "test": { "executor": "nx:run-commands", "options": { "command": "vitest run libs/workflow" } }
+  }
+}

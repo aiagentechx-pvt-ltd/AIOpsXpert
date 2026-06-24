@@ -1,0 +1,51 @@
+# Local multi-replica simulation for scheduler verification.
+#
+# Usage:
+#   docker-compose -f docker-compose.yml -f docker-compose.scheduler.yml up --scale api=2 --scale api-worker=2
+#
+# What this proves:
+#   - With two api replicas, repeatable jobs register exactly once in Redis
+#     (BullMQ upsertJobScheduler is idempotent on jobName).
+#   - With two worker replicas, each scheduled job runs on exactly one worker
+#     (BullMQ's per-job lock arbitrates).
+#   - Killing a worker mid-job reclaims within lockDuration (90s); job
+#     completes exactly once.
+version: "3.8"
+
+services:
+  api:
+    environment:
+      # Switch the local stack into Bull-driver mode for all scheduled jobs.
+      SCHEDULER_ROLE: api
+      SCHEDULER_FX_DRIVER: bull
+      SCHEDULER_PREDICTIVE_DRIVER: bull
+      SCHEDULER_OEE_DRIVER: bull
+      SCHEDULER_ADMIN_DRIVER: bull
+      SCHEDULER_ESCALATION_DRIVER: bull
+      SCHEDULER_PM_DRIVER: bull
+      SCHEDULER_CALIBRATION_DRIVER: bull
+      SCHEDULER_AUDIT_MIRROR_DRIVER: bull
+      SCHEDULER_REDIS_DB: "1"
+
+  # Worker pod — same image, different role. Doesn't expose HTTP.
+  api-worker:
+    image: aiopsxpert-api:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      SCHEDULER_ROLE: worker
+      SCHEDULER_FX_DRIVER: bull
+      SCHEDULER_PREDICTIVE_DRIVER: bull
+      SCHEDULER_OEE_DRIVER: bull
+      SCHEDULER_ADMIN_DRIVER: bull
+      SCHEDULER_ESCALATION_DRIVER: bull
+      SCHEDULER_PM_DRIVER: bull
+      SCHEDULER_CALIBRATION_DRIVER: bull
+      SCHEDULER_AUDIT_MIRROR_DRIVER: bull
+      SCHEDULER_REDIS_DB: "1"
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: redis://redis:6379

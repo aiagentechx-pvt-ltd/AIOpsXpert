@@ -1,0 +1,91 @@
+{
+  "app": {
+    "title": "AIAgentX MMS"
+  },
+  "dashboard": {
+    "title": "Resumen del sistema",
+    "subtitle": "Bienvenido de nuevo. Esto es lo que está pasando en sus instalaciones hoy.",
+    "welcome": "Bienvenido de nuevo. Esto es lo que está pasando en sus instalaciones hoy.",
+    "totalAssets": "Activos totales",
+    "activeSites": "Sitios activos",
+    "currentDowntime": "Tiempo de inactividad actual",
+    "slaCompliance": "Cumplimiento SLA",
+    "assetMaster": "Maestro de activos",
+    "siteMaster": "Maestro de sitios",
+    "takeAction": "TOMAR ACCIÓN"
+  },
+  "menu": {
+    "dashboard": "Panel de control",
+    "assets": "Maestro de activos",
+    "sites": "Maestro de sitios",
+    "workforce": "Personal",
+    "calendar": "Turnos y calendario",
+    "contracts": "Contratos",
+    "settings": "Ajustes",
+    "fieldService": "Servicio de campo",
+    "audit": "Registro de auditoría",
+    "pricing": "Planes y precios",
+    "calibration": "Calibración"
+  },
+  "common": {
+    "search": "Buscar",
+    "filter": "Filtros",
+    "export": "Exportar",
+    "addNew": "Agregar nuevo",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "logout": "Cerrar sesión",
+    "adminPanel": "Panel de administración",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "loading": "Cargando...",
+    "noData": "Sin datos disponibles"
+  },
+  "fieldService": {
+    "title": "Despacho de servicio de campo",
+    "activeWorkers": "Trabajadores activos",
+    "geofenceAlerts": "Alertas de geocerca",
+    "liveMap": "Mapa en vivo",
+    "refreshLocations": "Actualizar ubicaciones",
+    "assignNearest": "Asignar más cercano",
+    "checkIn": "Registrar entrada",
+    "checkOut": "Registrar salida",
+    "onSite": "En sitio",
+    "inTransit": "En tránsito",
+    "idle": "Inactivo"
+  },
+  "audit": {
+    "title": "Registro de auditoría",
+    "description": "Registros de auditoría del sistema conformes con 21 CFR Parte 11.",
+    "exportCsv": "Exportar CSV",
+    "exportPdf": "Exportar PDF",
+    "systemActivity": "Actividad del sistema",
+    "timestamp": "Fecha y hora",
+    "action": "Acción",
+    "entity": "Entidad",
+    "user": "ID de usuario",
+    "changes": "Cambios",
+    "ipAddress": "Dirección IP"
+  },
+  "pricing": {
+    "title": "Planes y precios",
+    "subtitle": "Elija el plan adecuado para sus operaciones de mantenimiento.",
+    "free": "Gratis",
+    "starter": "Inicial",
+    "professional": "Profesional",
+    "enterprise": "Empresarial",
+    "perMonth": "/mes",
+    "currentPlan": "Plan actual",
+    "upgrade": "Mejorar",
+    "contactSales": "Contactar ventas"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "language": "Idioma",
+    "theme": "Tema",
+    "notifications": "Notificaciones",
+    "account": "Cuenta",
+    "selectLanguage": "Seleccionar idioma"
+  }
+}

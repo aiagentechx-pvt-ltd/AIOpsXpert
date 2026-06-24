@@ -1,0 +1,413 @@
+# Production-Grade Persona Implementation Plan
+
+## Goal
+
+Make all 6 personas production-ready by fixing gaps identified in the audit. Every change follows the mandatory rules in `AGENTS.md`, `BACKEND_RULES.md`, `FRONTEND_RULES.md`, `DATABASE_RULES.md`, `API_SPEC.md`, `ERROR_HANDLING.md`, `SECURITY.md`, `ROLE_ASSIGNMENT_SPEC.md`, and `TESTING_STRATEGY.md`.
+
+## Architecture Reminder
+
+```text
+Layer 1: DELIVERY    → apps/api controllers, apps/web pages, apps/mobile screens
+Layer 2: APPLICATION → apps/api/modules/*/services (orchestrate only)
+Layer 3: BUSINESS    → libs/workflow, libs/assignment, libs/audit, libs/inventory
+Layer 4: DOMAIN      → libs/domain (models, interfaces, errors, tokens)
+Layer 5: INFRA       → libs/database (TypeORM entities, repos, mappers)
+```
+
+> [!IMPORTANT]
+> **No business logic in controllers/services.** All state transitions, validations, and rules go in Layer 3 business engines. Services do: Load → Call Engine → Save → Publish Event → Return.
+
+---
+
+## Phase 0: Foundation Fixes (Prerequisite for All Personas)
+
+These cross-cutting fixes must be done first — they unblock every persona.
+
+---
+
+### 0.1 Remove All Hardcoded `tenant_demo` from Mobile
+
+> Violates: `BACKEND_RULES.md` line 319 — *"❌ Hardcoded `tenant_demo` in any code"*
+
+#### [MODIFY] [work-order.ts](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/mobile/src/api/work-order.ts)
+- Replace `const defaultTenantId = 'tenant-demo'` with dynamic tenant from secure storage
+- Create `getTenantContext()` helper that reads `tenantId` + `accessToken` from `react-native-keychain` or `AsyncStorage`
+- All `apiFetch` calls send `Authorization: Bearer <token>` + `x-tenant-id` from stored context
+
+#### [MODIFY] [App.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/mobile/App.tsx)
+- Remove `const USER_ID = 'executor-1'` and `const TENANT_ID = 'tenant-demo'`
+- Read user context from secure storage (post-IAM login flow)
+
+#### [MODIFY] [TaskExecutionScreen.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/mobile/src/features/work-order/TaskExecutionScreen.tsx)
+- Replace all `'executor-1'` references with `userId` from context
+- Replace `'x-tenant-id': 'tenant-demo'` in photo upload (line 82) with dynamic tenant
+
+#### [MODIFY] [RaiseBreakdownScreen.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/mobile/src/features/work-order/RaiseBreakdownScreen.tsx)
+- Replace `'supervisor-1'` with `userId` from context
+
+#### [NEW] [auth-context.ts](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/mobile/src/api/auth-context.ts)
+- `getAuthContext(): Promise<{ tenantId: string; userId: string; token: string }>`
+- Reads from secure storage, populated after IAM login
+- All API calls use this, never hardcoded values
+
+---
+
+### 0.2 Remove Hardcoded `DEFAULT_TENANT_ID` from Web Pages
+
+#### [MODIFY] [procedures/page.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/web/src/app/procedures/page.tsx)
+- Remove `const DEFAULT_TENANT_ID = 'tenant_demo'` (line 27) — unused but violates rules
+
+#### [MODIFY] [automations/page.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/web/src/app/automations/page.tsx)
+- Remove `const DEFAULT_TENANT_ID = 'tenant_demo'` (line 25)
+
+#### [MODIFY] [oee/page.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/web/src/app/oee/page.tsx)
+- Remove `const DEFAULT_TENANT_ID = 'tenant_demo'` (line 28)
+
+---
+
+### 0.3 Wire Dashboard to Live Metrics
+
+> Violates: `FRONTEND_RULES.md` line 249 — *"Use `libs/api-client` for all API calls. Never call `fetch` directly with raw URLs."*
+
+#### [MODIFY] [page.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/web/src/app/page.tsx) (Dashboard)
+- Replace hardcoded `stats` array (lines 55-60: `Total Assets: 1,284`, `Active Sites: 42`, etc.) with live API call to `GET /dashboard`
+- Use `dashboardClient` from `libs/api-client`
+- Add loading skeleton per `FRONTEND_RULES.md` line 141 — *"Skeleton loading states on EVERY data-fetching component"*
+
+#### [MODIFY] [dashboard.service.ts](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/api/src/modules/dashboard/dashboard.service.ts)
+- Wire `getMetrics()` to actual repository counts:
+  - `totalAssets` → `assetRepository.countByTenant(tenantId)`
+  - `activeSites` → `siteRepository.countActiveSites(tenantId)`
+  - `currentDowntime` → `downtimeRepository.sumActiveDowntime(tenantId)`
+  - `slaCompliance` → `workOrderRepository.calculateSlaCompliance(tenantId)`
+- Per `BACKEND_RULES.md` — service orchestrates only, no business logic
+
+---
+
+## Phase 1: Persona 1 (Mechanic) + Persona 2 (Supervisor) — 📱 Mobile Core
+
+These are the highest-priority personas. The executor + raiser flow is the core product.
+
+---
+
+### 1.1 Real QR Scanning (Replaces Text Input Simulator)
+
+**Persona 1:** *"Start work by scanning asset QR code"*
+**Persona 2:** *"Raise ticket by scanning asset QR code"*
+
+#### [NEW] [QrScannerScreen.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/mobile/src/features/qr/QrScannerScreen.tsx)
+- Use `react-native-camera` or `react-native-vision-camera` for real camera scanning
+- Parse QR code → call `GET /qr/assets/:assetId` (per `API_SPEC.md` line 371)
+- Return result: asset info + active work orders + available actions
+- Navigation: QR result → `TaskExecution` (if assigned task exists) or `RaiseBreakdown` (if supervisor)
+- Follow `FRONTEND_RULES.md` line 103 — *"Touch targets minimum 44pt (iOS) / 48dp (Android). Field workers may wear gloves."*
+
+#### [MODIFY] [RaiseBreakdownScreen.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/mobile/src/features/work-order/RaiseBreakdownScreen.tsx)
+- Replace text-input QR simulator (lines 92-103) with navigation to `QrScannerScreen`
+- Keep text fallback for devices without camera
+
+---
+
+### 1.2 Load Checklists from Procedures API (Replace Mock Steps)
+
+**Persona 1:** *"Execute task checklists step-by-step"*
+
+#### [MODIFY] [TaskExecutionScreen.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/mobile/src/features/work-order/TaskExecutionScreen.tsx)
+- Replace hardcoded `steps` array (lines 49-54) with API-loaded procedure steps
+- When task has `procedureId`, call `GET /procedures/:id` → load steps from API
+- Each step renders: title, instruction, `requiresPhoto` (shows camera button), `requiresSignoff` (shows signature prompt)
+- Track step completion state locally, submit with task completion payload
+- Falls back to generic checklist if no procedure is linked
+
+#### [MODIFY] [procedure.service.ts](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/api/src/modules/procedures/procedure.service.ts)
+- Add method: `getStepsByProcedure(tenantId, procedureId)` — already has `findStepsByProcedure`
+
+---
+
+### 1.3 Image Attachment on Breakdown Raise
+
+**Persona 2:** *"Raise ticket manually with images and comments"*
+
+#### [MODIFY] [RaiseBreakdownScreen.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/mobile/src/features/work-order/RaiseBreakdownScreen.tsx)
+- Add "📸 Attach Photos" button in form section (after description, before priority)
+- Use `react-native-image-picker` (already used in TaskExecution) to capture/select images
+- Upload via `POST /uploads` → store returned URLs in `formData.photoUrls`
+- Pass `photoUrls` to `createWorkOrder` payload
+
+---
+
+### 1.4 "My Raised Tickets" Screen for Supervisor
+
+**Persona 2:** *"View own raised tickets and status"*
+
+#### [NEW] [MyRaisedTicketsScreen.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/mobile/src/features/work-order/MyRaisedTicketsScreen.tsx)
+- Fetch `GET /work-orders?createdBy={userId}` — shows WOs raised by current user
+- Card layout: title, status badge, priority badge, created date, assigned technician
+- Tap → navigate to `ReviewScreen` (if status is `completed`) or detail view
+- Follow `FRONTEND_RULES.md` line 142 — *"Use `FlatList` with `getItemLayout` for all lists"*
+
+#### [MODIFY] [App.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/mobile/App.tsx)
+- Add "My Tickets" tab to bottom navigation (3 tabs: Tasks, Report, My Tickets)
+- Route: `MyRaisedTickets` → `MyRaisedTicketsScreen`
+
+#### Backend: Add `createdBy` filter to work order list
+#### [MODIFY] Work order repository
+- Add `findByCreatedBy(tenantId: string, userId: string): Promise<WorkOrder[]>` to domain interface
+- Implement in TypeORM repository with `WHERE tenant_id = :tenantId AND created_by = :userId AND is_deleted = false`
+
+---
+
+### 1.5 Offline Task Execution
+
+**Persona 1:** *"Offline task execution and sync"*
+
+#### [NEW] [offline-store.ts](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/mobile/src/offline/event-store/offline-store.ts)
+- Use `@react-native-async-storage/async-storage` for queue persistence
+- Schema: `{ id, type, payload, timestamp, syncStatus: 'pending' | 'synced' | 'failed' }`
+- Queue actions: `start`, `pause`, `resume`, `complete`, `request-parts`, `unable-to-fix`
+
+#### [NEW] [sync-engine.ts](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/mobile/src/offline/sync-engine/sync-engine.ts)
+- On reconnection: process pending events in chronological order (per `FRONTEND_RULES.md` line 263)
+- Handle `VersionConflictError` (409) — per `ERROR_HANDLING.md`: completion wins, evidence merges
+- Show offline indicator in header when no network detected
+
+#### [MODIFY] [TaskExecutionScreen.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/mobile/src/features/work-order/TaskExecutionScreen.tsx)
+- Wrap API calls in offline-aware helper:
+  - Online → call API directly
+  - Offline → queue to offline store, update local state optimistically
+
+---
+
+### 1.6 Critical Path Tests (Persona 1+2)
+
+Per `TESTING_STRATEGY.md` — 70% unit tests on business engines, integration tests for API flows.
+
+#### [NEW] Unit tests
+- `libs/workflow/src/workflow.engine.spec.ts` — task lifecycle: assigned → start → complete, pause/resume, unable-to-fix, version conflict rejection
+- `libs/assignment/src/assignment.engine.spec.ts` — skill matching, FIFO fallback, load balancing, no eligible worker error
+
+#### [NEW] Integration tests (future)
+- Work order lifecycle E2E: create → generate tasks → assign → start → complete → review
+
+---
+
+## Phase 2: Persona 3 (Manager/Admin) — 💻 Web Dashboard
+
+---
+
+### 2.1 Escalation Alerts UI
+
+**Persona 3:** *"Receive L3 escalation alerts based on SLA time expiry"*
+
+#### [NEW] [EscalationAlertBanner.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/web/src/components/escalation/EscalationAlertBanner.tsx)
+- Poll `GET /escalations/active` every 60 seconds
+- Show banner on dashboard when SLA breach detected at 70%, 90%, 100% thresholds
+- Color coding: amber (70%), orange (90%), red (100%)
+- Action buttons: "View Work Order", "Reassign"
+
+#### Backend
+#### [NEW] [escalation.controller.ts](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/api/src/modules/escalations/escalation.controller.ts)
+- `GET /escalations/active` — returns work orders with SLA breaching/breached
+- Controller delegates to `EscalationService` (Layer 2 orchestrator)
+- `EscalationService` loads WOs → calls `EscalationEngine.evaluate()` (Layer 3) → returns flagged items
+
+---
+
+### 2.2 Ticket Reassignment UI
+
+**Persona 3:** *"Reassign tickets to senior mechanics"*
+
+#### [MODIFY] [work-orders/[id]/page.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/web/src/app/work-orders/[id]/page.tsx)
+- Add "Reassign" action button on work order detail page (visible to `approver` role)
+- Opens modal: select target worker from eligible workers list (filtered by skill match)
+- Calls `POST /tasks/:taskId/reassign` (per `API_SPEC.md` line 311)
+- Request body: `{ byUserId, expectedVersion, reason, cause: 'supervisor_override', supervisorTriggered: true }`
+
+---
+
+### 2.3 Asset Maintenance History
+
+**Persona 3:** *"View machine breakdown and maintenance history"*
+
+#### [NEW] [assets/[id]/history/page.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/web/src/app/assets/[id]/history/page.tsx)
+- Timeline view: all work orders for this asset, ordered by date descending
+- Each entry: WO title, type badge, status, duration, assigned technician, breakdown reason
+- Links to work order detail page
+
+#### Backend
+- Add `findByAsset(tenantId, assetId)` to `WorkOrderRepository` interface (per `DATABASE_RULES.md` — domain-specific method names)
+- Implement in TypeORM with `WHERE tenant_id = :tenantId AND :assetId = ANY(asset_ids) ORDER BY created_at DESC`
+
+---
+
+### 2.4 Notification Bell Component
+
+**Persona 3:** *"Receive alerts"*
+
+#### [NEW] [NotificationBell.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/web/src/components/notifications/NotificationBell.tsx)
+- Bell icon in sidebar header with unread count badge
+- Dropdown panel: recent notifications (assignment, escalation, SLA breach, task completion)
+- "Mark all read" action
+- Uses `GET /notifications?unread=true` API
+
+#### Backend
+#### [NEW] Add notification list endpoint
+- `GET /notifications` — list notifications for current user (filtered by `tenantId` + `userId`)
+- `PATCH /notifications/:id/read` — mark as read
+- Domain model: `Notification { id, tenantId, userId, type, title, body, isRead, entityType, entityId, createdAt }`
+
+---
+
+### 2.5 Wire Inventory Page to Real API (Replaces Mock Data)
+
+**Persona 3:** Dashboard KPI — *"parts used"*
+
+#### [MODIFY] [inventory/page.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/web/src/app/inventory/page.tsx)
+- Replace hardcoded `mockParts` array (lines 26-60) with `inventoryClient.listParts()`
+- Replace hardcoded KPI cards ($45,280, 12 Items, etc.) with live metrics from `GET /inventory/metrics`
+- Add create/edit part modal
+- Follow `FRONTEND_RULES.md` — loading, error, empty states for all data-fetching components
+
+---
+
+### 2.6 Wire Contracts Page to Real API (Replaces Mock Data)
+
+#### [MODIFY] [contracts/page.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/web/src/app/contracts/page.tsx)
+- Replace hardcoded `mockContracts` (lines 22-53) with `contractClient.listContracts()`
+- Add contract detail view, vendor info, renewal/expiry tracking
+
+---
+
+## Phase 3: Persona 4 (Senior Mechanic / Foreman) — 📱 + 💻
+
+---
+
+### 3.1 Foreman Reassignment Screen (Mobile)
+
+**Persona 4:** *"Reassign tickets marked 'unable to fix' by mechanics"*
+
+#### [NEW] [ReassignScreen.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/mobile/src/features/work-order/ReassignScreen.tsx)
+- List: tasks with `status = 'unable_to_fix'` for the foreman's scope
+- Select task → pick new worker from eligible list → `POST /tasks/:id/reassign`
+- Uses `API_SPEC.md` reassign endpoint with `{ cause: 'unable_to_fix', supervisorTriggered: true }`
+
+#### [MODIFY] [App.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/mobile/App.tsx)
+- Add `ReassignScreen` to navigation (accessible from WO list with filter)
+
+---
+
+### 3.2 Parts Indent / Request Flow
+
+**Persona 4:** *"Raise indent for parts"*
+
+#### [NEW] [PartsIndentScreen.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/mobile/src/features/inventory/PartsIndentScreen.tsx)
+- Form: select parts from catalog, specify quantity, attach to work order
+- Calls `POST /inventory/indents` with `{ workOrderId, parts: [{ partId, quantity }] }`
+- Shows status: pending → approved → issued
+
+#### Backend
+#### [NEW] Domain model: `PartsIndent` in `libs/domain`
+- Fields: `id, tenantId, workOrderId, taskId, requestedBy, parts, status, approvedBy, createdAt`
+#### [NEW] Repository interface + TypeORM entity + implementation
+
+---
+
+### 3.3 Web: Bulk Reassignment View
+
+**Persona 4:** *"Bulk reassignment view"*
+
+#### [NEW] [work-orders/bulk-reassign/page.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/web/src/app/work-orders/bulk-reassign/page.tsx)
+- Table: selectable checkboxes for multiple tasks
+- Filter by: status (unable_to_fix, assigned), site, skill
+- Action: "Reassign Selected" → modal to pick target worker → bulk `POST /tasks/bulk-reassign`
+
+---
+
+## Phase 4: Persona 5 (Vendor) + Persona 6 (Finance) — 💻 Web
+
+---
+
+### 4.1 Vendor Portal — Contracts, Invoices, WOs
+
+**Persona 5:** *"View contracts, raise invoices, execute assigned WOs"*
+
+#### [MODIFY] [contracts/page.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/web/src/app/contracts/page.tsx)
+- Wire to real API (already done in Phase 2.6)
+- Add contract detail page showing: terms, covered assets, SLA terms, AMC schedule
+
+#### [NEW] [invoices/page.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/web/src/app/invoices/page.tsx)
+- List invoices with status badges (draft, submitted, approved, paid)
+- "Create Invoice" flow: select contract → add line items → attach documents → submit
+
+#### [NEW] [invoices/new/page.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/web/src/app/invoices/new/page.tsx)
+- Form: select contract, add line items (description, quantity, unit cost), attach PDF
+- Submits `POST /invoices`
+
+#### Backend
+#### [NEW] Domain models in `libs/domain`: `Invoice`, `InvoiceLineItem`, `InvoiceStatus`
+#### [NEW] Repository interface: `InvoiceRepository`
+#### [NEW] TypeORM entities + repository implementation in `libs/database`
+#### [NEW] API module: `apps/api/src/modules/invoices/`
+- `InvoiceController` — CRUD + submit/approve/reject actions
+- `InvoiceService` — orchestrate only (per `BACKEND_RULES.md`)
+
+---
+
+### 4.2 Finance Portal — Invoice Approval, Payments, Reports
+
+**Persona 6:** *"View/approve invoices, process payments, financial reports"*
+
+#### [MODIFY] [invoices/page.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/web/src/app/invoices/page.tsx)
+- Add "Approve" / "Reject" actions (visible to `approver` role with `cost-view` permission)
+- Rejection requires reason text
+
+#### [NEW] [payments/page.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/web/src/app/payments/page.tsx)
+- List payments with status (pending, processed, failed)
+- "Process Payment" action on approved invoices
+- Payment history table
+
+#### [MODIFY] [financials/page.tsx](file:///d:/Personal/my-start-up/aiagentechx-mms/apps/web/src/app/financials/page.tsx)
+- Replace hardcoded mock currencies (lines 33-40) with real financial summary
+- Show: total spend (MTD/YTD), invoices pending, outstanding payments
+- Per-vendor cost breakdown
+
+#### Backend
+#### [NEW] Domain models: `Payment`, `PaymentStatus`
+#### [NEW] Repository + entity + implementation for payments
+#### [NEW] API module: `apps/api/src/modules/payments/`
+
+---
+
+## Open Questions
+
+> [!IMPORTANT]
+> **Persona priority order:** I've ordered Phases 1→4 by business value (executor flow first → manager visibility → foreman ops → vendor/finance). Should we change this order?
+
+> [!IMPORTANT]
+> **Mobile auth flow:** Currently the mobile app has no login screen. The IAM integration (JWT token acquisition + secure storage) is a prerequisite for Phase 0. Should we:
+> 1. Build a temporary login screen that calls an IAM mock endpoint?
+> 2. Continue with header-based auth (`x-tenant-id` + `x-user-id`) until IAM is ready?
+> 3. Skip and address when IAM system is available?
+
+> [!WARNING]
+> **Invoice/Payment domain (Persona 5+6):** This is a significant new domain (Invoice, LineItem, Payment entities + full CRUD + approval workflow). This is likely the largest single effort. Should we defer Persona 5+6 to a later phase and focus on getting Personas 1-4 airtight first?
+
+> [!NOTE]
+> **Offline sync complexity:** Full offline-first with conflict resolution (`FRONTEND_RULES.md` section "Offline Support") is a complex feature. A simpler initial approach could be: queue actions when offline → replay on reconnect → show error if conflict. Full merge conflict resolution can come later.
+
+## Verification Plan
+
+### Automated Tests
+
+Per `TESTING_STRATEGY.md`:
+
+| Layer | Tool | What |
+|-------|------|------|
+| Unit (70%) | Vitest | `WorkflowEngine` transitions, `AssignmentEngine` skill matching, `EscalationEngine` rules |
+| Integration (20%) | Vitest + Supertest | Controller → Service → Repository for work orders, tasks, assignments |
+| E2E (10%) | Vitest | Full lifecycle: create WO → assign → start → complete → review |
+
+### Manual Verification
+- Mobile: Test full executor flow on iOS/Android simulator with real API
+- Web: Test dashboard with live metrics, reassignment modal, notification bell
+- Tenant isolation: Seed data for 2 tenants, verify no cross-tenant leakage

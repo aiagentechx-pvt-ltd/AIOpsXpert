@@ -1,0 +1,9 @@
+{
+  "name": "utils",
+  "projectType": "library",
+  "sourceRoot": "libs/utils/src",
+  "targets": {
+    "build": { "executor": "nx:run-commands", "options": { "command": "tsc -p libs/utils/tsconfig.lib.json" } },
+    "test": { "executor": "nx:run-commands", "options": { "command": "tsc -p libs/utils/tsconfig.lib.json --noEmit" } }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../dist/libs/event-bus-kafka",
+    "rootDir": "../..",
+    "declaration": true,
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts", "../domain/src/**/*.ts", "../utils/src/**/*.ts", "../event-bus/src/**/*.ts"],
+  "exclude": ["src/**/*.spec.ts"]
+}

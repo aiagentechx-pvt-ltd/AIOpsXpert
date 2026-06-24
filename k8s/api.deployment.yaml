@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  labels:
+    app: aiopsxpert
+    role: api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: aiopsxpert
+      role: api
+  template:
+    metadata:
+      labels:
+        app: aiopsxpert
+        role: api
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: api
+          image: aiopsxpert-api:latest
+          ports:
+            - containerPort: 3333
+              name: http
+          env:
+            - name: SCHEDULER_ROLE
+              value: "api"
+            # Phase 1 driver flags — flip per cron during cutover.
+            # Unset => legacy @nestjs/schedule path (with Phase 0 PG advisory locks).
+            # Set to "bull" => BullMQ owns the slot.
+            - name: SCHEDULER_FX_DRIVER
+              value: "legacy"
+            - name: SCHEDULER_PREDICTIVE_DRIVER
+              value: "legacy"
+            - name: SCHEDULER_OEE_DRIVER
+              value: "legacy"
+            - name: SCHEDULER_ADMIN_DRIVER
+              value: "legacy"
+            - name: SCHEDULER_ESCALATION_DRIVER
+              value: "legacy"
+            - name: SCHEDULER_PM_DRIVER
+              value: "legacy"
+            - name: SCHEDULER_CALIBRATION_DRIVER
+              value: "legacy"
+            - name: SCHEDULER_AUDIT_MIRROR_DRIVER
+              value: "legacy"
+            - name: SCHEDULER_REDIS_DB
+              value: "1"
+            - name: REDIS_URL
+              valueFrom: { secretKeyRef: { name: api-secrets, key: REDIS_URL } }
+            - name: DATABASE_URL
+              valueFrom: { secretKeyRef: { name: api-secrets, key: DATABASE_URL } }
+          resources:
+            requests: { cpu: "200m", memory: "256Mi" }
+            limits: { cpu: "1000m", memory: "1Gi" }
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 30
+            periodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+spec:
+  selector:
+    app: aiopsxpert
+    role: api
+  ports:
+    - port: 80
+      targetPort: http
+      name: http

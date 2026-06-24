@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-worker
+  labels:
+    app: aiopsxpert
+    role: worker
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: aiopsxpert
+      role: worker
+  template:
+    metadata:
+      labels:
+        app: aiopsxpert
+        role: worker
+    spec:
+      # BullMQ needs > 30s to drain a slow job. Match `lockDuration: 90_000`
+      # in the processor so in-flight jobs can finish on graceful shutdown.
+      terminationGracePeriodSeconds: 120
+      containers:
+        - name: api-worker
+          image: aiopsxpert-api:latest
+          # Workers don't serve HTTP — disable the listener via env. Same
+          # image as `api`; pod role distinguishes behaviour.
+          env:
+            - name: SCHEDULER_ROLE
+              value: "worker"
+            - name: PORT
+              value: "0"  # Some Nest configs bail when PORT=0; if so, raise to 3334 and don't expose via Service
+            # Same driver flags as api — workers respect them via the
+            # SchedulerBootstrap (which on worker role only attaches event
+            # listeners; the api pods own scheduler registration).
+            - name: SCHEDULER_FX_DRIVER
+              value: "legacy"
+            - name: SCHEDULER_PREDICTIVE_DRIVER
+              value: "legacy"
+            - name: SCHEDULER_OEE_DRIVER
+              value: "legacy"
+            - name: SCHEDULER_ADMIN_DRIVER
+              value: "legacy"
+            - name: SCHEDULER_ESCALATION_DRIVER
+              value: "legacy"
+            - name: SCHEDULER_PM_DRIVER
+              value: "legacy"
+            - name: SCHEDULER_CALIBRATION_DRIVER
+              value: "legacy"
+            - name: SCHEDULER_AUDIT_MIRROR_DRIVER
+              value: "legacy"
+            - name: SCHEDULER_REDIS_DB
+              value: "1"
+            - name: REDIS_URL
+              valueFrom: { secretKeyRef: { name: api-secrets, key: REDIS_URL } }
+            - name: DATABASE_URL
+              valueFrom: { secretKeyRef: { name: api-secrets, key: DATABASE_URL } }
+          resources:
+            requests: { cpu: "200m", memory: "256Mi" }
+            limits: { cpu: "1000m", memory: "1Gi" }
+          # No HTTP probes — workers don't listen. K8s falls back to process-up check.

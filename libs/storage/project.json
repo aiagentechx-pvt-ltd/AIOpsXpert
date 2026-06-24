@@ -1,0 +1,9 @@
+{
+  "name": "storage",
+  "projectType": "library",
+  "sourceRoot": "libs/storage/src",
+  "targets": {
+    "build": { "executor": "nx:run-commands", "options": { "command": "tsc -p libs/storage/tsconfig.lib.json" } },
+    "test": { "executor": "nx:run-commands", "options": { "command": "vitest run libs/storage" } }
+  }
+}

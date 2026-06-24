@@ -1,0 +1,80 @@
+import type { JsonObject, TenantScoped } from './interfaces';
+
+export type AiSuggestionStatus =
+  | 'proposed'
+  | 'approved'
+  | 'rejected'
+  | 'auto_executed'
+  | 'expired';
+
+export type AiSuggestionType =
+  | 'create_work_order'
+  | 'reschedule_pm'
+  | 'update_procedure'
+  | 'reorder_spare_part'
+  | 'calibrate_asset'
+  | 'escalate_incident'
+  | 'flag_asset_health';
+
+export interface AiSuggestion extends TenantScoped {
+  id: string;
+  suggestionType: AiSuggestionType;
+  sourceModelKey: string;
+  sourcePromptId?: string;
+  confidence: number;
+  payload: JsonObject;
+  status: AiSuggestionStatus;
+  explanation: string;
+  rollbackPolicy?: string;
+  assetId?: string;
+  workOrderId?: string;
+  proposedAt: Date;
+  expiresAt?: Date;
+  decidedBy?: string;
+  decidedAt?: Date;
+  decisionReason?: string;
+}
+
+export interface AiSuggestionPolicy extends TenantScoped {
+  id: string;
+  suggestionType: AiSuggestionType;
+  requiresApproval: boolean;
+  minConfidenceForAuto: number;
+  approverRoleType?: string;
+  expiryMinutes: number;
+  isActive: boolean;
+}
+
+export class AiSuggestionExpiredError extends Error {
+  constructor(id: string) {
+    super(`AI suggestion ${id} has expired and can no longer be decided`);
+    this.name = 'AiSuggestionExpiredError';
+  }
+}
+
+export class AiSuggestionAlreadyDecidedError extends Error {
+  constructor(id: string, status: AiSuggestionStatus) {
+    super(`AI suggestion ${id} is already in terminal state: ${status}`);
+    this.name = 'AiSuggestionAlreadyDecidedError';
+  }
+}
+
+export const AI_SUGGESTION_REPOSITORY = 'AI_SUGGESTION_REPOSITORY';
+export const AI_SUGGESTION_POLICY_REPOSITORY = 'AI_SUGGESTION_POLICY_REPOSITORY';
+
+export interface AiSuggestionRepository {
+  save(suggestion: AiSuggestion): Promise<AiSuggestion>;
+  findById(tenantId: string, id: string): Promise<AiSuggestion | null>;
+  findByTenant(
+    tenantId: string,
+    filters?: { status?: AiSuggestionStatus; assetId?: string; type?: AiSuggestionType },
+  ): Promise<AiSuggestion[]>;
+  update(tenantId: string, id: string, updates: Partial<AiSuggestion>): Promise<AiSuggestion>;
+  expireStale(tenantId: string, now: Date): Promise<number>;
+}
+
+export interface AiSuggestionPolicyRepository {
+  findByType(tenantId: string, suggestionType: AiSuggestionType): Promise<AiSuggestionPolicy | null>;
+  findAll(tenantId: string): Promise<AiSuggestionPolicy[]>;
+  save(policy: AiSuggestionPolicy): Promise<AiSuggestionPolicy>;
+}

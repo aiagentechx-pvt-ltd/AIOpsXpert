@@ -1,0 +1,211 @@
+# Persona Production Tasks
+
+Ref: `AGENTS.md`, `BACKEND_RULES.md`, `FRONTEND_RULES.md`, `DATABASE_RULES.md`, `API_SPEC.md`, `ERROR_HANDLING.md`, `SECURITY.md`
+
+---
+
+## Phase 0: Foundation Fixes
+
+### Task 0.1 — Mobile Auth Context (Remove hardcoded tenant_demo)
+- [x] Create `apps/mobile/src/api/auth-context.ts` — `getAuthContext()` reads `tenantId`, `userId`, `token` from `AsyncStorage`
+- [x] Modify `apps/mobile/src/api/work-order.ts` — replace `defaultTenantId = 'tenant-demo'` with `getAuthContext()`, add `Authorization: Bearer` header
+- [x] Modify `apps/mobile/App.tsx` — remove `USER_ID = 'executor-1'` and `TENANT_ID = 'tenant-demo'`, read from auth context
+- [x] Modify `TaskExecutionScreen.tsx` — replace all `'executor-1'` and `'tenant-demo'` with auth context values
+- [x] Modify `RaiseBreakdownScreen.tsx` — replace `'supervisor-1'` with auth context `userId`
+- [x] Modify `ReviewScreen.tsx` — replace `'supervisor-1'` with auth context `userId`
+- **Rule**: No hardcoded tenant/user IDs anywhere (`BACKEND_RULES.md` line 319)
+
+### Task 0.2 — Remove Unused tenant_demo from Web Pages
+- [x] Remove `DEFAULT_TENANT_ID` constant from `procedures/page.tsx`, `automations/page.tsx`, `oee/page.tsx`
+- **Rule**: Dead code removal
+
+### Task 0.3 — Wire Dashboard to Live Metrics
+- [x] Modify `apps/web/src/app/page.tsx` — replace hardcoded stats (`Total Assets: 1,284` etc.) with `dashboardClient.getMetrics()` call
+- [x] Modify `apps/api/src/modules/dashboard/dashboard.service.ts` — wire `getMetrics()` to real repository counts (`assetRepo.countByTenant`, `siteRepo.countActive`, `woRepo.calculateSlaCompliance`)
+- [x] Add loading skeleton while metrics load
+- **Rule**: `FRONTEND_RULES.md` — skeleton states on every data-fetching component
+
+---
+
+## Phase 1: Persona 1 (Mechanic) + Persona 2 (Supervisor) — Mobile Core
+
+### Task 1.1 — Real QR Scanner Screen
+- [x] Create `apps/mobile/src/features/qr/QrScannerScreen.tsx` using `react-native-vision-camera` or `react-native-camera`
+- [x] On scan: call `GET /assets/qr/:qrCode` → show asset info + available actions
+- [x] Navigate to `TaskExecution` (executor) or `RaiseBreakdown` (supervisor) based on result
+- [x] Modify `RaiseBreakdownScreen.tsx` — replace text-input simulator (lines 92-103) with nav to QrScanner, keep text fallback
+- [x] Modify `App.tsx` — add QrScanner route
+- **Rule**: Touch targets ≥ 44pt iOS / 48dp Android (`FRONTEND_RULES.md` line 103)
+
+### Task 1.2 — Load Checklists from Procedures API (Replace Mock Steps)
+- [x] Modify `TaskExecutionScreen.tsx` — replace hardcoded `steps` array (lines 49-54) with API call
+- [x] When task has `procedureId`: call `GET /procedures/:id` → render procedure steps
+- [x] Each step: title, instruction text, `requiresPhoto` flag, `requiresSignoff` flag
+- [x] Track completion locally, send step states with task completion payload
+- [x] Fallback to generic checklist if no procedure linked
+- **Rule**: No mock data in production (`FRONTEND_RULES.md`)
+
+### Task 1.3 — Image Attachment on Breakdown Raise
+- [x] Modify `RaiseBreakdownScreen.tsx` — add "📸 Attach Photos" button after description field
+- [x] Use `react-native-image-picker` (already a dependency) for capture/select
+- [x] Upload via `POST /uploads` → store URLs in `formData.photoUrls`
+- [x] Pass `photoUrls` in `createWorkOrder` payload
+
+### Task 1.4 — "My Raised Tickets" Screen (Supervisor)
+- [x] Create `apps/mobile/src/features/work-order/MyRaisedTicketsScreen.tsx`
+- [x] Fetch `GET /work-orders?createdBy={userId}` — FlatList with card layout
+- [x] Each card: title, status badge, priority, created date, assigned tech
+- [x] Tap → ReviewScreen (if completed) or detail view
+- [x] Modify `App.tsx` — add "My Tickets" tab to bottom nav (3 tabs: Tasks, Report, My Tickets)
+- [x] **Backend**: Add `findByCreatedBy(tenantId, userId)` to `WorkOrderRepository` interface in `libs/domain`
+- [x] **Backend**: Implement in TypeORM repo with `WHERE tenant_id = :tenantId AND created_by = :userId`
+- [x] **Backend**: Add query param support to `GET /work-orders` controller for `createdBy` filter
+- **Rule**: Use `FlatList` with `getItemLayout` (`FRONTEND_RULES.md` line 142)
+
+### Task 1.5 — Offline Task Execution (Simple Queue + Replay)
+- [x] Create `apps/mobile/src/offline/event-store/offline-store.ts` — AsyncStorage-backed queue
+- [x] Schema: `{ id, type, payload, timestamp, syncStatus: 'pending' | 'synced' | 'failed' }`
+- [x] Create `apps/mobile/src/offline/sync-engine/sync-engine.ts` — replay pending events on reconnect
+- [x] Handle 409 VersionConflict: completion wins per spec, log conflict
+- [x] Modify `TaskExecutionScreen.tsx` — wrap API calls: online → direct call, offline → queue + optimistic UI
+- [x] Show offline indicator banner when no network
+- **Rule**: `FRONTEND_RULES.md` lines 260-268 — offline-first architecture
+
+### Task 1.6 — Unit Tests for Core Engines
+- [x] Create `libs/workflow/src/workflow.engine.spec.ts` — test: create WO, task transitions (valid + invalid), version conflict, progress calc
+- [x] Create `libs/assignment/src/assignment.engine.spec.ts` — test: skill matching, FIFO fallback, load balancing, no eligible worker error
+- [x] Create `libs/inventory/src/inventory.service.spec.ts` — test: consume, insufficient stock, restock, reorder alerts
+- [x] Create `libs/reporting/src/reporting.engine.spec.ts` — test: MTTR, MTBF, PM compliance, cost breakdown
+- **Rule**: Pure unit tests, NO framework imports (`TESTING_STRATEGY.md` line 85)
+
+---
+
+## Phase 2: Persona 3 (Manager/Admin) — Web Dashboard
+
+### Task 2.1 — Escalation Alerts UI + Backend
+- [x] Create `apps/web/src/components/escalation/EscalationAlertBanner.tsx` — poll `GET /escalations/active` every 60s
+- [x] Show banner: amber (70% SLA), orange (90%), red (100% breached)
+- [x] Action buttons: "View WO", "Reassign"
+- [x] **Backend**: Create `apps/api/src/modules/escalations/` — controller + service
+- [x] Service: load active WOs → call `EscalationEngine.evaluate()` → return flagged items
+- **Rule**: Service orchestrates only, engine has business logic (`BACKEND_RULES.md` line 100)
+
+### Task 2.2 — Ticket Reassignment UI (Web)
+- [x] Modify `apps/web/src/app/work-orders/[id]/page.tsx` — add "Reassign" button (visible to `approver` role)
+- [x] Modal: select target worker from eligible list (skill-filtered)
+- [x] Call `POST /tasks/:taskId/reassign` with `{ byUserId, expectedVersion, reason, cause, supervisorTriggered: true }`
+- **Rule**: Per `API_SPEC.md` line 311
+
+### Task 2.3 — Asset Maintenance History Page
+- [x] Create `apps/web/src/app/assets/[id]/history/page.tsx` — timeline view
+- [x] Timeline view: all work orders for this asset, ordered by date descending
+- [x] Each entry: WO title, type badge, status, duration, assigned technician, breakdown reason
+- [x] Links to work order detail page
+- [x] **Backend**: Add `findByAsset(tenantId, assetId)` to `WorkOrderRepository` interface
+- [x] **Backend**: Implement in TypeORM with `WHERE tenant_id = :tenantId AND :assetId = ANY(asset_ids) ORDER BY created_at DESC`
+- **Rule**: Domain-specific method names (`DATABASE_RULES.md` line 63)
+
+### Task 2.4 — Notification Bell Component + Backend
+- [x] Create `apps/web/src/components/notifications/NotificationBell.tsx` — bell icon + unread badge + dropdown
+- [x] Dropdown: recent notifications, "Mark all read" action
+- [x] **Backend Domain**: `Notification` model in `libs/domain` — `{ id, tenantId, userId, type, title, body, isRead, entityType, entityId, createdAt }`
+- [x] **Backend Infra**: TypeORM entity + repository in `libs/database`
+- [x] **Backend API**: `GET /notifications?unread=true`, `PATCH /notifications/:id/read` in `apps/api/src/modules/notifications/`
+- **Rule**: Every entity has `tenantId` column, every query filters by it (`DATABASE_RULES.md` line 140)
+
+### Task 2.5 — Wire Inventory Page (Replace Mock Data)
+- [x] Modify `apps/web/src/app/inventory/page.tsx` — replace `mockParts` (lines 26-60) with `inventoryClient.listParts()`
+- [x] Replace hardcoded KPI cards with live metrics from `GET /inventory/metrics`
+- [x] Add create/edit part modal
+- [x] Handle loading, error, empty states
+- **Rule**: `FRONTEND_RULES.md` line 249 — use `libs/api-client`, never raw `fetch`
+
+### Task 2.6 — Wire Contracts Page (Replace Mock Data)
+- [ ] Modify `apps/web/src/app/contracts/page.tsx` — replace `mockContracts` (lines 22-53) with `contractClient.listContracts()`
+- [ ] Add contract detail view on click
+- **Rule**: Same as 2.5
+
+---
+
+## Phase 3: Persona 4 (Foreman) — Mobile + Web
+
+### Task 3.1 — Foreman Reassignment Screen (Mobile)
+- [ ] Create `apps/mobile/src/features/work-order/ReassignScreen.tsx`
+- [ ] List tasks with `status = 'unable_to_fix'` for foreman's scope
+- [ ] Select task → pick worker from eligible list → `POST /tasks/:id/reassign`
+- [ ] Modify `App.tsx` — add route + nav access
+- **Rule**: `API_SPEC.md` reassign endpoint with `{ cause: 'unable_to_fix', supervisorTriggered: true }`
+
+### Task 3.2 — Parts Indent / Request Flow
+- [ ] **Backend Domain**: `PartsIndent` model — `{ id, tenantId, workOrderId, taskId, requestedBy, parts: [{partId, qty}], status, approvedBy, createdAt }`
+- [ ] **Backend Infra**: Entity + repo in `libs/database`
+- [ ] **Backend API**: CRUD in `apps/api/src/modules/inventory/` — `POST /inventory/indents`, `GET /inventory/indents`, `PATCH /inventory/indents/:id/approve`
+- [ ] **Mobile**: Create `apps/mobile/src/features/inventory/PartsIndentScreen.tsx` — form: select parts, specify qty, attach to WO
+- **Rule**: Repository interface in `libs/domain`, impl in `libs/database` (`AGENTS.md`)
+
+### Task 3.3 — Web Bulk Reassignment Page
+- [ ] Create `apps/web/src/app/work-orders/bulk-reassign/page.tsx`
+- [ ] Table with selectable checkboxes for tasks (filter by: status, site, skill)
+- [ ] "Reassign Selected" → modal to pick target worker → bulk API call
+- [ ] **Backend**: Add `POST /tasks/bulk-reassign` endpoint — accepts array of `{ taskId, targetUserId }`
+
+---
+
+## Phase 4: Persona 5 (Vendor) + Persona 6 (Finance) — Web
+
+### Task 4.1 — Invoice Domain + Backend
+- [ ] **Domain**: Create `Invoice`, `InvoiceLineItem`, `InvoiceStatus` models in `libs/domain`
+- [ ] **Domain**: Create `InvoiceRepository` interface in `libs/domain` with `findByTenant`, `findByVendor`, `findByStatus`, `create`, `updateStatus`
+- [ ] **Infra**: TypeORM entities (`invoice.entity.ts`, `invoice-line-item.entity.ts`) in `libs/database`
+- [ ] **Infra**: `TypeormInvoiceRepository` in `libs/database` with mappers
+- [ ] **API**: Create `apps/api/src/modules/invoices/` — controller + service
+- [ ] Endpoints: `GET /invoices`, `POST /invoices`, `GET /invoices/:id`, `POST /invoices/:id/submit`, `POST /invoices/:id/approve`, `POST /invoices/:id/reject`
+- **Rule**: Service orchestrates only. Domain errors propagate to GlobalExceptionFilter (`BACKEND_RULES.md`)
+
+### Task 4.2 — Invoice UI (Vendor + Finance)
+- [ ] Create `apps/web/src/app/invoices/page.tsx` — list with status badges (draft/submitted/approved/paid)
+- [ ] Create `apps/web/src/app/invoices/new/page.tsx` — form: select contract, add line items, attach PDF, submit
+- [ ] Add approve/reject actions (visible to `approver` role with cost-view permission)
+- [ ] Rejection requires reason text
+
+### Task 4.3 — Payment Domain + Backend
+- [ ] **Domain**: `Payment`, `PaymentStatus` in `libs/domain`
+- [ ] **Domain**: `PaymentRepository` interface
+- [ ] **Infra**: Entity + repo in `libs/database`
+- [ ] **API**: `apps/api/src/modules/payments/` — `POST /payments`, `GET /payments`, `GET /payments/:id`
+
+### Task 4.4 — Payment + Financial Reports UI
+- [ ] Create `apps/web/src/app/payments/page.tsx` — list with status, "Process Payment" action on approved invoices
+- [ ] Modify `apps/web/src/app/financials/page.tsx` — replace mock currencies (lines 33-40) with real financial summary (total spend MTD/YTD, invoices pending, per-vendor breakdown)
+
+---
+
+## Cross-Cutting (Can Be Done Anytime)
+
+### Task X.1 — Health Check Endpoints
+- [ ] Add `GET /health` (returns 200 always) and `GET /health/ready` (checks DB connection) in `apps/api`
+- **Rule**: `BACKEND_RULES.md` lines 254-256
+
+### Task X.2 — Structured JSON Logging
+- [ ] Configure Winston or Pino in `apps/api`
+- [ ] Format: `{ level, timestamp, requestId, correlationId, traceId, tenantId, userId, service, message }`
+- [ ] Replace all `console.log` with structured logger
+- **Rule**: `BACKEND_RULES.md` lines 256-274, anti-pattern line 321
+
+### Task X.3 — Feature Flag Service
+- [ ] Implement `FeatureFlagService` in `libs/feature-flags/src/index.ts`
+- [ ] Methods: `isEnabled(tenantId, flagName)`, `getVariant(tenantId, flagName)`
+- [ ] Load from `FeatureFlagRepository` with in-memory cache (5 min TTL)
+- [ ] Export from lib index (currently exports `{}`)
+
+### Task X.4 — Domain Error Classes
+- [ ] Create `InsufficientStockError` in `libs/domain` or `libs/inventory`
+- [ ] Create `DuplicateWorkRequestError` in `libs/domain`
+- [ ] Create `ProcedureNotEditableError` in `libs/domain`
+- **Rule**: Plain `Error` subclasses, no framework imports (`ERROR_HANDLING.md` lines 130-139)
+
+### Task X.5 — Tenant Isolation Test Suite
+- [ ] Create test: seed identical data for `tenant_A` and `tenant_B`
+- [ ] For every repository method: call with `tenant_A` → assert zero `tenant_B` records
+- [ ] Include: pagination, search/filter, aggregation, soft-deleted records
+- **Rule**: `DATABASE_RULES.md` line 235, `TESTING_STRATEGY.md`

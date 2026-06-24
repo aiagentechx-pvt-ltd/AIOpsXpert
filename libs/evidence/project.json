@@ -1,0 +1,9 @@
+{
+  "name": "evidence",
+  "projectType": "library",
+  "sourceRoot": "libs/evidence/src",
+  "targets": {
+    "build": { "executor": "nx:run-commands", "options": { "command": "tsc -p libs/evidence/tsconfig.lib.json" } },
+    "test": { "executor": "nx:run-commands", "options": { "command": "vitest run libs/evidence" } }
+  }
+}

@@ -1,0 +1,165 @@
+import { Column, Entity, Index } from 'typeorm';
+import {
+  CaptureMethod,
+  LocationTagType,
+  QualityStatus,
+  StockLotStatus,
+  StockMovementType,
+  WarehouseType,
+} from '@aiopsxpert/domain';
+import { BaseTenantEntity } from './base.entity';
+
+@Entity({ name: 'warehouse_location' })
+@Index(['tenantId', 'code'], { unique: true })
+@Index(['tenantId', 'topologyNodeId'])
+export class WarehouseLocationEntity extends BaseTenantEntity {
+  @Column({ name: 'topology_node_id', type: 'uuid' })
+  topologyNodeId!: string;
+
+  @Column()
+  code!: string;
+
+  @Column()
+  name!: string;
+
+  @Column({ name: 'capacity_units', type: 'numeric', nullable: true })
+  capacityUnits?: number;
+
+  @Index({ unique: true, where: '"location_tag_value" IS NOT NULL' })
+  @Column({ name: 'location_tag_value', nullable: true })
+  locationTagValue?: string;
+
+  @Column({
+    name: 'location_tag_type',
+    type: 'enum',
+    enum: ['qr', 'barcode', 'rfid', 'nfc'],
+    enumName: 'location_tag_type_enum',
+    nullable: true,
+  })
+  locationTagType?: LocationTagType;
+
+  @Column({ name: 'is_active', default: true })
+  isActive!: boolean;
+}
+
+@Entity({ name: 'stock_lot' })
+@Index(['tenantId', 'materialId', 'materialVariantId'])
+@Index(['tenantId', 'warehouseLocationId'])
+@Index(['tenantId', 'qualityStatus'])
+export class StockLotEntity extends BaseTenantEntity {
+  @Column({ name: 'material_id', type: 'uuid' })
+  materialId!: string;
+
+  @Column({ name: 'material_variant_id', type: 'uuid', nullable: true })
+  materialVariantId?: string;
+
+  @Column({ name: 'batch_id', type: 'uuid', nullable: true })
+  batchId?: string;
+
+  @Column({
+    name: 'warehouse_type',
+    type: 'enum',
+    enum: ['rm', 'fg'],
+    enumName: 'warehouse_type_enum',
+  })
+  warehouseType!: WarehouseType;
+
+  @Column({ name: 'warehouse_location_id', type: 'uuid', nullable: true })
+  warehouseLocationId?: string;
+
+  @Column({ name: 'topology_node_id', type: 'uuid', nullable: true })
+  topologyNodeId?: string;
+
+  @Column({ name: 'asset_id', type: 'uuid', nullable: true })
+  assetId?: string;
+
+  @Column({ name: 'quantity_on_hand', type: 'numeric', default: 0 })
+  quantityOnHand!: number;
+
+  @Column({ name: 'reserved_quantity', type: 'numeric', default: 0 })
+  reservedQuantity!: number;
+
+  @Column({
+    name: 'quality_status',
+    type: 'enum',
+    enum: ['unrestricted', 'quarantine', 'blocked', 'rejected'],
+    enumName: 'quality_status_enum',
+    default: 'unrestricted',
+  })
+  qualityStatus!: QualityStatus;
+
+  @Column({
+    type: 'enum',
+    enum: ['open', 'closed'],
+    enumName: 'stock_lot_status_enum',
+    default: 'open',
+  })
+  status!: StockLotStatus;
+
+  @Index({ unique: true, where: '"rfid_tag_id" IS NOT NULL' })
+  @Column({ name: 'rfid_tag_id', nullable: true })
+  rfidTagId?: string;
+
+  @Index({ unique: true, where: '"nfc_tag_id" IS NOT NULL' })
+  @Column({ name: 'nfc_tag_id', nullable: true })
+  nfcTagId?: string;
+
+  @Index({ unique: true, where: '"serialized_code" IS NOT NULL' })
+  @Column({ name: 'serialized_code', nullable: true })
+  serializedCode?: string;
+}
+
+@Entity({ name: 'stock_movement' })
+@Index(['tenantId', 'stockLotId'])
+@Index(['tenantId', 'materialId', 'occurredAt'])
+export class StockMovementEntity extends BaseTenantEntity {
+  @Column({
+    name: 'movement_type',
+    type: 'enum',
+    enum: ['receipt', 'putaway', 'pick', 'consume', 'produce', 'transfer', 'adjustment', 'dispatch', 'return', 'scrap'],
+    enumName: 'stock_movement_type_enum',
+  })
+  movementType!: StockMovementType;
+
+  @Column({ name: 'material_id', type: 'uuid' })
+  materialId!: string;
+
+  @Column({ name: 'material_variant_id', type: 'uuid', nullable: true })
+  materialVariantId?: string;
+
+  @Column({ name: 'stock_lot_id', type: 'uuid' })
+  stockLotId!: string;
+
+  @Column({ type: 'numeric' })
+  quantity!: number;
+
+  @Column({ name: 'from_location_id', type: 'uuid', nullable: true })
+  fromLocationId?: string;
+
+  @Column({ name: 'to_location_id', type: 'uuid', nullable: true })
+  toLocationId?: string;
+
+  @Column({ name: 'reference_type', nullable: true })
+  referenceType?: string;
+
+  @Column({ name: 'reference_id', type: 'uuid', nullable: true })
+  referenceId?: string;
+
+  @Column({ nullable: true, type: 'text' })
+  reason?: string;
+
+  @Column({
+    name: 'capture_method',
+    type: 'enum',
+    enum: ['qr_scan', 'barcode_scan', 'rfid_scan', 'nfc_scan', 'manual'],
+    enumName: 'capture_method_enum',
+    nullable: true,
+  })
+  captureMethod?: CaptureMethod;
+
+  @Column({ name: 'captured_tag_value', nullable: true })
+  capturedTagValue?: string;
+
+  @Column({ name: 'occurred_at', type: 'timestamptz' })
+  occurredAt!: Date;
+}

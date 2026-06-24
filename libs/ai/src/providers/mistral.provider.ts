@@ -1,0 +1,104 @@
+/**
+ * Mistral AI adapter — uses the OpenAI-compatible Chat Completions shape.
+ */
+
+import { computeCostUsd } from '../pricing';
+import { LlmProviderError } from '../types';
+import type { LlmProvider, LlmRequest, LlmResponse, ProviderInvokeContext } from '../types';
+
+const DEFAULT_ENDPOINT = 'https://api.mistral.ai';
+
+export class MistralProvider implements LlmProvider {
+  readonly name = 'mistral' as const;
+  readonly supportsStreaming = true;
+  readonly supportsTools = true;
+  readonly supportsEmbeddings = true;
+
+  async complete(req: LlmRequest, ctx: ProviderInvokeContext): Promise<LlmResponse> {
+    const start = Date.now();
+    const url = `${ctx.endpointUrl ?? DEFAULT_ENDPOINT}/v1/chat/completions`;
+
+    const body = {
+      model: req.model,
+      messages: req.messages,
+      max_tokens: req.maxTokens,
+      temperature: req.temperature,
+      stop: req.stop,
+    };
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${ctx.apiKey}`,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+
+    if (!res.ok) {
+      const text = await res.text().catch(() => '');
+      throw new LlmProviderError(
+        `Mistral API ${res.status}: ${text.slice(0, 500)}`,
+        'mistral',
+        res.status,
+        isRetryableStatus(res.status),
+      );
+    }
+
+    const json: any = await res.json();
+    const choice = json.choices?.[0];
+    const text = choice?.message?.content ?? '';
+    const promptTokens = json.usage?.prompt_tokens ?? 0;
+    const completionTokens = json.usage?.completion_tokens ?? 0;
+
+    return {
+      text,
+      finishReason: mapFinishReason(choice?.finish_reason),
+      usage: {
+        promptTokens,
+        completionTokens,
+        costUsd: computeCostUsd(req.model, promptTokens, completionTokens),
+      },
+      latencyMs: Date.now() - start,
+      raw: json,
+    };
+  }
+
+  async embed(text: string, model: string, ctx: ProviderInvokeContext): Promise<number[]> {
+    const url = `${ctx.endpointUrl ?? DEFAULT_ENDPOINT}/v1/embeddings`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${ctx.apiKey}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ model, input: [text] }),
+    });
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      throw new LlmProviderError(
+        `Mistral embeddings ${res.status}: ${body.slice(0, 500)}`,
+        'mistral',
+        res.status,
+        isRetryableStatus(res.status),
+      );
+    }
+    const json: any = await res.json();
+    return json.data?.[0]?.embedding ?? [];
+  }
+}
+
+function isRetryableStatus(status: number): boolean {
+  return status === 408 || status === 429 || status >= 500;
+}
+
+function mapFinishReason(reason: string | undefined): LlmResponse['finishReason'] {
+  switch (reason) {
+    case 'stop':
+      return 'stop';
+    case 'length':
+    case 'model_length':
+      return 'length';
+    case 'tool_calls':
+      return 'tool_call';
+    default:
+      return 'unknown';
+  }
+}

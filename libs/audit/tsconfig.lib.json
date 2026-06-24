@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../dist/libs/audit",
+    "rootDir": "../..",
+    "declaration": true,
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts", "../domain/src/**/*.ts", "../utils/src/**/*.ts"],
+  "exclude": ["src/**/*.spec.ts"]
+}

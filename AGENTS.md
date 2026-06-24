@@ -1,0 +1,198 @@
+# Mandatory Implementation Instructions
+
+These rules are mandatory for every agent, engineer, and future implementation task in this repository. Read this file and ALL of the following before changing code: `FEATURES.md`, `API_SPEC.md`, `SECURITY.md`, `ERROR_HANDLING.md`, `TESTING_STRATEGY.md`, `AI_AGENT_SPEC.md`, `FRONTEND_RULES.md`, `BACKEND_RULES.md`, `DATABASE_RULES.md`.
+
+## Architecture Boundary
+
+All features must preserve framework and ORM independence so the system can move from NestJS to another Node runtime, or from TypeORM to another persistence tool, without rewriting business behavior.
+
+Required dependency flow:
+
+```text
+Controller / API adapter
+  -> Application service, orchestration only
+  -> libs/workflow, libs/assignment, libs/audit, libs/integration, or another pure business engine
+  -> Domain repository interface from libs/domain
+  -> Infrastructure implementation from libs/database or another adapter lib
+  -> PostgreSQL or another external system
+```
+
+Dependency direction must point inward toward domain and business libraries. Domain and business libraries must not import delivery or infrastructure concerns.
+
+## Non-Negotiable Rules
+
+- No TypeORM, NestJS, HTTP, Kafka, Redis, filesystem, or database-specific types in `libs/domain`, `libs/workflow`, `libs/assignment`, `libs/audit`, or other business libraries.
+- No business rules in controllers. Controllers only validate/accept API input, call application services, and return responses.
+- No business rules hidden in infrastructure repositories. Repositories persist and retrieve domain data; they do not decide lifecycle, assignment, SLA, audit, or compliance behavior.
+- Application services in `apps/api` orchestrate only. They may load data, call pure engines, save results through domain repository interfaces, publish events through abstractions, and map errors/responses.
+- Do not inject or depend on a generic repository from application/domain code. Use domain-specific repository interfaces from `libs/domain`.
+- Generic/base repositories are infrastructure helpers only and must stay behind domain-specific repository implementations.
+- Do not expose TypeORM entities, `Repository<T>`, `DeepPartial`, query builders, decorators, or ORM return shapes outside `libs/database`.
+- API DTOs and response contracts belong in `libs/api-contracts`; domain models must not depend on API DTOs.
+- Cross-cutting integrations such as event buses, connectors, logging, and persistence must be behind interfaces or adapter boundaries.
+- Framework-specific decorators are allowed in delivery/adapter code only, such as NestJS controllers/modules and TypeORM entity classes.
+
+## Regulated Process Workflow Invariants
+
+These invariants govern any code touching Line Clearance, IPQA, Batch Release, Deviation, Changeover orchestration, and future regulated process flows (Permit-to-Work, Calibration, Material Issue, CAPA). They are binding on every agent and engineer. See [ADR-0001](docs/architecture/decisions/ADR-0001-regulated-process-workflow.md) for full context, defaults, rationale, and the explicit non-goals.
+
+- **Append-only audit ledger.** Every state transition, signature, evidence upload, approval, rejection, and definition version bump writes an immutable row in `libs/audit`. No `UPDATE`. No `DELETE`. No `TRUNCATE` outside documented retention jobs that themselves write audit-of-audit rows. Aggregate row updates are allowed for read efficiency; the audit ledger is the legal record and wins on disagreement.
+- **Workflow definitions are append-only.** `workflow_definition_versions` rows are never mutated after `frozenAt` is set. Editing a definition writes a new version row. Instances bind permanently to `workflow_definition_version_id` and never migrate in-flight. Deprecation requires all linked instances terminal AND retention satisfied.
+- **No type-sniffing in engines.** Neither `WorkflowEngine` (work orders) nor `ProcessWorkflowEngine` (regulated flows) ever branches on a workflow's identity. `if (type === 'LC')` and equivalents are forbidden. Behavior is driven entirely by declarative `StageDefinition` and `GateDefinition` rows.
+- **No KPI events.** KPIs (Changeover Duration, QA Waiting Time, Machine Idle Time, OEE, MTTR, etc.) are derived projections of the operational event stream computed in the analytics layer. The system never emits a parallel KPI event alongside the underlying operational event.
+- **Tenant isolation extends to all new surface area.** Every `ProcessWorkflowDefinition`, `ProcessWorkflowDefinitionVersion`, `ProcessWorkflowInstance`, regulated aggregate (`LineClearanceRecord`, `IpqaInspectionRecord`, `Deviation`, `Batch`, `BatchReleaseRecord`, `EvidenceRecord`), audit row, `DomainEvent<T>` envelope, and evidence blob storage prefix carries `tenantId`. Cross-tenant joins, queries, event subscriptions, and blob reads are forbidden at every layer including infrastructure adapters.
+- **Server time is the legal record time.** `trustedOccurredAt = serverOccurredAt`. Device clocks (`deviceOccurredAt`) are retained for forensic and drift-detection purposes only and never used for ordering, retention windows, audit replay, or analytics.
+- **Events are immutable; aggregates are projections.** Aggregate rows must always be reproducible by deterministic replay of their event stream. An aggregate row that changed without emitting a corresponding event is a defect. Event ordering is guaranteed only within an aggregate, never globally.
+- **Identity verification is a separate audit event from approval.** E-signatures emit two linked audit rows: one for the authentication challenge (`SignatureChallenged` / `SignatureCompleted`) and one for the workflow action (`GateApproved` / `GateRejected`). Conflating them is forbidden.
+- **Evidence blobs are immutable and content-hashed.** `blobSha256` is computed at capture, verified on upload, re-verified on retrieval. Mismatch quarantines the record and writes an `EvidenceTamperDetected` audit row. Annotations are separate evidence rows, never mutations of the parent.
+
+## Repository Pattern
+
+Every persistent aggregate or module must have:
+
+- a domain model or value type in `libs/domain`,
+- a domain-specific repository interface in `libs/domain`,
+- an injection token or equivalent adapter binding that does not expose the framework,
+- an infrastructure implementation in `libs/database` or another adapter library,
+- explicit mapper functions between infrastructure entities and domain objects,
+- tests proving business behavior through domain/business engines without needing TypeORM or NestJS.
+
+Repository methods must describe domain intent, for example `findActiveWorkOrders`, `listWorkOrderHistory`, or `saveInspection`. Avoid vague generic calls in business code when a domain-specific method communicates the use case.
+
+## Business Logic Placement
+
+Place lifecycle transitions, validation rules, assignment selection, reassignment behavior, SLA logic, audit decisions, compliance checks, retry decisions, and sync conflict resolution in pure libraries such as:
+
+- `libs/workflow`
+- `libs/assignment`
+- `libs/audit`
+- `libs/integration`
+- `libs/event-bus`
+- `libs/utils` only for truly generic helpers
+
+If a rule would still matter after replacing NestJS, TypeORM, Kafka, or the web/mobile UI, it belongs in a business/domain library, not an adapter.
+
+## Error Handling Strategy
+
+Domain and business libraries throw pure error classes such as `VersionConflictError`, `InvalidTransitionError`, `NoEligibleWorkerError`, and `CircularDependencyError`. These errors must NOT extend or import any framework-specific exception type (e.g., no `BadRequestException`, `NotFoundException` from NestJS).
+
+Application services must NOT catch and re-wrap domain errors. They should let domain errors propagate to the delivery layer.
+
+A global exception filter in the delivery layer (`apps/api`) is responsible for:
+
+- mapping domain error classes to HTTP status codes,
+- wrapping all error responses in the `BaseResponse` envelope with `success: false`,
+- attaching an `intlCode` for client-side internationalization,
+- logging the error with `requestId`, `correlationId`, `traceId`, `userId`, and `tenantId`,
+- never exposing stack traces, SQL queries, or internal paths in the response.
+
+Refer to `ERROR_HANDLING.md` for the complete domain-error-to-HTTP mapping table.
+
+## Tenant Isolation
+
+Every repository query MUST filter by `tenantId`. The `tenantId` is extracted from the JWT token issued by the centralized IAM system, never from the request body or URL parameters.
+
+- Repository interfaces must accept `tenantId` as a parameter on every query method.
+- Cross-tenant queries are forbidden in application services.
+- Admin/ops tooling that performs cross-tenant queries must log every access in the audit trail.
+- Infrastructure repositories must never return data for a tenant other than the one specified.
+- User management, role assignment, menu permissions, and theme/branding are handled by the centralized IAM system. MMS only consumes the JWT claims (tenant_id, user_id, role, permissions).
+- All MMS business configuration (SLA policies, industry type, calibration settings, GPS config) is managed within MMS itself, keyed by the IAM `tenant_id`. MMS does NOT depend on IAM for business logic configuration.
+
+## Observability Contract
+
+Every incoming HTTP request must be assigned a `requestId` (generated by middleware if not provided by the client in `X-Request-Id`). The `correlationId` and `traceId` headers are optional and propagated if provided.
+
+These trace identifiers must flow through:
+
+- application services,
+- domain engine calls (via context parameters),
+- event bus publish calls,
+- audit log records,
+- error log entries,
+- outbound integration calls.
+
+All logs must be structured JSON with fields: `level`, `timestamp`, `requestId`, `correlationId`, `traceId`, `tenantId`, `userId`, `service`, `message`.
+
+## Response Interceptor
+
+All controllers must return responses wrapped in `BaseResponse` from `libs/api-contracts`. To avoid DRY violations, a global NestJS interceptor should handle this wrapping automatically. Controllers should return raw data and the interceptor wraps it in `{ success: true, data: <result> }`.
+
+Error responses are handled by the global exception filter, not by the interceptor.
+
+## Dependency Injection
+
+Business engines (`WorkflowEngine`, `AssignmentEngine`, `AuditEngine`), the event bus (`EventBus`), and all repositories must be injected via dependency injection tokens. Do not instantiate them inline with `new` inside application services.
+
+- Define injection tokens in `libs/domain` or the owning library.
+- Register implementations in the NestJS module (`apps/api`).
+- This enables testability (mock injection) and swappability (swap `InMemoryEventBus` for `KafkaEventBus` via configuration).
+
+## Design Principles
+
+All code must follow SOLID, DRY, KISS, YAGNI, Tell Don't Ask, high cohesion, low coupling, explicit boundaries, and dependency inversion. Prefer small, purposeful modules and domain names over generic abstractions. Add abstractions only when they protect a real boundary or remove meaningful duplication.
+
+## Mandatory OWASP Compliance
+
+All code implementations must strictly adhere to the OWASP security principles. Agents and developers must enforce the following controls to mitigate the OWASP Top 10 vulnerabilities:
+
+1. **A01:2021 – Broken Access Control**:
+   - **Strict Tenant Isolation**: Every repository query MUST enforce tenant isolation using the JWT-resolved `tenantId`. Never trust a client-supplied `tenantId` in payload or request parameters.
+   - **Enforce Least Privilege**: Implement granular role-based access checks (using permission matrices in `libs/auth`) at the controller/delivery layer. No business logic or queries may bypass authorization guards.
+
+2. **A02:2021 – Cryptographic Failures**:
+   - **Secure Data in Transit**: Force TLS 1.3/1.2 for all database, redis, message broker, and external service communication.
+   - **Production Secrets Hardening**: Never store plain secrets or API keys in code or `.env` files in production environments; load them securely via a Secrets Manager (e.g., AWS Secrets Manager, HashiCorp Vault).
+
+3. **A03:2021 – Injection**:
+   - **No Raw Queries**: Never build or execute dynamic, unparameterized SQL, NoSQL, or OS command strings using raw string interpolation/concatenation. Use TypeORM QueryBuilder parameterization or domain repository patterns.
+   - **Schema Validation & Sanitization**: Validate all inputs using Zod schemas or `class-validator` decorators. Sanitize and escape all input string fields before outputting to prevent HTML/XSS injection.
+
+4. **A04:2021 – Insecure Design**:
+   - **Fail-Safe Defaults**: Deny access by default. Design all fallback paths to handle exceptions and return access denied.
+   - **Architectural Isolation**: Keep domain and business engines purely logical. Never mix delivery, data storage, or transport concerns with business algorithms.
+
+5. **A05:2021 – Security Misconfiguration**:
+   - **No Information Leakage**: The global exception filter must catch all uncaught exceptions, sanitize them, and NEVER expose raw SQL queries, stack traces, system paths, or ORM errors in API responses.
+   - **Hardened Server Contexts**: Keep CORS configurations strictly scoped to verified domain origins in production environments.
+
+6. **A06:2021 – Vulnerable and Outdated Components**:
+   - **Dependency Scans**: Ensure that all third-party dependencies are actively scanned (`npm audit`) and kept up to date. Avoid adding dependencies that lack strong community maintenance or security histories.
+
+7. **A07:2021 – Identification and Authentication Failures**:
+   - **Token Validation Security**: Authenticate strictly using RS256-signed JWTs from the centralized IAM system. Never use insecure client-side local storage for JWT tokens; enforce `httpOnly`, `secure`, and `sameSite` cookies where applicable.
+
+8. **A08:2021 – Software and Data Integrity Failures**:
+   - **Secure Dependency Supply**: Ensure all libraries and components used in the application pipeline are verified via package locks (`package-lock.json`) and signature verifications.
+
+9. **A09:2021 – Security Logging and Monitoring Failures**:
+   - **Observability and Correlation**: Every log must strictly include `requestId`, `correlationId`, `traceId`, `tenantId`, and `userId` to enable tracing across services.
+   - **Comprehensive Auditing**: Build tamper-proof, append-only audit trails for high-privilege activities (e.g., electronic signatures for pharma compliance under 21 CFR Part 11).
+
+10. **A10:2021 – Server-Side Request Forgery (SSRF)**:
+    - **Outbound Request Isolation**: Validate, parse, and restrict all user-provided URLs/endpoints to safe lists or strictly sanitise before executing outbound HTTP integration calls.
+
+## Documentation And Completion Gate
+
+Every `FEATURES.md` task is incomplete until the implementation includes:
+
+- domain/business behavior documented at the owning module or exported API level,
+- repository boundaries documented when new persistence behavior is added,
+- public DTOs, commands, events, and integration payloads documented enough for another agent to use correctly,
+- tests for pure business logic and adapter integration where applicable,
+- a final self-check confirming no framework or ORM leakage crossed into domain/business libraries.
+
+When adding or changing a feature, update `FEATURES.md` with both implementation status and validation status.
+
+## Related Specifications
+
+- `API_SPEC.md` — API routes, payloads, error codes, rate limiting
+- `SECURITY.md` — Authentication, authorization, tenant isolation, encryption
+- `ERROR_HANDLING.md` — Error propagation, domain-to-HTTP mapping, i18n codes
+- `DEPLOYMENT.md` — Infrastructure, CI/CD, migrations, zero-downtime deploys
+- `TESTING_STRATEGY.md` — Test pyramid, coverage requirements, GMP validation
+- `AI_AGENT_SPEC.md` — Agent types, decision boundaries, LLM integration, guardrails
+- `FRONTEND_RULES.md` — Mobile-first design, Lighthouse targets, lazy loading, i18n, accessibility, design system, component patterns (web + mobile)
+- `BACKEND_RULES.md` — Controller rules, service orchestration, business engine purity, API contracts, event bus, module organization
+- `DATABASE_RULES.md` — Domain models, repository interfaces, TypeORM entities, mappers, tenant isolation, migrations, query performance, audit compliance
+- `ROLE_ASSIGNMENT_SPEC.md` — Granular schema, logic, and API specs for dynamic roles and assignment engine

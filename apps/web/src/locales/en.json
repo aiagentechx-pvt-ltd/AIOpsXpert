@@ -1,0 +1,133 @@
+{
+  "app": {
+    "title": "AIAgentX MMS"
+  },
+  "dashboard": {
+    "title": "System Overview",
+    "subtitle": "Welcome back. Here is what is happening across your facilities today.",
+    "welcome": "Welcome back. Here is what is happening across your facilities today.",
+    "totalAssets": "Total Assets",
+    "activeSites": "Active Sites",
+    "currentDowntime": "Current Downtime",
+    "slaCompliance": "SLA Compliance",
+    "assetMaster": "Asset Master",
+    "siteMaster": "Site Master",
+    "takeAction": "TAKE ACTION"
+  },
+  "menu": {
+    "dashboard": "Dashboard",
+    "assets": "Asset Master",
+    "sites": "Site Master",
+    "workforce": "Workforce",
+    "calendar": "Shifts & Calendar",
+    "contracts": "Contracts",
+    "settings": "Settings",
+    "fieldService": "Field Service",
+    "audit": "Audit Trail",
+    "pricing": "Plans & Pricing",
+    "calibration": "Calibration",
+    "workOrders": "Work Orders",
+    "procedures": "Procedures",
+    "automations": "Automations",
+    "oee": "OEE"
+  },
+  "common": {
+    "search": "Search",
+    "filter": "Filters",
+    "export": "Export",
+    "addNew": "Add New",
+    "previous": "Previous",
+    "next": "Next",
+    "logout": "Logout",
+    "adminPanel": "Admin Panel",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "loading": "Loading...",
+    "noData": "No data available",
+    "id": "ID",
+    "status": "Status",
+    "lastUpdated": "Last Updated",
+    "actions": "Actions",
+    "submit": "Submit",
+    "confirm": "Confirm",
+    "success": "Success",
+    "error": "Error",
+    "back": "Back"
+  },
+  "assets": {
+    "title": "Asset Master",
+    "assetName": "Asset Name",
+    "ownership": "Ownership",
+    "health": "Health",
+    "details": "Details",
+    "transfer": "Transfer"
+  },
+  "fieldService": {
+    "title": "Field Service Dispatch",
+    "activeWorkers": "Active Workers",
+    "geofenceAlerts": "Geofence Alerts",
+    "liveMap": "Live Map",
+    "refreshLocations": "Refresh Locations",
+    "assignNearest": "Assign Nearest",
+    "checkIn": "Check In",
+    "checkOut": "Check Out",
+    "onSite": "On Site",
+    "inTransit": "In Transit",
+    "idle": "Idle"
+  },
+  "audit": {
+    "title": "Audit Trail",
+    "description": "21 CFR Part 11 compliant system audit logs.",
+    "exportCsv": "Export CSV",
+    "exportPdf": "Export PDF",
+    "systemActivity": "System Activity",
+    "timestamp": "Timestamp",
+    "action": "Action",
+    "entity": "Entity",
+    "user": "User ID",
+    "changes": "Changes",
+    "ipAddress": "IP Address"
+  },
+  "pricing": {
+    "title": "Plans & Pricing",
+    "subtitle": "Choose the right plan for your maintenance operations.",
+    "free": "Free",
+    "starter": "Starter",
+    "professional": "Professional",
+    "enterprise": "Enterprise",
+    "perMonth": "/month",
+    "currentPlan": "Current Plan",
+    "upgrade": "Upgrade",
+    "contactSales": "Contact Sales"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "theme": "Theme",
+    "notifications": "Notifications",
+    "account": "Account",
+    "selectLanguage": "Select Language"
+  },
+  "workOrders": {
+    "title": "Work Orders",
+    "create": "Create Work Order",
+    "priority": "Priority",
+    "assignedTo": "Assigned To",
+    "dueDate": "Due Date",
+    "status": {
+      "pending": "Pending",
+      "in_progress": "In Progress",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    }
+  },
+  "oee": {
+    "title": "OEE Performance",
+    "availability": "Availability",
+    "performance": "Performance",
+    "quality": "Quality",
+    "logProduction": "Log Production Run",
+    "logDowntime": "Log Downtime"
+  }
+}

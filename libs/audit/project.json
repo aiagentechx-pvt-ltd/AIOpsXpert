@@ -1,0 +1,9 @@
+{
+  "name": "audit",
+  "projectType": "library",
+  "sourceRoot": "libs/audit/src",
+  "targets": {
+    "build": { "executor": "nx:run-commands", "options": { "command": "tsc -p libs/audit/tsconfig.lib.json" } },
+    "test": { "executor": "nx:run-commands", "options": { "command": "vitest run libs/audit" } }
+  }
+}

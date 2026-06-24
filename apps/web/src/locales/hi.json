@@ -1,0 +1,129 @@
+{
+  "app": {
+    "title": "AIAgentX MMS"
+  },
+  "dashboard": {
+    "title": "सिस्टम अवलोकन",
+    "subtitle": "वापसी पर स्वागत है। आज आपकी सुविधाओं में क्या हो रहा है, यहाँ देखें।",
+    "welcome": "वापसी पर स्वागत है। आज आपकी सुविधाओं में क्या हो रहा है, यहाँ देखें।",
+    "totalAssets": "कुल संपत्ति",
+    "activeSites": "सक्रिय साइटें",
+    "currentDowntime": "वर्तमान डाउनटाइम",
+    "slaCompliance": "SLA अनुपालन",
+    "assetMaster": "संपत्ति मास्टर",
+    "siteMaster": "साइट मास्टर",
+    "takeAction": "कार्रवाई करें"
+  },
+  "menu": {
+    "dashboard": "डैशबोर्ड",
+    "assets": "संपत्ति मास्टर",
+    "sites": "साइट मास्टर",
+    "workforce": "कार्यबल",
+    "calendar": "शिफ्ट और कैलेंडर",
+    "contracts": "अनुबंध",
+    "settings": "सेटिंग्स",
+    "fieldService": "फील्ड सर्विस",
+    "audit": "ऑडिट ट्रेल",
+    "pricing": "योजनाएं और मूल्य निर्धारण",
+    "calibration": "अंशांकन"
+  },
+  "common": {
+    "search": "खोजें",
+    "filter": "फ़िल्टर",
+    "export": "निर्यात",
+    "addNew": "नया जोड़ें",
+    "previous": "पिछला",
+    "next": "अगला",
+    "logout": "लॉग आउट",
+    "adminPanel": "एडमिन पैनल",
+    "save": "सहेजें",
+    "cancel": "रद्द करें",
+    "delete": "मिटाएं",
+    "loading": "लोड हो रहा है...",
+    "noData": "कोई डेटा उपलब्ध नहीं",
+    "id": "आईडी",
+    "status": "स्थिति",
+    "lastUpdated": "अंतिम बार अपडेट किया गया",
+    "actions": "कार्रवाई",
+    "submit": "जमा करें",
+    "confirm": "पुष्टि करें",
+    "success": "सफलता",
+    "error": "त्रुटि",
+    "back": "पीछे"
+  },
+  "assets": {
+    "title": "एसेट मास्टर",
+    "assetName": "एसेट का नाम",
+    "ownership": "स्वामित्व",
+    "health": "स्वास्थ्य",
+    "details": "विवरण",
+    "transfer": "स्थानांतरण"
+  },
+  "fieldService": {
+    "title": "फील्ड सर्विस डिस्पैच",
+    "activeWorkers": "सक्रिय कार्यकर्ता",
+    "geofenceAlerts": "जियोफेंस अलर्ट",
+    "liveMap": "लाइव मैप",
+    "refreshLocations": "स्थान रीफ्रेश करें",
+    "assignNearest": "निकटतम असाइन करें",
+    "checkIn": "चेक इन करें",
+    "checkOut": "चेक आउट करें",
+    "onSite": "साइट पर",
+    "inTransit": "पारगमन में",
+    "idle": "निष्क्रिय"
+  },
+  "audit": {
+    "title": "ऑडिट ट्रेल",
+    "description": "21 CFR भाग 11 के अनुरूप सिस्टम ऑडिट लॉग।",
+    "exportCsv": "CSV निर्यात करें",
+    "exportPdf": "PDF निर्यात करें",
+    "systemActivity": "सिस्टम गतिविधि",
+    "timestamp": "समय-मुहर",
+    "action": "कार्रवाई",
+    "entity": "इकाई",
+    "user": "उपयोगकर्ता आईडी",
+    "changes": "परिवर्तन",
+    "ipAddress": "आईपी पता"
+  },
+  "pricing": {
+    "title": "योजनाएं और मूल्य निर्धारण",
+    "subtitle": "अपने रखरखाव कार्यों के लिए सही योजना चुनें।",
+    "free": "मुफ़्त",
+    "starter": "शुरुआती",
+    "professional": "पेशेवर",
+    "enterprise": "उद्यम",
+    "perMonth": "/माह",
+    "currentPlan": "वर्तमान योजना",
+    "upgrade": "अपग्रेड करें",
+    "contactSales": "बिक्री से संपर्क करें"
+  },
+  "settings": {
+    "title": "सेटिंग्स",
+    "language": "भाषा",
+    "theme": "थीम",
+    "notifications": "सूचनाएं",
+    "account": "खाता",
+    "selectLanguage": "भाषा चुनें"
+  },
+  "workOrders": {
+    "title": "कार्य आदेश",
+    "create": "कार्य आदेश बनाएं",
+    "priority": "प्राथमिकता",
+    "assignedTo": "सौंपा गया",
+    "dueDate": "नियत तारीख",
+    "status": {
+      "pending": "लंबित",
+      "in_progress": "प्रगति में",
+      "completed": "पूरा हुआ",
+      "cancelled": "रद्द"
+    }
+  },
+  "oee": {
+    "title": "OEE प्रदर्शन",
+    "availability": "उपलब्धता",
+    "performance": "प्रदर्शन",
+    "quality": "गुणवत्ता",
+    "logProduction": "उत्पादन रन लॉग करें",
+    "logDowntime": "डाउनटाइम लॉग करें"
+  }
+}

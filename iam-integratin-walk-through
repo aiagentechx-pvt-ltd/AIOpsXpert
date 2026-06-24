@@ -1,0 +1,45 @@
+# IAM Dynamic Routing & Permissions Integration
+
+We have successfully migrated the legacy client-side React routing implementation into the modern architectures of both the Next.js (Web) and React Native (MobileNew) applications. This ensures that the user's role and IAM `menu_permissions` dictate their interface seamlessly across both platforms.
+
+## What Was Completed
+
+### 1. Next.js (apps/web) - App Router & Middleware
+
+Instead of the legacy massive `all-components.ts` file, we took full advantage of the Next.js file-system routing and implemented **Edge Middleware Protection**.
+
+*   **AuthContext Persistence:** We updated `AuthContext.tsx` to persist the actual IAM JWT token inside an `mms_authenticated` cookie (rather than just a boolean flag).
+*   **Route Protection Middleware:** We rewrote `middleware.ts` to intercept every request, extract the JWT token from the cookie, decode it, and parse the `menu_permissions`. It recursively checks the requested URL against the user's allowed `menu_permissions` tree. If the user tries to navigate to an unauthorized route, the Next.js Edge Runtime instantly blocks them and redirects to the root dashboard.
+*   **Dynamic Tailwind Sidebar:** We updated `Sidebar.tsx` to utilize `useAuth()`. It now filters the hard-coded `allMenuItems` array against the user's `menuPermissions` object at runtime. This dynamically shows/hides Sidebar links styled with Tailwind based on their live scope.
+
+### 2. React Native (apps/MobileNew) - React Navigation
+
+We removed the legacy, hard-coded Switch-statement tab implementation and replaced it with a robust, dynamically generated React Navigation hierarchy.
+
+*   **Screen Registry:** We created `ScreenRegistry.ts` (`apps/MobileNew/src/navigation/ScreenRegistry.ts`) which maps backend IAM `menu.path` strings to the actual React Native Mobile Screens (e.g. `'/work-orders/execute': TaskExecutionScreen`).
+*   **Dynamic Bottom Tabs:** We completely rewrote `App.tsx` to use `@react-navigation/bottom-tabs`. Upon successful authentication in `LoginScreen.tsx` (where we now correctly parse `menuPermissions` from the JWT payload), `App.tsx` recursively traverses the permissions and builds the `Tab.Screen` array dynamically.
+*   **Fallback Handling:** If a user logs in but has no configured permissions, the system gracefully falls back to displaying a basic Dashboard to prevent crashing.
+
+## Reviewing the Architecture
+
+> [!TIP]
+> The Next.js Edge Middleware approach operates at the server level *before* any React code executes, providing a massive security and performance boost over the legacy SPA approach!
+
+> [!IMPORTANT]
+> If you add new Mobile Screens in the future, you **must** register them in `apps/MobileNew/src/navigation/ScreenRegistry.ts` using the exact string path defined in the IAM backend `Menus` table.
+
+### TypeScript Compilation & API Startup
+- Addressed multiple TypeScript errors across `api` controllers, services, and tests (e.g. `billing.service`, `dispatch.service`, `asset-identification.service`).
+- Ensured all repositories use precise types and correct method names (e.g. `save` vs `upsert`).
+- Successfully compiled the `api` app.
+- Restarted the API service via `npx nx serve api` to ensure changes take effect.
+
+### Frontend Fixes
+- `OnboardingWizard.tsx`: Refactored `fetchProgress` as an internal `async function` to resolve the `ReferenceError: fetchProgress is not defined`.
+- `AppLayout.tsx`: Verified that `if (pathname === '/login')` successfully hides the `Sidebar` and `TopBar` components.
+- `iam-client.ts`: The `deviceId` generation already correctly uses `crypto.randomUUID()`. Enhanced `iamFetch` to catch `SyntaxError` when the server returns HTML instead of JSON. This resolves the `Unexpected token '<'` error that surfaced when the IAM server failed due to a CORS issue or a 500 error page.
+
+## Next Steps
+
+1. You can now launch both apps using `nx serve web` and `nx run mobile:start`.
+2. Login as a user with restricted permissions (e.g., an Executor who only has access to Work Orders) and verify that the Next.js Sidebar and React Native Bottom Tabs *only* display the Work Order module.

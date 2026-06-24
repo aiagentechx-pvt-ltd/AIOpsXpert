@@ -1,0 +1,24 @@
+import { Column, Entity, Index } from 'typeorm';
+import { BaseTenantEntity } from './base.entity';
+import { AssetDependencyCriticality, AssetDependencyType } from '@aiopsxpert/domain';
+
+@Entity({ name: 'asset_dependency' })
+@Index(['tenantId', 'sourceAssetId'])
+@Index(['tenantId', 'dependentAssetId'])
+@Index(['tenantId', 'sourceAssetId', 'dependentAssetId'], { unique: true })
+export class AssetDependencyEntity extends BaseTenantEntity {
+  @Column({ name: 'source_asset_id', type: 'uuid' })
+  sourceAssetId!: string;
+
+  @Column({ name: 'dependent_asset_id', type: 'uuid' })
+  dependentAssetId!: string;
+
+  @Column({ name: 'dependency_type', type: 'enum', enum: AssetDependencyType })
+  dependencyType!: AssetDependencyType;
+
+  @Column({ type: 'enum', enum: AssetDependencyCriticality, default: AssetDependencyCriticality.Hard })
+  criticality!: AssetDependencyCriticality;
+
+  @Column({ type: 'text', nullable: true })
+  notes?: string;
+}
