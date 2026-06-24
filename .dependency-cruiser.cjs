@@ -35,13 +35,13 @@ module.exports = {
       from: {
         orphan: true,
         pathNot: [
-          '(^|/)\\.[^/]+\\.(?:cjs|js|ts)$', // dotfiles
+          '(?:^|/)\\.[^/]+\\.(?:cjs|js|ts)$', // dotfiles
           '\\.d\\.ts$',
-          '(^|/)tsconfig(?:\\.[^/]+)?\\.json$',
+          '(?:^|/)tsconfig(?:\\.[^/]+)?\\.json$',
           '\\.spec\\.ts$',
           '\\.test\\.ts$',
-          'apps/.*/src/main\\.ts$',
-          'apps/.*/jest\\.config\\.[tj]s$',
+          'apps/[^/]+/src/main\\.ts$',
+          'apps/[^/]+/jest\\.config\\.[tj]s$',
           'libs/database/src/seed\\.ts$',
         ],
       },
