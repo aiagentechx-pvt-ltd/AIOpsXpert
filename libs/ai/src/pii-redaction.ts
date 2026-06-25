@@ -41,7 +41,15 @@ interface RedactionRule {
 }
 
 const RULES: RedactionRule[] = [
-  // Aadhaar — 12 digits, often spaced as XXXX XXXX XXXX. Most sensitive — check first.
+  // Credit-card-shaped 13–19 digits with optional separators — run before Aadhaar
+  // so a 16-digit card isn't partially consumed by the 12-digit Aadhaar rule.
+  {
+    kind: 'CARD',
+    pattern: /\b(?:\d[ -]?){13,19}\b/g,
+    validate: (m) => luhnValid(m.replace(/[ -]/g, '')),
+  },
+
+  // Aadhaar — 12 digits, often spaced as XXXX XXXX XXXX.
   { kind: 'AADHAAR', pattern: /\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/g, validate: isPlausibleAadhaar },
 
   // PAN — ABCDE1234F
@@ -50,15 +58,9 @@ const RULES: RedactionRule[] = [
   // GSTIN — 15 chars: 2 digit state + 10 char PAN + entity + Z + checksum
   { kind: 'GSTIN', pattern: /\b\d{2}[A-Z]{5}\d{4}[A-Z]\d[A-Z]\d\b/g },
 
-  // Credit-card-shaped 13–19 digits with optional separators
-  {
-    kind: 'CARD',
-    pattern: /\b(?:\d[ -]?){13,19}\b/g,
-    validate: (m) => luhnValid(m.replace(/[ -]/g, '')),
-  },
-
-  // Indian mobile: +91 followed by 10 digits, or 10 digits starting with 6-9
-  { kind: 'PHONE', pattern: /\b(?:\+?91[\s-]?)?[6-9]\d{9}\b/g },
+  // Indian mobile: +91 followed by 10 digits (allowing an optional space in the
+  // middle of the 10-digit local number, e.g. "98765 43210").
+  { kind: 'PHONE', pattern: /\b(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}\b/g },
 
   // International phone (E.164-ish — + then 8-15 digits)
   { kind: 'PHONE', pattern: /\+\d{8,15}\b/g },
@@ -71,7 +73,7 @@ const RULES: RedactionRule[] = [
 
   // API-key-shaped strings — defense in depth: prevent a copy-pasted secret from
   // leaking even if the user pastes one into a prompt.
-  { kind: 'SECRET', pattern: /\bsk_[A-Za-z0-9]{20,}\b/g },
+  { kind: 'SECRET', pattern: /\bsk_[A-Za-z0-9_]{20,}\b/g },
   { kind: 'SECRET', pattern: /\bAKIA[0-9A-Z]{16}\b/g },
   { kind: 'SECRET', pattern: /\bghp_[A-Za-z0-9]{36}\b/g },
   { kind: 'SECRET', pattern: /\brzp_(?:live|test)_[A-Za-z0-9]{14,}\b/g },

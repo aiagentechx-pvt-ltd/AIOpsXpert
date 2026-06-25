@@ -6,7 +6,7 @@ import {
 } from '@aiopsxpert/domain';
 import { CacheService } from '@aiopsxpert/cache';
 import { LlmRouter } from '@aiopsxpert/ai';
-import { LLM_ROUTER } from '../ai/ai.module';
+import { LLM_ROUTER } from '../ai/ai.tokens';
 
 const TTL_SECONDS = 86_400; // 24h
 

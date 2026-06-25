@@ -7,14 +7,17 @@ export type AiSuggestionStatus =
   | 'auto_executed'
   | 'expired';
 
-export type AiSuggestionType =
-  | 'create_work_order'
-  | 'reschedule_pm'
-  | 'update_procedure'
-  | 'reorder_spare_part'
-  | 'calibrate_asset'
-  | 'escalate_incident'
-  | 'flag_asset_health';
+export const AiSuggestionType = {
+  CreateWorkOrder: 'create_work_order',
+  ReschedulePm: 'reschedule_pm',
+  UpdateProcedure: 'update_procedure',
+  ReorderSparePart: 'reorder_spare_part',
+  CalibrateAsset: 'calibrate_asset',
+  EscalateIncident: 'escalate_incident',
+  FlagAssetHealth: 'flag_asset_health',
+  PredictiveWorkOrder: 'predictive_work_order',
+} as const;
+export type AiSuggestionType = (typeof AiSuggestionType)[keyof typeof AiSuggestionType];
 
 export interface AiSuggestion extends TenantScoped {
   id: string;

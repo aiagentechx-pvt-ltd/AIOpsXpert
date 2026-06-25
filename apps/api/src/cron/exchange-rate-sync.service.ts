@@ -41,16 +41,15 @@ export class ExchangeRateSyncService {
   }
 
   private async doSync(lock: LockHandle | null): Promise<void> {
-    this.logger.log('Starting daily exchange rate sync from OpenExchangeRates API...');
-
     try {
+      this.logger.log('Starting daily exchange rate sync from OpenExchangeRates API...');
       // Stub implementation
       // 1. Fetch from https://openexchangerates.org/api/latest.json?app_id=YOUR_APP_ID
       // 2. Map response to ExchangeRateEntity
       // 3. Save to database using AppDataSource
       this.logger.log('Successfully synced exchange rates.');
     } catch (err) {
-      this.logger.error('Failed to sync exchange rates', err);
+      try { this.logger.error('Failed to sync exchange rates', err); } catch { /* noop */ }
     } finally {
       if (lock) await this.lockService.releaseLock(lock);
     }

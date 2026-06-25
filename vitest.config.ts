@@ -24,7 +24,11 @@ export default defineConfig({
       '@aiopsxpert/evidence': path.resolve(__dirname, 'libs/evidence/src/index.ts'),
       '@aiopsxpert/esignature': path.resolve(__dirname, 'libs/esignature/src/index.ts'),
       '@aiopsxpert/process-workflow': path.resolve(__dirname, 'libs/process-workflow/src/index.ts'),
-      '@aiopsxpert/warehouse': path.resolve(__dirname, 'libs/warehouse/src/index.ts')
+      '@aiopsxpert/warehouse': path.resolve(__dirname, 'libs/warehouse/src/index.ts'),
+      '@aiopsxpert/gps': path.resolve(__dirname, 'libs/gps/src/index.ts'),
+      '@aiopsxpert/preventive-maintenance': path.resolve(__dirname, 'libs/preventive-maintenance/src/index.ts'),
+      '@aiopsxpert/cache': path.resolve(__dirname, 'libs/cache/src/index.ts'),
+      '@aiopsxpert/ai': path.resolve(__dirname, 'libs/ai/src/index.ts')
     }
   }
 });

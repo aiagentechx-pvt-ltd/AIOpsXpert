@@ -51,9 +51,9 @@ export function profile(values: number[]): DistributionStats {
 
 function countModes(values: number[]): number {
   if (values.length < 20) return 1;
-  // Bin into 10 buckets between min and max; count peaks (a bucket strictly
-  // greater than both neighbours). Crude but cheap and good enough for the
-  // "obviously bimodal?" question.
+  // Bin into 10 buckets between min and max; count distinct regions separated
+  // by gaps. A region must contain at least 5% of values to be significant.
+  // This detects bimodality even when peaks fall at the histogram boundaries.
   const sorted = [...values].sort((a, b) => a - b);
   const min = sorted[0];
   const max = sorted[sorted.length - 1];
@@ -63,9 +63,16 @@ function countModes(values: number[]): number {
     const idx = Math.min(9, Math.floor(((v - min) / (max - min)) * 10));
     bins[idx]++;
   }
+  const minRegionSize = values.length / 20;
   let modes = 0;
-  for (let i = 1; i < bins.length - 1; i++) {
-    if (bins[i] > bins[i - 1] && bins[i] > bins[i + 1] && bins[i] >= values.length / 20) modes++;
+  let inRegion = false;
+  for (const count of bins) {
+    if (count >= minRegionSize && !inRegion) {
+      modes++;
+      inRegion = true;
+    } else if (count < minRegionSize) {
+      inRegion = false;
+    }
   }
   return Math.max(1, modes);
 }

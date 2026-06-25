@@ -48,6 +48,10 @@
     ".next/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "../../libs/domain/src/**/*.spec.ts",
+    "../../libs/domain/src/**/*.test.ts",
+    "../../libs/api-contracts/src/**/*.spec.ts",
+    "../../libs/api-contracts/src/**/*.test.ts"
   ]
 }

@@ -92,10 +92,9 @@ export function analyzeDrift(records: CalibrationRecord[]): DriftAnalysis {
   const drift = (latest.measuredValue! - latest.expectedValue!) - (previous.measuredValue! - previous.expectedValue!);
   const driftRatio = Math.abs(drift) / tolerance;
 
-  const sameDirection =
-    Math.sign(latest.measuredValue! - latest.expectedValue!) ===
-    Math.sign(previous.measuredValue! - previous.expectedValue!);
-  const isTrendingOut = sameDirection && driftRatio > 0.1;
+  const latestDev = Math.abs(latest.measuredValue! - latest.expectedValue!);
+  const prevDev = Math.abs(previous.measuredValue! - previous.expectedValue!);
+  const isTrendingOut = latestDev > prevDev && driftRatio > 0.1;
 
   let predictedBreachAt: string | undefined;
   if (isTrendingOut && drift !== 0) {

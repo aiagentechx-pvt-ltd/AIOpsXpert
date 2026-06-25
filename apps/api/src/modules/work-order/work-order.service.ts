@@ -60,7 +60,7 @@ import {
   INVENTORY_SERVICE,
   EntityNotFoundError,
 } from '@aiopsxpert/domain';
-import { Inject, Injectable, Scope } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 
 import { InMemoryEventBus } from '@aiopsxpert/event-bus';
 import { createId } from '@aiopsxpert/utils';
@@ -768,7 +768,7 @@ export class WorkOrderService {
   private async getWorkOrder(tenantId: string, workOrderId: string): Promise<WorkOrder> {
     const found = await this.repository.findById(tenantId, workOrderId);
     if (!found) {
-      throw new EntityNotFoundError('WorkOrder', workOrderId);
+      throw new NotFoundException(`WorkOrder with ID ${workOrderId} not found`);
     }
     return found;
   }
