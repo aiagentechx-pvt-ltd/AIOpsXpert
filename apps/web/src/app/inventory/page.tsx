@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -146,7 +146,7 @@ export default function InventoryMasterPage() {
                       <td colSpan={7} className="py-16 text-center text-muted-foreground text-sm">No inventory parts found. Add your first part to get started.</td>
                     </TableRow>
                   )}
-                  {(Array.isArray(parts) ? parts : (parts?.data && Array.isArray(parts.data) ? parts.data : [])).map((part) => (
+                  {parts.map((part) => (
                     <TableRow key={part.id} className="border-border table-row-hover">
                       <TableCell>
                         <div className="flex items-center gap-3">
@@ -191,7 +191,7 @@ export default function InventoryMasterPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {(Array.isArray(parts) ? parts : (parts?.data && Array.isArray(parts.data) ? parts.data : [])).map((part) => (
+              {parts.map((part) => (
                 <Card key={part.id} className="bg-card border-border hover:border-primary/50 transition-all group">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <div className="flex items-center gap-3">

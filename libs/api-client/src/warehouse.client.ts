@@ -76,9 +76,9 @@ export class WarehouseClient extends BaseApiClient {
   // ── Stock Lots ─────────────────────────────────────────────────────────────
 
   async listStockLots(materialId: string, materialVariantId?: string): Promise<any[]> {
-    return this.get<any[]>(`/${WarehouseClient.BASE_PATH}/stock-lots`, {
-      params: { materialId, materialVariantId },
-    });
+    const params: Record<string, string> = { materialId };
+    if (materialVariantId !== undefined) params.materialVariantId = materialVariantId;
+    return this.get<any[]>(`/${WarehouseClient.BASE_PATH}/stock-lots`, { params });
   }
 
   async getStockLot(id: string): Promise<any> {

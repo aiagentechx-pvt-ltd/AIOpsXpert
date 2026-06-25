@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from 'react';
 import { MasterViewContainer } from '@/components/MasterViewContainer';
@@ -20,7 +20,7 @@ import { paymentClient } from '@/lib/api';
 export default function PaymentsPage() {
   const [payments, setPayments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const searchParams = useSearchParams();
+  const searchParams = useSearchParams()!;
   const invoiceId = searchParams.get('invoiceId');
 
   useEffect(() => {
@@ -100,7 +100,7 @@ export default function PaymentsPage() {
                     <TableRow><TableCell colSpan={7} className="text-center">Loading...</TableCell></TableRow>
                   ) : payments.length === 0 ? (
                     <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">No payments found</TableCell></TableRow>
-                  ) : (Array.isArray(payments) ? payments : (payments?.data && Array.isArray(payments.data) ? payments.data : [])).map((pay) => (
+                  ) : payments.map((pay) => (
                     <TableRow key={pay.id} className="border-border hover:bg-muted/30 transition-colors">
                       <TableCell>
                         <div className="flex items-center gap-3">

@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -60,7 +60,7 @@ export function CalibrationDashboard({ data, loading }: CalibrationDashboardProp
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8 animate-in fade-in slide-in-from-top-4 duration-500">
-      {(Array.isArray(metrics) ? metrics : (metrics?.data && Array.isArray(metrics.data) ? metrics.data : [])).map((metric, idx) => (
+      {metrics.map((metric, idx) => (
         <Card key={idx} className="glass border-border hover:border-border transition-all overflow-hidden relative group">
           <div className={`absolute top-0 right-0 w-24 h-24 -mr-8 -mt-8 rounded-full bg-${metric.color}-500/10 blur-2xl group-hover:bg-${metric.color}-500/20 transition-all`} />
           <CardHeader className="pb-2">

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -75,7 +75,7 @@ export default function AutomationsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {(Array.isArray(automations) ? automations : (automations?.data && Array.isArray(automations.data) ? automations.data : [])).map((rule) => (
+                  {automations.map((rule) => (
                     <TableRow key={rule.id} className="border-border hover:bg-muted/30 transition-colors cursor-pointer group" onClick={() => router.push(`/automations/${rule.id}`)}>
                       <TableCell>
                         <div className="flex items-center gap-3">
@@ -107,7 +107,7 @@ export default function AutomationsPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {(Array.isArray(automations) ? automations : (automations?.data && Array.isArray(automations.data) ? automations.data : [])).map((rule) => (
+              {automations.map((rule) => (
                 <Card key={rule.id} className="glass border-border hover:border-primary/50 transition-all group overflow-hidden">
                   <CardHeader className="pb-4">
                     <div className="flex justify-between items-start">

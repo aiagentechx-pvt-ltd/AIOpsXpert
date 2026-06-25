@@ -20,7 +20,9 @@
       "react-dom"
     ],
     "paths": {
-      "@/*": ["apps/web/src/*"],
+      "@/*": [
+        "apps/web/src/*"
+      ],
       "@aiopsxpert/api-contracts": [
         "libs/api-contracts/src/index.ts"
       ],
@@ -33,7 +35,8 @@
       "@aiopsxpert/ui": [
         "libs/ui/src/index.tsx"
       ]
-    }
+    },
+    "strictNullChecks": true
   },
   "include": [
     "next-env.d.ts",

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from 'react';
 import { UserPlus, X, Search, AlertTriangle, CheckCircle2, Shield } from 'lucide-react';
@@ -44,7 +44,7 @@ export const ReassignModal = ({
   useEffect(() => {
     if (searchQuery) {
       setFilteredWorkers(
-        (Array.isArray(workers) ? workers : (workers?.data && Array.isArray(workers.data) ? workers.data : [])).filter(w => 
+        workers.filter(w => 
           w.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
           w.skills?.some((s: string) => s.toLowerCase().includes(searchQuery.toLowerCase()))
         )
@@ -60,7 +60,7 @@ export const ReassignModal = ({
       const res = await workforceClient.listUsers();
       const data = (res as any)?.data ?? res;
       // Filter by assigned role if possible
-      const eligible = Array.isArray(data) ? (Array.isArray(data) ? data : (data?.data && Array.isArray(data.data) ? data.data : [])).filter((w: any) => 
+      const eligible = Array.isArray(data) ? data.filter((w: any) => 
         w.role === assignedRole || !assignedRole
       ) : [];
       setWorkers(eligible);
@@ -157,7 +157,7 @@ export const ReassignModal = ({
                   <p className="text-sm text-muted-foreground">No eligible workers found</p>
                 </div>
               ) : (
-                (Array.isArray(filteredWorkers) ? filteredWorkers : (filteredWorkers?.data && Array.isArray(filteredWorkers.data) ? filteredWorkers.data : [])).map((worker) => (
+                filteredWorkers.map((worker) => (
                   <button
                     key={worker.id}
                     onClick={() => setSelectedWorker(worker.id)}

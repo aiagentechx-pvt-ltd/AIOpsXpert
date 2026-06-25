@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Sidebar } from "@/components/Sidebar";
 import { LayoutProvider } from "@/components/LayoutProvider";
 import { IntlWrapper } from "@/components/IntlWrapper";
 import { ThemeProvider } from "next-themes";
 import { AppLayout } from "@/components/AppLayout";
 import { AuthProvider } from "@/context/AuthContext";
-import { cn } from "@/lib/utils";
+
+// All routes in this app are authenticated and user-specific; static pre-rendering
+// is harmful here because Next.js 14's static generation uses a different React
+// dispatcher than the dev renderer, causing useContext calls to fail.
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: "AIAgentX MMS | Intelligent Infrastructure",

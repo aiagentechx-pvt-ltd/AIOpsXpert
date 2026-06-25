@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -61,7 +61,7 @@ export function RoutingTab() {
         aiSettingsClient.listProviders(),
         aiSettingsClient.listAllModels(),
       ]);
-      setCredentials((Array.isArray(creds) ? creds : (creds?.data && Array.isArray(creds.data) ? creds.data : [])).filter((c) => c.isActive));
+      setCredentials(creds.filter((c) => c.isActive));
       setRouting(routes);
       setProviders(provs);
       const grouped = new Map<AiProviderName, ModelMasterEntry[]>();
@@ -86,7 +86,7 @@ export function RoutingTab() {
     setSavingFeature(featureKey);
     try {
       // Re-number priorities to be 1..N in current order before saving.
-      const normalised = (Array.isArray(chain) ? chain : (chain?.data && Array.isArray(chain.data) ? chain.data : [])).map((s, idx) => ({
+      const normalised = chain.map((s, idx) => ({
         priority: idx + 1,
         credentialId: s.credentialId,
         modelId: s.modelId,
@@ -140,7 +140,7 @@ export function RoutingTab() {
             feature={f}
             credentials={credentials}
             modelsByProvider={modelsByProvider}
-            initialChain={(Array.isArray(routing) ? routing : (routing?.data && Array.isArray(routing.data) ? routing.data : [])).filter((r) => r.featureKey === f.key).sort((a, b) => a.priority - b.priority)}
+            initialChain={routing.filter((r) => r.featureKey === f.key).sort((a, b) => a.priority - b.priority)}
             saving={savingFeature === f.key}
             saved={savedFeature === f.key}
             onSave={(chain) => handleSaveChain(f.key, chain)}
@@ -171,12 +171,12 @@ function FeatureChainEditor({
   onSave: (chain: ChainStep[]) => Promise<void>;
 }) {
   const [chain, setChain] = useState<ChainStep[]>(() =>
-    (Array.isArray(initialChain) ? initialChain : (initialChain?.data && Array.isArray(initialChain.data) ? initialChain.data : [])).map((s, i) => ({ ...s, _key: `init-${s.featureKey}-${s.priority}-${i}` })),
+    initialChain.map((s, i) => ({ ...s, _key: `init-${s.featureKey}-${s.priority}-${i}` })),
   );
   const [dirty, setDirty] = useState(false);
 
   useEffect(() => {
-    setChain((Array.isArray(initialChain) ? initialChain : (initialChain?.data && Array.isArray(initialChain.data) ? initialChain.data : [])).map((s, i) => ({ ...s, _key: `init-${s.featureKey}-${s.priority}-${i}` })));
+    setChain(initialChain.map((s, i) => ({ ...s, _key: `init-${s.featureKey}-${s.priority}-${i}` })));
     setDirty(false);
   }, [initialChain]);
 
@@ -194,7 +194,7 @@ function FeatureChainEditor({
   const pickDefaultModel = useCallback(
     (provider: AiProviderName): string => {
       const models = modelsByProvider.get(provider) ?? [];
-      const chatModels = (Array.isArray(models) ? models : (models?.data && Array.isArray(models.data) ? models.data : [])).filter((m) => m.modality === (feature.key === 'embedding' ? 'embedding' : 'chat'));
+      const chatModels = models.filter((m) => m.modality === (feature.key === 'embedding' ? 'embedding' : 'chat'));
       const recommended = chatModels.find((m) => m.recommendedFeatures.includes(feature.key));
       return (recommended ?? chatModels[0])?.id ?? '';
     },
@@ -219,7 +219,7 @@ function FeatureChainEditor({
   };
 
   const handleRemove = (idx: number) => {
-    setChain((c) => (Array.isArray(c) ? c : (c?.data && Array.isArray(c.data) ? c.data : [])).filter((_, i) => i !== idx));
+    setChain((c) => c.filter((_, i) => i !== idx));
     setDirty(true);
   };
 
@@ -235,7 +235,7 @@ function FeatureChainEditor({
   };
 
   const handleStepChange = (idx: number, patch: Partial<ChainStep>) => {
-    setChain((c) => (Array.isArray(c) ? c : (c?.data && Array.isArray(c.data) ? c.data : [])).map((s, i) => (i === idx ? { ...s, ...patch } : s)));
+    setChain((c) => c.map((s, i) => (i === idx ? { ...s, ...patch } : s)));
     setDirty(true);
   };
 
@@ -272,12 +272,12 @@ function FeatureChainEditor({
           </div>
         )}
 
-        {(Array.isArray(chain) ? chain : (chain?.data && Array.isArray(chain.data) ? chain.data : [])).map((step, idx) => {
+        {chain.map((step, idx) => {
           const cred = credentials.find((c) => c.id === step.credentialId);
           const allModels = cred ? modelsByProvider.get(cred.provider) ?? [] : [];
           // Filter by modality: embedding feature picks embedding models, everything else picks chat.
           const expectedModality = feature.key === 'embedding' ? 'embedding' : 'chat';
-          const modelChoices = (Array.isArray(allModels) ? allModels : (allModels?.data && Array.isArray(allModels.data) ? allModels.data : [])).filter((m) => m.modality === expectedModality);
+          const modelChoices = allModels.filter((m) => m.modality === expectedModality);
           return (
             <div
               key={step._key}
@@ -313,7 +313,7 @@ function FeatureChainEditor({
                     <SelectValue placeholder="Pick credential">{credLabel(step.credentialId)}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
-                    {(Array.isArray(credentials) ? credentials : (credentials?.data && Array.isArray(credentials.data) ? credentials.data : [])).map((c) => (
+                    {credentials.map((c) => (
                       <SelectItem key={c.id} value={c.id}>
                         {credLabel(c.id)}
                       </SelectItem>
@@ -332,7 +332,7 @@ function FeatureChainEditor({
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      {(Array.isArray(modelChoices) ? modelChoices : (modelChoices?.data && Array.isArray(modelChoices.data) ? modelChoices.data : [])).map((m) => {
+                      {modelChoices.map((m) => {
                         const isRecommended = m.recommendedFeatures.includes(feature.key);
                         return (
                           <SelectItem key={m.id} value={m.id}>

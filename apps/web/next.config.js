@@ -2,6 +2,7 @@ const path = require('node:path');
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  output: 'standalone',
   reactStrictMode: true,
   transpilePackages: [
     '@aiopsxpert/api-client',
@@ -12,7 +13,7 @@ const nextConfig = {
   ],
   experimental: {
     externalDir: true
-  }
+  },
 };
 
 module.exports = nextConfig;

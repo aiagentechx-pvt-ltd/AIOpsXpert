@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from 'react';
 import { useLayout } from './LayoutProvider';
@@ -33,7 +33,7 @@ export function LanguageSwitcher() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="glass border-border text-white min-w-[120px]">
-        {(Array.isArray(languages) ? languages : (languages?.data && Array.isArray(languages.data) ? languages.data : [])).map((lang) => (
+        {languages.map((lang) => (
           <DropdownMenuItem 
             key={lang.code}
             onClick={() => setLocale(lang.code)}

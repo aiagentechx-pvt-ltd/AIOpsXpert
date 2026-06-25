@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -33,7 +33,7 @@ export default function WorkOrderPage() {
   const [loading, setLoading] = useState(true);
   const [createOpen, setCreateOpen] = useState(false);
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const searchParams = useSearchParams()!;
   const t = useTranslations();
 
   useEffect(() => {
@@ -107,7 +107,7 @@ export default function WorkOrderPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {(Array.isArray(workOrders) ? workOrders : (workOrders?.data && Array.isArray(workOrders.data) ? workOrders.data : [])).map((wo) => (
+                  {workOrders.map((wo) => (
                     <TableRow key={wo.id} className="border-border hover:bg-muted/30 transition-colors cursor-pointer group" onClick={() => router.push(`/work-orders/${wo.id}`)}>
                       <TableCell>
                         <div className="flex items-center gap-3">
@@ -141,7 +141,7 @@ export default function WorkOrderPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {(Array.isArray(workOrders) ? workOrders : (workOrders?.data && Array.isArray(workOrders.data) ? workOrders.data : [])).map((wo) => (
+              {workOrders.map((wo) => (
                 <Card key={wo.id} className="glass border-border hover:border-primary/50 transition-all group overflow-hidden">
                   <CardHeader className="pb-4">
                     <div className="flex justify-between items-start">

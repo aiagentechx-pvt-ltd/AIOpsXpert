@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from 'react';
 import { MasterViewContainer } from '@/components/MasterViewContainer';
@@ -180,7 +180,7 @@ export default function ApiKeysPage() {
                       </TableCell>
                     </TableRow>
                   )}
-                  {(Array.isArray(keys) ? keys : (keys?.data && Array.isArray(keys.data) ? keys.data : [])).map((key) => (
+                  {keys.map((key) => (
                     <TableRow key={key.id} className={`border-border hover:bg-background ${!key.isActive ? 'opacity-50' : ''}`}>
                       <TableCell className="font-medium text-white">{key.name}</TableCell>
                       <TableCell>

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -44,7 +44,7 @@ export default function PredictivePage() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {(Array.isArray(alerts) ? alerts : (alerts?.data && Array.isArray(alerts.data) ? alerts.data : [])).map((alert, i) => (
+              {alerts.map((alert, i) => (
                 <div key={i} className="flex items-center justify-between p-4 border rounded-xl bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800">
                   <div className="flex items-center space-x-4">
                     <div className={`p-3 rounded-full ${alert.risk === 'Critical' ? 'bg-red-100 text-red-600' : 'bg-amber-100 text-amber-600'}`}>

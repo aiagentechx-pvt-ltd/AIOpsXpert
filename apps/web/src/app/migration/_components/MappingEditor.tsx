@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -34,7 +34,7 @@ export function MappingEditor({ source }: { source: string }) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {(Array.isArray(fields) ? fields : (fields?.data && Array.isArray(fields.data) ? fields.data : [])).map((field, i) => (
+            {fields.map((field, i) => (
               <TableRow key={i}>
                 <TableCell className="font-mono text-sm font-medium">{field.source}</TableCell>
                 <TableCell><ArrowRight className="h-4 w-4 text-slate-300" /></TableCell>

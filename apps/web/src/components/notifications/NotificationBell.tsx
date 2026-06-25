@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from 'react';
 import { Bell, Check, Clock, AlertTriangle, UserPlus, FileText, Settings } from 'lucide-react';
@@ -35,12 +35,10 @@ export const NotificationBell = () => {
   const loadData = async () => {
     try {
       const [listRes, countRes] = await Promise.all([
-        fetchNotifications().catch(() => ({ success: false, data: [] })),
+        fetchNotifications().catch(() => []),
         fetchUnreadCount().catch(() => ({ count: 0 }))
       ]);
-      if (listRes.success || Array.isArray(listRes)) {
-        setNotifications(listRes.data || listRes);
-      }
+      setNotifications(listRes);
       setUnreadCount(countRes.count || 0);
     } catch (e) {
     }
@@ -112,7 +110,7 @@ export const NotificationBell = () => {
               <p className="text-xs text-muted-foreground">You're all caught up!</p>
             </div>
           ) : (
-            (Array.isArray(notifications) ? notifications : (notifications?.data && Array.isArray(notifications.data) ? notifications.data : [])).map((notif) => (
+            notifications.map((notif) => (
               <DropdownMenuItem 
                 key={notif.id} 
                 className={`flex flex-col items-start p-4 gap-2 cursor-pointer border-b border-border last:border-0 rounded-none focus:bg-background ${

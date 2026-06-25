@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -44,12 +44,12 @@ export default function PmCalendarPage() {
     }
 
     for (let i = 1; i <= daysInMonth; i++) {
-      const dayEvents = (Array.isArray(events) ? events : (events?.data && Array.isArray(events.data) ? events.data : [])).filter(e => e.day === i);
+      const dayEvents = events.filter(e => e.day === i);
       days.push(
         <div key={i} className="h-32 border-border border p-2 hover:bg-white/[0.02] transition-colors relative group">
           <span className="text-xs font-bold text-muted-foreground group-hover:text-white transition-colors">{i}</span>
           <div className="mt-1 space-y-1">
-            {(Array.isArray(dayEvents) ? dayEvents : (dayEvents?.data && Array.isArray(dayEvents.data) ? dayEvents.data : [])).map(event => (
+            {dayEvents.map(event => (
               <div 
                 key={event.id}
                 className={`text-[10px] p-1 rounded border truncate flex items-center gap-1 cursor-pointer transition-all hover:scale-105 ${

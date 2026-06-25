@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -104,12 +104,12 @@ export default function DesignationsPage() {
     setFormData(prev => ({
       ...prev,
       roleTypes: prev.roleTypes.includes(role)
-        ? (Array.isArray(prev.roleTypes) ? prev.roleTypes : (prev.roleTypes?.data && Array.isArray(prev.roleTypes.data) ? prev.roleTypes.data : [])).filter(r => r !== role)
+        ? prev.roleTypes.filter(r => r !== role)
         : [...prev.roleTypes, role]
     }));
   };
 
-  const filteredDesignations = (Array.isArray(designations) ? designations : (designations?.data && Array.isArray(designations.data) ? designations.data : [])).filter(d => 
+  const filteredDesignations = designations.filter(d => 
     d.name.toLowerCase().includes(search.toLowerCase()) || 
     d.code.toLowerCase().includes(search.toLowerCase())
   );
@@ -243,7 +243,7 @@ export default function DesignationsPage() {
             </div>
           </div>
         ) : (
-          (Array.isArray(filteredDesignations) ? filteredDesignations : (filteredDesignations?.data && Array.isArray(filteredDesignations.data) ? filteredDesignations.data : [])).map((d) => (
+          filteredDesignations.map((d) => (
             <Card key={d.id} className="glass border-border hover:border-border transition-all group overflow-hidden">
               <div className="h-1 bg-gradient-to-r from-primary to-blue-500 w-0 group-hover:w-full transition-all duration-500" />
               <CardContent className="p-6">

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -67,7 +67,7 @@ export default function ProceduresPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {(Array.isArray(procedures) ? procedures : (procedures?.data && Array.isArray(procedures.data) ? procedures.data : [])).map((proc) => (
+                  {procedures.map((proc) => (
                     <TableRow key={proc.id} className="border-border hover:bg-muted/30 transition-colors cursor-pointer group" onClick={() => router.push(`/procedures/${proc.id}`)}>
                       <TableCell>
                         <div className="flex items-center gap-3">
@@ -112,7 +112,7 @@ export default function ProceduresPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {(Array.isArray(procedures) ? procedures : (procedures?.data && Array.isArray(procedures.data) ? procedures.data : [])).map((proc) => (
+              {procedures.map((proc) => (
                 <Card key={proc.id} className="glass border-border hover:border-primary/50 transition-all group overflow-hidden">
                   <CardHeader className="pb-4">
                     <div className="flex justify-between items-start">

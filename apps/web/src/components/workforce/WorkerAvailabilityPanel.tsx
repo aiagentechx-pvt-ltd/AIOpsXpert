@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from 'react';
 import { workforceClient } from '@/lib/api';
@@ -42,10 +42,10 @@ export const WorkerAvailabilityPanel = () => {
   const applyFilters = () => {
     let result = [...allWorkers];
     if (statusFilter !== 'all') {
-      result = (Array.isArray(result) ? result : (result?.data && Array.isArray(result.data) ? result.data : [])).filter(w => w.status.toLowerCase() === statusFilter.toLowerCase());
+      result = result.filter(w => w.status.toLowerCase() === statusFilter.toLowerCase());
     }
     if (skillFilter.trim()) {
-      result = (Array.isArray(result) ? result : (result?.data && Array.isArray(result.data) ? result.data : [])).filter(w =>
+      result = result.filter(w =>
         (w.skills as string[]).some(s => s.toLowerCase().includes(skillFilter.toLowerCase()))
       );
     }
@@ -81,8 +81,8 @@ export const WorkerAvailabilityPanel = () => {
 
   const counts = {
     total: allWorkers.length,
-    available: (Array.isArray(allWorkers) ? allWorkers : (allWorkers?.data && Array.isArray(allWorkers.data) ? allWorkers.data : [])).filter(a => a.status === 'Available').length,
-    assigned: (Array.isArray(allWorkers) ? allWorkers : (allWorkers?.data && Array.isArray(allWorkers.data) ? allWorkers.data : [])).filter(a => a.status === 'Assigned').length,
+    available: allWorkers.filter(a => a.status === 'Available').length,
+    assigned: allWorkers.filter(a => a.status === 'Assigned').length,
   };
 
   return (
@@ -128,7 +128,7 @@ export const WorkerAvailabilityPanel = () => {
       <CardContent>
         <ScrollArea className="h-[300px] pr-4">
           <div className="space-y-3">
-            {(Array.isArray(filtered) ? filtered : (filtered?.data && Array.isArray(filtered.data) ? filtered.data : [])).map((worker) => {
+            {filtered.map((worker) => {
               const config = getStatusConfig(worker.status);
               return (
                 <div key={worker.userId} className="flex items-center justify-between p-3 rounded-lg border border-slate-200 dark:border-border bg-slate-50 dark:bg-white/[0.02] hover:bg-slate-100 dark:hover:bg-white/[0.04] transition-colors">

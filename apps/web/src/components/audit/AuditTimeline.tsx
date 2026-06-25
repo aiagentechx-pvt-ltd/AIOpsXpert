@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { format } from 'date-fns';
 
 export interface AuditLogDto {
@@ -20,7 +20,7 @@ export function AuditTimeline({ logs }: AuditTimelineProps) {
 
   return (
     <div className="space-y-4">
-      {(Array.isArray(logs) ? logs : (logs?.data && Array.isArray(logs.data) ? logs.data : [])).map((log, index) => (
+      {logs.map((log, index) => (
         <div key={log.id} className="relative pl-6 pb-4 border-l-2 border-slate-200 last:border-l-0 last:pb-0">
           {/* Timeline Dot */}
           <div className="absolute left-[-9px] top-1 w-4 h-4 rounded-full bg-slate-200 border-2 border-white shadow-sm" />

@@ -7,5 +7,5 @@
     "types": ["node"]
   },
   "include": ["src/**/*.ts", "../domain/src/**/*.ts", "../utils/src/**/*.ts", "../event-bus/src/**/*.ts"],
-  "exclude": ["src/**/*.spec.ts"]
+  "exclude": ["src/**/*.spec.ts", "../domain/src/**/*.spec.ts", "../event-bus/src/**/*.spec.ts"]
 }

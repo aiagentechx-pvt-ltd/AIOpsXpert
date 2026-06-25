@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -76,7 +76,7 @@ export default function ReportsPage() {
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {(Array.isArray(preBuiltReports) ? preBuiltReports : (preBuiltReports?.data && Array.isArray(preBuiltReports.data) ? preBuiltReports.data : [])).map((report) => (
+          {preBuiltReports.map((report) => (
             <Card key={report.id} className="glass border-border hover:border-primary/50 transition-all group cursor-pointer overflow-hidden relative shadow-2xl">
               <div className="absolute -right-8 -top-8 w-32 h-32 bg-primary/5 rounded-full blur-3xl group-hover:bg-primary/10 transition-all duration-500"></div>
               <CardHeader className="p-8">
@@ -127,7 +127,7 @@ export default function ReportsPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {(Array.isArray(reports) ? reports : (reports?.data && Array.isArray(reports.data) ? reports.data : [])).map((report) => (
+            {reports.map((report) => (
               <Link key={report.id} href={`/reports/${report.id}`}>
                 <Card className="glass border-border hover:border-secondary/50 transition-all group overflow-hidden shadow-xl hover:-translate-y-1">
                   <CardHeader className="p-6">

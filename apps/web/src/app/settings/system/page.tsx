@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -36,7 +36,7 @@ export default function SystemSettingsPage() {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {(Array.isArray(supportedLocales) ? supportedLocales : (supportedLocales?.data && Array.isArray(supportedLocales.data) ? supportedLocales.data : [])).map(lang => (
+            {supportedLocales.map(lang => (
               <Button
                 key={lang.code}
                 variant={locale === lang.code ? 'default' : 'outline'}

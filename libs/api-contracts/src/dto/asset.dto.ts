@@ -156,8 +156,8 @@ export class InitiateTransferDto extends BaseRequest {
   notes?: string;
 
   @IsString()
-  @IsNotEmpty()
-  transferredBy!: string;
+  @IsOptional()
+  transferredBy?: string;
 }
 
 export class ReceiveTransferDto extends BaseRequest {

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from 'react';
 import { workforceClient } from '@/lib/api';
@@ -83,7 +83,7 @@ export default function WorkforcePage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {(Array.isArray(workers) ? workers : (workers?.data && Array.isArray(workers.data) ? workers.data : [])).map((worker) => (
+                  {workers.map((worker) => (
                     <TableRow key={worker.id} className="border-slate-200 dark:border-border hover:bg-slate-50 dark:hover:bg-background transition-colors">
                       <TableCell>
                         <div className="flex items-center gap-3">
@@ -129,7 +129,7 @@ export default function WorkforcePage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in slide-in-from-bottom-4 duration-500">
-              {(Array.isArray(workers) ? workers : (workers?.data && Array.isArray(workers.data) ? workers.data : [])).map((worker) => (
+              {workers.map((worker) => (
                 <Card key={worker.id} className="bg-white dark:bg-card border-slate-200 dark:border-border shadow-sm dark:shadow-none dark:glass hover:border-primary/50 transition-all group overflow-hidden">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
                     <div className="flex items-center gap-3">
@@ -147,7 +147,7 @@ export default function WorkforcePage() {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="flex flex-wrap gap-2">
-                       {(Array.isArray(worker.skills) ? worker.skills : (worker.skills?.data && Array.isArray(worker.skills.data) ? worker.skills.data : [])).map((skill: string) => (
+                       {worker.skills.map((skill: string) => (
                          <Badge key={skill} className="bg-primary/5 text-primary border-primary/10 text-[10px]">{skill}</Badge>
                        ))}
                     </div>

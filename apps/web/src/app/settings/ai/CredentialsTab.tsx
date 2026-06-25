@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -48,7 +48,7 @@ export function CredentialsTab() {
     (id: AiProviderName) => {
       // First chat model from the catalog for this provider, lowest sortOrder wins.
       const models = modelsByProvider.get(id) ?? [];
-      const chat = (Array.isArray(models) ? models : (models?.data && Array.isArray(models.data) ? models.data : [])).filter((m) => m.modality === 'chat');
+      const chat = models.filter((m) => m.modality === 'chat');
       return chat[0]?.id ?? '';
     },
     [modelsByProvider],
@@ -133,7 +133,7 @@ export function CredentialsTab() {
         </Card>
       ) : (
         <div className="grid gap-3">
-          {(Array.isArray(credentials) ? credentials : (credentials?.data && Array.isArray(credentials.data) ? credentials.data : [])).map((c) => {
+          {credentials.map((c) => {
             const test = testResults[c.id];
             return (
               <Card key={c.id} className="glass border-border">
@@ -293,7 +293,7 @@ function AddCredentialDialog({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {(Array.isArray(providers) ? providers : (providers?.data && Array.isArray(providers.data) ? providers.data : [])).map((p) => (
+                {providers.map((p) => (
                   <SelectItem key={p.id} value={p.id}>
                     {p.displayName}
                   </SelectItem>

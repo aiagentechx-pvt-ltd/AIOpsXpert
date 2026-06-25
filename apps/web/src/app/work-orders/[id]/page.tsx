@@ -40,7 +40,7 @@ import {
 import { ReassignModal } from '@/components/reassign/ReassignModal';
 
 export default function WorkOrderDetailPage() {
-  const { id } = useParams();
+  const { id } = useParams()!;
   const router = useRouter();
   
   const [workOrder, setWorkOrder] = useState<any>(null);
@@ -218,7 +218,7 @@ export default function WorkOrderDetailPage() {
                   <div className="p-4 bg-background rounded-xl border border-border">
                     <p className="text-[10px] uppercase text-muted-foreground mb-2 flex items-center gap-1"><Camera size={12} /> Photos Attached</p>
                     <div className="flex gap-2 flex-wrap">
-                      {(Array.isArray(workOrder.completionPhotoUrls) ? workOrder.completionPhotoUrls : (workOrder.completionPhotoUrls?.data && Array.isArray(workOrder.completionPhotoUrls.data) ? workOrder.completionPhotoUrls.data : [])).map((url: string, i: number) => (
+                      {workOrder.completionPhotoUrls.map((url: string, i: number) => (
                         <div key={i} className="w-20 h-20 rounded-lg bg-white/10 border border-border flex items-center justify-center">
                           <Camera size={20} className="text-muted-foreground" />
                         </div>
@@ -346,7 +346,7 @@ export default function WorkOrderDetailPage() {
                 </div>
               ) : (
                 <div className="divide-y divide-white/5">
-                  {(Array.isArray(tasks) ? tasks : (tasks?.data && Array.isArray(tasks.data) ? tasks.data : [])).map((task, idx) => (
+                  {tasks.map((task, idx) => (
                     <div key={task.id} className="p-6 hover:bg-white/[0.01] transition-colors group">
                       <div className="flex items-start justify-between mb-4">
                         <div className="flex items-start gap-4">
@@ -457,11 +457,11 @@ export default function WorkOrderDetailPage() {
                     </div>
                     <div className="flex justify-between items-center">
                        <span className="text-xs text-muted-foreground">Completed</span>
-                       <span className="text-xs font-bold text-emerald-400">{(Array.isArray(tasks) ? tasks : (tasks?.data && Array.isArray(tasks.data) ? tasks.data : [])).filter(t => t.status === 'completed').length}</span>
+                       <span className="text-xs font-bold text-emerald-400">{tasks.filter(t => t.status === 'completed').length}</span>
                     </div>
                     <div className="flex justify-between items-center">
                        <span className="text-xs text-muted-foreground">SLA Breaches</span>
-                       <span className="text-xs font-bold text-rose-400">{(Array.isArray(tasks) ? tasks : (tasks?.data && Array.isArray(tasks.data) ? tasks.data : [])).filter(t => t.slaBreached).length}</span>
+                       <span className="text-xs font-bold text-rose-400">{tasks.filter(t => t.slaBreached).length}</span>
                     </div>
                     <div className="w-full bg-background h-1.5 rounded-full overflow-hidden mt-2">
                        <div className="bg-emerald-500 h-full transition-all duration-500" style={{ width: `${workOrder.progressPercentage}%` }} />

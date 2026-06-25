@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from 'react';
 import { calendarClient } from '@/lib/api';
@@ -63,7 +63,7 @@ export default function CalendarMasterPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {(Array.isArray(calendars) ? calendars : (calendars?.data && Array.isArray(calendars.data) ? calendars.data : [])).map((cal) => (
+                  {calendars.map((cal) => (
                     <TableRow key={cal.id} className="border-border hover:bg-muted/30 transition-colors">
                       <TableCell>
                         <div className="flex items-center gap-3">
@@ -116,7 +116,7 @@ export default function CalendarMasterPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {(Array.isArray(calendars) ? calendars : (calendars?.data && Array.isArray(calendars.data) ? calendars.data : [])).map((cal) => (
+              {calendars.map((cal) => (
                 <Card key={cal.id} className="glass border-border hover:border-primary/50 transition-all group overflow-hidden">
                   <CardHeader className="border-b border-border/50 bg-muted/20">
                     <div className="flex items-center justify-between">

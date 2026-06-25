@@ -13,5 +13,5 @@
     "../event-bus/src/**/*.ts",
     "../esignature/src/**/*.ts"
   ],
-  "exclude": ["src/**/*.spec.ts"]
+  "exclude": ["src/**/*.spec.ts", "../domain/src/**/*.spec.ts", "../event-bus/src/**/*.spec.ts"]
 }

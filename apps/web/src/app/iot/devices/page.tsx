@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -45,7 +45,7 @@ export default function IoTDevicesPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(Array.isArray(devices) ? devices : (devices?.data && Array.isArray(devices.data) ? devices.data : [])).map((device) => (
+              {devices.map((device) => (
                 <TableRow key={device.id}>
                   <TableCell>
                     {device.status === 'Active' ? (

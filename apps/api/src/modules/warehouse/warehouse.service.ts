@@ -1,5 +1,4 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { v4 as uuidv4 } from 'uuid';
 import {
   MATERIAL_CATEGORY_REPOSITORY,
   MATERIAL_MASTER_REPOSITORY,
@@ -73,7 +72,6 @@ export class WarehouseService {
   async createMaterialCategory(dto: CreateMaterialCategoryRequest) {
     return this.materialCategoryRepo.create({
       ...dto,
-      id: uuidv4(),
       tenantId: this.tenantId,
       defaultHasVariants: dto.defaultHasVariants ?? false,
       defaultRequiresBatch: dto.defaultRequiresBatch ?? false,
@@ -106,7 +104,6 @@ export class WarehouseService {
   async createMaterial(dto: CreateMaterialMasterRequest) {
     return this.materialMasterRepo.create({
       ...dto,
-      id: uuidv4(),
       tenantId: this.tenantId,
       hasVariants: dto.hasVariants ?? false,
       requiresBatch: dto.requiresBatch ?? false,
@@ -130,7 +127,6 @@ export class WarehouseService {
     await this.getMaterial(materialId);
     return this.materialVariantRepo.create({
       ...dto,
-      id: uuidv4(),
       tenantId: this.tenantId,
       materialId,
       status: 'active',
@@ -148,7 +144,6 @@ export class WarehouseService {
     await this.getMaterial(materialId);
     return this.materialUomRepo.create({
       ...dto,
-      id: uuidv4(),
       tenantId: this.tenantId,
       materialId,
     });
@@ -172,7 +167,6 @@ export class WarehouseService {
   async createLocation(dto: CreateWarehouseLocationRequest) {
     return this.warehouseLocationRepo.create({
       ...dto,
-      id: uuidv4(),
       tenantId: this.tenantId,
       isActive: true,
     });
@@ -209,9 +203,7 @@ export class WarehouseService {
       initialQualityStatus,
     });
 
-    const stockLotId = uuidv4();
     const lot = await this.stockLotRepo.create({
-      id: stockLotId,
       tenantId: this.tenantId,
       materialId: dto.materialId,
       materialVariantId: dto.materialVariantId,
@@ -229,7 +221,6 @@ export class WarehouseService {
     });
 
     const movement = await this.stockMovementRepo.create({
-      id: uuidv4(),
       tenantId: this.tenantId,
       movementType: receiptResult.movementType,
       materialId: dto.materialId,
@@ -295,7 +286,6 @@ export class WarehouseService {
     }
 
     return this.stockMovementRepo.create({
-      id: uuidv4(),
       tenantId: this.tenantId,
       movementType: dto.movementType,
       materialId: dto.materialId,

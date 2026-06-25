@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -43,7 +43,7 @@ export default function MigrationPage() {
 
       {step === 1 && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {(Array.isArray(sources) ? sources : (sources?.data && Array.isArray(sources.data) ? sources.data : [])).map((src) => (
+          {sources.map((src) => (
             <Card 
               key={src.id} 
               className={`cursor-pointer transition-all hover:ring-2 hover:ring-blue-500 ${selectedSource === src.id ? 'ring-2 ring-blue-500 bg-blue-50/50' : ''}`}

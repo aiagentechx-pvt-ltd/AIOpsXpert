@@ -10,7 +10,7 @@ import { ChevronLeft, Wrench, AlertTriangle, Zap, CheckCircle2, History, ArrowRi
 import { formatDistanceToNow } from 'date-fns';
 
 export default function AssetHistoryPage() {
-  const { id } = useParams();
+  const { id } = useParams()!;
   const router = useRouter();
   
   const [asset, setAsset] = useState<any>(null);
@@ -94,7 +94,7 @@ export default function AssetHistoryPage() {
             </div>
           ) : (
             <div className="divide-y divide-white/5">
-              {(Array.isArray(workOrders) ? workOrders : (workOrders?.data && Array.isArray(workOrders.data) ? workOrders.data : [])).map((wo) => (
+              {workOrders.map((wo) => (
                 <div 
                   key={wo.id} 
                   className="p-6 hover:bg-white/[0.01] transition-colors cursor-pointer group flex flex-col sm:flex-row gap-4 sm:gap-6 items-start sm:items-center justify-between"

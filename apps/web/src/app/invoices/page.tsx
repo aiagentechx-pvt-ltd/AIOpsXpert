@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -27,7 +27,7 @@ export default function InvoicesPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const t = useTranslations();
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const searchParams = useSearchParams()!;
 
   useEffect(() => {
     if (searchParams.get('create') === 'true') setCreateOpen(true);
@@ -95,7 +95,7 @@ export default function InvoicesPage() {
                     <TableRow><TableCell colSpan={6} className="text-center">Loading...</TableCell></TableRow>
                   ) : invoices.length === 0 ? (
                     <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground">No invoices found</TableCell></TableRow>
-                  ) : (Array.isArray(invoices) ? invoices : (invoices?.data && Array.isArray(invoices.data) ? invoices.data : [])).map((inv) => (
+                  ) : invoices.map((inv) => (
                     <TableRow key={inv.id} className="border-border hover:bg-muted/30 transition-colors">
                       <TableCell>
                         <div className="flex items-center gap-3">

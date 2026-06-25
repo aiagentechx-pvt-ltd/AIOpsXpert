@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -30,7 +30,7 @@ export default function PredictiveAnomaliesPage() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {(Array.isArray(anomalies) ? anomalies : (anomalies?.data && Array.isArray(anomalies.data) ? anomalies.data : [])).map((anom) => (
+              {anomalies.map((anom) => (
                 <div key={anom.id} className="flex items-center justify-between p-4 border rounded-lg dark:border-slate-800 bg-rose-50/30 dark:bg-rose-900/10 border-rose-100 dark:border-rose-900/30">
                   <div className="flex items-center space-x-4">
                     <div className="p-2 bg-rose-100 text-rose-600 dark:bg-rose-900/50 rounded-lg">

@@ -19,8 +19,8 @@ import { AlertCircle, CheckCircle2, ShieldAlert, Loader2, Camera, MapPin } from 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default function PublicWorkRequestPage() {
-  const { tenantId } = useParams();
-  const searchParams = useSearchParams();
+  const { tenantId } = useParams()!;
+  const searchParams = useSearchParams()!;
   const router = useRouter();
   
   // The token is passed via query param or expected to be managed by the tenant slug logic

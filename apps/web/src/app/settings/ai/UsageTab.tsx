@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -56,7 +56,7 @@ export function UsageTab() {
     const startOfMonth = new Date();
     startOfMonth.setUTCDate(1);
     startOfMonth.setUTCHours(0, 0, 0, 0);
-    const mtd = (Array.isArray(entries) ? entries : (entries?.data && Array.isArray(entries.data) ? entries.data : [])).filter((e) => new Date(e.createdAt) >= startOfMonth);
+    const mtd = entries.filter((e) => new Date(e.createdAt) >= startOfMonth);
 
     let totalCost = 0;
     let totalCalls = mtd.length;
@@ -225,7 +225,7 @@ export function UsageTab() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5">
-                  {(Array.isArray(entries) ? entries : (entries?.data && Array.isArray(entries.data) ? entries.data : [])).map((e) => (
+                  {entries.map((e) => (
                     <tr key={e.id} className="hover:bg-background">
                       <td className="px-3 py-2 text-muted-foreground">{formatTime(e.createdAt)}</td>
                       <td className="px-3 py-2 font-mono">{e.featureKey}</td>

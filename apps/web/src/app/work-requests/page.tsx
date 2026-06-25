@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect } from 'react';
 import { workRequestClient } from '@/lib/api';
@@ -52,7 +52,7 @@ export default function WorkRequestsPage() {
     }
   };
 
-  const filteredRequests = (Array.isArray(requests) ? requests : (requests?.data && Array.isArray(requests.data) ? requests.data : [])).filter(req => {
+  const filteredRequests = requests.filter(req => {
     const matchesSearch = req.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           req.description.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesFilter = filterStatus === 'all' || req.status === filterStatus;
@@ -91,7 +91,7 @@ export default function WorkRequestsPage() {
 
           <div className="flex items-center gap-3">
             <div className="bg-emerald-500/10 text-emerald-400 px-4 py-2 rounded-full border border-emerald-500/20 text-sm font-medium">
-              {(Array.isArray(requests) ? requests : (requests?.data && Array.isArray(requests.data) ? requests.data : [])).filter(r => r.status === 'submitted').length} New Requests
+              {requests.filter(r => r.status === 'submitted').length} New Requests
             </div>
           </div>
         </header>
@@ -135,7 +135,7 @@ export default function WorkRequestsPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4">
-            {(Array.isArray(filteredRequests) ? filteredRequests : (filteredRequests?.data && Array.isArray(filteredRequests.data) ? filteredRequests.data : [])).map((req) => (
+            {filteredRequests.map((req) => (
               <div
                 key={req.id}
                 className="bg-card border border-border rounded-3xl p-6 hover:bg-card/80 transition-all group relative overflow-hidden"

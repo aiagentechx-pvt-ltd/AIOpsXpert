@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from 'react';
 import { financialClient } from '@/lib/api';
@@ -82,7 +82,7 @@ export default function FinancialMasterPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {(Array.isArray(currencies) ? currencies : (currencies?.data && Array.isArray(currencies.data) ? currencies.data : [])).map((cur) => (
+                  {currencies.map((cur) => (
                     <TableRow key={cur.code} className="border-border hover:bg-muted/30 transition-colors">
                       <TableCell>
                         <div className="flex items-center gap-3">
@@ -115,7 +115,7 @@ export default function FinancialMasterPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {(Array.isArray(currencies) ? currencies : (currencies?.data && Array.isArray(currencies.data) ? currencies.data : [])).map((cur) => (
+              {currencies.map((cur) => (
                 <Card key={cur.code} className="glass border-border hover:border-primary/50 transition-all group relative overflow-hidden">
                   <div className="absolute top-0 right-0 p-2">
                      {getTrendIcon(cur.trend)}

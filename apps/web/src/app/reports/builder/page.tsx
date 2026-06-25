@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -43,7 +43,7 @@ export default function DashboardBuilderPage() {
   };
 
   const removeWidget = (id: string) => {
-    setWidgets((Array.isArray(widgets) ? widgets : (widgets?.data && Array.isArray(widgets.data) ? widgets.data : [])).filter(w => w.id !== id));
+    setWidgets(widgets.filter(w => w.id !== id));
   };
 
   const handleSave = async () => {
@@ -98,7 +98,7 @@ export default function DashboardBuilderPage() {
               <Layers size={14} className="text-primary" /> Widget Palette
             </h3>
             <div className="space-y-6">
-              {(Array.isArray(widgetTemplates) ? widgetTemplates : (widgetTemplates?.data && Array.isArray(widgetTemplates.data) ? widgetTemplates.data : [])).map((template, idx) => (
+              {widgetTemplates.map((template, idx) => (
                 <div 
                   key={idx}
                   onClick={() => addWidget(template)}
@@ -149,7 +149,7 @@ export default function DashboardBuilderPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
-              {(Array.isArray(widgets) ? widgets : (widgets?.data && Array.isArray(widgets.data) ? widgets.data : [])).map((widget) => (
+              {widgets.map((widget) => (
                 <Card key={widget.id} className="glass border-border relative group animate-in zoom-in duration-500 shadow-xl">
                   <Button 
                     variant="ghost" 

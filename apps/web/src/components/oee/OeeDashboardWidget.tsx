@@ -18,7 +18,7 @@ export const OeeDashboardWidget = () => {
   const fetchSummary = async () => {
     try {
       const data = await oeeClient.getOeeSummary();
-      setSummary(Array.isArray(data) ? data : (data?.data || []));
+      setSummary(data);
     } catch (error) {
       // Fallback demo data
       setSummary([

@@ -1,109 +1,92 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
 import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
-} from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
+  Form, 
+  FormControl, 
+  FormField, 
+  FormItem, 
+  FormLabel, 
+  FormMessage 
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { 
-  Dialog, 
-  DialogContent, 
-  DialogHeader, 
-  DialogTitle, 
-  DialogTrigger 
-} from '@/components/ui/dialog';
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
-import { calibrationClient } from '@/lib/api';
-import { CalibrationSchedule, CalibrationRecord, CalibrationResult } from '@aiopsxpert/domain';
-import { RecordCalibrationForm } from '@/components/calibration/RecordCalibrationForm';
-import { 
-  ArrowLeft, 
-  History, 
-  FileText, 
-  Plus, 
-  ShieldCheck, 
-  AlertTriangle,
-  Calendar,
-  Thermometer,
-  Droplets,
-  ExternalLink
-} from 'lucide-react';
+import { assetClient, calibrationClient } from '@/lib/api';
+import { CalibrationIntervalType } from '@aiopsxpert/domain';
+import { ArrowLeft, ShieldCheck, ChevronRight } from 'lucide-react';
 
-export default function CalibrationDetailPage() {
-  const { id } = useParams();
-  const [schedule, setSchedule] = useState<CalibrationSchedule | null>(null);
-  const [records, setRecords] = useState<CalibrationRecord[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [recording, setRecording] = useState(false);
+const scheduleSchema = z.object({
+  assetId: z.string().min(1, 'Asset is required'),
+  componentId: z.string().optional(),
+  intervalType: z.nativeEnum(CalibrationIntervalType),
+  intervalValue: z.number().min(1, 'Interval must be at least 1'),
+  standardReference: z.string().min(2, 'Standard reference is required'),
+  responsibleRole: z.string().min(2, 'Responsible role is required'),
+  tolerance: z.string().optional(),
+  autoCreateWorkOrder: z.boolean()
+});
+
+type ScheduleFormValues = z.infer<typeof scheduleSchema>;
+
+export default function NewCalibrationSchedulePage() {
+  const [assets, setAssets] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [fetchingAssets, setFetchingAssets] = useState(true);
   const router = useRouter();
 
+  const form = useForm<ScheduleFormValues>({
+    resolver: zodResolver(scheduleSchema),
+    defaultValues: {
+      intervalType: CalibrationIntervalType.Days,
+      intervalValue: 365,
+      autoCreateWorkOrder: true,
+      standardReference: 'ISO 17025'
+    }
+  });
+
   useEffect(() => {
-    async function fetchData() {
-      if (!id) return;
+    async function fetchAssets() {
       try {
-        const [schedData, recordData] = await Promise.all([
-          calibrationClient.getSchedule(id as string),
-          calibrationClient.listRecords({ scheduleId: id as string })
-        ]);
-        setSchedule(schedData);
-        setRecords(recordData);
+        const data = await assetClient.listAssets();
+        // Only show assets that require calibration
+        setAssets(data.filter((a: any) => a.requiresCalibration));
       } catch (err) {
-        toast.error('Failed to load calibration details');
+        toast.error('Failed to load assets');
       } finally {
-        setLoading(false);
+        setFetchingAssets(false);
       }
     }
-    fetchData();
-  }, [id]);
+    fetchAssets();
+  }, []);
 
-  const handleRecordSubmit = async (values: any) => {
-    setRecording(true);
+  async function onSubmit(values: ScheduleFormValues) {
+    setLoading(true);
     try {
-      await calibrationClient.recordCalibration({
-        ...values,
-        scheduleId: id as string,
-        assetId: schedule?.assetId
-      });
-      toast.success('Calibration record saved');
-      // Refresh data
-      const [schedData, recordData] = await Promise.all([
-        calibrationClient.getSchedule(id as string),
-        calibrationClient.listRecords({ scheduleId: id as string })
-      ]);
-      setSchedule(schedData);
-      setRecords(recordData);
+      await calibrationClient.createSchedule(values);
+      toast.success('Calibration schedule created successfully');
+      router.push('/calibration');
     } catch (err) {
-      toast.error('Failed to save calibration record');
+      toast.error('Failed to create calibration schedule');
     } finally {
-      setRecording(false);
+      setLoading(false);
     }
-  };
-
-  const getResultBadge = (result: CalibrationResult) => {
-    switch (result) {
-      case CalibrationResult.Pass:
-        return <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20">Pass</Badge>;
-      case CalibrationResult.Fail:
-        return <Badge className="bg-rose-500/10 text-rose-500 border-rose-500/20">Fail</Badge>;
-      case CalibrationResult.Adjusted:
-        return <Badge className="bg-blue-500/10 text-blue-500 border-blue-500/20">Adjusted</Badge>;
-      default:
-        return <Badge variant="outline">{result}</Badge>;
-    }
-  };
-
-  if (loading) return <div className="page-container flex items-center justify-center h-64 text-white">Loading details...</div>;
-  if (!schedule) return <div className="page-container text-white">Schedule not found</div>;
+  }
 
   return (
-    <div className="page-container max-w-6xl mx-auto py-8">
+    <div className="page-container max-w-3xl mx-auto py-8">
       <div className="mb-8 flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Button 
@@ -115,143 +98,189 @@ export default function CalibrationDetailPage() {
             <ArrowLeft className="h-5 w-5 text-white" />
           </Button>
           <div>
-            <h1 className="text-3xl font-bold text-white font-heading">Calibration History</h1>
-            <p className="text-muted-foreground">Asset: {schedule.assetId} | Standard: {schedule.standardReference}</p>
+            <h1 className="text-3xl font-bold text-white font-heading">New Calibration Schedule</h1>
+            <p className="text-muted-foreground">Define compliance tracking for precision instruments.</p>
           </div>
         </div>
-
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button className="bg-primary hover:bg-primary/90 text-white gap-2 px-6">
-              <Plus size={18} /> Record Calibration
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="glass border-border text-white max-w-4xl">
-            <DialogHeader>
-              <DialogTitle>New Calibration Record</DialogTitle>
-            </DialogHeader>
-            <RecordCalibrationForm 
-              assetId={schedule.assetId} 
-              scheduleId={schedule.id}
-              onSubmit={handleRecordSubmit}
-              loading={recording}
-            />
-          </DialogContent>
-        </Dialog>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-1 space-y-6">
-          <div className="glass border-border rounded-2xl p-6 space-y-4">
-            <h3 className="text-lg font-semibold text-white">Schedule Overview</h3>
-            <div className="space-y-4">
-              <div className="flex justify-between items-center text-sm">
-                <span className="text-muted-foreground">Status</span>
-                <Badge className={schedule.isActive ? "bg-emerald-500/10 text-emerald-500" : "bg-rose-500/10 text-rose-500"}>
-                  {schedule.isActive ? 'Active' : 'Inactive'}
-                </Badge>
-              </div>
-              <div className="flex justify-between items-center text-sm">
-                <span className="text-muted-foreground">Interval</span>
-                <span className="text-white font-medium">{schedule.intervalValue} {schedule.intervalType}</span>
-              </div>
-              <div className="flex justify-between items-center text-sm">
-                <span className="text-muted-foreground">Standard</span>
-                <span className="text-white font-medium">{schedule.standardReference}</span>
-              </div>
-              <div className="flex justify-between items-center text-sm">
-                <span className="text-muted-foreground">Tolerance</span>
-                <span className="text-white font-medium">{schedule.tolerance || 'N/A'}</span>
-              </div>
-              <div className="pt-4 border-t border-border">
-                <div className="flex justify-between items-center text-sm mb-2">
-                  <span className="text-muted-foreground flex items-center gap-1">
-                    <Calendar size={14} /> Next Due Date
-                  </span>
-                  <span className="text-primary font-bold">{new Date(schedule.nextDueDate).toLocaleDateString()}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="lg:col-span-2">
-          <div className="glass border-border rounded-2xl overflow-hidden">
-            <div className="p-6 border-b border-border flex items-center justify-between bg-white/[0.02]">
+      <div className="glass border-border rounded-2xl p-8">
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+            <div className="space-y-6">
               <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-                <History className="text-primary h-5 w-5" /> Recent Records
+                <ShieldCheck className="text-primary h-5 w-5" /> Asset Selection
               </h3>
-            </div>
-            
-            <Table>
-              <TableHeader className="bg-white/[0.01]">
-                <TableRow className="border-border hover:bg-transparent">
-                  <TableHead className="text-white">Date</TableHead>
-                  <TableHead className="text-white">Result</TableHead>
-                  <TableHead className="text-white">Technician</TableHead>
-                  <TableHead className="text-white">Environment</TableHead>
-                  <TableHead className="text-right text-white">Certificate</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {records.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={5} className="text-center py-12 text-muted-foreground">
-                      No calibration records found for this schedule.
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  (Array.isArray(records) ? records : (records?.data && Array.isArray(records.data) ? records.data : [])).map((record) => (
-                    <TableRow key={record.id} className="border-border">
-                      <TableCell className="text-sm">
-                        {new Date(record.calibratedAt).toLocaleDateString()}
-                      </TableCell>
-                      <TableCell>{getResultBadge(record.result)}</TableCell>
-                      <TableCell className="text-sm text-white">
-                        {record.calibratedBy}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex gap-3 text-xs text-muted-foreground">
-                          {record.environmentalConditions?.temperature && (
-                            <span className="flex items-center gap-1">
-                              <Thermometer size={10} /> {record.environmentalConditions.temperature}°C
-                            </span>
-                          )}
-                          {record.environmentalConditions?.humidity && (
-                            <span className="flex items-center gap-1">
-                              <Droplets size={10} /> {record.environmentalConditions.humidity}%
-                            </span>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {record.certificateId ? (
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            className="text-primary hover:text-primary hover:bg-primary/10"
-                            onClick={() => router.push(`/calibration/certificates/${record.certificateId}`)}
-                          >
-                            <FileText size={14} className="mr-1" /> View
-                          </Button>
-                        ) : (
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            className="text-muted-foreground"
-                            disabled
-                          >
-                            N/A
-                          </Button>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))
+              
+              <FormField
+                control={form.control}
+                name="assetId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-white">Select Asset *</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger className="glass border-border text-white">
+                          <SelectValue placeholder={fetchingAssets ? "Loading assets..." : "Select an instrument"} />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent className="glass border-border">
+                        {assets.map((asset) => (
+                          <SelectItem key={asset.id} value={asset.id}>
+                            {asset.name} ({asset.serialNumber})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
                 )}
-              </TableBody>
-            </Table>
-          </div>
-        </div>
+              />
+
+              <FormField
+                control={form.control}
+                name="componentId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-white">Component (Optional)</FormLabel>
+                    <FormControl>
+                      <Input {...field} className="glass border-border text-white" placeholder="Specific part or probe" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="space-y-6 pt-4 border-t border-border">
+              <h3 className="text-lg font-semibold text-white flex items-center gap-2">
+                <ChevronRight className="text-primary h-5 w-5" /> Schedule Configuration
+              </h3>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormField
+                  control={form.control}
+                  name="intervalType"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white">Interval Type</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger className="glass border-border text-white">
+                            <SelectValue placeholder="Select type" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent className="glass border-border">
+                          <SelectItem value={CalibrationIntervalType.Days}>Days</SelectItem>
+                          <SelectItem value={CalibrationIntervalType.UsageHours}>Usage Hours</SelectItem>
+                          <SelectItem value={CalibrationIntervalType.CycleCount}>Cycles</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="intervalValue"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white">Interval Value</FormLabel>
+                      <FormControl>
+                        <Input type="number" {...field} className="glass border-border text-white" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormField
+                  control={form.control}
+                  name="standardReference"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white">Standard Reference *</FormLabel>
+                      <FormControl>
+                        <Input {...field} className="glass border-border text-white" placeholder="e.g. ISO 17025" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="tolerance"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white">Tolerance (Optional)</FormLabel>
+                      <FormControl>
+                        <Input {...field} className="glass border-border text-white" placeholder="e.g. ±0.01mm" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormField
+                control={form.control}
+                name="responsibleRole"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-white">Responsible Role *</FormLabel>
+                    <FormControl>
+                      <Input {...field} className="glass border-border text-white" placeholder="e.g. Quality Manager" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="autoCreateWorkOrder"
+                render={({ field }) => (
+                  <FormItem className="flex items-center justify-between rounded-lg border border-border p-4 glass">
+                    <div className="space-y-0.5">
+                      <FormLabel className="text-white text-base">Auto-Create Work Order</FormLabel>
+                      <div className="text-sm text-muted-foreground">
+                        Automatically generate a work order when calibration is due.
+                      </div>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="flex justify-end gap-4 pt-6">
+              <Button 
+                type="button" 
+                variant="ghost" 
+                onClick={() => router.back()}
+                className="text-muted-foreground"
+              >
+                Cancel
+              </Button>
+              <Button 
+                type="submit" 
+                className="bg-primary hover:bg-primary/90 text-white px-12 h-12 rounded-xl text-lg font-semibold shadow-lg shadow-primary/20"
+                disabled={loading}
+              >
+                {loading ? "Creating..." : "Create Schedule"}
+              </Button>
+            </div>
+          </form>
+        </Form>
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { procurementClient } from '@/lib/api';
@@ -189,7 +189,7 @@ export default function VendorMasterPage() {
                   {!loading && vendors.length === 0 && (
                     <TableRow><TableCell colSpan={6} className="py-12 text-center text-slate-400">No vendors yet. Click <strong>Add</strong> to create one.</TableCell></TableRow>
                   )}
-                  {(Array.isArray(vendors) ? vendors : (vendors?.data && Array.isArray(vendors.data) ? vendors.data : [])).map((vendor) => (
+                  {vendors.map((vendor) => (
                     <TableRow key={vendor.id} className="border-border hover:bg-muted/30 transition-colors">
                       <TableCell>
                         <div className="flex items-center gap-3">
@@ -233,7 +233,7 @@ export default function VendorMasterPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {(Array.isArray(vendors) ? vendors : (vendors?.data && Array.isArray(vendors.data) ? vendors.data : [])).map((vendor) => (
+              {vendors.map((vendor) => (
                 <Card key={vendor.id} className="bg-card border-border hover:border-primary/50 transition-all group overflow-hidden">
                   <CardHeader className="pb-4">
                     <div className="flex justify-between items-start">

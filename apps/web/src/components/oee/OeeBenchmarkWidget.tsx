@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from 'react';
 import { oeeClient } from '@/lib/api';
@@ -48,7 +48,7 @@ export const OeeBenchmarkWidget = () => {
     fetch();
   }, [groupBy, days]);
 
-  const maxOee = data.length ? Math.max(...(Array.isArray(data) ? data : (data?.data && Array.isArray(data.data) ? data.data : [])).map(d => d.avgOee), 1) : 100;
+  const maxOee = data.length ? Math.max(...data.map(d => d.avgOee), 1) : 100;
 
   return (
     <Card className="glass border-border bg-black/20">
@@ -93,7 +93,7 @@ export const OeeBenchmarkWidget = () => {
           </div>
         ) : (
           <div className="space-y-4">
-            {(Array.isArray(data) ? data : (data?.data && Array.isArray(data.data) ? data.data : [])).map((row) => (
+            {data.map((row) => (
               <div key={row.group} className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-foreground font-medium truncate max-w-[140px]">{row.group}</span>

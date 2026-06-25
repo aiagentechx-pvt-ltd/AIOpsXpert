@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -23,7 +23,7 @@ export default function PmMasterPage() {
   const [loading, setLoading] = useState(true);
   const [createOpen, setCreateOpen] = useState(false);
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const searchParams = useSearchParams()!;
 
   useEffect(() => {
     if (searchParams.get('create') === 'true') setCreateOpen(true);
@@ -92,7 +92,7 @@ export default function PmMasterPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {(Array.isArray(schedules) ? schedules : (schedules?.data && Array.isArray(schedules.data) ? schedules.data : [])).map((pm) => (
+                  {schedules.map((pm) => (
                     <TableRow key={pm.id} className="border-border table-row-hover">
                       <TableCell>
                         <div>
@@ -138,7 +138,7 @@ export default function PmMasterPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {(Array.isArray(schedules) ? schedules : (schedules?.data && Array.isArray(schedules.data) ? schedules.data : [])).map((pm) => (
+              {schedules.map((pm) => (
                 <Card key={pm.id} className="glass border-border hover:border-primary/50 transition-all group">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-lg font-bold text-white font-heading">{pm.assetName}</CardTitle>

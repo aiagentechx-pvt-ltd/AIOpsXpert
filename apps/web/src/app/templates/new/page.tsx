@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -48,11 +48,11 @@ export default function TemplateBuilderPage() {
   };
 
   const removeStep = (id: string) => {
-    setSteps((Array.isArray(steps) ? steps : (steps?.data && Array.isArray(steps.data) ? steps.data : [])).filter(s => s.id !== id));
+    setSteps(steps.filter(s => s.id !== id));
   };
 
   const updateStep = (id: string, updates: Partial<TaskStep>) => {
-    setSteps((Array.isArray(steps) ? steps : (steps?.data && Array.isArray(steps.data) ? steps.data : [])).map(s => s.id === id ? { ...s, ...updates } : s));
+    setSteps(steps.map(s => s.id === id ? { ...s, ...updates } : s));
   };
 
   const handleSubmit = async () => {
@@ -159,7 +159,7 @@ export default function TemplateBuilderPage() {
                 <Button onClick={addStep} variant="outline" className="glass">Add First Step</Button>
               </div>
             ) : (
-              (Array.isArray(steps) ? steps : (steps?.data && Array.isArray(steps.data) ? steps.data : [])).map((step, index) => (
+              steps.map((step, index) => (
                 <Card key={step.id} className="glass border-border overflow-hidden group">
                   <div className="flex">
                     <div className="w-12 bg-white/[0.02] border-r border-border flex flex-col items-center py-4 gap-2">

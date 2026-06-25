@@ -1,5 +1,5 @@
 import { IsString, IsOptional, IsEnum, IsNotEmpty, IsBoolean, IsNumber, IsArray, IsObject } from 'class-validator';
-import { MaterialIndustryType, MaterialStatus, MaterialType, StockReceiptStatus } from '@aiopsxpert/domain';
+import type { MaterialIndustryType, MaterialStatus, MaterialType, StockReceiptStatus } from '@aiopsxpert/domain';
 
 export class CreateMaterialCategoryRequest {
   @IsString()

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -44,7 +44,7 @@ export default function IoTThresholdsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(Array.isArray(thresholds) ? thresholds : (thresholds?.data && Array.isArray(thresholds.data) ? thresholds.data : [])).map((t) => (
+              {thresholds.map((t) => (
                 <TableRow key={t.id}>
                   <TableCell className="font-medium">{t.asset}</TableCell>
                   <TableCell className="capitalize">{t.readingType}</TableCell>

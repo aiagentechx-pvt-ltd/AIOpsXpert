@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useMemo } from 'react';
 import Link from 'next/link';
@@ -45,14 +45,14 @@ const allMenuItems = [
 ];
 
 export const Sidebar = () => {
-  const pathname = usePathname();
+  const pathname = usePathname()!;
   const { sidebarOpen, setSidebarOpen } = useLayout();
   const { user } = useAuth();
 
   // Filter menus dynamically based on the IAM JWT menuPermissions array
   const authorizedMenus = useMemo(() => {
     const perms = user?.menuPermissions || [];
-    return (Array.isArray(allMenuItems) ? allMenuItems : (allMenuItems?.data && Array.isArray(allMenuItems.data) ? allMenuItems.data : [])).filter(item => perms.includes(item.path));
+    return allMenuItems.filter(item => perms.includes(item.path));
   }, [user]);
 
   return (
@@ -84,7 +84,7 @@ export const Sidebar = () => {
 
         {/* Navigation links */}
         <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto overflow-x-hidden custom-scrollbar">
-          {(Array.isArray(authorizedMenus) ? authorizedMenus : (authorizedMenus?.data && Array.isArray(authorizedMenus.data) ? authorizedMenus.data : [])).map((item) => {
+          {authorizedMenus.map((item) => {
             const isActive = pathname === item.path || (item.path !== '/' && pathname.startsWith(item.path));
             const Icon = item.icon;
             

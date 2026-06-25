@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -85,7 +85,7 @@ export default function OEEPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {(Array.isArray(oeeRecords) ? oeeRecords : (oeeRecords?.data && Array.isArray(oeeRecords.data) ? oeeRecords.data : [])).map((record) => (
+                  {oeeRecords.map((record) => (
                     <TableRow key={record.id} className="border-border hover:bg-muted/30 transition-colors cursor-pointer group" onClick={() => router.push(`/oee/${record.id}`)}>
                       <TableCell>
                         <div className="flex items-center gap-3">
@@ -116,7 +116,7 @@ export default function OEEPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {(Array.isArray(oeeRecords) ? oeeRecords : (oeeRecords?.data && Array.isArray(oeeRecords.data) ? oeeRecords.data : [])).map((record) => (
+              {oeeRecords.map((record) => (
                 <Card key={record.id} className={`glass border-border transition-all group overflow-hidden ${record.status === 'critical' ? 'hover:border-rose-500/50 border-rose-500/20' : 'hover:border-primary/50'}`}>
                   <CardHeader className="pb-4">
                     <div className="flex justify-between items-start">

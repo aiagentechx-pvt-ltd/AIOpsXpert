@@ -50,7 +50,7 @@ export default function BulkReassignPage() {
     if (selectedTaskIds.size === tasks.length && tasks.length > 0) {
       setSelectedTaskIds(new Set());
     } else {
-      setSelectedTaskIds(new Set((Array.isArray(tasks) ? tasks : (tasks?.data && Array.isArray(tasks.data) ? tasks.data : [])).map(t => t.id)));
+      setSelectedTaskIds(new Set(tasks.map(t => t.id)));
     }
   };
 
@@ -131,7 +131,7 @@ export default function BulkReassignPage() {
                 No tasks currently require reassignment.
               </div>
             ) : (
-              (Array.isArray(tasks) ? tasks : (tasks?.data && Array.isArray(tasks.data) ? tasks.data : [])).map(task => (
+              tasks.map(task => (
                 <div key={task.id} className="flex items-start p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                   <div className="pt-1">
                     <input 
@@ -182,7 +182,7 @@ export default function BulkReassignPage() {
                 className="flex w-full rounded-md border border-slate-200 bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-800 dark:placeholder:text-slate-400 dark:focus-visible:ring-slate-300"
               >
                 <option value="" disabled>Select a worker</option>
-                {(Array.isArray(workers) ? workers : (workers?.data && Array.isArray(workers.data) ? workers.data : [])).map(w => (
+                {workers.map(w => (
                   <option key={w.id} value={w.id}>
                     {w.name} ({w.role})
                   </option>

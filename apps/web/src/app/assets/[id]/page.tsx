@@ -23,7 +23,7 @@ import {
 import { AuditTimeline } from '@/components/audit/AuditTimeline';
 
 export default function AssetDetailPage() {
-  const { id } = useParams();
+  const { id } = useParams()!;
   const router = useRouter();
   
   const [asset, setAsset] = useState<any>(null);

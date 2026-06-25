@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -259,7 +259,7 @@ export default function SiteMasterPage() {
                       </TableCell>
                     </TableRow>
                   )}
-                  {(Array.isArray(sites) ? sites : (sites?.data && Array.isArray(sites.data) ? sites.data : [])).map((site) => (
+                  {sites.map((site) => (
                     <TableRow key={site.id} className="border-slate-200 dark:border-border hover:bg-slate-50 dark:hover:bg-background transition-colors">
                       <TableCell>
                         <div className="flex items-center gap-3">
@@ -299,7 +299,7 @@ export default function SiteMasterPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in slide-in-from-bottom-4 duration-500">
-              {(Array.isArray(sites) ? sites : (sites?.data && Array.isArray(sites.data) ? sites.data : [])).map((site) => (
+              {sites.map((site) => (
                 <Card key={site.id} className="bg-white dark:bg-card border-slate-200 dark:border-border shadow-sm dark:shadow-none dark:glass hover:border-primary/50 transition-all group overflow-hidden">
                   <div className="h-24 bg-gradient-to-br from-primary/20 to-secondary/20 relative">
                     <div className="absolute -bottom-5 left-6 w-12 h-12 rounded-xl bg-background border border-slate-200 dark:border-border flex items-center justify-center shadow-lg">

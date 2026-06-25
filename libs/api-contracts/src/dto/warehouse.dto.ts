@@ -1,5 +1,5 @@
 import { IsString, IsOptional, IsEnum, IsNotEmpty, IsNumber, IsDateString } from 'class-validator';
-import {
+import type {
   CaptureMethod,
   LocationTagType,
   QualityStatus,

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -104,7 +104,7 @@ export default function SettingsPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {(Array.isArray(settingSections) ? settingSections : (settingSections?.data && Array.isArray(settingSections.data) ? settingSections.data : [])).map((section) => (
+        {settingSections.map((section) => (
           <Card 
             key={section.title} 
             className="glass border-border hover:border-primary/50 transition-all group cursor-pointer"

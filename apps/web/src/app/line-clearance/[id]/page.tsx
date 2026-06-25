@@ -151,7 +151,7 @@ function ChecklistItemRow({ item, onRespond }: { item: ChecklistItem; onRespond:
 }
 
 export default function LineClearanceInstancePage() {
-  const { id } = useParams<{ id: string }>();
+  const { id } = useParams<{ id: string }>()!;
   const router = useRouter();
   const [stages, setStages] = useState<Stage[]>(sampleStages);
 

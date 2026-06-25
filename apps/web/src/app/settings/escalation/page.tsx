@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from 'react';
 import { MasterViewContainer } from '@/components/MasterViewContainer';
@@ -71,7 +71,7 @@ export default function EscalationMatrixPage() {
                     <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">No escalation rules configured</TableCell>
                   </TableRow>
                 ) : (
-                  (Array.isArray(rules) ? rules : (rules?.data && Array.isArray(rules.data) ? rules.data : [])).map((r) => (
+                  rules.map((r) => (
                     <TableRow key={r.id} className="border-border hover:bg-white/[0.02]">
                       <TableCell className="font-medium text-white">{r.name}</TableCell>
                       <TableCell>

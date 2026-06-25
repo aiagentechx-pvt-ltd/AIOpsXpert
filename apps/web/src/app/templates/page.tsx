@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -102,7 +102,7 @@ export default function TemplatesMasterPage() {
                       No checklist templates yet. Click <strong>Add</strong> to build one.
                     </TableCell></TableRow>
                   )}
-                  {(Array.isArray(templates) ? templates : (templates?.data && Array.isArray(templates.data) ? templates.data : [])).map((t) => (
+                  {templates.map((t) => (
                     <TableRow key={t.id} className="border-border table-row-hover">
                       <TableCell>
                         <div className="flex items-center gap-3">
@@ -141,7 +141,7 @@ export default function TemplatesMasterPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {(Array.isArray(templates) ? templates : (templates?.data && Array.isArray(templates.data) ? templates.data : [])).map((t) => (
+              {templates.map((t) => (
                 <Card key={t.id} className="glass border-border hover:border-primary/50 transition-all group">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-lg font-bold text-white font-heading">{t.name}</CardTitle>

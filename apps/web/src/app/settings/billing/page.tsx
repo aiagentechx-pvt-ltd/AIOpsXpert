@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -61,7 +61,7 @@ function UpgradeModal({
   const [upgrading, setUpgrading] = useState<string | null>(null);
 
   const tiers = ['starter', 'growth', 'pro', 'enterprise'];
-  const paidPlans = (Array.isArray(plans) ? plans : (plans?.data && Array.isArray(plans.data) ? plans.data : [])).filter(p => p.tier !== 'free').sort((a, b) => tiers.indexOf(a.tier) - tiers.indexOf(b.tier));
+  const paidPlans = plans.filter(p => p.tier !== 'free').sort((a, b) => tiers.indexOf(a.tier) - tiers.indexOf(b.tier));
 
   const handleUpgrade = async (planId: string) => {
     setUpgrading(planId);
@@ -83,7 +83,7 @@ function UpgradeModal({
         </div>
 
         <div className="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {(Array.isArray(paidPlans) ? paidPlans : (paidPlans?.data && Array.isArray(paidPlans.data) ? paidPlans.data : [])).map((plan) => {
+          {paidPlans.map((plan) => {
             const isCurrent = plan.tier === currentTier;
             const isPro = plan.tier === 'pro';
             return (

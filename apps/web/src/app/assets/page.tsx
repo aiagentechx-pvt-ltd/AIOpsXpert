@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -35,7 +35,7 @@ export default function AssetMasterPage() {
   const [postmortemModalOpen, setPostmortemModalOpen] = useState(false);
   const [selectedAsset, setSelectedAsset] = useState<{id: string, name: string} | null>(null);
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const searchParams = useSearchParams()!;
 
   useEffect(() => {
     if (searchParams.get('create') === 'true') setCreateOpen(true);
@@ -100,7 +100,7 @@ export default function AssetMasterPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {(Array.isArray(assets) ? assets : (assets?.data && Array.isArray(assets.data) ? assets.data : [])).map((asset) => (
+                  {assets.map((asset) => (
                     <TableRow key={asset.id} className="border-slate-200 dark:border-border hover:bg-slate-50 dark:hover:bg-background transition-colors">
                       <TableCell className="font-medium text-slate-900 dark:text-white">#{asset.id.slice(0, 4)}</TableCell>
                       <TableCell>
@@ -153,7 +153,7 @@ export default function AssetMasterPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in slide-in-from-bottom-4 duration-500">
-              {(Array.isArray(assets) ? assets : (assets?.data && Array.isArray(assets.data) ? assets.data : [])).map((asset) => (
+              {assets.map((asset) => (
                 <Card key={asset.id} className="bg-white dark:bg-card border-slate-200 dark:border-border shadow-sm dark:shadow-none dark:glass hover:border-primary/50 transition-all group">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <div className="flex items-center gap-3">

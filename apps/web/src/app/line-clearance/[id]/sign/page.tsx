@@ -16,9 +16,9 @@ const METHOD_LABELS: Record<SignatureMethod, string> = {
 };
 
 export default function GateSignPage() {
-  const { id } = useParams<{ id: string }>();
+  const { id } = useParams<{ id: string }>()!;
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const searchParams = useSearchParams()!;
   const gateId = searchParams.get('gateId') ?? '';
   const stageId = searchParams.get('stageId') ?? '';
 

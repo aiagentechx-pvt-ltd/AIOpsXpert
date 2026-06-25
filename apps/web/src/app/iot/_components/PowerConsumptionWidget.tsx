@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState } from 'react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceArea } from 'recharts';
@@ -43,7 +43,7 @@ function rangeToFromIso(range: Props['timeRange']): string {
 }
 
 function meanAndDelta(buckets: Bucket[]): { mean: number; delta: number } {
-  const values = (Array.isArray(buckets) ? buckets : (buckets?.data && Array.isArray(buckets.data) ? buckets.data : [])).map((b) => b.avg ?? 0).filter((v) => Number.isFinite(v));
+  const values = buckets.map((b) => b.avg ?? 0).filter((v) => Number.isFinite(v));
   if (values.length === 0) return { mean: 0, delta: 0 };
   const mean = values.reduce((sum, v) => sum + v, 0) / values.length;
   const half = Math.floor(values.length / 2) || 1;
@@ -95,7 +95,7 @@ export function PowerConsumptionWidget({ timeRange, assetId }: Props) {
   const peak = buckets.reduce((max, b) => Math.max(max, b.max ?? 0), 0);
   const trendIcon = delta >= 0 ? TrendingUp : TrendingDown;
   const trendClass = delta >= 0 ? 'text-amber-500' : 'text-emerald-500';
-  const chartData = (Array.isArray(buckets) ? buckets : (buckets?.data && Array.isArray(buckets.data) ? buckets.data : [])).map((b) => ({
+  const chartData = buckets.map((b) => ({
     label: bucketLabel(b.bucket, timeRange),
     value: b.avg ?? 0,
     max: b.max ?? 0,
@@ -139,7 +139,7 @@ export function PowerConsumptionWidget({ timeRange, assetId }: Props) {
                 <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} unit=" kW" dx={-10} />
                 <Tooltip
                   contentStyle={{ borderRadius: '8px', border: '1px solid #e2e8f0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                  formatter={(value: number) => `${value.toFixed(1)} kW`}
+                  formatter={(value: any) => value != null ? `${Number(value).toFixed(1)} kW` : ''}
                 />
                 <ReferenceArea y1={mean} y2={peak} fill="#fde68a" fillOpacity={0.15} stroke="none" />
                 <Area type="monotone" dataKey="value" stroke="#f59e0b" strokeWidth={2} fill="#fcd34d" fillOpacity={0.35} />

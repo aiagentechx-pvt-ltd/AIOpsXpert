@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Circle, Popup, Polyline, useMap } from 'react-leaflet';
@@ -162,7 +162,7 @@ export function DispatchMap({ snapshot, onAssign }: Props) {
             <p className="text-xs text-slate-500 px-1">No technicians on duty yet. Workers appear here once they start a shift.</p>
           )}
           <ul className="space-y-1.5">
-            {(Array.isArray(snapshot.technicians) ? snapshot.technicians : (snapshot.technicians?.data && Array.isArray(snapshot.technicians.data) ? snapshot.technicians.data : [])).map((t) => (
+            {snapshot.technicians.map((t) => (
               <li
                 key={t.userId}
                 draggable
@@ -199,7 +199,7 @@ export function DispatchMap({ snapshot, onAssign }: Props) {
             />
             <FitToBounds snapshot={snapshot} />
 
-            {(Array.isArray(snapshot.sites) ? snapshot.sites : (snapshot.sites?.data && Array.isArray(snapshot.sites.data) ? snapshot.sites.data : [])).map((s) => (
+            {snapshot.sites.map((s) => (
               <Circle
                 key={s.id}
                 center={[s.lat, s.lng]}
@@ -215,7 +215,7 @@ export function DispatchMap({ snapshot, onAssign }: Props) {
               </Circle>
             ))}
 
-            {(Array.isArray(woAssignmentLines) ? woAssignmentLines : (woAssignmentLines?.data && Array.isArray(woAssignmentLines.data) ? woAssignmentLines.data : [])).map((line) => (
+            {woAssignmentLines.map((line) => (
               <Polyline
                 key={line.key}
                 positions={[line.from, line.to]}

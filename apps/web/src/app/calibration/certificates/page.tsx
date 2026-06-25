@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -99,7 +99,7 @@ export default function CertificatesLibraryPage() {
                     </TableCell>
                   </TableRow>
                 ) : (
-                  (Array.isArray(certificates) ? certificates : (certificates?.data && Array.isArray(certificates.data) ? certificates.data : [])).map((cert) => {
+                  certificates.map((cert) => {
                     const isValid = new Date(cert.validUntil) > new Date();
                     return (
                       <TableRow key={cert.id} className="border-border table-row-hover">

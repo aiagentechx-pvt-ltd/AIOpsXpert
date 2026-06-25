@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -113,7 +113,7 @@ export default function DowntimeTracker() {
                   className="flex h-10 w-full rounded-md border border-border bg-input px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
                   <option value="">Select Asset...</option>
-                  {(Array.isArray(assets) ? assets : (assets?.data && Array.isArray(assets.data) ? assets.data : [])).map((asset) => (
+                  {assets.map((asset) => (
                     <option key={asset.id} value={asset.id}>{asset.name}</option>
                   ))}
                 </select>

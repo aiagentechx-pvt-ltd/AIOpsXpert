@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -62,7 +62,7 @@ export function TravelLogPanel({ workOrderId }: { workOrderId: string }) {
           </p>
         )}
         <ul className="space-y-3">
-          {(Array.isArray(logs) ? logs : (logs?.data && Array.isArray(logs.data) ? logs.data : [])).map((log) => (
+          {logs.map((log) => (
             <li key={log.id} className="rounded-lg border border-border bg-white/[0.02] p-3">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-mono text-slate-400">{log.id.slice(0, 8)}</span>

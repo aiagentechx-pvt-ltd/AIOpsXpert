@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from 'react';
 import { Check, X, Zap, Shield, Globe, Award } from 'lucide-react';
@@ -33,7 +33,7 @@ export default function PricingPage() {
     try {
       const response = await billingClient.createSubscription(planId);
       // In a real scenario, we'd trigger Razorpay checkout here
-      alert(`Subscription initiated! In production, this would redirect to Razorpay. Response ID: ${response.id}`);
+      alert(`Subscription initiated! In production, this would redirect to Razorpay. Response ID: ${response.subscriptionId}`);
     } catch (error) {
     } finally {
       setSubmitting(null);
@@ -61,7 +61,7 @@ export default function PricingPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
-        {(Array.isArray(plans) ? plans : (plans?.data && Array.isArray(plans.data) ? plans.data : [])).map((plan, idx) => (
+        {plans.map((plan, idx) => (
           <Card key={idx} className={`glass relative overflow-hidden flex flex-col transition-all duration-500 hover:translate-y-[-8px] ${plan.tier === 'pro' ? 'border-primary/50 shadow-[0_0_40px_rgba(var(--primary),0.1)]' : 'border-border'}`}>
             {plan.tier === 'pro' && (
               <div className="absolute top-0 right-0">

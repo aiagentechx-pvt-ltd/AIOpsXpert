@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -49,7 +49,7 @@ export default function ProcedureEditor() {
         title: procedureTitle,
         description: description || procedureTitle, // Use title as description if empty
         category: category,
-        steps: (Array.isArray(steps) ? steps : (steps?.data && Array.isArray(steps.data) ? steps.data : [])).map((s, idx) => ({
+        steps: steps.map((s, idx) => ({
           title: s.title,
           instruction: s.description,
           sequenceOrder: idx + 1,
@@ -148,7 +148,7 @@ export default function ProcedureEditor() {
               <span className="text-sm text-muted-foreground">{steps.length} Steps Total</span>
             </div>
 
-            {(Array.isArray(steps) ? steps : (steps?.data && Array.isArray(steps.data) ? steps.data : [])).map((step, index) => (
+            {steps.map((step, index) => (
               <Card key={step.id} className="glass border-border hover:border-primary/30 transition-colors relative group">
                 <div className="absolute left-0 top-0 bottom-0 w-8 flex flex-col items-center justify-center border-r border-border/50 cursor-grab opacity-50 group-hover:opacity-100 hover:bg-muted/50 rounded-l-xl">
                   <GripVertical size={16} />

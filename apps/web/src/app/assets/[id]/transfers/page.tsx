@@ -38,7 +38,7 @@ function statusStyle(status: TransferStatus) {
 }
 
 export default function AssetTransfersPage() {
-  const { id } = useParams<{ id: string }>();
+  const { id } = useParams<{ id: string }>()!;
   const router = useRouter();
   const [asset, setAsset] = useState<any>(null);
   const [transfers, setTransfers] = useState<Transfer[]>([]);
@@ -189,7 +189,7 @@ export default function AssetTransfersPage() {
             <p className="text-sm text-slate-500">No transfers recorded yet.</p>
           )}
           <ul className="divide-y">
-            {(Array.isArray(transfers) ? transfers : (transfers?.data && Array.isArray(transfers.data) ? transfers.data : [])).map((t) => (
+            {transfers.map((t) => (
               <li key={t.id} className="py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">

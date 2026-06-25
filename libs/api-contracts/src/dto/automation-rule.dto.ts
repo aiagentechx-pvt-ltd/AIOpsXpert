@@ -1,6 +1,7 @@
 import { IsString, IsNotEmpty, IsOptional, IsEnum, IsArray, IsObject, IsBoolean } from 'class-validator';
 import { BaseRequest } from '../base';
-import { AutomationTriggerEvent, AutomationCondition, AutomationAction } from '@aiopsxpert/domain';
+import { AutomationTriggerEvent } from '@aiopsxpert/domain';
+import type { AutomationCondition, AutomationAction } from '@aiopsxpert/domain';
 
 export class CreateAutomationRuleRequest extends BaseRequest {
   @IsString()

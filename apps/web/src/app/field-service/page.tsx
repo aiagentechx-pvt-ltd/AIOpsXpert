@@ -62,9 +62,9 @@ export default function FieldServicePage() {
   const totals = snapshot
     ? {
         techs: snapshot.technicians.length,
-        available: (Array.isArray(snapshot.technicians) ? snapshot.technicians : (snapshot.technicians?.data && Array.isArray(snapshot.technicians.data) ? snapshot.technicians.data : [])).filter((t: any) => t.status === 'Available').length,
+        available: snapshot.technicians.filter((t: any) => t.status === 'Available').length,
         openWos: snapshot.openWorkOrders.length,
-        unassigned: (Array.isArray(snapshot.openWorkOrders) ? snapshot.openWorkOrders : (snapshot.openWorkOrders?.data && Array.isArray(snapshot.openWorkOrders.data) ? snapshot.openWorkOrders.data : [])).filter((wo: any) => wo.assignedUserIds.length === 0).length,
+        unassigned: snapshot.openWorkOrders.filter((wo: any) => wo.assignedUserIds.length === 0).length,
       }
     : null;
 

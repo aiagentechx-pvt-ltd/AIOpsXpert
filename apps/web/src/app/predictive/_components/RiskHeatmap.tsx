@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import {
   ScatterChart,
@@ -51,7 +51,7 @@ export function RiskHeatmap() {
         <ZAxis type="number" dataKey="risk" range={[100, 1000]} />
         <Tooltip cursor={{ strokeDasharray: '3 3' }} />
         <Scatter name="Assets" data={data}>
-          {(Array.isArray(data) ? data : (data?.data && Array.isArray(data.data) ? data.data : [])).map((entry, index) => (
+          {data.map((entry, index) => (
             <Cell 
               key={`cell-${index}`} 
               fill={entry.risk > 50 ? '#ef4444' : entry.risk > 20 ? '#f59e0b' : '#10b981'} 

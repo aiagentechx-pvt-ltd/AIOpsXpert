@@ -62,7 +62,7 @@ export default function AdminHealthDashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-3xl font-bold text-foreground mb-1">
-                    {(Array.isArray(healthScores) ? healthScores : (healthScores?.data && Array.isArray(healthScores.data) ? healthScores.data : [])).filter(h => h.status === 'healthy').length}
+                    {healthScores.filter(h => h.status === 'healthy').length}
                   </div>
                   <p className="text-sm text-muted-foreground">Healthy Tenants</p>
                 </CardContent>
@@ -91,7 +91,7 @@ export default function AdminHealthDashboard() {
                       <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">No tenant data available</TableCell>
                     </TableRow>
                   ) : (
-                    (Array.isArray(healthScores) ? healthScores : (healthScores?.data && Array.isArray(healthScores.data) ? healthScores.data : [])).map((h) => (
+                    healthScores.map((h) => (
                       <TableRow key={h.id} className="border-border hover:bg-white/[0.02]">
                         <TableCell className="font-medium text-foreground">{h.tenantId}</TableCell>
                         <TableCell>

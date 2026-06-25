@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { MasterViewContainer } from '@/components/MasterViewContainer';
@@ -114,7 +114,7 @@ export default function ContractsPage() {
   const filteredContracts = useMemo(() => {
     if (!searchTerm) return contracts;
     const term = searchTerm.toLowerCase();
-    return (Array.isArray(contracts) ? contracts : (contracts?.data && Array.isArray(contracts.data) ? contracts.data : [])).filter((c) =>
+    return contracts.filter((c) =>
       c.contractNumber?.toLowerCase().includes(term) ||
       formatContractType(c.contractType)?.toLowerCase().includes(term) ||
       c.vendorId?.toLowerCase().includes(term)
@@ -123,9 +123,9 @@ export default function ContractsPage() {
 
   // Metrics computed from live data
   const metrics = useMemo(() => {
-    const active = (Array.isArray(contracts) ? contracts : (contracts?.data && Array.isArray(contracts.data) ? contracts.data : [])).filter(c => computeContractStatus(c) === 'active').length;
-    const expiringSoon = (Array.isArray(contracts) ? contracts : (contracts?.data && Array.isArray(contracts.data) ? contracts.data : [])).filter(c => computeContractStatus(c) === 'expiring_soon').length;
-    const expired = (Array.isArray(contracts) ? contracts : (contracts?.data && Array.isArray(contracts.data) ? contracts.data : [])).filter(c => computeContractStatus(c) === 'expired').length;
+    const active = contracts.filter(c => computeContractStatus(c) === 'active').length;
+    const expiringSoon = contracts.filter(c => computeContractStatus(c) === 'expiring_soon').length;
+    const expired = contracts.filter(c => computeContractStatus(c) === 'expired').length;
     const totalValue = contracts.reduce((sum, c) => sum + (c.costPerPeriod || 0), 0);
     return { active, expiringSoon, expired, totalValue, total: contracts.length };
   }, [contracts]);
@@ -288,7 +288,7 @@ export default function ContractsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {(Array.isArray(filteredContracts) ? filteredContracts : (filteredContracts?.data && Array.isArray(filteredContracts.data) ? filteredContracts.data : [])).map((contract) => {
+                  {filteredContracts.map((contract) => {
                     const daysLeft = getDaysUntilExpiry(contract.endDate);
                     return (
                       <TableRow 
@@ -349,7 +349,7 @@ export default function ContractsPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in slide-in-from-bottom-4 duration-500">
-              {(Array.isArray(filteredContracts) ? filteredContracts : (filteredContracts?.data && Array.isArray(filteredContracts.data) ? filteredContracts.data : [])).map((contract) => {
+              {filteredContracts.map((contract) => {
                 const daysLeft = getDaysUntilExpiry(contract.endDate);
                 const status = computeContractStatus(contract);
                 return (

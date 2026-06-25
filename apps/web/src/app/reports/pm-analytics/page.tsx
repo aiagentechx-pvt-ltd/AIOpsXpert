@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
@@ -154,7 +154,7 @@ export default function PmAnalyticsPage() {
                   paddingAngle={5}
                   dataKey="value"
                 >
-                  {(Array.isArray(downtimeData) ? downtimeData : (downtimeData?.data && Array.isArray(downtimeData.data) ? downtimeData.data : [])).map((entry, index) => (
+                  {downtimeData.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
                 </Pie>

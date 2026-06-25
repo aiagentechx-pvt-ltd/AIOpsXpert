@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -186,7 +186,7 @@ export default function SkillsPage() {
                         <td colSpan={5} className="px-6 py-12 text-center text-muted-foreground">No skills found in catalog.</td>
                       </tr>
                     ) : (
-                      (Array.isArray(skills) ? skills : (skills?.data && Array.isArray(skills.data) ? skills.data : [])).map((skill) => (
+                      skills.map((skill) => (
                         <tr key={skill.id} className="hover:bg-white/2 transition-colors">
                           <td className="px-6 py-4">
                             <div className="flex items-center gap-3">

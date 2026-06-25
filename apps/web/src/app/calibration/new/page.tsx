@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -62,7 +62,7 @@ export default function NewCalibrationSchedulePage() {
       try {
         const data = await assetClient.listAssets();
         // Only show assets that require calibration
-        setAssets((Array.isArray(data) ? data : (data?.data && Array.isArray(data.data) ? data.data : [])).filter((a: any) => a.requiresCalibration));
+        setAssets(data.filter((a: any) => a.requiresCalibration));
       } catch (err) {
         toast.error('Failed to load assets');
       } finally {
@@ -125,7 +125,7 @@ export default function NewCalibrationSchedulePage() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent className="glass border-border">
-                        {(Array.isArray(assets) ? assets : (assets?.data && Array.isArray(assets.data) ? assets.data : [])).map((asset) => (
+                        {assets.map((asset) => (
                           <SelectItem key={asset.id} value={asset.id}>
                             {asset.name} ({asset.serialNumber})
                           </SelectItem>

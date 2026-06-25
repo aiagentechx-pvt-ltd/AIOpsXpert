@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -105,7 +105,7 @@ export default function CalibrationPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {(Array.isArray(schedules) ? schedules : (schedules?.data && Array.isArray(schedules.data) ? schedules.data : [])).map((schedule) => (
+                {schedules.map((schedule) => (
                   <TableRow key={schedule.id} className="border-border table-row-hover">
                     <TableCell>
                       <div>
