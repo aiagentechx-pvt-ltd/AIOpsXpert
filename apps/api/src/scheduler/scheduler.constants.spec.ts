@@ -29,9 +29,12 @@ describe('scheduler.constants', () => {
     }
   });
 
-  it('reserves integration-jobs for Phase 3 — no Phase 1 jobs route there', () => {
-    const phase3Jobs = Object.values(JOB_TO_QUEUE).filter((q) => q === QUEUE_INTEGRATION);
-    expect(phase3Jobs).toHaveLength(0);
+  it('only notification-fanout jobs route to integration-jobs', () => {
+    const integrationJobNames = (Object.entries(JOB_TO_QUEUE) as [string, string][])
+      .filter(([, q]) => q === QUEUE_INTEGRATION)
+      .map(([name]) => name);
+    expect(integrationJobNames).toEqual(expect.arrayContaining([JOB.notificationSend, JOB.escalationNotify]));
+    expect(integrationJobNames).toHaveLength(2);
   });
 
   it('escalation has attempts=1 (fail loud)', () => {
@@ -73,11 +76,11 @@ describe('scheduler.constants', () => {
     expect(schedulerRole()).toBe('all');
   });
 
-  it('maintenance + system are the only Phase 1 queues with jobs', () => {
+  it('all three queues have jobs assigned', () => {
     const used = new Set(Object.values(JOB_TO_QUEUE));
     expect(used.has(QUEUE_MAINTENANCE)).toBe(true);
     expect(used.has(QUEUE_SYSTEM)).toBe(true);
-    expect(used.has(QUEUE_INTEGRATION)).toBe(false);
+    expect(used.has(QUEUE_INTEGRATION)).toBe(true);
   });
 
   it('escalation has higher priority (lower number) than daily crons', () => {
