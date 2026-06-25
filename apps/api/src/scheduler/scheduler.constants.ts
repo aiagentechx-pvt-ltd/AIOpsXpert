@@ -25,6 +25,8 @@ export const JOB = {
   adminHealthScore: 'admin.health-score',
   fxSync: 'fx.sync',
   auditMirror: 'audit.mirror',
+  notificationSend: 'notification.send',
+  escalationNotify: 'escalation.notify',
 } as const;
 
 export type JobName = (typeof JOB)[keyof typeof JOB];
@@ -46,6 +48,8 @@ export const JOB_TO_QUEUE: Record<JobName, QueueName> = {
   [JOB.adminHealthScore]: QUEUE_SYSTEM,
   [JOB.fxSync]: QUEUE_SYSTEM,
   [JOB.auditMirror]: QUEUE_SYSTEM,
+  [JOB.notificationSend]: QUEUE_INTEGRATION,
+  [JOB.escalationNotify]: QUEUE_INTEGRATION,
 };
 
 /**
@@ -84,6 +88,8 @@ export const JOB_PRIORITY: Record<JobName, number> = {
   [JOB.adminHealthScore]: 8,
   [JOB.fxSync]: 8,
   [JOB.auditMirror]: 9,
+  [JOB.notificationSend]: 4,
+  [JOB.escalationNotify]: 3,
 };
 
 /**
@@ -137,6 +143,8 @@ export const JOB_RETRY: Record<JobName, { attempts: number; backoffDelayMs: numb
   [JOB.adminHealthScore]: { attempts: 3, backoffDelayMs: 30_000 },
   [JOB.fxSync]: { attempts: 3, backoffDelayMs: 30_000 },
   [JOB.auditMirror]: { attempts: 3, backoffDelayMs: 30_000 },
+  [JOB.notificationSend]: { attempts: 3, backoffDelayMs: 30_000 },
+  [JOB.escalationNotify]: { attempts: 3, backoffDelayMs: 30_000 },
 };
 
 /**
