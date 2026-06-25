@@ -1,5 +1,5 @@
 import { IsString, IsNotEmpty, IsOptional, IsEnum, IsArray, IsObject } from 'class-validator';
-import { BaseRequest } from '../index';
+import { BaseRequest } from '../base';
 import { NotificationChannel, NotificationType, NotificationStatus, JsonObject } from '@aiopsxpert/domain';
 
 export class NotificationResponse {

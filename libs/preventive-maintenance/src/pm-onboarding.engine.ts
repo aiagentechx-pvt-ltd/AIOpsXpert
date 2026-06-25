@@ -1,6 +1,6 @@
 import { AssetCategory, IndustryType, MaintenanceSchedule, IntervalType, PmCategory, PmScheduleStatus } from '@aiopsxpert/domain';
 import { TenantConfig } from '@aiopsxpert/domain';
-import { INDUSTRY_PM_TEMPLATES, PmTemplateSeed } from '../../database/src/seeders/pm-template.seeder';
+import { INDUSTRY_PM_TEMPLATES, PmTemplateSeed } from './pm-templates.constants';
 import { createId } from '@aiopsxpert/utils';
 
 export class PmOnboardingEngine {

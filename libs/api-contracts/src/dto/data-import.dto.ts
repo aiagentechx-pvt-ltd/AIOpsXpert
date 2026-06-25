@@ -1,5 +1,5 @@
 import { IsString, IsNotEmpty, IsEnum, IsObject } from 'class-validator';
-import { BaseRequest } from '../index';
+import { BaseRequest } from '../base';
 import { DataImportStatus, DataImportEntityType, JsonObject } from '@aiopsxpert/domain';
 
 export class DataImportResponse {

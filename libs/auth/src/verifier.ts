@@ -1,6 +1,6 @@
 import { verify, decode, JwtPayload, VerifyOptions, Algorithm } from 'jsonwebtoken';
 import jwksClient, { JwksClient } from 'jwks-rsa';
-import { IamPrincipal, parseIamToken } from './index';
+import { IamPrincipal, parseIamToken } from './principal';
 
 export interface IamVerifierOptions {
   /** JWKS endpoint exposed by the IAM service (preferred over static key). */

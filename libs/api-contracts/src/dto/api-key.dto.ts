@@ -1,5 +1,5 @@
 import { IsString, IsNotEmpty, IsOptional, IsEnum, IsObject, IsDate } from 'class-validator';
-import { BaseRequest } from '../index';
+import { BaseRequest } from '../base';
 import { ApiKeyScope, JsonObject } from '@aiopsxpert/domain';
 
 export class CreateApiKeyRequest extends BaseRequest {

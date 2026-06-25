@@ -4,7 +4,7 @@ import {
   RegulatedAuditLedgerRepository,
   RegulatedAuditLedgerRow,
 } from '@aiopsxpert/domain';
-import { computeRegulatedRowHash } from '@aiopsxpert/audit';
+import { computeRegulatedRowHash } from '../utils/regulated-hash';
 import { RegulatedAuditLedgerEntity } from '../entities/regulated-audit-ledger.entity';
 
 export class TypeOrmRegulatedAuditLedgerRepository implements RegulatedAuditLedgerRepository {

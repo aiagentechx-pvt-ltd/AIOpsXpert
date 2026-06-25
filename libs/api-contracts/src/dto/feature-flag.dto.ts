@@ -1,5 +1,5 @@
 import { IsString, IsNotEmpty, IsOptional, IsBoolean, IsNumber, IsArray } from 'class-validator';
-import { BaseRequest } from '../index';
+import { BaseRequest } from '../base';
 
 export class UpsertFeatureFlagRequest extends BaseRequest {
   @IsString()

@@ -1,5 +1,5 @@
 import { IsString, IsNotEmpty, IsOptional, IsEnum, IsArray, IsNumber, IsBoolean } from 'class-validator';
-import { BaseRequest } from '../index';
+import { BaseRequest } from '../base';
 import { EscalationTriggerCondition, EscalationActionType } from '@aiopsxpert/domain';
 
 export class CreateEscalationRuleRequest extends BaseRequest {

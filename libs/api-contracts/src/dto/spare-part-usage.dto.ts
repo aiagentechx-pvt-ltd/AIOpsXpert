@@ -1,5 +1,5 @@
 import { IsNumber, IsNotEmpty, IsUUID, IsString } from 'class-validator';
-import { BaseRequest } from '../index';
+import { BaseRequest } from '../base';
 
 export class LogPartUsageRequest extends BaseRequest {
   @IsUUID()

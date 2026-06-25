@@ -1,5 +1,5 @@
 import { IsString, IsNotEmpty, IsEnum, IsArray, IsBoolean, IsOptional } from 'class-validator';
-import { BaseRequest } from '../index';
+import { BaseRequest } from '../base';
 import { DesignationTier, RoleType } from '@aiopsxpert/domain';
 
 export class CreateDesignationRequest extends BaseRequest {

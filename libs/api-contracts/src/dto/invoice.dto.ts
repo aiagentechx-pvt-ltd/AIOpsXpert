@@ -1,6 +1,6 @@
 import { IsString, IsNotEmpty, IsOptional, IsNumber, IsUUID, IsArray, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
-import { BaseRequest } from '../index';
+import { BaseRequest } from '../base';
 
 export class InvoiceLineItemDto {
   @IsString()

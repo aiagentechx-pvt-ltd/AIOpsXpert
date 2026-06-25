@@ -2,20 +2,9 @@ import { IsString, IsOptional, IsEnum, IsNotEmpty, IsArray, IsNumber, ValidateNe
 import { Type } from 'class-transformer';
 
 import { InspectionStatus, JsonObject, UserRole, WorkOrderPriority, WorkOrderType } from '@aiopsxpert/domain';
+import { BaseRequest } from './base';
 
-export class BaseRequest {
-  @IsString()
-  @IsOptional()
-  tenantId?: string;
-}
-
-
-export interface BaseResponse<T = any> {
-  success: boolean;
-  data?: T;
-  intlCode?: string;
-  error?: any;
-}
+export * from './base';
 
 export class CreateWorkOrderRequest extends BaseRequest {
   @IsString()

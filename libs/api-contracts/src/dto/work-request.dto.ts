@@ -1,5 +1,5 @@
 import { IsString, IsNotEmpty, IsOptional, IsEnum, IsUUID, IsArray } from 'class-validator';
-import { BaseRequest } from '../index';
+import { BaseRequest } from '../base';
 import { WorkRequestStatus, WorkRequestCategory } from '@aiopsxpert/domain';
 
 export class CreateWorkRequestRequest extends BaseRequest {

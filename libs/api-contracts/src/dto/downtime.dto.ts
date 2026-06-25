@@ -1,5 +1,5 @@
 import { IsString, IsNotEmpty, IsUUID, IsOptional, IsDateString, IsBoolean, IsEnum } from 'class-validator';
-import { BaseRequest } from '../index';
+import { BaseRequest } from '../base';
 import { DowntimeCauseCategory } from '@aiopsxpert/domain';
 
 export class LogDowntimeRequest extends BaseRequest {

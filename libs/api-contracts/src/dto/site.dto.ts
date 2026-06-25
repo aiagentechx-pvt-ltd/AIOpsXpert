@@ -1,5 +1,5 @@
 import { IsString, IsNotEmpty, IsOptional, IsEnum, IsNumber, IsObject } from 'class-validator';
-import { BaseRequest } from '../index';
+import { BaseRequest } from '../base';
 import { SiteType } from '@aiopsxpert/domain';
 
 export class CreateSiteDto extends BaseRequest {

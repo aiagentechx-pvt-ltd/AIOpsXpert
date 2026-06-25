@@ -1,6 +1,6 @@
 import { IsString, IsNotEmpty, IsOptional, IsEnum, IsUUID, IsArray, IsNumber, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
-import { BaseRequest } from '../index';
+import { BaseRequest } from '../base';
 import { PurchaseOrderStatus } from '@aiopsxpert/domain';
 
 export class PurchaseOrderItemDto {

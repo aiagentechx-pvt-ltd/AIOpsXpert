@@ -1,7 +1,7 @@
 import { IsString, IsOptional, IsEnum, IsNotEmpty, IsNumber, IsBoolean, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 import { CalibrationIntervalType, CalibrationResult } from '@aiopsxpert/domain';
-import { BaseRequest } from '../index';
+import { BaseRequest } from '../base';
 
 export class CreateCalibrationScheduleDto extends BaseRequest {
   @IsString()

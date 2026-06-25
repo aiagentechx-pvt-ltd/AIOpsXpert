@@ -1,5 +1,5 @@
 import { IsString, IsNotEmpty, IsBoolean, IsOptional, IsIn } from 'class-validator';
-import { BaseRequest } from '../index';
+import { BaseRequest } from '../base';
 
 export class CreateSkillRequest extends BaseRequest {
   @IsString()

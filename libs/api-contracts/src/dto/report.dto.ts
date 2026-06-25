@@ -1,5 +1,5 @@
 import { IsString, IsNotEmpty, IsOptional, IsEnum, IsArray, IsObject, IsBoolean } from 'class-validator';
-import { BaseRequest } from '../index';
+import { BaseRequest } from '../base';
 import { ReportType, ReportSchedule, ReportFormat, JsonObject } from '@aiopsxpert/domain';
 
 export class CreateReportDefinitionRequest extends BaseRequest {

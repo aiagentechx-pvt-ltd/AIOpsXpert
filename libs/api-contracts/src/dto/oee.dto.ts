@@ -1,5 +1,5 @@
 import { IsNumber, IsNotEmpty, IsUUID, IsOptional, IsDateString, IsString } from 'class-validator';
-import { BaseRequest } from '../index';
+import { BaseRequest } from '../base';
 
 export class CreateOeeRecordRequest extends BaseRequest {
   @IsUUID()

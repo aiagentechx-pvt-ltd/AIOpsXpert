@@ -1,6 +1,6 @@
 import { IsString, IsNotEmpty, IsOptional, IsEnum, IsNumber, IsBoolean, IsDateString, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
-import { BaseRequest, BaseResponse } from '../index';
+import { BaseRequest, BaseResponse } from '../base';
 import { AssetStatus, AssetOwnership, DowntimeCauseCategory } from '@aiopsxpert/domain';
 
 

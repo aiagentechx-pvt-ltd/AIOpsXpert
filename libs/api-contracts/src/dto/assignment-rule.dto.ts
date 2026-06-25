@@ -1,6 +1,6 @@
 import { IsString, IsNotEmpty, IsBoolean, IsNumber, IsOptional, IsArray, IsEnum, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
-import { BaseRequest } from '../index';
+import { BaseRequest } from '../base';
 import { AssignmentStrategyType } from '@aiopsxpert/domain';
 
 export class AssignmentRuleConditionsRequest {

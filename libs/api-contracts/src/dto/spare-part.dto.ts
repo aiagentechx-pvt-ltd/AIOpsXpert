@@ -1,5 +1,5 @@
 import { IsString, IsNotEmpty, IsOptional, IsNumber, IsUUID, IsBoolean } from 'class-validator';
-import { BaseRequest } from '../index';
+import { BaseRequest } from '../base';
 
 export class CreateSparePartRequest extends BaseRequest {
   @IsString()

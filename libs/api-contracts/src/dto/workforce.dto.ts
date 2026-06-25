@@ -1,5 +1,5 @@
 import { IsString, IsNotEmpty, IsEnum, IsArray, IsNumber, IsOptional, IsDateString } from 'class-validator';
-import { BaseRequest } from '../index';
+import { BaseRequest } from '../base';
 import { UserRole, WorkerSessionStatus } from '@aiopsxpert/domain';
 
 export class CreateUserRequest extends BaseRequest {
