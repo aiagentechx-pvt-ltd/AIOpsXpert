@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
-  AlertTriangle,
   ArrowDownToLine,
   ArrowRightLeft,
   BarChart2,
@@ -30,9 +29,9 @@ interface DashboardKpis {
   totalSkus: number;
   totalLocations: number;
   movementsToday: number;
-  lowStockAlerts: number;
+  openLots: number;
   qualityHolds: number;
-  pendingReceipts: number;
+  lowStockAlerts: number;
 }
 
 interface RecentMovement {
@@ -42,31 +41,32 @@ interface RecentMovement {
   quantity: number;
   uom: string;
   toLocation: string;
-  createdAt: string;
+  occurredAt: string;
 }
 
-interface LowStockItem {
-  materialId: string;
-  materialName: string;
-  availableQty: number;
-  uom: string;
-  daysUntilStockout?: number;
-}
-
+/** Lowercase StockMovementType vocabulary (ADR-0038/0047). */
 const MOVEMENT_TYPE_STYLES: Record<string, string> = {
-  RECEIPT:    'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20',
-  TRANSFER:   'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20',
-  ISSUE:      'bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/20',
-  ADJUSTMENT: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
+  receipt:    'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20',
+  putaway:    'bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20',
+  pick:       'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20',
+  consume:    'bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/20',
+  produce:    'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
+  transfer:   'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20',
+  adjustment: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
+  dispatch:   'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20',
+  return:     'bg-lime-500/10 text-lime-600 dark:text-lime-400 border-lime-500/20',
+  scrap:      'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20',
 };
+
+/** Lots are fetched per material; cap keeps the page responsive at pilot scale. */
+const MATERIAL_FETCH_CAP = 25;
 
 export default function WarehouseDashboardPage() {
   const [kpis, setKpis] = useState<DashboardKpis>({
     totalSkus: 0, totalLocations: 0, movementsToday: 0,
-    lowStockAlerts: 0, qualityHolds: 0, pendingReceipts: 0,
+    openLots: 0, qualityHolds: 0, lowStockAlerts: 0,
   });
   const [recentMovements, setRecentMovements] = useState<RecentMovement[]>([]);
-  const [lowStockItems, setLowStockItems] = useState<LowStockItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [receiveOpen, setReceiveOpen] = useState(false);
   const [moveOpen, setMoveOpen] = useState(false);
@@ -74,40 +74,69 @@ export default function WarehouseDashboardPage() {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [materials, locations, movements] = await Promise.all([
+      const [matsRes, locsRes, movsRes] = await Promise.all([
         warehouseClient.listMaterials().catch(() => []),
         warehouseClient.listLocations().catch(() => []),
         warehouseClient.listMovements().catch(() => []),
       ]);
 
-      const mats = Array.isArray(materials) ? materials : (materials as any)?.data ?? [];
-      const locs = Array.isArray(locations) ? locations : (locations as any)?.data ?? [];
-      const movs = Array.isArray(movements) ? movements : (movements as any)?.data ?? [];
+      const mats = Array.isArray(matsRes) ? matsRes : (matsRes as any)?.data ?? [];
+      const locs = Array.isArray(locsRes) ? locsRes : (locsRes as any)?.data ?? [];
+      const movs = Array.isArray(movsRes) ? movsRes : (movsRes as any)?.data ?? [];
+
+      const materialById = new Map<string, any>(mats.map((m: any) => [m.id, m]));
+      const locationById = new Map<string, any>(locs.map((l: any) => [l.id, l]));
+
+      // Lot-derived KPIs: quality holds + low stock vs reorder point
+      let openLots = 0;
+      let qualityHolds = 0;
+      const onHandByMaterial = new Map<string, number>();
+      await Promise.all(
+        mats.slice(0, MATERIAL_FETCH_CAP).map(async (m: any) => {
+          const lotRes = await warehouseClient.listStockLots(m.id).catch(() => []);
+          const lotArr = Array.isArray(lotRes) ? lotRes : (lotRes as any)?.data ?? [];
+          lotArr.forEach((l: any) => {
+            if (l.status === 'open') openLots += 1;
+            if (['quarantine', 'blocked'].includes(l.qualityStatus)) qualityHolds += 1;
+            if (l.status === 'open' && l.qualityStatus === 'unrestricted') {
+              const available = Number(l.quantityOnHand ?? 0) - Number(l.reservedQuantity ?? 0);
+              onHandByMaterial.set(m.id, (onHandByMaterial.get(m.id) ?? 0) + available);
+            }
+          });
+        })
+      );
+      const lowStockAlerts = mats
+        .slice(0, MATERIAL_FETCH_CAP)
+        .filter((m: any) => m.reorderPoint != null && (onHandByMaterial.get(m.id) ?? 0) < Number(m.reorderPoint))
+        .length;
 
       const today = new Date().toDateString();
-      const todayMovements = movs.filter(
-        (m: any) => new Date(m.createdAt).toDateString() === today
-      );
+      const movementsToday = movs.filter(
+        (m: any) => new Date(m.occurredAt ?? m.createdAt).toDateString() === today
+      ).length;
 
       setKpis({
         totalSkus: mats.length,
         totalLocations: locs.length,
-        movementsToday: todayMovements.length,
-        lowStockAlerts: 0,
-        qualityHolds: 0,
-        pendingReceipts: 0,
+        movementsToday,
+        openLots,
+        qualityHolds,
+        lowStockAlerts,
       });
 
       setRecentMovements(
-        movs.slice(0, 10).map((m: any) => ({
-          id: m.id,
-          type: m.movementType ?? m.type ?? 'TRANSFER',
-          materialName: m.materialName ?? m.material?.name ?? 'Unknown',
-          quantity: m.quantity ?? 0,
-          uom: m.uom ?? 'pc',
-          toLocation: m.toLocationCode ?? m.toLocation?.code ?? '—',
-          createdAt: m.createdAt,
-        }))
+        movs.slice(0, 10).map((m: any) => {
+          const material = materialById.get(m.materialId);
+          return {
+            id: m.id,
+            type: m.movementType,
+            materialName: material?.name ?? 'Unknown',
+            quantity: Number(m.quantity ?? 0),
+            uom: material?.baseUnitOfMeasure ?? '',
+            toLocation: locationById.get(m.toLocationId)?.code ?? '—',
+            occurredAt: m.occurredAt ?? m.createdAt,
+          };
+        })
       );
     } catch {
       // Silently degrade — page still renders with zeros
@@ -122,9 +151,9 @@ export default function WarehouseDashboardPage() {
     { label: 'Total SKUs', value: kpis.totalSkus, icon: Box, color: 'text-primary' },
     { label: 'Locations', value: kpis.totalLocations, icon: MapPin, color: 'text-cyan-500' },
     { label: 'Movements Today', value: kpis.movementsToday, icon: ArrowRightLeft, color: 'text-violet-500' },
-    { label: 'Low Stock Alerts', value: kpis.lowStockAlerts, icon: TrendingDown, color: 'text-amber-500' },
+    { label: 'Open Lots', value: kpis.openLots, icon: PackageCheck, color: 'text-emerald-500' },
     { label: 'Quality Holds', value: kpis.qualityHolds, icon: ShieldAlert, color: 'text-rose-500' },
-    { label: 'Pending Receipts', value: kpis.pendingReceipts, icon: PackageCheck, color: 'text-emerald-500' },
+    { label: 'Low Stock Alerts', value: kpis.lowStockAlerts, icon: TrendingDown, color: 'text-amber-500' },
   ];
 
   return (
@@ -151,21 +180,22 @@ export default function WarehouseDashboardPage() {
         </div>
       </div>
 
-      {/* AI insight banner */}
+      {/* Alert banner */}
       {(kpis.lowStockAlerts > 0 || kpis.qualityHolds > 0) && (
         <div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3">
           <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
           <div className="flex-1 text-sm">
-            <span className="font-semibold text-amber-600 dark:text-amber-400">AI Insight — </span>
+            <span className="font-semibold text-amber-600 dark:text-amber-400">Attention — </span>
             <span className="text-foreground">
-              {kpis.lowStockAlerts} material{kpis.lowStockAlerts !== 1 ? 's' : ''} critically low.
+              {kpis.lowStockAlerts > 0 && `${kpis.lowStockAlerts} material${kpis.lowStockAlerts !== 1 ? 's' : ''} below reorder point.`}
               {kpis.qualityHolds > 0 && ` ${kpis.qualityHolds} lot${kpis.qualityHolds !== 1 ? 's' : ''} on quality hold.`}
-              {' '}Reorder now to prevent line stoppages.
             </span>
           </div>
-          <Button variant="ghost" size="sm" className="text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 shrink-0 h-7 text-xs">
-            View alerts <ChevronRight className="ml-1 h-3 w-3" />
-          </Button>
+          <Link href={ROUTES.WAREHOUSE_STOCK}>
+            <Button variant="ghost" size="sm" className="text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 shrink-0 h-7 text-xs">
+              View stock <ChevronRight className="ml-1 h-3 w-3" />
+            </Button>
+          </Link>
         </div>
       )}
 
@@ -192,7 +222,7 @@ export default function WarehouseDashboardPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
           { label: 'Materials', desc: 'SKU catalog & variants', href: ROUTES.WAREHOUSE_MATERIALS, icon: Box },
-          { label: 'Locations', desc: 'Zone · Aisle · Rack · Bin', href: ROUTES.WAREHOUSE_LOCATIONS, icon: MapPin },
+          { label: 'Locations', desc: 'Zones, racks & bins', href: ROUTES.WAREHOUSE_LOCATIONS, icon: MapPin },
           { label: 'Stock', desc: 'Lots, ATP & quality status', href: ROUTES.WAREHOUSE_STOCK, icon: PackageSearch },
           { label: 'Movements', desc: 'Receipts, issues & transfers', href: ROUTES.WAREHOUSE_MOVEMENTS, icon: BarChart2 },
         ].map(({ label, desc, href, icon: Icon }) => (
@@ -256,7 +286,7 @@ export default function WarehouseDashboardPage() {
                   <div className="text-right shrink-0">
                     <p className="text-sm font-semibold text-foreground">{m.quantity} {m.uom}</p>
                     <p className="text-xs text-muted-foreground">
-                      {new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {new Date(m.occurredAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </p>
                   </div>
                 </div>

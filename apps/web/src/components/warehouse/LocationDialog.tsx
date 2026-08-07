@@ -11,7 +11,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { warehouseClient } from '@/lib/api';
+import { warehouseClient, siteClient } from '@/lib/api';
 
 interface LocationDialogProps {
   open: boolean;
@@ -19,18 +19,26 @@ interface LocationDialogProps {
   onSaved: () => void;
 }
 
+const TAG_TYPES = [
+  { value: '', label: 'No tag' },
+  { value: 'qr', label: 'QR code' },
+  { value: 'barcode', label: 'Barcode' },
+  { value: 'rfid', label: 'RFID' },
+  { value: 'nfc', label: 'NFC' },
+] as const;
+
 const EMPTY = {
-  locationCode: '',
-  zone: '',
-  aisle: '',
-  rack: '',
-  bin: '',
-  description: '',
-  maxCapacity: '',
+  topologyNodeId: '',
+  code: '',
+  name: '',
+  capacityUnits: '',
+  locationTagType: '',
+  locationTagValue: '',
 };
 
 export const LocationDialog: React.FC<LocationDialogProps> = ({ open, onClose, onSaved }) => {
   const [form, setForm] = useState({ ...EMPTY });
+  const [sites, setSites] = useState<{ id: string; name: string }[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -38,29 +46,34 @@ export const LocationDialog: React.FC<LocationDialogProps> = ({ open, onClose, o
     if (!open) return;
     setForm({ ...EMPTY });
     setError('');
+    siteClient.listSites()
+      .then((res) => {
+        const arr = Array.isArray(res) ? res : (res as any)?.data ?? [];
+        setSites(arr);
+      })
+      .catch(() => setSites([]));
   }, [open]);
 
   const set = (field: keyof typeof form) =>
-    (e: React.ChangeEvent<HTMLInputElement>) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
       setForm((prev) => ({ ...prev, [field]: e.target.value }));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.locationCode) {
-      setError('Location code is required.');
+    if (!form.topologyNodeId || !form.code || !form.name) {
+      setError('Site, location code, and name are required.');
       return;
     }
     setLoading(true);
     setError('');
     try {
       await warehouseClient.createLocation({
-        locationCode: form.locationCode,
-        zone: form.zone || undefined,
-        aisle: form.aisle || undefined,
-        rack: form.rack || undefined,
-        bin: form.bin || undefined,
-        description: form.description || undefined,
-        maxCapacity: form.maxCapacity ? Number(form.maxCapacity) : undefined,
+        topologyNodeId: form.topologyNodeId,
+        code: form.code,
+        name: form.name,
+        capacityUnits: form.capacityUnits ? Number(form.capacityUnits) : undefined,
+        locationTagType: form.locationTagType || undefined,
+        locationTagValue: form.locationTagValue || undefined,
       });
       onSaved();
       onClose();
@@ -87,58 +100,41 @@ export const LocationDialog: React.FC<LocationDialogProps> = ({ open, onClose, o
 
           <div className="mt-4 grid gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="loc-code">Location Code <span className="text-destructive">*</span></Label>
-              <Input
-                id="loc-code"
-                value={form.locationCode}
-                onChange={set('locationCode')}
-                placeholder="e.g. WH-A1-R2-B3"
+              <Label htmlFor="loc-site">Site / Area <span className="text-destructive">*</span></Label>
+              <select
+                id="loc-site"
+                value={form.topologyNodeId}
+                onChange={set('topologyNodeId')}
                 required
-                className="border-border bg-background text-foreground focus-visible:ring-ring"
-              />
+                className="w-full h-10 rounded-md border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              >
+                <option value="">Select site…</option>
+                {sites.map((s) => (
+                  <option key={s.id} value={s.id}>{s.name}</option>
+                ))}
+              </select>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label htmlFor="loc-zone">Zone</Label>
+                <Label htmlFor="loc-code">Location Code <span className="text-destructive">*</span></Label>
                 <Input
-                  id="loc-zone"
-                  value={form.zone}
-                  onChange={set('zone')}
-                  placeholder="e.g. Zone-A"
+                  id="loc-code"
+                  value={form.code}
+                  onChange={set('code')}
+                  placeholder="e.g. WH-A1-R2-B3"
+                  required
                   className="border-border bg-background text-foreground focus-visible:ring-ring"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="loc-aisle">Aisle</Label>
+                <Label htmlFor="loc-name">Name <span className="text-destructive">*</span></Label>
                 <Input
-                  id="loc-aisle"
-                  value={form.aisle}
-                  onChange={set('aisle')}
-                  placeholder="e.g. A1"
-                  className="border-border bg-background text-foreground focus-visible:ring-ring"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="loc-rack">Rack</Label>
-                <Input
-                  id="loc-rack"
-                  value={form.rack}
-                  onChange={set('rack')}
-                  placeholder="e.g. R2"
-                  className="border-border bg-background text-foreground focus-visible:ring-ring"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="loc-bin">Bin</Label>
-                <Input
-                  id="loc-bin"
-                  value={form.bin}
-                  onChange={set('bin')}
-                  placeholder="e.g. B3"
+                  id="loc-name"
+                  value={form.name}
+                  onChange={set('name')}
+                  placeholder="e.g. Rack 2, Bin 3"
+                  required
                   className="border-border bg-background text-foreground focus-visible:ring-ring"
                 />
               </div>
@@ -146,28 +142,44 @@ export const LocationDialog: React.FC<LocationDialogProps> = ({ open, onClose, o
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label htmlFor="loc-capacity">Max Capacity</Label>
+                <Label htmlFor="loc-capacity">Capacity (units)</Label>
                 <Input
                   id="loc-capacity"
                   type="number"
                   min="0"
-                  value={form.maxCapacity}
-                  onChange={set('maxCapacity')}
+                  value={form.capacityUnits}
+                  onChange={set('capacityUnits')}
                   placeholder="Optional"
                   className="border-border bg-background text-foreground focus-visible:ring-ring"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="loc-desc">Description</Label>
+                <Label htmlFor="loc-tag-type">Scan Tag</Label>
+                <select
+                  id="loc-tag-type"
+                  value={form.locationTagType}
+                  onChange={set('locationTagType')}
+                  className="w-full h-10 rounded-md border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                >
+                  {TAG_TYPES.map((t) => (
+                    <option key={t.value} value={t.value}>{t.label}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {form.locationTagType && (
+              <div className="space-y-1.5">
+                <Label htmlFor="loc-tag-value">Tag Value</Label>
                 <Input
-                  id="loc-desc"
-                  value={form.description}
-                  onChange={set('description')}
-                  placeholder="Optional note"
+                  id="loc-tag-value"
+                  value={form.locationTagValue}
+                  onChange={set('locationTagValue')}
+                  placeholder="Scanned or printed tag value"
                   className="border-border bg-background text-foreground focus-visible:ring-ring"
                 />
               </div>
-            </div>
+            )}
           </div>
 
           <DialogFooter className="mt-6 gap-2">

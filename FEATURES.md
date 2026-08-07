@@ -443,6 +443,21 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
 - [ ] unit tests for stock adjustment logic, cost calculation, low-stock detection
 - [ ] integration tests for usage logging flow and cost aggregation queries
 
+## Warehouse Management
+
+> **Why:** Pharma/API and Apparel verticals need RM/FG traceability (lots, quality status, FEFO/ATP) as the System-of-Record spine (ADR-0055 Layer 1). See ADR-0037–0048 for the full design.
+
+- [x] `MaterialCategory` / `MaterialMaster` / `MaterialVariant` / `MaterialUom` — domain models, repositories, TypeORM entities/migrations (`libs/domain`, `libs/database`)
+- [x] `WarehouseLocation` / `StockLot` / `StockMovement` — domain models, `StockLotEngine` (22 unit tests) in `libs/warehouse`
+- [x] REST API — `apps/api/src/modules/warehouse/` (20 endpoints: categories/materials/variants/uoms/locations, receive, movements, quality-status, ATP)
+- [x] `WarehouseClient` in `libs/api-client`, DTOs in `libs/api-contracts`
+- [x] Next.js pages in `apps/web/src/app/warehouse/` — dashboard, materials (category-default-driven create form), locations (site-anchored, scan-tag capture), stock (lot table + inline quality-status transitions + ATP check), movements (full 10-type ledger view)
+- [x] Dialogs — `ReceiveStockDialog` (variant-aware, warehouse-type, category-default quality status), `RecordMovementDialog` (lot-scoped, quality-hold warning), `MaterialDialog` (category-default cascading), `LocationDialog` (site-scoped, scan-tag)
+- [ ] `WorkCenter` / `ManufacturingOrder` / `TimelineEvent` / `CostSnapshot` (ADR-0053/0054) — designed, not yet built
+- [ ] `MaterialAllocation` / `StockTransferRequest` / `StockCount` / `StockFreeze` (Layer 2, ADR-0043/0044)
+- [ ] Warehouse analytics dashboards (ADR-0046 — stock-on-hand, material in/out trend, utilization, expiry, low-stock)
+- [ ] unit/integration tests for `warehouse.service.ts` and the web pages
+
 ## Procedure & SOP Library
 
 > **Why:** MaintainX's "Procedure Hub" and AI-powered SOP generation is one of their strongest differentiators. It captures tribal knowledge from experienced technicians and makes it available to the entire team. UpKeep does not have this. Building a procedure library positions AIOpsXpert as a knowledge management platform, not just a task tracker.
@@ -1049,7 +1064,7 @@ Resolved since May 10:
 
 Remaining critical gaps:
 
-- **Calibration Management — 0%, #1 differentiator** — no `libs/calibration`, no domain models beyond tenant-config references. Blocks pharma/lab/precision-mfg pitches.
+- ~~Calibration Management — 0%~~ — ✅ FIXED (stale as of this audit): `libs/calibration` (engine, tolerance evaluation, certificate PDF generation) + `apps/api/src/modules/calibration/` (controller, service, cron) + domain `calibration.repository.ts` + mobile List/Record/History screens all shipped.
 - **Audit DB persistence** — events flow through `EventBus` but still need explicit write-through to `audit_log` table (~55%).
 - **GPS/Geofencing enforcement** — domain models + proximity logic exist; GPS accuracy validation middleware, travel tracking, and dispatch UI missing (~35%).
 - **CI/CD pipeline** — still missing (no GitHub Actions / GitLab CI, Docker builds, staging env).
