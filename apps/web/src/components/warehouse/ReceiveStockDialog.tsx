@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { warehouseClient } from '@/lib/api';
+import { useAuth } from '@/context/AuthContext';
 
 interface ReceiveStockDialogProps {
   open: boolean;
@@ -19,34 +20,40 @@ interface ReceiveStockDialogProps {
   onSaved: () => void;
 }
 
-interface FormData {
-  materialId: string;
-  locationId: string;
-  quantity: string;
-  batchNumber: string;
-  supplierLotNumber: string;
-  expiryDate: string;
-}
+const WAREHOUSE_TYPES = [
+  { value: 'rm', label: 'Raw Material (RM)' },
+  { value: 'fg', label: 'Finished Goods (FG)' },
+] as const;
 
-const EMPTY: FormData = {
+const QUALITY_OPTIONS = [
+  { value: '', label: 'Category default' },
+  { value: 'unrestricted', label: 'Unrestricted' },
+  { value: 'quarantine', label: 'Quarantine (QC pending)' },
+] as const;
+
+const EMPTY = {
   materialId: '',
-  locationId: '',
+  materialVariantId: '',
+  warehouseType: 'rm',
+  warehouseLocationId: '',
   quantity: '',
-  batchNumber: '',
-  supplierLotNumber: '',
-  expiryDate: '',
+  initialQualityStatus: '',
+  reason: '',
 };
 
 export const ReceiveStockDialog: React.FC<ReceiveStockDialogProps> = ({ open, onClose, onSaved }) => {
-  const [form, setForm] = useState<FormData>(EMPTY);
+  const { user } = useAuth();
+  const [form, setForm] = useState({ ...EMPTY });
   const [materials, setMaterials] = useState<any[]>([]);
+  const [variants, setVariants] = useState<any[]>([]);
   const [locations, setLocations] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (!open) return;
-    setForm(EMPTY);
+    setForm({ ...EMPTY });
+    setVariants([]);
     setError('');
     Promise.all([
       warehouseClient.listMaterials().catch(() => []),
@@ -57,13 +64,31 @@ export const ReceiveStockDialog: React.FC<ReceiveStockDialogProps> = ({ open, on
     });
   }, [open]);
 
-  const set = (field: keyof FormData) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-    setForm((prev) => ({ ...prev, [field]: e.target.value }));
+  const selectedMaterial = materials.find((m) => m.id === form.materialId);
+
+  const set = (field: keyof typeof form) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+      setForm((prev) => ({ ...prev, [field]: e.target.value }));
+
+  const handleMaterialChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const materialId = e.target.value;
+    setForm((prev) => ({ ...prev, materialId, materialVariantId: '' }));
+    setVariants([]);
+    const material = materials.find((m) => m.id === materialId);
+    if (material?.hasVariants) {
+      const res = await warehouseClient.listVariants(materialId).catch(() => []);
+      setVariants(Array.isArray(res) ? res : (res as any)?.data ?? []);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.materialId || !form.locationId || !form.quantity) {
-      setError('Material, location, and quantity are required.');
+    if (!form.materialId || !form.quantity) {
+      setError('Material and quantity are required.');
+      return;
+    }
+    if (selectedMaterial?.hasVariants && !form.materialVariantId) {
+      setError('This material has variants — select one.');
       return;
     }
     setLoading(true);
@@ -71,11 +96,13 @@ export const ReceiveStockDialog: React.FC<ReceiveStockDialogProps> = ({ open, on
     try {
       await warehouseClient.receiveStock({
         materialId: form.materialId,
-        locationId: form.locationId,
+        materialVariantId: form.materialVariantId || undefined,
+        warehouseType: form.warehouseType,
+        warehouseLocationId: form.warehouseLocationId || undefined,
         quantity: Number(form.quantity),
-        batchNumber: form.batchNumber || undefined,
-        supplierLotNumber: form.supplierLotNumber || undefined,
-        expiryDate: form.expiryDate || undefined,
+        initialQualityStatus: form.initialQualityStatus || undefined,
+        reason: form.reason || undefined,
+        createdBy: user?.userId ?? '',
       });
       onSaved();
       onClose();
@@ -107,36 +134,57 @@ export const ReceiveStockDialog: React.FC<ReceiveStockDialogProps> = ({ open, on
                 <select
                   id="recv-material"
                   value={form.materialId}
-                  onChange={set('materialId')}
+                  onChange={handleMaterialChange}
                   required
                   className="w-full h-10 rounded-md border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 >
                   <option value="">Select material…</option>
                   {materials.map((m) => (
-                    <option key={m.id} value={m.id}>{m.name ?? m.materialCode}</option>
+                    <option key={m.id} value={m.id}>{m.materialCode} — {m.name}</option>
                   ))}
                 </select>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="recv-location">Location <span className="text-destructive">*</span></Label>
+                <Label htmlFor="recv-wh-type">Warehouse <span className="text-destructive">*</span></Label>
                 <select
-                  id="recv-location"
-                  value={form.locationId}
-                  onChange={set('locationId')}
+                  id="recv-wh-type"
+                  value={form.warehouseType}
+                  onChange={set('warehouseType')}
                   required
                   className="w-full h-10 rounded-md border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 >
-                  <option value="">Select location…</option>
-                  {locations.map((l) => (
-                    <option key={l.id} value={l.id}>{l.locationCode ?? l.code}</option>
+                  {WAREHOUSE_TYPES.map((t) => (
+                    <option key={t.value} value={t.value}>{t.label}</option>
                   ))}
                 </select>
               </div>
             </div>
 
+            {selectedMaterial?.hasVariants && (
+              <div className="space-y-1.5">
+                <Label htmlFor="recv-variant">Variant <span className="text-destructive">*</span></Label>
+                <select
+                  id="recv-variant"
+                  value={form.materialVariantId}
+                  onChange={set('materialVariantId')}
+                  required
+                  className="w-full h-10 rounded-md border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                >
+                  <option value="">Select variant…</option>
+                  {variants.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.variantCode}{v.color ? ` · ${v.color}` : ''}{v.size ? ` · ${v.size}` : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label htmlFor="recv-qty">Quantity <span className="text-destructive">*</span></Label>
+                <Label htmlFor="recv-qty">
+                  Quantity{selectedMaterial ? ` (${selectedMaterial.baseUnitOfMeasure})` : ''} <span className="text-destructive">*</span>
+                </Label>
                 <Input
                   id="recv-qty"
                   type="number"
@@ -150,35 +198,42 @@ export const ReceiveStockDialog: React.FC<ReceiveStockDialogProps> = ({ open, on
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="recv-batch">Batch / Lot Number</Label>
-                <Input
-                  id="recv-batch"
-                  value={form.batchNumber}
-                  onChange={set('batchNumber')}
-                  placeholder="e.g. BATCH-001"
-                  className="border-border bg-background text-foreground focus-visible:ring-ring"
-                />
+                <Label htmlFor="recv-location">Location</Label>
+                <select
+                  id="recv-location"
+                  value={form.warehouseLocationId}
+                  onChange={set('warehouseLocationId')}
+                  className="w-full h-10 rounded-md border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                >
+                  <option value="">Zone level (put away later)</option>
+                  {locations.map((l) => (
+                    <option key={l.id} value={l.id}>{l.code} — {l.name}</option>
+                  ))}
+                </select>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label htmlFor="recv-supplier-lot">Supplier Lot #</Label>
-                <Input
-                  id="recv-supplier-lot"
-                  value={form.supplierLotNumber}
-                  onChange={set('supplierLotNumber')}
-                  placeholder="Supplier reference"
-                  className="border-border bg-background text-foreground focus-visible:ring-ring"
-                />
+                <Label htmlFor="recv-quality">Initial Quality Status</Label>
+                <select
+                  id="recv-quality"
+                  value={form.initialQualityStatus}
+                  onChange={set('initialQualityStatus')}
+                  className="w-full h-10 rounded-md border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                >
+                  {QUALITY_OPTIONS.map((q) => (
+                    <option key={q.value} value={q.value}>{q.label}</option>
+                  ))}
+                </select>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="recv-expiry">Expiry Date</Label>
+                <Label htmlFor="recv-reason">Reference / Note</Label>
                 <Input
-                  id="recv-expiry"
-                  type="date"
-                  value={form.expiryDate}
-                  onChange={set('expiryDate')}
+                  id="recv-reason"
+                  value={form.reason}
+                  onChange={set('reason')}
+                  placeholder="e.g. PO number, GRN note"
                   className="border-border bg-background text-foreground focus-visible:ring-ring"
                 />
               </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from 'react';
-import { Box, Package, Pencil, Tag } from 'lucide-react';
+import { Box, FlaskConical, Layers, Package, Pencil, Tag } from 'lucide-react';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
@@ -9,30 +9,31 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { MasterViewContainer } from '@/components/MasterViewContainer';
-import { MaterialDialog } from '@/components/warehouse/MaterialDialog';
+import { MaterialDialog, MaterialCategoryOption } from '@/components/warehouse/MaterialDialog';
 import { warehouseClient } from '@/lib/api';
 
 interface Material {
   id: string;
   materialCode: string;
   name: string;
-  description?: string;
-  categoryId?: string;
-  categoryName?: string;
-  baseUom: string;
+  materialType: string;
+  materialCategoryId: string;
+  baseUnitOfMeasure: string;
+  hasVariants: boolean;
+  requiresBatch: boolean;
   reorderPoint?: number;
   status: string;
-  variantCount?: number;
 }
 
-interface Category {
-  id: string;
-  name: string;
-}
+const TYPE_LABELS: Record<string, string> = {
+  raw_material: 'Raw Material',
+  wip: 'WIP',
+  finished_good: 'Finished Good',
+};
 
 export default function MaterialsPage() {
   const [materials, setMaterials] = useState<Material[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [categories, setCategories] = useState<MaterialCategoryOption[]>([]);
   const [filtered, setFiltered] = useState<Material[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [searchTerm, setSearchTerm] = useState('');
@@ -48,7 +49,7 @@ export default function MaterialsPage() {
         warehouseClient.listCategories().catch(() => []),
       ]);
       const matsArr: Material[] = Array.isArray(mats) ? mats : (mats as any)?.data ?? [];
-      const catsArr: Category[] = Array.isArray(cats) ? cats : (cats as any)?.data ?? [];
+      const catsArr: MaterialCategoryOption[] = Array.isArray(cats) ? cats : (cats as any)?.data ?? [];
       setMaterials(matsArr);
       setCategories(catsArr);
       setFiltered(matsArr);
@@ -61,7 +62,7 @@ export default function MaterialsPage() {
 
   useEffect(() => {
     let result = materials;
-    if (selectedCategory) result = result.filter((m) => m.categoryId === selectedCategory);
+    if (selectedCategory) result = result.filter((m) => m.materialCategoryId === selectedCategory);
     if (searchTerm) {
       const lower = searchTerm.toLowerCase();
       result = result.filter(
@@ -71,11 +72,13 @@ export default function MaterialsPage() {
     setFiltered(result);
   }, [materials, selectedCategory, searchTerm]);
 
+  const categoryName = (id: string) => categories.find((c) => c.id === id)?.name;
+
   const openAdd = () => { setEditMaterial(null); setDialogOpen(true); };
   const openEdit = (m: Material) => { setEditMaterial(m); setDialogOpen(true); };
 
   const statusBadge = (status: string) => {
-    const active = status === 'ACTIVE' || !status;
+    const active = status === 'active';
     return (
       <Badge
         variant="outline"
@@ -83,10 +86,25 @@ export default function MaterialsPage() {
           ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] uppercase'
           : 'border-muted text-muted-foreground text-[10px] uppercase'}
       >
-        {active ? 'Active' : status}
+        {status || 'active'}
       </Badge>
     );
   };
+
+  const traitBadges = (m: Material) => (
+    <div className="flex gap-1">
+      {m.hasVariants && (
+        <Badge variant="outline" className="border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[10px] uppercase flex items-center gap-1">
+          <Layers className="h-3 w-3" /> Variants
+        </Badge>
+      )}
+      {m.requiresBatch && (
+        <Badge variant="outline" className="border-violet-500/30 bg-violet-500/10 text-violet-600 dark:text-violet-400 text-[10px] uppercase flex items-center gap-1">
+          <FlaskConical className="h-3 w-3" /> Batch
+        </Badge>
+      )}
+    </div>
+  );
 
   return (
     <div className="page-container space-y-6 animate-in fade-in duration-500">
@@ -146,7 +164,9 @@ export default function MaterialsPage() {
                   <TableRow className="border-border hover:bg-transparent">
                     <TableHead className="text-foreground font-semibold">Material</TableHead>
                     <TableHead className="text-foreground font-semibold">Category</TableHead>
+                    <TableHead className="text-foreground font-semibold">Type</TableHead>
                     <TableHead className="text-foreground font-semibold">Base UoM</TableHead>
+                    <TableHead className="text-foreground font-semibold">Tracking</TableHead>
                     <TableHead className="text-foreground font-semibold">Reorder Pt.</TableHead>
                     <TableHead className="text-foreground font-semibold">Status</TableHead>
                     <TableHead className="text-right text-foreground font-semibold">Actions</TableHead>
@@ -171,11 +191,15 @@ export default function MaterialsPage() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <span className="text-sm text-foreground">{m.categoryName ?? '—'}</span>
+                        <span className="text-sm text-foreground">{categoryName(m.materialCategoryId) ?? '—'}</span>
                       </TableCell>
                       <TableCell>
-                        <Badge variant="secondary" className="text-xs font-mono">{m.baseUom}</Badge>
+                        <span className="text-sm text-foreground">{TYPE_LABELS[m.materialType] ?? m.materialType}</span>
                       </TableCell>
+                      <TableCell>
+                        <Badge variant="secondary" className="text-xs font-mono">{m.baseUnitOfMeasure}</Badge>
+                      </TableCell>
+                      <TableCell>{traitBadges(m)}</TableCell>
                       <TableCell>
                         <span className="text-sm text-foreground">
                           {m.reorderPoint != null ? m.reorderPoint : '—'}
@@ -218,18 +242,23 @@ export default function MaterialsPage() {
                   <CardContent className="pt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
                     <div>
                       <p className="text-xs uppercase font-semibold text-muted-foreground mb-0.5">Category</p>
-                      <p className="text-foreground">{m.categoryName ?? 'Uncategorized'}</p>
+                      <p className="text-foreground">{categoryName(m.materialCategoryId) ?? '—'}</p>
                     </div>
                     <div>
                       <p className="text-xs uppercase font-semibold text-muted-foreground mb-0.5">Base UoM</p>
-                      <p className="text-foreground font-mono">{m.baseUom}</p>
+                      <p className="text-foreground font-mono">{m.baseUnitOfMeasure}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs uppercase font-semibold text-muted-foreground mb-0.5">Type</p>
+                      <p className="text-foreground">{TYPE_LABELS[m.materialType] ?? m.materialType}</p>
                     </div>
                     {m.reorderPoint != null && (
                       <div>
                         <p className="text-xs uppercase font-semibold text-muted-foreground mb-0.5">Reorder At</p>
-                        <p className="text-foreground">{m.reorderPoint} {m.baseUom}</p>
+                        <p className="text-foreground">{m.reorderPoint} {m.baseUnitOfMeasure}</p>
                       </div>
                     )}
+                    <div className="col-span-2">{traitBadges(m)}</div>
                   </CardContent>
                 </Card>
               ))}

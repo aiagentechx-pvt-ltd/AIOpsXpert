@@ -3,13 +3,12 @@
 import React, { useEffect, useState } from 'react';
 import {
   ArrowDownToLine,
-  FlaskConical,
+  Ban,
   Package,
   PackageCheck,
   PackageX,
   Search,
   ShieldAlert,
-  Timer,
 } from 'lucide-react';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -18,7 +17,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { ReceiveStockDialog } from '@/components/warehouse/ReceiveStockDialog';
 import { warehouseClient } from '@/lib/api';
 
@@ -27,39 +25,45 @@ interface StockLot {
   materialId: string;
   materialName?: string;
   materialCode?: string;
-  quantity: number;
-  reservedQty?: number;
-  availableQty?: number;
-  uom: string;
+  uom?: string;
+  quantityOnHand: number;
+  reservedQuantity: number;
+  warehouseLocationId?: string;
   locationCode?: string;
-  batchNumber?: string;
-  expiryDate?: string;
+  batchId?: string;
   qualityStatus: string;
-  createdAt: string;
+  status: string;
 }
 
 interface AtpResult {
   materialId: string;
-  availableQty: number;
-  uom: string;
-  lots: { id: string; qty: number; locationCode: string; expiryDate?: string }[];
+  totalAvailable: number;
+  lots: { id: string; availableQuantity: number }[];
 }
 
-const QUALITY_STYLES: Record<string, { badge: string; icon: React.FC<any> }> = {
-  AVAILABLE:   { badge: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400', icon: PackageCheck },
-  QUARANTINE:  { badge: 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400', icon: ShieldAlert },
-  HOLD:        { badge: 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400', icon: ShieldAlert },
-  REJECTED:    { badge: 'border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400', icon: PackageX },
-  IN_TESTING:  { badge: 'border-violet-500/30 bg-violet-500/10 text-violet-600 dark:text-violet-400', icon: FlaskConical },
+/** Domain QualityStatus vocabulary (ADR-0047): a lot is pickable only when `unrestricted`. */
+const QUALITY_STYLES: Record<string, { label: string; badge: string; icon: React.FC<any> }> = {
+  unrestricted: { label: 'Unrestricted', badge: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400', icon: PackageCheck },
+  quarantine:   { label: 'Quarantine',   badge: 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400', icon: ShieldAlert },
+  blocked:      { label: 'Blocked',      badge: 'border-slate-500/30 bg-slate-500/10 text-slate-600 dark:text-slate-400', icon: Ban },
+  rejected:     { label: 'Rejected',     badge: 'border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400', icon: PackageX },
 };
 
-const qStyle = (status: string) => QUALITY_STYLES[status] ?? QUALITY_STYLES['AVAILABLE'];
+const QUALITY_TRANSITIONS = ['unrestricted', 'quarantine', 'blocked', 'rejected'] as const;
+
+const qStyle = (status: string) => QUALITY_STYLES[status] ?? QUALITY_STYLES['unrestricted'];
+
+/** Lots are fetched per material; cap keeps the page responsive at pilot scale. */
+const MATERIAL_FETCH_CAP = 25;
 
 export default function StockPage() {
   const [lots, setLots] = useState<StockLot[]>([]);
+  const [materials, setMaterials] = useState<any[]>([]);
   const [filtered, setFiltered] = useState<StockLot[]>([]);
+  const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
   const [receiveOpen, setReceiveOpen] = useState(false);
+  const [updatingLotId, setUpdatingLotId] = useState('');
 
   // ATP inline check
   const [atpMaterialId, setAtpMaterialId] = useState('');
@@ -69,12 +73,18 @@ export default function StockPage() {
   const loadData = async () => {
     setLoading(true);
     try {
-      // Fetch lots across all materials - since API needs materialId, fetch top-level materials first
-      const mats = await warehouseClient.listMaterials().catch(() => []);
-      const matsArr = Array.isArray(mats) ? mats : (mats as any)?.data ?? [];
+      const [matsRes, locsRes] = await Promise.all([
+        warehouseClient.listMaterials().catch(() => []),
+        warehouseClient.listLocations().catch(() => []),
+      ]);
+      const matsArr = Array.isArray(matsRes) ? matsRes : (matsRes as any)?.data ?? [];
+      const locsArr = Array.isArray(locsRes) ? locsRes : (locsRes as any)?.data ?? [];
+      setMaterials(matsArr);
+      const locationById = new Map<string, any>(locsArr.map((l: any) => [l.id, l]));
+
       const allLots: StockLot[] = [];
       await Promise.all(
-        matsArr.slice(0, 20).map(async (m: any) => {
+        matsArr.slice(0, MATERIAL_FETCH_CAP).map(async (m: any) => {
           const lotRes = await warehouseClient.listStockLots(m.id).catch(() => []);
           const lotArr = Array.isArray(lotRes) ? lotRes : (lotRes as any)?.data ?? [];
           lotArr.forEach((l: any) => {
@@ -83,15 +93,14 @@ export default function StockPage() {
               materialId: m.id,
               materialName: m.name,
               materialCode: m.materialCode,
-              quantity: l.quantity ?? 0,
-              reservedQty: l.reservedQty ?? 0,
-              availableQty: l.availableQty ?? l.quantity ?? 0,
-              uom: l.uom ?? m.baseUom ?? 'pc',
-              locationCode: l.locationCode ?? l.location?.locationCode,
-              batchNumber: l.batchNumber,
-              expiryDate: l.expiryDate,
-              qualityStatus: l.qualityStatus ?? 'AVAILABLE',
-              createdAt: l.createdAt,
+              uom: m.baseUnitOfMeasure,
+              quantityOnHand: Number(l.quantityOnHand ?? 0),
+              reservedQuantity: Number(l.reservedQuantity ?? 0),
+              warehouseLocationId: l.warehouseLocationId,
+              locationCode: locationById.get(l.warehouseLocationId)?.code,
+              batchId: l.batchId,
+              qualityStatus: l.qualityStatus ?? 'unrestricted',
+              status: l.status ?? 'open',
             });
           });
         })
@@ -105,23 +114,36 @@ export default function StockPage() {
 
   useEffect(() => { loadData(); }, []);
 
-  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const term = e.target.value.toLowerCase();
-    setFiltered(!term ? lots : lots.filter(
+  useEffect(() => {
+    if (!searchTerm) { setFiltered(lots); return; }
+    const term = searchTerm.toLowerCase();
+    setFiltered(lots.filter(
       (l) => l.materialName?.toLowerCase().includes(term)
         || l.materialCode?.toLowerCase().includes(term)
-        || l.batchNumber?.toLowerCase().includes(term)
+        || l.batchId?.toLowerCase().includes(term)
         || l.locationCode?.toLowerCase().includes(term)
     ));
+  }, [lots, searchTerm]);
+
+  const handleQualityChange = async (lot: StockLot, next: string) => {
+    if (next === lot.qualityStatus) return;
+    setUpdatingLotId(lot.id);
+    try {
+      await warehouseClient.updateQualityStatus(lot.id, next);
+      await loadData();
+    } finally {
+      setUpdatingLotId('');
+    }
   };
 
   const checkAtp = async () => {
-    if (!atpMaterialId.trim()) return;
+    if (!atpMaterialId) return;
     setAtpLoading(true);
     setAtpResult(null);
     try {
-      const res = await warehouseClient.getAtp(atpMaterialId.trim());
-      setAtpResult(res as AtpResult);
+      const res = await warehouseClient.getAtp(atpMaterialId);
+      const data = (res as any)?.data ?? res;
+      setAtpResult(data as AtpResult);
     } catch {
       setAtpResult(null);
     } finally {
@@ -129,21 +151,22 @@ export default function StockPage() {
     }
   };
 
+  const atpMaterial = materials.find((m) => m.id === atpMaterialId);
+  const available = (l: StockLot) => l.quantityOnHand - l.reservedQuantity;
+
   // KPI counts
-  const totalLots = lots.length;
-  const availableQty = lots.filter((l) => l.qualityStatus === 'AVAILABLE').reduce((s, l) => s + (l.availableQty ?? l.quantity), 0);
-  const onHold = lots.filter((l) => ['QUARANTINE', 'HOLD'].includes(l.qualityStatus)).length;
-  const nearExpiry = lots.filter((l) => {
-    if (!l.expiryDate) return false;
-    const days = (new Date(l.expiryDate).getTime() - Date.now()) / 86400000;
-    return days > 0 && days <= 30;
-  }).length;
+  const totalLots = lots.filter((l) => l.status === 'open').length;
+  const availableQty = lots
+    .filter((l) => l.qualityStatus === 'unrestricted' && l.status === 'open')
+    .reduce((s, l) => s + available(l), 0);
+  const quarantineCount = lots.filter((l) => l.qualityStatus === 'quarantine').length;
+  const blockedCount = lots.filter((l) => ['blocked', 'rejected'].includes(l.qualityStatus)).length;
 
   const kpis = [
-    { label: 'Active Lots', value: totalLots, icon: Package, color: 'text-primary' },
+    { label: 'Open Lots', value: totalLots, icon: Package, color: 'text-primary' },
     { label: 'Available Qty', value: availableQty.toLocaleString(), icon: PackageCheck, color: 'text-emerald-500' },
-    { label: 'On Hold', value: onHold, icon: ShieldAlert, color: 'text-amber-500' },
-    { label: 'Near Expiry (30d)', value: nearExpiry, icon: Timer, color: 'text-rose-500' },
+    { label: 'In Quarantine', value: quarantineCount, icon: ShieldAlert, color: 'text-amber-500' },
+    { label: 'Blocked / Rejected', value: blockedCount, icon: PackageX, color: 'text-rose-500' },
   ];
 
   return (
@@ -185,16 +208,17 @@ export default function StockPage() {
         <CardContent className="p-4">
           <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">ATP Check — Available to Promise</p>
           <div className="flex gap-2">
-            <div className="flex-1">
-              <Input
-                value={atpMaterialId}
-                onChange={(e) => setAtpMaterialId(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && checkAtp()}
-                placeholder="Enter Material ID…"
-                className="border-border bg-background text-foreground focus-visible:ring-ring"
-              />
-            </div>
-            <Button variant="outline" onClick={checkAtp} disabled={atpLoading || !atpMaterialId.trim()}>
+            <select
+              value={atpMaterialId}
+              onChange={(e) => { setAtpMaterialId(e.target.value); setAtpResult(null); }}
+              className="flex-1 h-10 rounded-md border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            >
+              <option value="">Select material…</option>
+              {materials.map((m) => (
+                <option key={m.id} value={m.id}>{m.materialCode} — {m.name}</option>
+              ))}
+            </select>
+            <Button variant="outline" onClick={checkAtp} disabled={atpLoading || !atpMaterialId}>
               <Search className="mr-2 h-4 w-4" />
               {atpLoading ? 'Checking…' : 'Check ATP'}
             </Button>
@@ -202,11 +226,11 @@ export default function StockPage() {
           {atpResult && (
             <div className="mt-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 px-4 py-3">
               <p className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">
-                Available: {atpResult.availableQty} {atpResult.uom}
+                Available: {atpResult.totalAvailable?.toLocaleString?.() ?? atpResult.totalAvailable} {atpMaterial?.baseUnitOfMeasure ?? ''}
               </p>
               {atpResult.lots?.length > 0 && (
                 <p className="text-xs text-muted-foreground mt-1">
-                  Across {atpResult.lots.length} lot{atpResult.lots.length !== 1 ? 's' : ''}
+                  Across {atpResult.lots.length} unrestricted lot{atpResult.lots.length !== 1 ? 's' : ''} (FEFO order)
                 </p>
               )}
             </div>
@@ -220,7 +244,8 @@ export default function StockPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Search by material, batch, location…"
-            onChange={handleSearch}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10 border-border bg-background text-foreground focus-visible:ring-ring"
           />
         </div>
@@ -246,19 +271,16 @@ export default function StockPage() {
               <TableHeader className="bg-muted/50">
                 <TableRow className="border-border hover:bg-transparent">
                   <TableHead className="text-foreground font-semibold">Material</TableHead>
-                  <TableHead className="text-foreground font-semibold">Batch</TableHead>
+                  <TableHead className="text-foreground font-semibold">On Hand</TableHead>
                   <TableHead className="text-foreground font-semibold">Available</TableHead>
                   <TableHead className="text-foreground font-semibold">Location</TableHead>
-                  <TableHead className="text-foreground font-semibold">Expiry</TableHead>
+                  <TableHead className="text-foreground font-semibold">Batch</TableHead>
                   <TableHead className="text-foreground font-semibold">Quality Status</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filtered.map((lot) => {
-                  const { badge, icon: StatusIcon } = qStyle(lot.qualityStatus);
-                  const expiringSoon = lot.expiryDate &&
-                    (new Date(lot.expiryDate).getTime() - Date.now()) / 86400000 <= 30 &&
-                    (new Date(lot.expiryDate).getTime() - Date.now()) / 86400000 > 0;
+                  const { label, badge, icon: StatusIcon } = qStyle(lot.qualityStatus);
                   return (
                     <TableRow key={lot.id} className="border-border hover:bg-muted/30 transition-colors">
                       <TableCell>
@@ -273,33 +295,43 @@ export default function StockPage() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <span className="text-xs font-mono text-foreground">{lot.batchNumber ?? '—'}</span>
+                        <span className="text-sm text-foreground">
+                          {lot.quantityOnHand.toLocaleString()} {lot.uom}
+                        </span>
                       </TableCell>
                       <TableCell>
                         <span className="text-sm font-semibold text-foreground">
-                          {(lot.availableQty ?? lot.quantity).toLocaleString()} {lot.uom}
+                          {available(lot).toLocaleString()} {lot.uom}
                         </span>
                       </TableCell>
                       <TableCell>
                         <Badge variant="secondary" className="text-xs font-mono">
-                          {lot.locationCode ?? '—'}
+                          {lot.locationCode ?? 'zone'}
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        {lot.expiryDate ? (
-                          <div className={`flex items-center gap-1 text-xs ${expiringSoon ? 'text-amber-600 dark:text-amber-400 font-semibold' : 'text-muted-foreground'}`}>
-                            {expiringSoon && <Timer className="h-3 w-3" />}
-                            {new Date(lot.expiryDate).toLocaleDateString()}
-                          </div>
-                        ) : (
-                          <span className="text-xs text-muted-foreground">—</span>
-                        )}
+                        <span className="text-xs font-mono text-muted-foreground" title={lot.batchId}>
+                          {lot.batchId ? `${lot.batchId.slice(0, 8)}…` : '—'}
+                        </span>
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline" className={`${badge} text-[10px] uppercase flex items-center gap-1 w-fit`}>
-                          <StatusIcon className="h-3 w-3" />
-                          {lot.qualityStatus.replace('_', ' ')}
-                        </Badge>
+                        <div className="flex items-center gap-2">
+                          <Badge variant="outline" className={`${badge} text-[10px] uppercase flex items-center gap-1 w-fit shrink-0`}>
+                            <StatusIcon className="h-3 w-3" />
+                            {label}
+                          </Badge>
+                          <select
+                            aria-label="Change quality status"
+                            value={lot.qualityStatus}
+                            disabled={updatingLotId === lot.id || lot.status !== 'open'}
+                            onChange={(e) => handleQualityChange(lot, e.target.value)}
+                            className="h-7 rounded-md border border-border bg-background px-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
+                          >
+                            {QUALITY_TRANSITIONS.map((q) => (
+                              <option key={q} value={q}>{QUALITY_STYLES[q].label}</option>
+                            ))}
+                          </select>
+                        </div>
                       </TableCell>
                     </TableRow>
                   );
