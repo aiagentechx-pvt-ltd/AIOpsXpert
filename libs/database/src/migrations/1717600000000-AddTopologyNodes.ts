@@ -73,6 +73,12 @@ export class AddTopologyNodes1717600000000 implements MigrationInterface {
     //    Reuse the site's id as the topology node id so referential links from
     //    asset.site_id remain semantically consistent (site_id IS the topology
     //    node id for backfilled rows). New non-site nodes get fresh UUIDs.
+    //
+    //    Guarded on site.site_type, which the current entity model no longer
+    //    defines. This is a backfill of pre-existing rows: on a fresh database
+    //    "site" is empty and it would copy nothing, but Postgres resolves
+    //    column references at parse time and rejects the statement outright.
+    if (await queryRunner.hasColumn('site', 'site_type')) {
     await queryRunner.query(`
       INSERT INTO "topology_node"
         ("id", "tenant_id", "parent_id", "node_type", "name", "code",
@@ -102,12 +108,18 @@ export class AddTopologyNodes1717600000000 implements MigrationInterface {
 
     // 5. For every existing asset that has a site_id, set topology_node_id to
     //    that same id (since the backfilled site IS the topology node).
+    //
+    //    Inside the same guard as step 4: this is the second half of one
+    //    legacy backfill. It also assumes asset.site_id is a uuid, whereas the
+    //    current model types it as varchar -- so on a fresh database it fails
+    //    the type check even though there are no rows to copy.
     await queryRunner.query(`
       UPDATE "asset"
       SET "topology_node_id" = "site_id"
       WHERE "topology_node_id" IS NULL
         AND "site_id" IS NOT NULL
     `);
+    } // end legacy-site backfill guard
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {

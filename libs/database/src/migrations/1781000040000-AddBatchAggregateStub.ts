@@ -26,9 +26,9 @@ export class AddBatchAggregateStub1781000040000 implements MigrationInterface {
         updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         UNIQUE (tenant_id, batch_number)
       );
-      CREATE INDEX idx_batch_tenant ON batches (tenant_id);
-      CREATE INDEX idx_batch_status ON batches (tenant_id, status);
-      CREATE INDEX idx_batch_product ON batches (tenant_id, product_code);
+      CREATE INDEX IF NOT EXISTS idx_batch_tenant ON batches (tenant_id);
+      CREATE INDEX IF NOT EXISTS idx_batch_status ON batches (tenant_id, status);
+      CREATE INDEX IF NOT EXISTS idx_batch_product ON batches (tenant_id, product_code);
     `);
 
     await runner.query(`
@@ -41,8 +41,8 @@ export class AddBatchAggregateStub1781000040000 implements MigrationInterface {
         linked_by   VARCHAR NOT NULL,
         UNIQUE (tenant_id, batch_id, asset_id)
       );
-      CREATE INDEX idx_bal_batch ON batch_asset_links (tenant_id, batch_id);
-      CREATE INDEX idx_bal_asset ON batch_asset_links (tenant_id, asset_id);
+      CREATE INDEX IF NOT EXISTS idx_bal_batch ON batch_asset_links (tenant_id, batch_id);
+      CREATE INDEX IF NOT EXISTS idx_bal_asset ON batch_asset_links (tenant_id, asset_id);
     `);
 
     // Line clearance records aggregate (Wave 2 service depends on this table)
@@ -65,12 +65,12 @@ export class AddBatchAggregateStub1781000040000 implements MigrationInterface {
         created_at                  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         updated_at                  TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
-      CREATE INDEX idx_lc_tenant ON line_clearance_records (tenant_id);
-      CREATE INDEX idx_lc_instance ON line_clearance_records (tenant_id, process_workflow_instance_id);
-      CREATE INDEX idx_lc_batch ON line_clearance_records (tenant_id, batch_id);
-      CREATE INDEX idx_lc_asset ON line_clearance_records (tenant_id, asset_id);
-      CREATE INDEX idx_lc_topology ON line_clearance_records (tenant_id, topology_node_id);
-      CREATE INDEX idx_lc_status ON line_clearance_records (tenant_id, status);
+      CREATE INDEX IF NOT EXISTS idx_lc_tenant ON line_clearance_records (tenant_id);
+      CREATE INDEX IF NOT EXISTS idx_lc_instance ON line_clearance_records (tenant_id, process_workflow_instance_id);
+      CREATE INDEX IF NOT EXISTS idx_lc_batch ON line_clearance_records (tenant_id, batch_id);
+      CREATE INDEX IF NOT EXISTS idx_lc_asset ON line_clearance_records (tenant_id, asset_id);
+      CREATE INDEX IF NOT EXISTS idx_lc_topology ON line_clearance_records (tenant_id, topology_node_id);
+      CREATE INDEX IF NOT EXISTS idx_lc_status ON line_clearance_records (tenant_id, status);
     `);
   }
 

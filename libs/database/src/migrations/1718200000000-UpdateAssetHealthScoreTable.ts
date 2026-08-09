@@ -34,14 +34,24 @@ export class UpdateAssetHealthScoreTable1718200000000 implements MigrationInterf
         ADD COLUMN IF NOT EXISTS "last_calculated_at" TIMESTAMPTZ
     `);
 
-    // Backfill old `overall_score` → `score` and `last_calculated_at` → `computed_at` if they existed
-    await queryRunner.query(`
-      UPDATE "asset_health_scores"
-        SET "score" = COALESCE("overall_score", 0),
-            "computed_at" = COALESCE("last_calculated_at", NOW()),
-            "valid_until" = COALESCE("last_calculated_at", NOW()) + INTERVAL '24 hours'
-        WHERE "score" = 0 AND "overall_score" IS NOT NULL
-    `).catch(() => {}); // old columns may not exist — safe to ignore
+    // Backfill old `overall_score` → `score` and `last_calculated_at` → `computed_at` if they existed.
+    //
+    // This previously ended in `.catch(() => {})` on the assumption that a
+    // missing column could simply be ignored. It cannot: migrations run inside
+    // a transaction, and once Postgres rejects a statement the entire
+    // transaction is aborted -- every subsequent command fails with "current
+    // transaction is aborted" regardless of what JavaScript does with the
+    // rejected promise. Swallowing the error hid the cause without preventing
+    // the failure. The column must be checked BEFORE the statement runs.
+    if (await queryRunner.hasColumn('asset_health_scores', 'overall_score')) {
+      await queryRunner.query(`
+        UPDATE "asset_health_scores"
+          SET "score" = COALESCE("overall_score", 0),
+              "computed_at" = COALESCE("last_calculated_at", NOW()),
+              "valid_until" = COALESCE("last_calculated_at", NOW()) + INTERVAL '24 hours'
+          WHERE "score" = 0 AND "overall_score" IS NOT NULL
+      `);
+    }
 
     await queryRunner.query(`
       CREATE INDEX IF NOT EXISTS "IDX_asset_health_tenant_asset_computed"

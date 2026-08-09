@@ -29,13 +29,19 @@ export class AddIndustrialHardeningTables1716900000000 implements MigrationInter
 
     // 2. import_batch_id stamps for rollback scope
     await queryRunner.query(`ALTER TABLE "asset" ADD COLUMN IF NOT EXISTS "import_batch_id" uuid NULL`);
-    await queryRunner.query(`ALTER TABLE "work_orders" ADD COLUMN IF NOT EXISTS "import_batch_id" uuid NULL`);
     await queryRunner.query(
       `CREATE INDEX IF NOT EXISTS "idx_asset_import_batch" ON "asset" ("tenant_id", "import_batch_id")`,
     );
-    await queryRunner.query(
-      `CREATE INDEX IF NOT EXISTS "idx_work_orders_import_batch" ON "work_orders" ("tenant_id", "import_batch_id")`,
-    );
+    // "work_orders" (plural) is a legacy table: the current model defines
+    // "work_order" (singular) and nothing creates the plural form. It survives
+    // only on databases built by synchronize before the rename, so both
+    // statements are guarded rather than assumed.
+    if (await queryRunner.hasTable('work_orders')) {
+      await queryRunner.query(`ALTER TABLE "work_orders" ADD COLUMN IF NOT EXISTS "import_batch_id" uuid NULL`);
+      await queryRunner.query(
+        `CREATE INDEX IF NOT EXISTS "idx_work_orders_import_batch" ON "work_orders" ("tenant_id", "import_batch_id")`,
+      );
+    }
 
     // 3. migration_snapshot table
     await queryRunner.query(`

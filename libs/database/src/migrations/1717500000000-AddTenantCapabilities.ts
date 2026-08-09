@@ -92,7 +92,16 @@ export class AddTenantCapabilities1717500000000 implements MigrationInterface {
         AND NOT ("capabilities" ? 'india_regulatory')
     `);
 
-    // Industry-specific additions matching INDUSTRY_DEFAULT_CAPABILITIES
+    // Industry-specific additions matching INDUSTRY_DEFAULT_CAPABILITIES.
+    //
+    // These are keyed on tenant_config.industry_type, a column the current
+    // entity model no longer defines -- it survives only on databases built
+    // before it was dropped. Postgres validates column references at parse
+    // time, so these statements fail on a fresh database even though the table
+    // is empty and they would match zero rows. Skipping when the column is
+    // absent preserves the behaviour on legacy databases while letting a new
+    // environment migrate cleanly.
+    if (await queryRunner.hasColumn('tenant_config', 'industry_type')) {
     await queryRunner.query(`
       UPDATE "tenant_config"
       SET "capabilities" =
@@ -151,6 +160,7 @@ export class AddTenantCapabilities1717500000000 implements MigrationInterface {
       WHERE "industry_type" = 'textile'
         AND NOT ("capabilities" ? 'oee')
     `);
+    } // end industry_type guard
 
     await queryRunner.query(
       `CREATE INDEX IF NOT EXISTS "idx_tenant_config_capabilities_gin" ON "tenant_config" USING gin ("capabilities" jsonb_path_ops)`

@@ -27,10 +27,10 @@ export class AddMaterialVariantTable1782000020000 implements MigrationInterface 
         "attributes"     jsonb
       );
 
-      CREATE UNIQUE INDEX "uq_material_variant_tenant_code" ON "material_variant" ("tenant_id", "variant_code") WHERE "is_deleted" = false;
-      CREATE UNIQUE INDEX "uq_material_variant_tenant_barcode" ON "material_variant" ("tenant_id", "barcode_value") WHERE "barcode_value" IS NOT NULL;
-      CREATE INDEX "idx_material_variant_tenant" ON "material_variant" ("tenant_id");
-      CREATE INDEX "idx_material_variant_tenant_material" ON "material_variant" ("tenant_id", "material_id");
+      CREATE UNIQUE INDEX IF NOT EXISTS "uq_material_variant_tenant_code" ON "material_variant" ("tenant_id", "variant_code") WHERE "is_deleted" = false;
+      CREATE UNIQUE INDEX IF NOT EXISTS "uq_material_variant_tenant_barcode" ON "material_variant" ("tenant_id", "barcode_value") WHERE "barcode_value" IS NOT NULL;
+      CREATE INDEX IF NOT EXISTS "idx_material_variant_tenant" ON "material_variant" ("tenant_id");
+      CREATE INDEX IF NOT EXISTS "idx_material_variant_tenant_material" ON "material_variant" ("tenant_id", "material_id");
     `);
   }
 

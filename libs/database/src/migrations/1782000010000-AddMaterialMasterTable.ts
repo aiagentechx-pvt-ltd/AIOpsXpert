@@ -34,10 +34,10 @@ export class AddMaterialMasterTable1782000010000 implements MigrationInterface {
         "attributes"            jsonb
       );
 
-      CREATE UNIQUE INDEX "uq_material_master_tenant_code" ON "material_master" ("tenant_id", "material_code") WHERE "is_deleted" = false;
-      CREATE UNIQUE INDEX "uq_material_master_tenant_barcode" ON "material_master" ("tenant_id", "barcode_value") WHERE "barcode_value" IS NOT NULL;
-      CREATE INDEX "idx_material_master_tenant" ON "material_master" ("tenant_id");
-      CREATE INDEX "idx_material_master_tenant_category" ON "material_master" ("tenant_id", "material_category_id");
+      CREATE UNIQUE INDEX IF NOT EXISTS "uq_material_master_tenant_code" ON "material_master" ("tenant_id", "material_code") WHERE "is_deleted" = false;
+      CREATE UNIQUE INDEX IF NOT EXISTS "uq_material_master_tenant_barcode" ON "material_master" ("tenant_id", "barcode_value") WHERE "barcode_value" IS NOT NULL;
+      CREATE INDEX IF NOT EXISTS "idx_material_master_tenant" ON "material_master" ("tenant_id");
+      CREATE INDEX IF NOT EXISTS "idx_material_master_tenant_category" ON "material_master" ("tenant_id", "material_category_id");
     `);
   }
 

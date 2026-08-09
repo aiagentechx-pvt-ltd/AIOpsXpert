@@ -32,8 +32,8 @@ export class AddMaterialCategoryTable1782000000000 implements MigrationInterface
         "is_active"               boolean NOT NULL DEFAULT true
       );
 
-      CREATE UNIQUE INDEX "uq_material_category_tenant_name" ON "material_category" ("tenant_id", "name") WHERE "is_deleted" = false;
-      CREATE INDEX "idx_material_category_tenant" ON "material_category" ("tenant_id");
+      CREATE UNIQUE INDEX IF NOT EXISTS "uq_material_category_tenant_name" ON "material_category" ("tenant_id", "name") WHERE "is_deleted" = false;
+      CREATE INDEX IF NOT EXISTS "idx_material_category_tenant" ON "material_category" ("tenant_id");
     `);
   }
 

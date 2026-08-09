@@ -12,12 +12,21 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  *                                    monthly GSTR-2A summary format).
  *
  * Idempotent: uses IF NOT EXISTS so re-running is safe.
+ *
+ * NOTE on "vendor": no entity defines this table and no migration creates it.
+ * It exists only on databases that predate the current model, where TypeORM
+ * synchronize built it. The ALTER is therefore guarded -- on a fresh database
+ * the table legitimately does not exist and this step is skipped rather than
+ * failing the whole chain. Without the guard, no new environment (including
+ * every CI run) can migrate past this point.
  */
 export class AddGstFields1716000000000 implements MigrationInterface {
   name = 'AddGstFields1716000000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`ALTER TABLE "vendor" ADD COLUMN IF NOT EXISTS "state_code" varchar(8)`);
+    if (await queryRunner.hasTable('vendor')) {
+      await queryRunner.query(`ALTER TABLE "vendor" ADD COLUMN IF NOT EXISTS "state_code" varchar(8)`);
+    }
     await queryRunner.query(`ALTER TABLE "purchase_orders" ADD COLUMN IF NOT EXISTS "cgst_amount" numeric(12,2) NOT NULL DEFAULT 0`);
     await queryRunner.query(`ALTER TABLE "purchase_orders" ADD COLUMN IF NOT EXISTS "sgst_amount" numeric(12,2) NOT NULL DEFAULT 0`);
     await queryRunner.query(`ALTER TABLE "purchase_orders" ADD COLUMN IF NOT EXISTS "igst_amount" numeric(12,2) NOT NULL DEFAULT 0`);
@@ -29,6 +38,8 @@ export class AddGstFields1716000000000 implements MigrationInterface {
     await queryRunner.query(`ALTER TABLE "purchase_orders" DROP COLUMN IF EXISTS "igst_amount"`);
     await queryRunner.query(`ALTER TABLE "purchase_orders" DROP COLUMN IF EXISTS "sgst_amount"`);
     await queryRunner.query(`ALTER TABLE "purchase_orders" DROP COLUMN IF EXISTS "cgst_amount"`);
-    await queryRunner.query(`ALTER TABLE "vendor" DROP COLUMN IF EXISTS "state_code"`);
+    if (await queryRunner.hasTable('vendor')) {
+      await queryRunner.query(`ALTER TABLE "vendor" DROP COLUMN IF EXISTS "state_code"`);
+    }
   }
 }

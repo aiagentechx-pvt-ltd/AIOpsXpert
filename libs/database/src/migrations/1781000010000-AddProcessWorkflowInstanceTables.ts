@@ -24,12 +24,12 @@ export class AddProcessWorkflowInstanceTables1781000010000 implements MigrationI
         created_at                TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         updated_at                TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
-      CREATE INDEX idx_pwi_tenant ON process_workflow_instances (tenant_id);
-      CREATE INDEX idx_pwi_status ON process_workflow_instances (tenant_id, status);
-      CREATE INDEX idx_pwi_asset ON process_workflow_instances (tenant_id, asset_id);
-      CREATE INDEX idx_pwi_batch ON process_workflow_instances (tenant_id, batch_id);
-      CREATE INDEX idx_pwi_topology ON process_workflow_instances (tenant_id, topology_node_id);
-      CREATE INDEX idx_pwi_started ON process_workflow_instances (tenant_id, started_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_pwi_tenant ON process_workflow_instances (tenant_id);
+      CREATE INDEX IF NOT EXISTS idx_pwi_status ON process_workflow_instances (tenant_id, status);
+      CREATE INDEX IF NOT EXISTS idx_pwi_asset ON process_workflow_instances (tenant_id, asset_id);
+      CREATE INDEX IF NOT EXISTS idx_pwi_batch ON process_workflow_instances (tenant_id, batch_id);
+      CREATE INDEX IF NOT EXISTS idx_pwi_topology ON process_workflow_instances (tenant_id, topology_node_id);
+      CREATE INDEX IF NOT EXISTS idx_pwi_started ON process_workflow_instances (tenant_id, started_at DESC);
     `);
   }
 

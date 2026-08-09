@@ -21,9 +21,9 @@ export class AddEvidenceRecordsTable1781000030000 implements MigrationInterface 
         UNIQUE (tenant_id, idempotency_key)
       );
 
-      CREATE INDEX idx_evr_instance ON evidence_records (tenant_id, instance_id);
-      CREATE INDEX idx_evr_stage ON evidence_records (tenant_id, instance_id, stage_definition_id);
-      CREATE INDEX idx_evr_idem ON evidence_records (tenant_id, idempotency_key);
+      CREATE INDEX IF NOT EXISTS idx_evr_instance ON evidence_records (tenant_id, instance_id);
+      CREATE INDEX IF NOT EXISTS idx_evr_stage ON evidence_records (tenant_id, instance_id, stage_definition_id);
+      CREATE INDEX IF NOT EXISTS idx_evr_idem ON evidence_records (tenant_id, idempotency_key);
     `);
   }
 
