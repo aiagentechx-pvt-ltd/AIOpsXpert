@@ -148,10 +148,26 @@ export class BillingService {
    * subscription record, and publishes a domain event.
    */
   async handleWebhook(rawBody: string, signature: string) {
-    if (this.webhookSecret) {
-      const valid = this.razorpay.verifyWebhookSignature(rawBody, signature, this.webhookSecret);
-      if (!valid) throw new UnauthorizedError('Invalid Razorpay webhook signature');
+    // FAIL CLOSED when unconfigured. This route is @Public() — it has to be,
+    // Razorpay cannot present a JWT — so the HMAC signature is the ONLY thing
+    // authenticating the caller. The previous `if (this.webhookSecret)` meant
+    // an unset secret skipped verification entirely and accepted any anonymous
+    // POST, which then wrote subscription rows and published domain events
+    // straight from the attacker-supplied body.
+    //
+    // That was latent while boot required RAZORPAY_WEBHOOK_SECRET. Payments are
+    // now optional (see assertProductionEnv in main.ts), so an unconfigured
+    // deployment is the NORMAL case and this path is reachable in production.
+    // Refusing is the only safe answer: with no secret there is no way to tell
+    // a genuine Razorpay call from a forged one.
+    if (!this.webhookSecret) {
+      throw new UnauthorizedError(
+        'Razorpay webhook received but RAZORPAY_WEBHOOK_SECRET is not configured — refusing to process an unverifiable payload.',
+      );
     }
+
+    const valid = this.razorpay.verifyWebhookSignature(rawBody, signature, this.webhookSecret);
+    if (!valid) throw new UnauthorizedError('Invalid Razorpay webhook signature');
 
     const body = JSON.parse(rawBody);
     const event: string = body.event ?? '';

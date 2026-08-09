@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { join } from 'path';
 import { DataSource } from 'typeorm';
 import { AssignmentLogEntity } from './entities/assignment-log.entity';
 import { AssetCategoryEntity, AssetEntity, ComponentEntity, DowntimeRecordEntity } from './entities/asset.entity';
@@ -188,7 +189,26 @@ export const AppDataSource = new DataSource({
   // TypeORM require()s these .ts files directly, which throws under Vitest's ESM
   // pipeline. Integration tests run against an already-migrated database (CI runs
   // migration:run first), so the glob is only needed by the TypeORM CLI.
-  migrations: process.env.VITEST ? [] : ['libs/database/src/migrations/*.ts'],
+  // Resolved from __dirname, NOT a repo-relative path, and matching .js as well
+  // as .ts. The old glob was `libs/database/src/migrations/*.ts`, which is
+  // wrong twice over in a container: it is relative to the process CWD, and it
+  // names TypeScript files that the image does not contain — the build emits
+  // `dist/apps/api/libs/database/src/migrations/*.js` and strips every .ts.
+  //
+  // TypeORM treats "no migrations matched" as SUCCESS, so this failed silently:
+  // the production aiopsxpert database has 0 tables and no `migrations` table
+  // at all, while nothing ever logged an error. Verified by listing the built
+  // image: 39 compiled migrations present, 0 .ts files.
+  //
+  // __dirname works in both contexts without branching — it is
+  // `libs/database/src` when the CLI runs from source and
+  // `dist/apps/api/libs/database/src` inside the image.
+  migrations: process.env.VITEST ? [] : [join(__dirname, 'migrations', '*.{ts,js}')],
+  // Apply pending migrations on connect. Without this the schema is only ever
+  // created by someone remembering to run the CLI by hand, which is precisely
+  // why the production database is empty. Set DB_RUN_MIGRATIONS=false to opt
+  // out (mirrors APP_DB_RUN_MIGRATIONS on aiagentechx-iam).
+  migrationsRun: process.env.DB_RUN_MIGRATIONS !== 'false',
   synchronize: false,
   logging: process.env.TYPEORM_LOGGING === 'true'
 });

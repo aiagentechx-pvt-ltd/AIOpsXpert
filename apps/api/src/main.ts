@@ -22,10 +22,26 @@ function assertProductionEnv(): void {
     REDIS_URL: 'Redis connection string',
     IAM_JWKS_URL: 'IAM JWKS endpoint (e.g. https://iam.yourdomain.com/.well-known/jwks.json) — or set IAM_PUBLIC_KEY',
     ALLOWED_ORIGINS: 'Comma-separated list of allowed CORS origins',
-    RAZORPAY_KEY_ID: 'Razorpay key ID',
-    RAZORPAY_KEY_SECRET: 'Razorpay key secret',
-    RAZORPAY_WEBHOOK_SECRET: 'Razorpay webhook HMAC secret',
   };
+
+  // Payments are OPTIONAL. Razorpay used to be unconditionally required here,
+  // which meant the whole API — assets, work orders, everything — refused to
+  // boot on a deployment that simply does not take payments yet. That is what
+  // kept aiopsxpert-api in a restart loop in production.
+  //
+  // Enablement is DERIVED from RAZORPAY_KEY_ID rather than a separate flag, so
+  // there is no way to end up half-configured: either no Razorpay variables are
+  // set and the billing/payments routes are inert, or a key id is present and
+  // the other two become mandatory. A key id with no secret is the dangerous
+  // middle state, and it is exactly what this rejects.
+  //
+  // Nothing else needs guarding at boot: RazorpayConnector's constructor only
+  // stores its arguments, so an unconfigured one is inert until called.
+  if (process.env.RAZORPAY_KEY_ID) {
+    required.RAZORPAY_KEY_SECRET = 'Razorpay key secret (required because RAZORPAY_KEY_ID is set)';
+    required.RAZORPAY_WEBHOOK_SECRET =
+      'Razorpay webhook HMAC secret (required because RAZORPAY_KEY_ID is set)';
+  }
 
   // At least one of JWKS URL or static public key must be present
   const hasIamKey = process.env.IAM_JWKS_URL || process.env.IAM_PUBLIC_KEY;
