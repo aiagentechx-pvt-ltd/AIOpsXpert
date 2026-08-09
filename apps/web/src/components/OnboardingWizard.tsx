@@ -187,7 +187,7 @@ export function OnboardingWizard() {
         <div className="bg-gradient-to-r from-blue-600 to-indigo-700 p-6 text-white">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-2xl font-bold">Welcome to AIAgentX MMS</h2>
+              <h2 className="text-2xl font-bold">Welcome to AIOpsXpert</h2>
               <p className="text-blue-100 mt-1">Get your first work order closed in under 10 minutes.</p>
             </div>
             <button

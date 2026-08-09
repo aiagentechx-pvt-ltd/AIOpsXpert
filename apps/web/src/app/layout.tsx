@@ -12,7 +12,7 @@ import { AuthProvider } from "@/context/AuthContext";
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: "AIAgentX MMS | Intelligent Infrastructure",
+  title: "AIOpsXpert | Intelligent Infrastructure",
   description: "Next-generation industrial maintenance orchestration.",
 };
 

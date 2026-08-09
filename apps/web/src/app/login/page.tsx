@@ -78,7 +78,7 @@ export default function LoginPage() {
               <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">AIAgentX MMS</h1>
+          <h1 className="text-2xl font-bold tracking-tight">AIOpsXpert</h1>
           <p className="text-sm text-muted-foreground mt-1">Sign in to your workspace</p>
         </div>
 

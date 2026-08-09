@@ -252,7 +252,7 @@ export default function RoiCalculatorPage() {
                 </div>
                 <div>
                   <div className="flex justify-between text-sm mb-1">
-                    <span className="text-green-600 font-medium">With AIAgentX MMS</span>
+                    <span className="text-green-600 font-medium">With AIOpsXpert</span>
                     <span className="font-bold text-gray-900 dark:text-white">{fmt(result.projectedDowntimeCostMonthly)}</span>
                   </div>
                   <div className="h-3 bg-green-100 dark:bg-green-900/30 rounded-full overflow-hidden">
