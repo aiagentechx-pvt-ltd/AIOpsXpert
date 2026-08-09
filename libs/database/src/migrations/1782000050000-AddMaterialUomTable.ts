@@ -24,7 +24,7 @@ export class AddMaterialUomTable1782000050000 implements MigrationInterface {
         "uom_type"                   "material_uom_type_enum" NOT NULL
       );
 
-      CREATE UNIQUE INDEX "uq_material_uom_tenant_material_code" ON "material_uom" ("tenant_id", "material_id", "uom_code") WHERE "is_deleted" = false;
+      CREATE UNIQUE INDEX IF NOT EXISTS "uq_material_uom_tenant_material_code" ON "material_uom" ("tenant_id", "material_id", "uom_code") WHERE "is_deleted" = false;
     `);
   }
 

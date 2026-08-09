@@ -40,10 +40,10 @@ export class AddEhsTables1780100000000 implements MigrationInterface {
         created_by            VARCHAR,
         updated_by            VARCHAR
       );
-      CREATE INDEX idx_ehs_incident_tenant ON ehs_incident_reports (tenant_id);
-      CREATE INDEX idx_ehs_incident_site ON ehs_incident_reports (location_site_id);
-      CREATE INDEX idx_ehs_incident_wo ON ehs_incident_reports (linked_work_order_id);
-      CREATE INDEX idx_ehs_incident_at ON ehs_incident_reports (incident_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_ehs_incident_tenant ON ehs_incident_reports (tenant_id);
+      CREATE INDEX IF NOT EXISTS idx_ehs_incident_site ON ehs_incident_reports (location_site_id);
+      CREATE INDEX IF NOT EXISTS idx_ehs_incident_wo ON ehs_incident_reports (linked_work_order_id);
+      CREATE INDEX IF NOT EXISTS idx_ehs_incident_at ON ehs_incident_reports (incident_at DESC);
     `);
 
     // ─── Near-Miss Reports ────────────────────────────────────────────────
@@ -72,9 +72,9 @@ export class AddEhsTables1780100000000 implements MigrationInterface {
         created_by            VARCHAR,
         updated_by            VARCHAR
       );
-      CREATE INDEX idx_near_miss_tenant ON near_miss_reports (tenant_id);
-      CREATE INDEX idx_near_miss_site ON near_miss_reports (location_site_id);
-      CREATE INDEX idx_near_miss_at ON near_miss_reports (incident_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_near_miss_tenant ON near_miss_reports (tenant_id);
+      CREATE INDEX IF NOT EXISTS idx_near_miss_site ON near_miss_reports (location_site_id);
+      CREATE INDEX IF NOT EXISTS idx_near_miss_at ON near_miss_reports (incident_at DESC);
     `);
 
     // ─── Job Safety Analyses ──────────────────────────────────────────────
@@ -103,9 +103,9 @@ export class AddEhsTables1780100000000 implements MigrationInterface {
         created_by            VARCHAR,
         updated_by            VARCHAR
       );
-      CREATE INDEX idx_jsa_tenant ON job_safety_analyses (tenant_id);
-      CREATE INDEX idx_jsa_wo ON job_safety_analyses (linked_work_order_id);
-      CREATE INDEX idx_jsa_asset ON job_safety_analyses (linked_asset_id);
+      CREATE INDEX IF NOT EXISTS idx_jsa_tenant ON job_safety_analyses (tenant_id);
+      CREATE INDEX IF NOT EXISTS idx_jsa_wo ON job_safety_analyses (linked_work_order_id);
+      CREATE INDEX IF NOT EXISTS idx_jsa_asset ON job_safety_analyses (linked_asset_id);
     `);
 
     // ─── Safety Checklists ────────────────────────────────────────────────
@@ -132,9 +132,9 @@ export class AddEhsTables1780100000000 implements MigrationInterface {
         created_by            VARCHAR,
         updated_by            VARCHAR
       );
-      CREATE INDEX idx_safety_checklist_tenant ON safety_checklists (tenant_id);
-      CREATE INDEX idx_safety_checklist_site ON safety_checklists (site_id);
-      CREATE INDEX idx_safety_checklist_scheduled ON safety_checklists (scheduled_at ASC);
+      CREATE INDEX IF NOT EXISTS idx_safety_checklist_tenant ON safety_checklists (tenant_id);
+      CREATE INDEX IF NOT EXISTS idx_safety_checklist_site ON safety_checklists (site_id);
+      CREATE INDEX IF NOT EXISTS idx_safety_checklist_scheduled ON safety_checklists (scheduled_at ASC);
     `);
   }
 

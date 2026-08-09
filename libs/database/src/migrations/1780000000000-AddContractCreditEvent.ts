@@ -10,13 +10,18 @@ export class AddContractCreditEvent1780000000000 implements MigrationInterface {
 
   async up(queryRunner: QueryRunner): Promise<void> {
     // 1. Extend service_contract with credit-policy columns.
-    await queryRunner.query(`
-      ALTER TABLE "service_contract"
-        ADD COLUMN IF NOT EXISTS "credit_model" varchar(32) NOT NULL DEFAULT 'none',
-        ADD COLUMN IF NOT EXISTS "credit_unit_amount" numeric(14, 2),
-        ADD COLUMN IF NOT EXISTS "credit_cap_per_month" numeric(14, 2),
-        ADD COLUMN IF NOT EXISTS "grace_period_minutes" integer
-    `);
+    //    Guarded: no entity defines "service_contract" and no migration creates
+    //    it, so it is present only on databases that predate the current model.
+    //    On a fresh database this step is correctly skipped.
+    if (await queryRunner.hasTable('service_contract')) {
+      await queryRunner.query(`
+        ALTER TABLE "service_contract"
+          ADD COLUMN IF NOT EXISTS "credit_model" varchar(32) NOT NULL DEFAULT 'none',
+          ADD COLUMN IF NOT EXISTS "credit_unit_amount" numeric(14, 2),
+          ADD COLUMN IF NOT EXISTS "credit_cap_per_month" numeric(14, 2),
+          ADD COLUMN IF NOT EXISTS "grace_period_minutes" integer
+      `);
+    }
 
     // 2. Create contract_credit_event ledger.
     await queryRunner.query(`
@@ -89,6 +94,7 @@ export class AddContractCreditEvent1780000000000 implements MigrationInterface {
     await queryRunner.query(`DROP INDEX IF EXISTS "IDX_contract_credit_event_tenant_id"`);
     await queryRunner.query(`DROP TABLE IF EXISTS "contract_credit_event"`);
 
+    if (!(await queryRunner.hasTable('service_contract'))) return;
     await queryRunner.query(`
       ALTER TABLE "service_contract"
         DROP COLUMN IF EXISTS "grace_period_minutes",

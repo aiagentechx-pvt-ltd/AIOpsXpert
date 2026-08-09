@@ -18,8 +18,8 @@ export class AddProcessWorkflowDefinitionTables1781000000000 implements Migratio
         updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         UNIQUE (tenant_id, code)
       );
-      CREATE INDEX idx_wfdef_tenant ON workflow_definitions (tenant_id);
-      CREATE INDEX idx_wfdef_active ON workflow_definitions (tenant_id, is_active);
+      CREATE INDEX IF NOT EXISTS idx_wfdef_tenant ON workflow_definitions (tenant_id);
+      CREATE INDEX IF NOT EXISTS idx_wfdef_active ON workflow_definitions (tenant_id, is_active);
     `);
 
     await runner.query(`
@@ -36,8 +36,8 @@ export class AddProcessWorkflowDefinitionTables1781000000000 implements Migratio
         created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         UNIQUE (tenant_id, definition_id, version_number)
       );
-      CREATE INDEX idx_wfdefver_definition ON workflow_definition_versions (tenant_id, definition_id);
-      CREATE INDEX idx_wfdefver_active ON workflow_definition_versions (tenant_id, definition_id, frozen_at)
+      CREATE INDEX IF NOT EXISTS idx_wfdefver_definition ON workflow_definition_versions (tenant_id, definition_id);
+      CREATE INDEX IF NOT EXISTS idx_wfdefver_active ON workflow_definition_versions (tenant_id, definition_id, frozen_at)
         WHERE frozen_at IS NOT NULL;
     `);
 
@@ -51,7 +51,7 @@ export class AddProcessWorkflowDefinitionTables1781000000000 implements Migratio
         applied_by        VARCHAR NOT NULL,
         applied_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
-      CREATE INDEX idx_defoverlay_def ON definition_overlays (tenant_id, definition_id);
+      CREATE INDEX IF NOT EXISTS idx_defoverlay_def ON definition_overlays (tenant_id, definition_id);
     `);
   }
 

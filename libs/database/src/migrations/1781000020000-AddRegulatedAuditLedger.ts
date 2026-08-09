@@ -25,9 +25,9 @@ export class AddRegulatedAuditLedger1781000020000 implements MigrationInterface 
         UNIQUE (tenant_id, aggregate_type, aggregate_id, sequence)
       );
 
-      CREATE INDEX idx_ral_aggregate ON regulated_audit_ledger (tenant_id, aggregate_type, aggregate_id, sequence ASC);
-      CREATE INDEX idx_ral_tenant_time ON regulated_audit_ledger (tenant_id, trusted_occurred_at DESC);
-      CREATE INDEX idx_ral_event ON regulated_audit_ledger (event_id);
+      CREATE INDEX IF NOT EXISTS idx_ral_aggregate ON regulated_audit_ledger (tenant_id, aggregate_type, aggregate_id, sequence ASC);
+      CREATE INDEX IF NOT EXISTS idx_ral_tenant_time ON regulated_audit_ledger (tenant_id, trusted_occurred_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_ral_event ON regulated_audit_ledger (event_id);
     `);
 
     // Append-only enforcement: block UPDATE and DELETE at the DB level.

@@ -32,9 +32,9 @@ export class AddWarehouseLocationAndStockTables1782000030000 implements Migratio
         "is_active"          boolean NOT NULL DEFAULT true
       );
 
-      CREATE UNIQUE INDEX "uq_warehouse_location_tenant_code" ON "warehouse_location" ("tenant_id", "code") WHERE "is_deleted" = false;
-      CREATE UNIQUE INDEX "uq_warehouse_location_tenant_tag" ON "warehouse_location" ("tenant_id", "location_tag_value") WHERE "location_tag_value" IS NOT NULL;
-      CREATE INDEX "idx_warehouse_location_tenant_node" ON "warehouse_location" ("tenant_id", "topology_node_id");
+      CREATE UNIQUE INDEX IF NOT EXISTS "uq_warehouse_location_tenant_code" ON "warehouse_location" ("tenant_id", "code") WHERE "is_deleted" = false;
+      CREATE UNIQUE INDEX IF NOT EXISTS "uq_warehouse_location_tenant_tag" ON "warehouse_location" ("tenant_id", "location_tag_value") WHERE "location_tag_value" IS NOT NULL;
+      CREATE INDEX IF NOT EXISTS "idx_warehouse_location_tenant_node" ON "warehouse_location" ("tenant_id", "topology_node_id");
     `);
 
     await queryRunner.query(`
@@ -68,12 +68,12 @@ export class AddWarehouseLocationAndStockTables1782000030000 implements Migratio
         "serialized_code"      varchar
       );
 
-      CREATE INDEX "idx_stock_lot_tenant_material" ON "stock_lot" ("tenant_id", "material_id", "material_variant_id");
-      CREATE INDEX "idx_stock_lot_tenant_location" ON "stock_lot" ("tenant_id", "warehouse_location_id");
-      CREATE INDEX "idx_stock_lot_tenant_quality" ON "stock_lot" ("tenant_id", "quality_status");
-      CREATE UNIQUE INDEX "uq_stock_lot_tenant_rfid" ON "stock_lot" ("tenant_id", "rfid_tag_id") WHERE "rfid_tag_id" IS NOT NULL;
-      CREATE UNIQUE INDEX "uq_stock_lot_tenant_nfc" ON "stock_lot" ("tenant_id", "nfc_tag_id") WHERE "nfc_tag_id" IS NOT NULL;
-      CREATE UNIQUE INDEX "uq_stock_lot_tenant_serialized" ON "stock_lot" ("tenant_id", "serialized_code") WHERE "serialized_code" IS NOT NULL;
+      CREATE INDEX IF NOT EXISTS "idx_stock_lot_tenant_material" ON "stock_lot" ("tenant_id", "material_id", "material_variant_id");
+      CREATE INDEX IF NOT EXISTS "idx_stock_lot_tenant_location" ON "stock_lot" ("tenant_id", "warehouse_location_id");
+      CREATE INDEX IF NOT EXISTS "idx_stock_lot_tenant_quality" ON "stock_lot" ("tenant_id", "quality_status");
+      CREATE UNIQUE INDEX IF NOT EXISTS "uq_stock_lot_tenant_rfid" ON "stock_lot" ("tenant_id", "rfid_tag_id") WHERE "rfid_tag_id" IS NOT NULL;
+      CREATE UNIQUE INDEX IF NOT EXISTS "uq_stock_lot_tenant_nfc" ON "stock_lot" ("tenant_id", "nfc_tag_id") WHERE "nfc_tag_id" IS NOT NULL;
+      CREATE UNIQUE INDEX IF NOT EXISTS "uq_stock_lot_tenant_serialized" ON "stock_lot" ("tenant_id", "serialized_code") WHERE "serialized_code" IS NOT NULL;
     `);
 
     await queryRunner.query(`
@@ -107,9 +107,9 @@ export class AddWarehouseLocationAndStockTables1782000030000 implements Migratio
         "occurred_at"         timestamptz NOT NULL
       );
 
-      CREATE INDEX "idx_stock_movement_tenant_lot" ON "stock_movement" ("tenant_id", "stock_lot_id");
-      CREATE INDEX "idx_stock_movement_tenant_material_time" ON "stock_movement" ("tenant_id", "material_id", "occurred_at");
-      CREATE INDEX "idx_stock_movement_tenant_reference" ON "stock_movement" ("tenant_id", "reference_type", "reference_id");
+      CREATE INDEX IF NOT EXISTS "idx_stock_movement_tenant_lot" ON "stock_movement" ("tenant_id", "stock_lot_id");
+      CREATE INDEX IF NOT EXISTS "idx_stock_movement_tenant_material_time" ON "stock_movement" ("tenant_id", "material_id", "occurred_at");
+      CREATE INDEX IF NOT EXISTS "idx_stock_movement_tenant_reference" ON "stock_movement" ("tenant_id", "reference_type", "reference_id");
     `);
   }
 
