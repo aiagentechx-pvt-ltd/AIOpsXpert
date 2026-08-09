@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { AppDataSource } from '../data-source';
 import { TypeOrmTaskRepository } from './typeorm-task.repository';
 import { WoTaskEntity, WoTaskAssignmentEntity } from '../entities/task.entity';
-import { TaskAlreadyClaimedError, TaskStatus } from '@aiopsxpert/domain';
+import { TaskAlreadyClaimedError, WoTaskStatus } from '@aiopsxpert/domain';
 import { v4 as uuidv4 } from 'uuid';
 
 /**
@@ -21,7 +21,8 @@ import { v4 as uuidv4 } from 'uuid';
  * spins one up via the Postgres service in `.github/workflows/migrations.yml`.
  */
 describe('TypeOrmTaskRepository.claimTask — concurrency', () => {
-  const TENANT = 'tenant_claim_test';
+  // tenant_id is a uuid column, so the tenant key has to be a real UUID.
+  const TENANT = uuidv4();
   let repo: TypeOrmTaskRepository;
 
   beforeAll(async () => {
@@ -48,11 +49,12 @@ describe('TypeOrmTaskRepository.claimTask — concurrency', () => {
       id,
       tenantId: TENANT,
       workOrderId: `wo-${id}`,
+      taskTemplateId: `tmpl-${id}`,
       name: 'Race target',
       description: 'concurrency test',
-      status: TaskStatus.Created,
+      status: WoTaskStatus.Assigned,
       slaMinutes: 60,
-      assignedRole: 'executor',
+      assignedRole: 'mechanic',
       estimatedDurationMinutes: 30,
       slaBreached: false,
       isPaused: false,
@@ -72,7 +74,7 @@ describe('TypeOrmTaskRepository.claimTask — concurrency', () => {
 
     const results = await Promise.allSettled(
       attempts.map((userId) =>
-        repo.claimTask({ tenantId: TENANT, taskId, userId, role: 'executor' }),
+        repo.claimTask({ tenantId: TENANT, taskId, userId, role: 'mechanic' }),
       ),
     );
 
@@ -101,7 +103,7 @@ describe('TypeOrmTaskRepository.claimTask — concurrency', () => {
       const attempts = Array.from({ length: 50 }, (_, i) => `user_iter${iter}_${i}`);
       const results = await Promise.allSettled(
         attempts.map((userId) =>
-          repo.claimTask({ tenantId: TENANT, taskId, userId, role: 'executor' }),
+          repo.claimTask({ tenantId: TENANT, taskId, userId, role: 'mechanic' }),
         ),
       );
       totalWinners += results.filter((r) => r.status === 'fulfilled').length;
@@ -118,16 +120,16 @@ describe('TypeOrmTaskRepository.claimTask — concurrency', () => {
       tenantId: TENANT,
       taskId,
       userId: 'user_first',
-      role: 'executor',
+      role: 'mechanic',
     });
     expect(first.userId).toBe('user_first');
 
     await expect(
-      repo.claimTask({ tenantId: TENANT, taskId, userId: 'user_second', role: 'executor' }),
+      repo.claimTask({ tenantId: TENANT, taskId, userId: 'user_second', role: 'mechanic' }),
     ).rejects.toBeInstanceOf(TaskAlreadyClaimedError);
 
     await expect(
-      repo.claimTask({ tenantId: TENANT, taskId, userId: 'user_third', role: 'executor' }),
+      repo.claimTask({ tenantId: TENANT, taskId, userId: 'user_third', role: 'mechanic' }),
     ).rejects.toBeInstanceOf(TaskAlreadyClaimedError);
   });
 });

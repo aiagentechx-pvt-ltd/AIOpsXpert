@@ -27,6 +27,21 @@ function baseRow(tenantId: string, extra: Record<string, unknown> = {}) {
   return { tenantId, isDeleted: false, ...extra };
 }
 
+/** Asset rows carry several NOT NULL columns; fill them so tests only vary tenant. */
+function assetRow(tenantId: string, name: string, extra: Record<string, unknown> = {}) {
+  return baseRow(tenantId, {
+    name,
+    categoryId: randomUUID(),
+    assetType: 'machine',
+    serialNumber: name + '-' + randomUUID(),
+    siteId: randomUUID(),
+    mobility: 'fixed',
+    deployment: 'onsite',
+    status: 'active',
+    ...extra,
+  });
+}
+
 let ds: DataSource;
 
 async function repo<E extends object>(entity: new () => E): Promise<Repository<E>> {
@@ -114,25 +129,19 @@ describe('Tenant Isolation', () => {
     it('findByTenant returns only own-tenant rows', async () => {
       await assertIsolation(
         SiteEntity,
-        baseRow(TENANT_A, { name: 'Site-A', code: 'S-A-' + Date.now(), timeZone: 'Asia/Kolkata', country: 'IN', status: 'ACTIVE' }),
-        baseRow(TENANT_B, { name: 'Site-B', code: 'S-B-' + Date.now(), timeZone: 'Asia/Kolkata', country: 'IN', status: 'ACTIVE' }),
+        baseRow(TENANT_A, { name: 'Site-A', address: '1 Test Road', latitude: 12.9716, longitude: 77.5946, siteType: 'factory' }),
+        baseRow(TENANT_B, { name: 'Site-B', address: '2 Test Road', latitude: 12.9716, longitude: 77.5946, siteType: 'factory' }),
       );
     });
   });
 
   describe('Assets', () => {
     it('findByTenant returns only own-tenant rows', async () => {
-      const catA = 'cat-' + randomUUID();
+      const catA = randomUUID();
       await assertIsolation(
         AssetEntity,
-        baseRow(TENANT_A, {
-          name: 'Asset-A', assetCode: 'A1-' + Date.now(), status: 'operational',
-          categoryId: catA, type: 'machine',
-        }),
-        baseRow(TENANT_B, {
-          name: 'Asset-B', assetCode: 'B1-' + Date.now(), status: 'operational',
-          categoryId: catA, type: 'machine',
-        }),
+        assetRow(TENANT_A, 'Asset-A', { categoryId: catA }),
+        assetRow(TENANT_B, 'Asset-B', { categoryId: catA }),
       );
     });
 
@@ -141,9 +150,7 @@ describe('Tenant Isolation', () => {
       const beforeA = await r.count({ where: { tenantId: TENANT_A, isDeleted: false } });
       const beforeB = await r.count({ where: { tenantId: TENANT_B, isDeleted: false } });
 
-      const a = await seedRow(AssetEntity, baseRow(TENANT_A, {
-        name: 'Count-A', assetCode: 'CA-' + Date.now(), status: 'operational', type: 'machine',
-      }));
+      const a = await seedRow(AssetEntity, assetRow(TENANT_A, 'Count-A'));
 
       const afterA = await r.count({ where: { tenantId: TENANT_A, isDeleted: false } });
       const afterB = await r.count({ where: { tenantId: TENANT_B, isDeleted: false } });
@@ -160,12 +167,12 @@ describe('Tenant Isolation', () => {
       await assertIsolation(
         WorkOrderEntity,
         baseRow(TENANT_A, {
-          title: 'WO-A', type: 'CORRECTIVE', priority: 'MEDIUM',
-          status: 'CREATED', siteId: randomUUID(),
+          title: 'WO-A', type: 'maintenance', priority: 'medium',
+          status: 'created', siteId: randomUUID(),
         }),
         baseRow(TENANT_B, {
-          title: 'WO-B', type: 'CORRECTIVE', priority: 'MEDIUM',
-          status: 'CREATED', siteId: randomUUID(),
+          title: 'WO-B', type: 'maintenance', priority: 'medium',
+          status: 'created', siteId: randomUUID(),
         }),
       );
     });
@@ -175,8 +182,14 @@ describe('Tenant Isolation', () => {
     it('query returns only own-tenant work requests', async () => {
       await assertIsolation(
         WorkRequestEntity,
-        baseRow(TENANT_A, { title: 'WR-A', status: 'OPEN', priority: 'LOW', siteId: randomUUID() }),
-        baseRow(TENANT_B, { title: 'WR-B', status: 'OPEN', priority: 'LOW', siteId: randomUUID() }),
+        baseRow(TENANT_A, {
+          title: 'WR-A', description: 'Request A', requestedBy: randomUUID(), requestedAt: new Date(),
+          status: 'submitted', priority: 'low', category: 'general', siteId: randomUUID(),
+        }),
+        baseRow(TENANT_B, {
+          title: 'WR-B', description: 'Request B', requestedBy: randomUUID(), requestedAt: new Date(),
+          status: 'submitted', priority: 'low', category: 'general', siteId: randomUUID(),
+        }),
       );
     });
   });
@@ -185,8 +198,14 @@ describe('Tenant Isolation', () => {
     it('query returns only own-tenant spare parts', async () => {
       await assertIsolation(
         SparePartEntity,
-        baseRow(TENANT_A, { name: 'Part-A', sku: 'SKU-A-' + Date.now(), unit: 'pcs', quantity: 10, reorderPoint: 2, unitCost: 100 }),
-        baseRow(TENANT_B, { name: 'Part-B', sku: 'SKU-B-' + Date.now(), unit: 'pcs', quantity: 5, reorderPoint: 1, unitCost: 200 }),
+        baseRow(TENANT_A, {
+          name: 'Part-A', partNumber: 'PN-A-' + randomUUID(), category: 'consumable',
+          siteId: randomUUID(), unitOfMeasure: 'pcs', currentStock: 10, reorderPoint: 2, unitCost: 100,
+        }),
+        baseRow(TENANT_B, {
+          name: 'Part-B', partNumber: 'PN-B-' + randomUUID(), category: 'consumable',
+          siteId: randomUUID(), unitOfMeasure: 'pcs', currentStock: 5, reorderPoint: 1, unitCost: 200,
+        }),
       );
     });
   });
@@ -195,8 +214,8 @@ describe('Tenant Isolation', () => {
     it('query returns only own-tenant notifications', async () => {
       await assertIsolation(
         NotificationEntity,
-        baseRow(TENANT_A, { userId: 'user-a', title: 'Notif-A', body: 'body', type: 'TASK_ASSIGNED', isRead: false }),
-        baseRow(TENANT_B, { userId: 'user-b', title: 'Notif-B', body: 'body', type: 'TASK_ASSIGNED', isRead: false }),
+        baseRow(TENANT_A, { recipientUserId: randomUUID(), title: 'Notif-A', body: 'body', channel: 'in_app', type: 'assignment' }),
+        baseRow(TENANT_B, { recipientUserId: randomUUID(), title: 'Notif-B', body: 'body', channel: 'in_app', type: 'assignment' }),
       );
     });
   });
@@ -206,11 +225,11 @@ describe('Tenant Isolation', () => {
       const r = ds.getRepository(AuditLogEntity);
       const rowA = await seedRow(AuditLogEntity, {
         tenantId: TENANT_A, entityType: 'WorkOrder', entityId: randomUUID(),
-        action: 'CREATE', performedBy: 'user-a', performedAt: new Date(), metadata: {},
+        action: 'CREATE', userId: randomUUID(), timestamp: new Date(), changes: {},
       });
       const rowB = await seedRow(AuditLogEntity, {
         tenantId: TENANT_B, entityType: 'WorkOrder', entityId: randomUUID(),
-        action: 'CREATE', performedBy: 'user-b', performedAt: new Date(), metadata: {},
+        action: 'CREATE', userId: randomUUID(), timestamp: new Date(), changes: {},
       });
 
       const fromA = await r.find({ where: { tenantId: TENANT_A } });
@@ -227,14 +246,14 @@ describe('Tenant Isolation', () => {
       await assertIsolation(
         MaintenanceScheduleEntity,
         baseRow(TENANT_A, {
-          name: 'PM-A', assetId: randomUUID(), siteId: randomUUID(),
-          scheduleType: 'calendar', intervalUnit: 'months', intervalValue: 1,
-          status: 'active',
+          code: 'PM-A-' + randomUUID().slice(0, 8), name: 'PM-A', category: 'mechanical',
+          assetId: randomUUID(), siteId: randomUUID(), checklistTemplateId: randomUUID(),
+          intervalType: 'days', intervalValue: 30, timezone: 'Asia/Kolkata', status: 'active',
         }),
         baseRow(TENANT_B, {
-          name: 'PM-B', assetId: randomUUID(), siteId: randomUUID(),
-          scheduleType: 'calendar', intervalUnit: 'months', intervalValue: 1,
-          status: 'active',
+          code: 'PM-B-' + randomUUID().slice(0, 8), name: 'PM-B', category: 'mechanical',
+          assetId: randomUUID(), siteId: randomUUID(), checklistTemplateId: randomUUID(),
+          intervalType: 'days', intervalValue: 30, timezone: 'Asia/Kolkata', status: 'active',
         }),
       );
     });
@@ -245,11 +264,11 @@ describe('Tenant Isolation', () => {
       await assertIsolation(
         AutomationRuleEntity,
         baseRow(TENANT_A, {
-          name: 'Rule-A', triggerType: 'THRESHOLD', isActive: true,
+          name: 'Rule-A', triggerEvent: 'wo_created', isActive: true,
           conditions: [], actions: [],
         }),
         baseRow(TENANT_B, {
-          name: 'Rule-B', triggerType: 'THRESHOLD', isActive: true,
+          name: 'Rule-B', triggerEvent: 'wo_created', isActive: true,
           conditions: [], actions: [],
         }),
       );
@@ -260,14 +279,8 @@ describe('Tenant Isolation', () => {
     it('query returns only own-tenant users', async () => {
       await assertIsolation(
         UserEntity,
-        baseRow(TENANT_A, {
-          name: 'User-A', email: 'usera-' + Date.now() + '@test.com',
-          phone: '9000000001', role: 'admin', isActive: true,
-        }),
-        baseRow(TENANT_B, {
-          name: 'User-B', email: 'userb-' + Date.now() + '@test.com',
-          phone: '9000000002', role: 'admin', isActive: true,
-        }),
+        baseRow(TENANT_A, { name: 'User-A', role: 'admin', skills: [], skillLevel: 1 }),
+        baseRow(TENANT_B, { name: 'User-B', role: 'admin', skills: [], skillLevel: 1 }),
       );
     });
   });
@@ -275,9 +288,7 @@ describe('Tenant Isolation', () => {
   describe('Cross-tenant write prevention', () => {
     it('reading a tenant A asset by ID with tenant B tenantId returns null', async () => {
       const r = ds.getRepository(AssetEntity);
-      const asset = await seedRow(AssetEntity, baseRow(TENANT_A, {
-        name: 'Owned-by-A', assetCode: 'OA-' + Date.now(), status: 'operational', type: 'machine',
-      }));
+      const asset = await seedRow(AssetEntity, assetRow(TENANT_A, 'Owned-by-A'));
       const id = (asset as any).id;
 
       // Attempting to find with wrong tenantId must return null

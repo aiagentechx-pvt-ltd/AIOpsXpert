@@ -3,6 +3,11 @@ import { BaseTenantEntity } from './base.entity';
 import { InvoiceStatus } from '@aiopsxpert/domain';
 
 @Entity({ name: 'invoice' })
+// Invoice numbers are unique per tenant, not globally — see migration 1782000070000.
+@Index('uq_invoice_tenant_number', ['tenantId', 'invoiceNumber'], {
+  unique: true,
+  where: '"is_deleted" = false',
+})
 export class InvoiceEntity extends BaseTenantEntity {
 
   @Index()
@@ -12,7 +17,6 @@ export class InvoiceEntity extends BaseTenantEntity {
   @Column({ name: 'contract_id', type: 'uuid', nullable: true })
   contractId?: string;
 
-  @Index({ unique: true })
   @Column({ name: 'invoice_number' })
   invoiceNumber!: string;
 

@@ -13,8 +13,9 @@ import { AuditLogEntity } from '../entities/compliance.entity';
 import { MeterReadingEntity } from '../entities/meter-reading.entity';
 import {
   WorkRequestStatus,
+  WorkRequestCategory,
   WorkOrderPriority,
-  TaskStatus,
+  WoTaskStatus,
   NotificationChannel,
   NotificationStatus,
   NotificationType,
@@ -34,8 +35,10 @@ import { v4 as uuidv4 } from 'uuid';
  *  - MeterReading   IoT hypertable — highest-volume table, so isolation must hold under load
  */
 describe('Tenant Isolation Integration — extended coverage', () => {
-  const TENANT_A = 'tenant_A_iso_ext';
-  const TENANT_B = 'tenant_B_iso_ext';
+  // tenant_id is a uuid column, so these keys must be real UUIDs.
+  const TENANT_A = uuidv4();
+  const TENANT_B = uuidv4();
+  const SITE_ID = uuidv4();
 
   let workRequestRepo: TypeOrmWorkRequestRepository;
   let taskRepo: TypeOrmTaskRepository;
@@ -95,6 +98,8 @@ describe('Tenant Isolation Integration — extended coverage', () => {
         requestedAt: new Date(),
         priority: WorkOrderPriority.Medium,
         status: WorkRequestStatus.Submitted,
+        category: WorkRequestCategory.General,
+        siteId: SITE_ID,
         photoUrls: [],
       } as any);
     }
@@ -104,12 +109,13 @@ describe('Tenant Isolation Integration — extended coverage', () => {
         id: uuidv4(),
         tenantId,
         workOrderId,
+        taskTemplateId: `tmpl-${tenantId}-${i}`,
         assetId,
         name: `Task ${i} - ${tenantId}`,
         description: 'isolation test',
-        status: i === 0 ? TaskStatus.Created : TaskStatus.Completed,
+        status: i === 0 ? WoTaskStatus.Assigned : WoTaskStatus.Completed,
         slaMinutes: 60,
-        assignedRole: 'executor',
+        assignedRole: 'mechanic',
         estimatedDurationMinutes: 30,
         slaBreached: false,
         isPaused: false,
@@ -125,7 +131,7 @@ describe('Tenant Isolation Integration — extended coverage', () => {
         tenantId,
         recipientUserId: 'user1',
         channel: NotificationChannel.InApp,
-        type: NotificationType.WorkOrderAssigned,
+        type: NotificationType.Assignment,
         title: `Notify ${i}`,
         body: 'isolation test',
         status: NotificationStatus.Pending,

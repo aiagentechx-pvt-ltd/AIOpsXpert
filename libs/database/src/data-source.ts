@@ -185,7 +185,10 @@ export const AppDataSource = new DataSource({
   type: 'postgres',
   url: process.env.DATABASE_URL,
   entities,
-  migrations: ['libs/database/src/migrations/*.ts'],
+  // TypeORM require()s these .ts files directly, which throws under Vitest's ESM
+  // pipeline. Integration tests run against an already-migrated database (CI runs
+  // migration:run first), so the glob is only needed by the TypeORM CLI.
+  migrations: process.env.VITEST ? [] : ['libs/database/src/migrations/*.ts'],
   synchronize: false,
   logging: process.env.TYPEORM_LOGGING === 'true'
 });

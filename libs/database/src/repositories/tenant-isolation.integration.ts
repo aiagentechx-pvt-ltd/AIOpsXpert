@@ -10,12 +10,15 @@ import { SparePartEntity } from '../entities/spare-part.entity';
 import { InvoiceEntity } from '../entities/invoice.entity';
 import { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import { InspectionEntity, InspectionItemEntity } from '../entities/inspection.entity';
-import { WorkOrderStatus, WorkOrderPriority, WorkOrderType, InvoiceStatus, AssetStatus } from '@aiopsxpert/domain';
+import { WorkOrderStatus, WorkOrderPriority, WorkOrderType, InvoiceStatus, AssetStatus, AssetType } from '@aiopsxpert/domain';
 import { v4 as uuidv4 } from 'uuid';
 
 describe('Tenant Isolation Integration (Database)', () => {
-  const TENANT_A = 'tenant_A_iso_test';
-  const TENANT_B = 'tenant_B_iso_test';
+  // tenant_id / vendor_id / contract_id are uuid columns, so these keys must be real UUIDs.
+  const TENANT_A = uuidv4();
+  const TENANT_B = uuidv4();
+  const VENDOR_ID = uuidv4();
+  const CONTRACT_ID = uuidv4();
 
   let workOrderRepo: TypeOrmWorkOrderRepository;
   let assetRepo: TypeOrmAssetRepository;
@@ -69,6 +72,10 @@ describe('Tenant Isolation Integration (Database)', () => {
         name: `Asset ${i} - ${tenantId}`,
         categoryId: 'cat1',
         siteId: 'site1',
+        assetType: AssetType.Machine,
+        serialNumber: `SN-${uuidv4()}`,
+        mobility: 'fixed',
+        deployment: 'onsite',
         status: AssetStatus.Active,
         criticality: 'high',
         metadata: {},
@@ -100,9 +107,11 @@ describe('Tenant Isolation Integration (Database)', () => {
       await invoiceRepo.create({
         id: uuidv4(),
         tenantId,
+        // Both tenants deliberately reuse the same numbers: invoice_number is unique
+        // per tenant, so this also guards migration 1782000070000 from regressing.
         invoiceNumber: `INV-${i}`,
-        vendorId: 'vendor1',
-        contractId: 'contract1',
+        vendorId: VENDOR_ID,
+        contractId: CONTRACT_ID,
         totalAmount: 1000,
         currency: 'USD',
         status: InvoiceStatus.Draft,
@@ -147,8 +156,9 @@ describe('Tenant Isolation Integration (Database)', () => {
     });
 
     it('should properly isolate searches', async () => {
+      // Both tenants seed an "Asset 0"; tenant A must see only its own.
       const results = await assetRepo.search(TENANT_A, 'Asset 0');
-      expect(results).toHaveLength(2);
+      expect(results).toHaveLength(1);
       expect(results.every((asset: any) => asset.tenantId === TENANT_A)).toBe(true);
     });
 
@@ -160,7 +170,7 @@ describe('Tenant Isolation Integration (Database)', () => {
 
   describe('InvoiceRepository Isolation', () => {
     it('should only return Tenant A invoices by vendor', async () => {
-      const invoices = await invoiceRepo.findByVendor(TENANT_A, 'vendor1');
+      const invoices = await invoiceRepo.findByVendor(TENANT_A, VENDOR_ID);
       expect(invoices.length).toBe(5);
       invoices.forEach((inv: any) => {
         expect(inv.tenantId).toBe(TENANT_A);
