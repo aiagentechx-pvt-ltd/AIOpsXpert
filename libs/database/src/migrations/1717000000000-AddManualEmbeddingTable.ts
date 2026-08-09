@@ -11,17 +11,25 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  *
  * Why not enforce pgvector now: many managed-Postgres flavours (e.g. some
  * DigitalOcean tiers, RDS variants) require an out-of-band step to install
- * the extension. Failing the migration on a fresh dev DB would be
- * unfriendly; the try/catch makes the extension nice-to-have, not required.
+ * the extension. Failing the migration on a fresh dev DB would be unfriendly,
+ * so availability is probed first and the extension stays nice-to-have.
+ *
+ * The probe must come before the CREATE: TypeORM runs each migration inside a
+ * transaction, so letting `CREATE EXTENSION` raise and catching it in JS still
+ * leaves the transaction aborted (SQLSTATE 25P02) and every later statement
+ * fails. Mirrors the pattern in EnableTimescaleHypertables1715900000000.
  */
 export class AddManualEmbeddingTable1717000000000 implements MigrationInterface {
   name = 'AddManualEmbeddingTable1717000000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    try {
+    if (await this.vectorAvailable(queryRunner)) {
       await queryRunner.query(`CREATE EXTENSION IF NOT EXISTS vector`);
-    } catch {
-      // Extension not available — proceed with JSON-text fallback storage.
+    } else {
+      console.warn(
+        '[migration] pgvector extension not available; manual embeddings will use ' +
+        'JSON-text storage with in-memory cosine search.',
+      );
     }
 
     await queryRunner.query(`
@@ -49,5 +57,14 @@ export class AddManualEmbeddingTable1717000000000 implements MigrationInterface 
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`DROP INDEX IF EXISTS "idx_manual_embedding_asset"`);
     await queryRunner.query(`DROP TABLE IF EXISTS "manual_embedding"`);
+  }
+
+  private async vectorAvailable(queryRunner: QueryRunner): Promise<boolean> {
+    const result: Array<{ available: boolean }> = await queryRunner.query(`
+      SELECT EXISTS (
+        SELECT 1 FROM pg_available_extensions WHERE name = 'vector'
+      ) AS available
+    `);
+    return result?.[0]?.available === true;
   }
 }
