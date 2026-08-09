@@ -13,7 +13,6 @@ const nextConfig = {
   // packages. Note this changes the standalone LAYOUT -- output is nested as
   // standalone/apps/web/server.js with node_modules at standalone/ -- so
   // Dockerfile.web copies and invokes it accordingly.
-  outputFileTracingRoot: path.join(__dirname, '../../'),
   reactStrictMode: true,
   transpilePackages: [
     '@aiopsxpert/api-client',
@@ -23,7 +22,8 @@ const nextConfig = {
     'lucide-react'
   ],
   experimental: {
-    externalDir: true
+    externalDir: true,
+    outputFileTracingRoot: path.join(__dirname, '../../')
   },
 };
 
