@@ -4,8 +4,7 @@
  * Layering rules (see AGENTS.md, BACKEND_RULES.md):
  *
  *   apps/api ─┐
- *   apps/web  ├─► libs/api-contracts ─► libs/domain
- *   apps/mobile─┘
+ *   apps/web  ┴─► libs/api-contracts ─► libs/domain
  *                     ▲                      ▲
  *                     │                      │
  *          libs/database (TypeORM) ─────────┘   (implements interfaces from libs/domain)
@@ -133,14 +132,13 @@ module.exports = {
       severity: 'error',
       comment:
         'apps must not depend on each other. Shared code belongs in libs.',
-      from: { path: '^apps/(api|web|mobile)/' },
+      from: { path: '^apps/(api|web)/' },
       to: {
-        path: ['^apps/api/', '^apps/web/', '^apps/mobile/'],
+        path: ['^apps/api/', '^apps/web/'],
         pathNot: [
           // Allow self-references
           '^apps/api/src',
           '^apps/web/src',
-          '^apps/mobile/src',
         ],
       },
     },
@@ -159,21 +157,8 @@ module.exports = {
         ],
       },
     },
-    {
-      name: 'mobile-no-server-libs',
-      severity: 'error',
-      comment:
-        'The React Native mobile app must not bundle server-only libraries. Use libs/api-client for backend calls.',
-      from: { path: '^apps/mobile/' },
-      to: {
-        path: [
-          '^node_modules/@nestjs/',
-          '^node_modules/typeorm',
-          '^node_modules/express',
-          '^libs/database/',
-        ],
-      },
-    },
+    // The React Native app lives in its own repository (aiopsxpert-mobile) and
+    // consumes this backend over HTTP only, so it needs no boundary rule here.
     {
       name: 'no-deprecated-node-built-ins',
       severity: 'warn',

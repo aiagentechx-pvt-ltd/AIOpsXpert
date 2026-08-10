@@ -13,27 +13,26 @@ Nx-style monorepo for the AIAgentechX intelligent maintenance and workforce orch
 - TypeORM entities with `tenant_id`, soft deletes, and version columns where required.
 - NestJS API shell backed by the shared engines.
 - Next.js operations dashboard.
-- React Native offline-first mobile shell for QR task actions.
+
+The React Native offline-first mobile app lives in its own repository —
+[aiopsxpert-mobile](https://github.com/aiagentechx-pvt-ltd/aiopsxpert-mobile). It talks to this
+backend over HTTP only and is built by its own CI, so mobile changes no longer trigger a backend
+build (and vice versa).
 
 ## Prerequisites
 
 - Node.js 20+
 - PostgreSQL running and `DATABASE_URL` set in `.env` (copy `.env.example`)
 - Redis running and `REDIS_URL` set in `.env`
-- Android SDK + ADB for mobile (physical device or emulator)
 
 ## Commands
 
-> **Note:** Unless a specific directory is mentioned (e.g., `cd apps/MobileNew`), all commands should be run from the **monorepo root directory**.
+> **Note:** All commands run from the **monorepo root directory**.
 
 ### Install dependencies
 
 ```bash
-# Monorepo root (API + Web + shared libs)
 npm install
-
-# Mobile (standalone project — has its own node_modules)
-cd apps/MobileNew && npm install
 ```
 
 ### API (NestJS — port 3333)
@@ -58,31 +57,11 @@ npm run build
 npm run start:web
 ```
 
-### Mobile (React Native 0.76 — Android)
+### Mobile (React Native 0.76)
 
-```bash
-# 1. Connect Android device with USB debugging enabled
-
-# 2. Forward ports from device to host machine
-adb reverse tcp:8081 tcp:8081   # Metro bundler
-adb reverse tcp:3333 tcp:3333   # API
-
-# 3. Start Metro bundler (from apps/MobileNew)
-cd apps/MobileNew
-npm start
-# or use the convenience script:
-start-mobile.bat
-
-# 4. Build and install APK (first time or after native dep changes)
-cd apps/MobileNew/android
-./gradlew app:installDebug
-
-# 5. Launch the app on device
-adb shell am start -n com.aiopsxpert/.MainActivity
-```
-
-> In dev mode the app connects to `http://localhost:3333` via the ADB reverse tunnel.
-> Re-run `adb reverse` after reconnecting the device.
+The mobile app is a **separate repository**: [aiopsxpert-mobile](https://github.com/aiagentechx-pvt-ltd/aiopsxpert-mobile).
+Clone it alongside this one and follow its README. Point it at a locally running API by setting the
+dev endpoints in its `src/config/index.ts` (or forward the port with `adb reverse tcp:3333 tcp:3333`).
 
 ### Database migrations
 

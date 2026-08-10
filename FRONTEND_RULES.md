@@ -24,7 +24,7 @@ Never override a higher-level rule.
 
 # 🎨 AIOpsXpert Frontend Rules
 
-Every agent and engineer MUST read this file before writing any frontend code in `apps/web` or `apps/mobile`. These rules apply to BOTH platforms unless marked `[WEB ONLY]` or `[MOBILE ONLY]`.
+Every agent and engineer MUST read this file before writing any frontend code in `apps/web` (this repo) or in the mobile app (the separate `aiopsxpert-mobile` repo). These rules apply to BOTH platforms unless marked `[WEB ONLY]` or `[MOBILE ONLY]`.
 
 Also read: `AGENTS.md`, `UI_RULES.md`, `AIOPSXPERT_FRONTEND_MANIFESTO.md`, `API_SPEC.md`, `ERROR_HANDLING.md`
 
@@ -35,7 +35,7 @@ Also read: `AGENTS.md`, `UI_RULES.md`, `AIOPSXPERT_FRONTEND_MANIFESTO.md`, `API_
 | Platform | Framework | Styling | State | i18n | Router |
 |---|---|---|---|---|---|
 | **Web** (`apps/web`) | Next.js 14 (App Router, React 18) | Tailwind CSS 4 + Radix UI | React Server Components + `useState`/`useReducer` for client | `next-intl` | App Router file-based |
-| **Mobile** (`apps/mobile`) | React Native 0.76 | React Native StyleSheet + platform-specific | React Context + `useReducer` | `react-i18next` | React Navigation |
+| **Mobile** (`aiopsxpert-mobile` repo) | React Native 0.76 | React Native StyleSheet + platform-specific | React Context + `useReducer` | `react-i18next` | React Navigation |
 | **Shared UI** (`libs/ui`) | React components (web-only currently) | Tailwind via `class-variance-authority` | Props-only, no internal state | n/a | n/a |
 
 ---
@@ -234,7 +234,7 @@ Use CSS custom properties defined in `apps/web/src/app/globals.css`. Never use r
 
 ## Rules
 
-1. **Shared components go in `libs/ui`.** Page-specific components stay in `apps/web/src/components/` or `apps/mobile/src/components/`.
+1. **Shared components go in `libs/ui`.** Page-specific components stay in `apps/web/src/components/`, or in `src/components/` of the `aiopsxpert-mobile` repo.
 2. **Component file structure:**
    ```
    components/

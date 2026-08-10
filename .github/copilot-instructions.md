@@ -61,7 +61,7 @@ You MUST read and follow ALL of the following specification files before writing
 apps/
   api/          → NestJS backend (feature-aligned modules)
   web/          → Next.js 14 dashboard (App Router)
-  mobile/       → React Native app
+                  (the React Native app lives in the separate aiopsxpert-mobile repo)
 
 libs/
   domain/       → Pure domain models + repository interfaces (NO framework imports)

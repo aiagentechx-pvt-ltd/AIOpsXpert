@@ -6,6 +6,11 @@ Owner: Mobile / Platform. Last updated: 2026-05-19.
 
 The mobile client's offline pipeline: photo upload queue, mutation queue, conflict resolution, background sync. Covers what to monitor, how the JS half works today, and what's left to do on the native side once the RN shell is ejected.
 
+> **Paths below prefixed `apps/mobile/` now live in the separate
+> [aiopsxpert-mobile](https://github.com/aiagentechx-pvt-ltd/aiopsxpert-mobile) repository, at the
+> repo root** — e.g. `apps/mobile/src/offline/sync-engine/` is `src/offline/sync-engine/` there.
+> Server-side paths (`apps/api/...`) still refer to this repo.
+
 ## Pieces
 
 ```
