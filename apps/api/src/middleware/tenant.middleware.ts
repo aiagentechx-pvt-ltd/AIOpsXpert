@@ -23,6 +23,14 @@ export class TenantMiddleware implements NestMiddleware {
   ) {}
 
   async use(req: Request, res: Response, next: NextFunction) {
+    // Probes carry no tenant, and TenantContext.create() throws without one, so
+    // they must bypass tenant resolution entirely — merely skipping the 400
+    // below just turns it into a 500. Every global guard already lets them
+    // through (@Public, no capability requirement).
+    if (isHealthCheck(req.originalUrl)) {
+      return next();
+    }
+
     const authHeader = req.headers['authorization'] as string;
     const requestId = (req.headers['x-request-id'] as string) || uuidv4();
     const correlationId = req.headers['x-correlation-id'] as string;
@@ -51,7 +59,7 @@ export class TenantMiddleware implements NestMiddleware {
     const headerTenantId = req.headers['x-tenant-id'] as string;
     const tenantId = principal.tenantId || headerTenantId;
 
-    if (!tenantId && !isHealthCheck(req.path)) {
+    if (!tenantId) {
       throw new BadRequestException({
         intlCode: 'error.auth.missing_tenant',
         message: 'Missing X-Tenant-Id header or valid Authorization token',
@@ -81,6 +89,13 @@ export class TenantMiddleware implements NestMiddleware {
   }
 }
 
-function isHealthCheck(path: string): boolean {
+/**
+ * Takes `req.originalUrl`, NOT `req.path`. The middleware is mounted with
+ * `forRoutes('*')`, and Express strips the matched mount path, so inside it
+ * `req.path` is always `/` — the exemption never matched, every probe got a 400,
+ * and Docker marked the container unhealthy while it was serving fine.
+ */
+export function isHealthCheck(originalUrl: string): boolean {
+  const path = originalUrl.split('?')[0];
   return path === '/health' || path === '/readiness' || path === '/health/ready';
 }
