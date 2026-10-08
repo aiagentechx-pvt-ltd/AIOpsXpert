@@ -22,6 +22,13 @@ function assertProductionEnv(): void {
     REDIS_URL: 'Redis connection string',
     IAM_JWKS_URL: 'IAM JWKS endpoint (e.g. https://iam.yourdomain.com/.well-known/jwks.json) — or set IAM_PUBLIC_KEY',
     ALLOWED_ORIGINS: 'Comma-separated list of allowed CORS origins',
+    // Checked HERE even though libs/ai/src/encryption.ts already throws for it.
+    // That throw happens during Nest DI, one module at a time, so a missing
+    // value surfaced only after the database had connected and migrations had
+    // run — and it surfaced ALONE, hiding anything else still unset. Listing it
+    // means every missing variable is reported together, before any I/O.
+    // Must decode to exactly 32 bytes; generate with `openssl rand -base64 32`.
+    AI_KMS_KEK_BASE64: 'Base64 AES-256 key wrapping per-tenant AI credential DEKs',
   };
 
   // Payments are OPTIONAL. Razorpay used to be unconditionally required here,
