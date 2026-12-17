@@ -1,6 +1,78 @@
 # Mandatory Implementation Instructions
 
-These rules are mandatory for every agent, engineer, and future implementation task in this repository. Read this file and ALL of the following before changing code: `FEATURES.md`, `API_SPEC.md`, `SECURITY.md`, `ERROR_HANDLING.md`, `TESTING_STRATEGY.md`, `AI_AGENT_SPEC.md`, `FRONTEND_RULES.md`, `BACKEND_RULES.md`, `DATABASE_RULES.md`.
+These rules are mandatory for every agent, engineer, and future implementation task in this repository. Read this file and ALL of the following before changing code: `FEATURES.md`, `API_SPEC.md`, `SECURITY.md`, `ERROR_HANDLING.md`, `TESTING_STRATEGY.md`, `AI_AGENT_SPEC.md`, `FRONTEND_RULES.md`, `BACKEND_RULES.md`, `DATABASE_RULES.md`, and [`docs/engineering/readability-guide.md`](docs/engineering/readability-guide.md). For screens, also `UI_RULES.md` and `AIOPSXPERT_FRONTEND_MANIFESTO.md`.
+
+## How to build a task
+
+**The issue is the plan.**
+
+- Start only from a **ready task**: an issue made with the *Ready task* form, giving one module, the contract, the files, a file to copy, acceptance criteria (`AC1`…) with test cases (`TC1`…), and what is out of scope. Read it with `gh issue view <number>`. If a field is missing, stop and say which one.
+- Before writing code, restate the issue's plan in a few lines (files, functions, tests) and wait for approval.
+- If the issue is wrong, or the work needs another module, a contract change or a new dependency: stop, comment on the issue, and wait for the planner. Never re-plan silently.
+
+**Claim and isolate.**
+
+- Before the first change, assign the issue and add the `in-progress` label. Don't start an issue that is someone else's or already in progress.
+- One task, one branch (`feature/123-short-name`, `bugfix/123-short-name`), one module. The pull request title starts with the issue number (`#123: …`) and its description says `Closes #123`, so the issue closes when the pull request merges.
+
+**The loop.**
+
+1. Write the failing tests for the acceptance cases, named after them (`#123 TC1 …`).
+2. Write the smallest code that passes them. Follow the file the issue says to copy. Reuse before writing.
+3. Run the local gate (below) and read every line of the diff.
+4. Pass the diff, `git diff origin/main` (committed and uncommitted changes), to the `code-reviewer` and `readability-reviewer` agents. They cannot run commands, so whoever runs the task gives them the diff. Fix what they find.
+5. After the owner approves the commit and push, open the pull request with the template filled in, including the local gate results.
+
+**Keep it small.**
+
+- Make the smallest change that fully solves the task. No features, options, abstractions, settings or error paths that nothing needs yet.
+- Change only what the task needs. No reformatting, renaming or refactoring on the side. Remove what your own change left unused; other problems you notice go in the pull request description or a new issue.
+- Write down what you assume. If the task can mean two things, ask. Never settle it silently.
+- Finish the job: callers, tests, and the docs and rules files the change affects (`FEATURES.md`, module docs).
+
+**Never** push to `main`, merge or approve your own work, force-push a shared branch, edit a merged migration, hand-edit `package-lock.json`, or add a dependency without approval.
+
+**Local gate** (CI runs the same checks; until CI is available, paste these results into the pull request):
+
+```bash
+git fetch origin
+npm test
+npm run depcruise:validate
+npx nx run api:build
+npx nx run web:build   # when web files changed
+```
+
+Say plainly in the pull request what you did not check and any risk the reviewer should know.
+
+## Readability card
+
+Every line meets [`docs/engineering/readability-guide.md`](docs/engineering/readability-guide.md), whoever or whatever wrote it.
+
+- R1 Use the domain's words, one term per concept.
+- R2 Names say what a value holds.
+- R3 No empty names: not `data`, `tmp`, `obj`, `val`, `info`, `Manager`, `Helper`, `Util`.
+- R4 Guards first, return early; nesting at most three levels.
+- R5 One function, one job.
+- R6 At most three positional parameters; no boolean flag arguments. Constructors are exempt.
+- R7 No nested ternaries, no puzzle one-liners.
+- R8 No magic values.
+- R9 Build only what the task needs.
+- R10 Reuse before you write.
+- R11 Validate at the boundary (class-validator DTOs in `libs/api-contracts`, or Zod); trust the types inside.
+- R12 Follow the pattern next to you, unless it breaks another rule on this card.
+- R13 Leave nothing behind: no unused code, debug logs, or TODO without an issue.
+- R14 Types state the contract: no `any`, no `as` to quiet the compiler, no `!`.
+- R15 Exact values: money and quantities keep their precision and their currency or unit. Server time is the record time.
+- R16 Errors name the thing and the value.
+- R17 Never swallow an error; catch only to handle.
+- R18 Comments say why, never what.
+- R19 Short docs where people look.
+- R20 A test name is a behaviour in domain words.
+- R21 Test behaviour, not internals.
+- R22 Each layer does its job.
+- R23 No queries in loops.
+- R24 One purpose, reviewable in one sitting.
+- R25 The junior test: someone in their first three months could change it safely, using only the module's docs and the readability guide.
 
 ## Architecture Boundary
 

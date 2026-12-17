@@ -1,0 +1,43 @@
+name: Epic
+description: A product outcome, delivered through several stories
+labels: [epic]
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome
+      description: What a user can do when this epic is done, and why it matters. One or two sentences in the domain's words.
+      placeholder: Supervisors can split a breakdown across a team of technicians and see each person's time, so labour cost per job is exact.
+    validations:
+      required: true
+  - type: textarea
+    id: users
+    attributes:
+      label: Who it is for
+      description: The personas (planner, technician, supervisor, approver, viewer, vendor) and the devices they use.
+    validations:
+      required: true
+  - type: textarea
+    id: success
+    attributes:
+      label: Success measures
+      description: How we will know it works in practice (a metric, a time saved, an error rate).
+    validations:
+      required: true
+  - type: textarea
+    id: stories
+    attributes:
+      label: Stories
+      description: The story issues in delivery order, added as they are created.
+      placeholder: "- [ ] #123"
+  - type: textarea
+    id: non_goals
+    attributes:
+      label: Non-goals
+      description: What this epic deliberately does not do.
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: Risks and open questions
