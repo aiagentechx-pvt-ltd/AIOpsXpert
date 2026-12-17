@@ -13,16 +13,6 @@ export class DashboardController {
     private readonly dashboardService: DashboardService
   ) {}
 
-  @Get('health')
-  health(): BaseResponse {
-    const data = {
-      status: 'ok',
-      service: 'aiopsxpert-api',
-      timestamp: new Date().toISOString()
-    };
-    return { success: true, data };
-  }
-
   @Get('dashboard')
   async dashboard(@Query('siteId') siteId?: string): Promise<BaseResponse> {
     const data = await this.dashboardService.getMetrics(siteId);
