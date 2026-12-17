@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { tenantClient } from './api';
+import { PUBLIC_CONFIG } from './public-config';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3333';
+const API_BASE_URL = PUBLIC_CONFIG.apiBaseUrl;
 
 let cachedCapabilities: string[] | null = null;
 let inflight: Promise<string[]> | null = null;

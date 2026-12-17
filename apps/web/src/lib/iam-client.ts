@@ -1,8 +1,7 @@
-const IAM_BASE_URL =
-  process.env.NEXT_PUBLIC_IAM_URL || 'http://localhost:8001';
+import { PUBLIC_CONFIG } from './public-config';
 
-const MMS_APP_ID = 
-  process.env.NEXT_PUBLIC_MMS_APP_ID || 'ad91a15c-8f68-4ad0-a7bc-cee1c24fdb50';
+const IAM_BASE_URL = PUBLIC_CONFIG.iamBaseUrl;
+const MMS_APP_ID = PUBLIC_CONFIG.mmsAppId;
 
 interface IamResponse {
   status: boolean;

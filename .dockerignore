@@ -1,0 +1,22 @@
+# Both images run `npm ci` and build from source inside the container, so local
+# installs and build output must not leak in (they are platform-specific and
+# would shadow the container build).
+node_modules
+**/node_modules
+dist
+**/.next
+.nx
+coverage
+logs
+uploads
+.git
+
+# Developer env files must never reach an image: Next.js loads .env* during
+# `next build` and would inline local NEXT_PUBLIC_* values (localhost URLs,
+# dev auth tokens) into the public browser bundle. Production values come from
+# --build-arg only.
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example

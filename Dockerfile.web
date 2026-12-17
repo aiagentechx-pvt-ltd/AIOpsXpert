@@ -7,6 +7,21 @@ RUN npm ci
 
 COPY . .
 
+# Browser-visible endpoints. Next.js inlines NEXT_PUBLIC_* into the client
+# bundle during `next build`, so they must arrive as build args: runtime env on
+# the container never reaches browser code. No defaults on purpose: this is the
+# build-time gate (public-config.ts only guards at page load), and it refuses
+# to bake empty or localhost URLs into the image.
+ARG NEXT_PUBLIC_API_URL
+ARG NEXT_PUBLIC_IAM_URL
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
+    NEXT_PUBLIC_IAM_URL=$NEXT_PUBLIC_IAM_URL
+RUN for v in NEXT_PUBLIC_API_URL NEXT_PUBLIC_IAM_URL; do \
+      val=$(printenv "$v"); \
+      [ -n "$val" ] || { echo "FATAL: pass --build-arg $v=<public https URL>"; exit 1; }; \
+      case "$val" in *//localhost*|*//127.0.0.1*) echo "FATAL: $v points at localhost ($val)"; exit 1;; esac; \
+    done
+
 RUN npx nx build web
 
 FROM node:20-alpine

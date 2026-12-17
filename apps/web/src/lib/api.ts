@@ -33,7 +33,9 @@ import {
   PmClient,
 } from '@aiopsxpert/api-client';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3333';
+import { PUBLIC_CONFIG } from './public-config';
+
+const API_BASE_URL = PUBLIC_CONFIG.apiBaseUrl;
 
 export const assetClient = new AssetClient(API_BASE_URL);
 export const categoryClient = new AssetCategoryClient(API_BASE_URL);

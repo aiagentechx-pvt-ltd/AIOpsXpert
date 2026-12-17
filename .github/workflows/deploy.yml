@@ -26,6 +26,12 @@ concurrency:
 env:
   REGISTRY: ghcr.io
   ORG:      aiagentechx-pvt-ltd
+  # Browser-visible endpoints, inlined into the web bundle at BUILD time (Next.js
+  # NEXT_PUBLIC_*). Single source for both the monorepo build below and the web
+  # image build args. Production builds fail if these are missing or localhost
+  # (apps/web/src/lib/public-config.ts). Public values, not secrets.
+  NEXT_PUBLIC_API_URL: https://api.aiopsxpert.com
+  NEXT_PUBLIC_IAM_URL: https://auth.aiagentechx.com
 
 jobs:
   # ---------------------------------------------------------------------------
@@ -143,6 +149,9 @@ jobs:
           context: .
           file: Dockerfile.web
           push: true
+          build-args: |
+            NEXT_PUBLIC_API_URL=${{ env.NEXT_PUBLIC_API_URL }}
+            NEXT_PUBLIC_IAM_URL=${{ env.NEXT_PUBLIC_IAM_URL }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=aiopsxpert-web
