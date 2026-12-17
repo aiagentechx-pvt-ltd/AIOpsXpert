@@ -1,0 +1,41 @@
+name: Story
+description: A user-facing increment inside an epic
+labels: [story]
+body:
+  - type: input
+    id: epic
+    attributes:
+      label: Epic
+      placeholder: "#12"
+    validations:
+      required: true
+  - type: textarea
+    id: story
+    attributes:
+      label: User story
+      placeholder: As a ..., I want ... so that ...
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Given/When/Then, numbered AC1, AC2 … Include the unhappy paths (no permission, offline, invalid input, concurrent edit).
+    validations:
+      required: true
+  - type: textarea
+    id: ux
+    attributes:
+      label: Screens and states
+      description: Web and/or mobile screens touched; loading, empty, error and offline states.
+  - type: textarea
+    id: nfr
+    attributes:
+      label: Non-functional requirements
+      description: Tenant isolation, audit, permissions, performance, offline sync, i18n, accessibility, as they apply.
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of scope
+    validations:
+      required: true

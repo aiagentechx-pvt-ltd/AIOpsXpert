@@ -1,0 +1,75 @@
+name: Ready task
+description: One implementable task whose issue is the plan
+labels: [ready-task]
+body:
+  - type: input
+    id: module
+    attributes:
+      label: Module
+      description: Exactly one module or library path.
+      placeholder: libs/assignment
+    validations:
+      required: true
+  - type: input
+    id: parent
+    attributes:
+      label: Story or epic
+      placeholder: "#12"
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: One sentence in the module's domain words.
+    validations:
+      required: true
+  - type: textarea
+    id: contract
+    attributes:
+      label: Contract
+      description: The DTO, domain interface, event payload or repository method this task adds or uses (file and name), or the issue that adds it first. Write "None" if none.
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Files
+      description: The files to create or change.
+    validations:
+      required: true
+  - type: textarea
+    id: copy_this
+    attributes:
+      label: Copy this
+      description: The existing file whose pattern to follow.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria and tests
+      description: AC1… in Given/When/Then form, and test cases TC1… (each names its AC and its type, unit, integration, e2e or manual). Tests are named "#<issue> TC1 …".
+    validations:
+      required: true
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of scope
+    validations:
+      required: true
+  - type: input
+    id: depends_on
+    attributes:
+      label: Depends on
+      description: Issue numbers that must be merged first, or "None".
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      description: About a day of work and at most about 400 changed lines; otherwise split it.
+      options:
+        - Under half a day
+        - About a day
+    validations:
+      required: true

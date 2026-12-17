@@ -1,0 +1,30 @@
+name: Bug
+description: Something that does not work as intended
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: Steps to reproduce, what you expected, what happened instead. Include the request id from the error if there is one.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: Environment, platform (web, Android, iOS) and version or commit.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact
+      description: Who is affected and how badly. Is there a workaround?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Screenshots or log lines. Never paste passwords, tokens or personal data.
