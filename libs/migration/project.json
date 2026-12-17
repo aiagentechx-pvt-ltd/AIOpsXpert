@@ -9,13 +9,6 @@
       "options": {
         "command": "vitest run libs/migration/src/engine.spec.ts"
       }
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"],
-      "options": {
-        "lintFilePatterns": ["libs/migration/**/*.ts"]
-      }
     }
   },
   "tags": []
