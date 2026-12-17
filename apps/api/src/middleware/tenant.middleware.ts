@@ -80,6 +80,7 @@ export class TenantMiddleware implements NestMiddleware {
       traceId,
       locale: principal.locale,
       timezone: principal.timezone,
+      displayName: principal.displayName,
     });
 
     res.setHeader('x-request-id', requestId);

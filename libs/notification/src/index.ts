@@ -6,3 +6,4 @@ export * from './whatsapp.provider';
 export * from './notification.subscriber';
 export * from './firebase.provider';
 export * from './channel-router';
+export * from './assignment-notification';

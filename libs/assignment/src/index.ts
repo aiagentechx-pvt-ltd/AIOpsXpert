@@ -373,3 +373,4 @@ export class AssignmentEngine {
     return 'Assigned to lowest-load active worker with required skill';
   }
 }
+export * from './workforce-identity';

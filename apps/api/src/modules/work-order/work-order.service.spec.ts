@@ -79,6 +79,54 @@ describe('WorkOrderService Tenant Isolation', () => {
     expect(result[0].id).toBe('wo-1');
   });
 
+  it('includes the work order asset on assigned tasks so the app can match a scanned asset', async () => {
+    taskRepo.listTasksByAssignedUser = vi.fn().mockResolvedValue([{ id: 't-1', workOrderId: 'wo-1', tenantId: 'tenant-a' }]);
+    workOrderRepo.findById.mockResolvedValue({ id: 'wo-1', title: 'Loom 4', createdBy: 'u-0' });
+    workOrderRepo.listWorkOrderAssetsByWorkOrderId = vi.fn().mockResolvedValue([
+      { id: 'woa-1', workOrderId: 'wo-1', assetId: 'asset-7' },
+      { id: 'woa-2', workOrderId: 'wo-1', assetId: 'asset-8' },
+    ]);
+
+    const [task] = await service.getAssignedTasks('iam-user-1');
+
+    expect(workOrderRepo.listWorkOrderAssetsByWorkOrderId).toHaveBeenCalledWith('tenant-a', 'wo-1');
+    expect(task).toMatchObject({ id: 't-1', workOrderTitle: 'Loom 4', workOrderAssetIds: ['asset-7', 'asset-8'] });
+  });
+
+  it('publishes task and work order names with AssignmentPerformed on reassignment', async () => {
+    const publish = vi.fn();
+    const task = { id: 't-1', tenantId: 'tenant-a', workOrderId: 'wo-1', name: 'Replace belt', assetId: 'asset-7', version: 1, assignedRole: 'mechanic' };
+    taskRepo.findTaskById.mockResolvedValue(task);
+    taskRepo.saveTask = vi.fn();
+    taskRepo.saveAssignment = vi.fn();
+    workOrderRepo.findById.mockResolvedValue({ id: 'wo-1', tenantId: 'tenant-a', title: 'Loom 4', reassignmentCount: 0, version: 1 });
+    workOrderRepo.saveWorkOrderHistory = vi.fn();
+    service = new WorkOrderService(
+      workOrderRepo,
+      { validateReassignment: vi.fn(), createHistory: vi.fn(() => ({})) } as any,
+      {} as any,
+      { record: vi.fn() } as any,
+      { publish } as any,
+      taskRepo,
+      { findUserById: vi.fn().mockResolvedValue({ id: 'iam-user-2' }) } as any,
+      {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any,
+      tenantContext
+    );
+
+    await service.reassignTask('t-1', { targetUserId: 'iam-user-2', byUserId: 'iam-user-0', cause: 'manual' } as any);
+
+    expect(publish).toHaveBeenCalledWith(expect.objectContaining({
+      eventType: 'AssignmentPerformed',
+      payload: expect.objectContaining({
+        taskId: 't-1',
+        selectedUserId: 'iam-user-2',
+        taskName: 'Replace belt',
+        workOrderTitle: 'Loom 4',
+        assetId: 'asset-7',
+      }),
+    }));
+  });
+
   it('should throw NotFound if work order belongs to another tenant', async () => {
     // Current tenant is tenant-a, but repository returns nothing for tenant-a
     workOrderRepo.findById.mockResolvedValue(null);

@@ -289,7 +289,10 @@ import { EscalationService } from './modules/escalation/escalation.service';
 import { EscalationCronService } from './modules/escalation/escalation-cron.service';
 import { IncidentController } from './modules/incidents/incident.controller';
 import { IncidentService } from './modules/incidents/incident.service';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { AssignmentNotificationListener } from './modules/notifications/assignment-notification.listener';
+import { WorkforceProvisioningService } from './modules/workforce/workforce-provisioning.service';
+import { WorkforceProvisioningInterceptor } from './modules/workforce/workforce-provisioning.interceptor';
 import { TenantGuard, PermissionGuard } from './common/guards/auth.guard';
 import { TenantController } from './modules/tenant/tenant.controller';
 import { TenantOnboardingService } from './modules/tenant/tenant-onboarding.service';
@@ -464,6 +467,13 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
     DashboardService,
     WorkOrderService,
     WorkOrderEventListenerService,
+    AssignmentNotificationListener,
+    WorkforceProvisioningService,
+    {
+      // Links authenticated IAM users to MMS workforce records (keyed by IAM user id).
+      provide: APP_INTERCEPTOR,
+      useClass: WorkforceProvisioningInterceptor
+    },
     WoSummaryService,
     CalibrationService,
     CalibrationCronService,

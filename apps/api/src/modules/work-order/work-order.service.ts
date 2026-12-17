@@ -354,7 +354,10 @@ export class WorkOrderService {
         taskId,
         workOrderId: task.workOrderId,
         selectedUserId: decision.selectedUser.id,
-        wasPreempted: decision.log.wasPreempted
+        wasPreempted: decision.log.wasPreempted,
+        taskName: task.name,
+        workOrderTitle: workOrder.title ?? null,
+        assetId: task.assetId ?? null
       }
     });
 
@@ -606,7 +609,10 @@ export class WorkOrderService {
         workOrderId: task.workOrderId,
         selectedUserId: targetUser.id,
         cause: input.cause,
-        wasPreempted: decision?.log?.wasPreempted ?? null
+        wasPreempted: decision?.log?.wasPreempted ?? null,
+        taskName: task.name,
+        workOrderTitle: workOrder.title ?? null,
+        assetId: task.assetId ?? null
       }
     });
 
@@ -893,12 +899,15 @@ export class WorkOrderService {
     // Enrich tasks with work order info
     const enrichedTasks = await Promise.all(tasks.map(async (task) => {
       const workOrder = await this.repository.findById(tenantId, task.workOrderId);
+      const workOrderAssets = await this.repository.listWorkOrderAssetsByWorkOrderId(tenantId, task.workOrderId);
       return {
         ...task,
         workOrderTitle: workOrder?.title,
         workOrderType: workOrder?.type,
         workOrderPriority: workOrder?.priority,
-        workOrderCreatedBy: workOrder?.createdBy
+        workOrderCreatedBy: workOrder?.createdBy,
+        // Lets the app match a scanned asset to the technician's open task.
+        workOrderAssetIds: workOrderAssets.map((a) => a.assetId)
       };
     }));
 

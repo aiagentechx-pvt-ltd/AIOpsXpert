@@ -18,7 +18,9 @@ export class TenantContext {
     public readonly correlationId?: string,
     public readonly traceId?: string,
     public readonly locale?: string,
-    public readonly timezone?: string
+    public readonly timezone?: string,
+    /** User's display name from IAM (JWT `fullName`); used to name workforce records. */
+    public readonly displayName?: string
   ) {}
 
   /**
@@ -39,6 +41,7 @@ export class TenantContext {
     traceId?: string;
     locale?: string;
     timezone?: string;
+    displayName?: string;
   }): TenantContext {
     if (!params.tenantId) {
       throw new Error('Tenant ID is required for TenantContext');
@@ -56,7 +59,8 @@ export class TenantContext {
       params.correlationId,
       params.traceId,
       params.locale,
-      params.timezone
+      params.timezone,
+      params.displayName
     );
   }
 }

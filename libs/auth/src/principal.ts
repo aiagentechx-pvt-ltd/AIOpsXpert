@@ -12,6 +12,8 @@ export interface IamPrincipal {
   theme?: { primaryColor?: string; secondaryColor?: string; logoUrl?: string };
   locale?: string;
   timezone?: string;
+  /** IAM display name (`fullName` claim). */
+  displayName?: string;
 }
 
 export function parseIamToken(claims: Record<string, unknown>): IamPrincipal {
@@ -27,5 +29,6 @@ export function parseIamToken(claims: Record<string, unknown>): IamPrincipal {
     theme: claims['theme'] as IamPrincipal['theme'],
     locale: claims['locale'] as string | undefined,
     timezone: claims['timezone'] as string | undefined,
+    displayName: typeof claims['fullName'] === 'string' ? (claims['fullName'] as string) : undefined,
   };
 }
