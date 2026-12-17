@@ -68,7 +68,7 @@ dev endpoints in its `src/config/index.ts` (or forward the port with `adb revers
 ```bash
 npm run migration:run       # apply pending migrations
 npm run migration:revert    # roll back last migration
-npm run migration:generate -- --name=MigrationName  # generate from entity changes
+npm run migration:create -- libs/database/src/migrations/MigrationName  # empty migration to write by hand
 npm run migration:show      # list applied / pending
 ```
 

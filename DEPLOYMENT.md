@@ -129,8 +129,9 @@ Example: 1714550400000-add-work-order-sla-deadline.ts
 ## Running Migrations
 
 ```bash
-# Generate a new migration
-npx typeorm migration:generate -d libs/database/src/data-source.ts -n AddSlaDeadline
+# Create an empty migration and write it by hand (never generate one from the schema diff;
+# see libs/database/src/migrations/README.md)
+npm run migration:create -- libs/database/src/migrations/AddSlaDeadline
 
 # Run pending migrations
 npx typeorm migration:run -d libs/database/src/data-source.ts

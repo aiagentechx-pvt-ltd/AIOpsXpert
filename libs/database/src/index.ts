@@ -62,7 +62,6 @@ export * from './entities/shutdown-window.entity';
 export * from './entities/tenant-config.entity';
 export * from './entities/pm-category-config.entity';
 export * from './entities/meter-reading.entity';
-export * from './entities/tenant-health.entity';
 export * from './entities/wo-type-policy.entity';
 export * from './entities/production-run.entity';
 
@@ -173,7 +172,6 @@ export * from './entities/shutdown-window.entity';
 export * from './entities/tenant-config.entity';
 export * from './entities/pm-category-config.entity';
 export * from './entities/meter-reading.entity';
-export * from './entities/tenant-health.entity';
 export * from './entities/wo-type-policy.entity';
 export * from './entities/production-run.entity';
 
@@ -225,7 +223,6 @@ export * from './entities/condition-threshold.entity';
 export * from './entities/sensor-alert.entity';
 export * from './entities/asset-risk-score.entity';
 export * from './entities/asset-baseline.entity';
-export * from './entities/migration-job.entity';
 export * from './entities/migration-snapshot.entity';
 export * from './repositories/typeorm-iot.repository';
 export * from './services/distributed-lock.service';
