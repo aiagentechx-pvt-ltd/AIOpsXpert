@@ -91,7 +91,7 @@ These are the rules that most often separate maintainable code from generated fi
 | Check | Rules it covers | How |
 | --- | --- | --- |
 | TypeScript compiler | R14 (type errors) | `npx nx run api:build`, `npx nx run web:build` |
-| ESLint | R13 (unused code), R14 (`any`, `!`) | Not wired yet (#6): `npm run lint` cannot resolve its executor, so the reviewer agents cover these until it is fixed |
+| ESLint (with sonarjs, security and no-unsanitized) | R6 (parameters), R7 (nested ternaries), R13 (unused code, `console`), R14 (`any`, `!`) | `npm run lint`; existing violations are in `eslint-suppressions.json`, which may only shrink |
 | dependency-cruiser | R22 (layer boundaries) | `npm run depcruise:validate` |
 | Unit tests | R20, R21 | `npm test` |
 | `readability-reviewer` agent | R1–R25 | on the branch diff before the pull request |

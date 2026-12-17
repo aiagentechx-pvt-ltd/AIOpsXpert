@@ -1,0 +1,4187 @@
+{
+  "apps/api/scripts/seed-demo-industries.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 9
+    },
+    "no-console": {
+      "count": 34
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 3
+    }
+  },
+  "apps/api/scripts/seed-process-definitions.ts": {
+    "no-console": {
+      "count": 6
+    }
+  },
+  "apps/api/src/app.module.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/common/guards/api-key.guard.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/api/src/common/guards/auth.guard.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "sonarjs/unused-import": {
+      "count": 2
+    }
+  },
+  "apps/api/src/common/guards/rate-limit.guard.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/api/src/common/idempotency/idempotency.middleware.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "apps/api/src/common/logger/log-context.ts": {
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    }
+  },
+  "apps/api/src/common/logger/structured-logger.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 5
+    }
+  },
+  "apps/api/src/common/tracing/tracing.ts": {
+    "@typescript-eslint/no-require-imports": {
+      "count": 7
+    },
+    "no-console": {
+      "count": 1
+    }
+  },
+  "apps/api/src/filters/global-exception.filter.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    }
+  },
+  "apps/api/src/interceptors/timezone-response.interceptor.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    },
+    "security/detect-object-injection": {
+      "count": 2
+    }
+  },
+  "apps/api/src/interceptors/transform.interceptor.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    },
+    "security/detect-object-injection": {
+      "count": 2
+    }
+  },
+  "apps/api/src/main.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    },
+    "@typescript-eslint/no-require-imports": {
+      "count": 3
+    },
+    "security/detect-object-injection": {
+      "count": 1
+    }
+  },
+  "apps/api/src/middleware/tenant.middleware.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/admin/admin.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/ai-suggestions/ai-suggestion.controller.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/ai-suggestions/ai-suggestion.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 6
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/ai/ai-catalog.service.ts": {
+    "security/detect-object-injection": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/ai/ai-credential.service.ts": {
+    "sonarjs/todo-tag": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/ai/ai-draft.service.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    }
+  },
+  "apps/api/src/modules/ai/ai.module.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/asset-health/asset-health.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 2
+    },
+    "security/detect-object-injection": {
+      "count": 3
+    }
+  },
+  "apps/api/src/modules/assets/asset-identification.controller.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/assets/asset-identification.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/audit/audit-persistence.service.ts": {
+    "security/detect-object-injection": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/audit/audit-query.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/audit/audit.controller.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/audit/audit.module.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/automations/automation-event-handler.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/automations/automation.service.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/billing/billing.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "apps/api/src/modules/calibration/calibration.controller.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/calibration/calibration.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 9
+    }
+  },
+  "apps/api/src/modules/contracts/contract-credit.controller.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/contracts/contract-credit.service.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/dashboard/dashboard.service.ts": {
+    "prefer-const": {
+      "count": 10
+    }
+  },
+  "apps/api/src/modules/ehs/ehs.module.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/escalation/escalation-alerts.controller.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/escalation/escalation-cron.service.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/escalation/escalation.controller.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "apps/api/src/modules/escalation/escalation.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 2
+    }
+  },
+  "apps/api/src/modules/field-service/dispatch.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 11
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 4
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 5
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/field-service/field-service.controller.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/field-service/field-service.module.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/field-service/gps-validation.guard.ts": {
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/field-service/travel-tracking.service.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/health/health-probe-routes.spec.ts": {
+    "security/detect-object-injection": {
+      "count": 4
+    }
+  },
+  "apps/api/src/modules/integrations/integration.service.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/inventory/inventory.controller.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    }
+  },
+  "apps/api/src/modules/inventory/inventory.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "apps/api/src/modules/invoices/invoices.service.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    }
+  },
+  "apps/api/src/modules/iot/device-provisioning.service.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/iot/iot-automation.subscriber.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    }
+  },
+  "apps/api/src/modules/iot/iot-ingestion.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 2
+    }
+  },
+  "apps/api/src/modules/iot/iot-query.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/modules/iot/iot.controller.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 4
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 4
+    }
+  },
+  "apps/api/src/modules/iot/mqtt-bridge.service.ts": {
+    "@typescript-eslint/ban-ts-comment": {
+      "count": 1
+    },
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/pseudo-random": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/line-clearance/line-clearance.controller.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/line-clearance/line-clearance.module.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/line-clearance/line-clearance.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/masters/asset-category.controller.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/masters/asset-category.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/masters/asset.controller.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "sonarjs/unused-import": {
+      "count": 2
+    }
+  },
+  "apps/api/src/modules/masters/asset.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 13
+    },
+    "@typescript-eslint/no-require-imports": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "no-nested-ternary": {
+      "count": 2
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 2
+    },
+    "sonarjs/unused-import": {
+      "count": 2
+    }
+  },
+  "apps/api/src/modules/masters/calendar.controller.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "apps/api/src/modules/masters/calendar.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "apps/api/src/modules/masters/financial.controller.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/masters/financial.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "apps/api/src/modules/masters/procurement.controller.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    }
+  },
+  "apps/api/src/modules/masters/procurement.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    }
+  },
+  "apps/api/src/modules/masters/site.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 6
+    }
+  },
+  "apps/api/src/modules/masters/template.controller.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "apps/api/src/modules/masters/template.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "apps/api/src/modules/masters/vendor-intelligence.service.ts": {
+    "security/detect-object-injection": {
+      "count": 3
+    }
+  },
+  "apps/api/src/modules/masters/workforce-master.controller.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/migration/migration.controller.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/migration/migration.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 3
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/notifications/assignment-notification.listener.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "apps/api/src/modules/notifications/notification.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/notifications/whatsapp-webhook.controller.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 5
+    }
+  },
+  "apps/api/src/modules/oee/oee-cron.service.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 2
+    }
+  },
+  "apps/api/src/modules/oee/oee.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "sonarjs/unused-import": {
+      "count": 2
+    }
+  },
+  "apps/api/src/modules/operational-memory/asset-note.controller.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/payments/payments.controller.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "apps/api/src/modules/payments/payments.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-require-imports": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/predictive/anomaly-analysis.service.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/predictive/predictive-cron.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "apps/api/src/modules/predictive/procedure-recommendation.service.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/predictive/root-cause-classifier.service.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/preventive-maintenance/pm.controller.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    }
+  },
+  "apps/api/src/modules/preventive-maintenance/pm.service.integration.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 15
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/preventive-maintenance/pm.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 29
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "security/detect-object-injection": {
+      "count": 5
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/pricing/plan-enforcement.guard.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "sonarjs/todo-tag": {
+      "count": 2
+    }
+  },
+  "apps/api/src/modules/pricing/pricing.controller.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/pricing/pricing.module.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/pricing/pricing.service.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/procedures/procedure.service.ts": {
+    "security/detect-object-injection": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/reports/report.controller.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/reports/report.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 9
+    }
+  },
+  "apps/api/src/modules/settings/settings.controller.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/tenant/tenant-onboarding-progress.service.ts": {
+    "security/detect-object-injection": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/tenant/tenant-onboarding.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 9
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/tenant/tenant-sample-data.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 6
+    },
+    "security/detect-object-injection": {
+      "count": 8
+    }
+  },
+  "apps/api/src/modules/tenant/tenant.controller.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/uploads/upload.controller.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/warehouse/warehouse.service.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/webhooks/webhook-delivery.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/webhooks/webhooks.module.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/work-order/work-order-event-listener.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "sonarjs/no-dead-store": {
+      "count": 2
+    },
+    "sonarjs/no-nested-template-literals": {
+      "count": 2
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 2
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/work-order/work-order.controller.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 23
+    }
+  },
+  "apps/api/src/modules/work-order/work-order.service.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 33
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 17
+    },
+    "sonarjs/unused-import": {
+      "count": 17
+    }
+  },
+  "apps/api/src/modules/work-order/work-order.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 7
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 6
+    }
+  },
+  "apps/api/src/modules/work-requests/work-request.controller.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/work-requests/work-request.service.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/api/src/modules/workforce/workforce-provisioning.service.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 6
+    }
+  },
+  "apps/api/src/modules/workforce/workforce.controller.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 3
+    }
+  },
+  "apps/api/src/modules/workforce/workforce.service.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/api/src/scheduler/audit-mirror.service.ts": {
+    "security/detect-object-injection": {
+      "count": 3
+    }
+  },
+  "apps/api/src/scheduler/kafka-bridge.service.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/scheduler/scheduler.bootstrap.ts": {
+    "security/detect-object-injection": {
+      "count": 4
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    }
+  },
+  "apps/api/src/scheduler/scheduler.connection.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/api/src/scheduler/scheduler.constants.spec.ts": {
+    "security/detect-object-injection": {
+      "count": 3
+    }
+  },
+  "apps/api/src/scheduler/scheduler.constants.ts": {
+    "security/detect-object-injection": {
+      "count": 3
+    }
+  },
+  "apps/api/src/scheduler/tracing-helpers.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 2
+    },
+    "@typescript-eslint/no-require-imports": {
+      "count": 1
+    },
+    "security/detect-object-injection": {
+      "count": 8
+    }
+  },
+  "apps/web/next.config.js": {
+    "@typescript-eslint/no-require-imports": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/(dashboard)/work-orders/bulk-reassign/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    }
+  },
+  "apps/web/src/app/admin/health/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "no-nested-ternary": {
+      "count": 2
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 2
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/api/proxy/iam/[...path]/route.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/assets/[id]/history/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/assets/[id]/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/assets/[id]/transfers/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 8
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/assets/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/audit/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/automations/new/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 4
+    },
+    "sonarjs/no-dead-store": {
+      "count": 3
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 3
+    }
+  },
+  "apps/web/src/app/automations/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/calendar/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "security/detect-object-injection": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/calibration/[id]/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 2
+    }
+  },
+  "apps/web/src/app/calibration/certificates/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/calibration/new/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 2
+    }
+  },
+  "apps/web/src/app/calibration/page.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/contracts/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 11
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "no-nested-ternary": {
+      "count": 4
+    },
+    "security/detect-object-injection": {
+      "count": 3
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 4
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/ehs/page.tsx": {
+    "no-nested-ternary": {
+      "count": 2
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 2
+    }
+  },
+  "apps/web/src/app/error.tsx": {
+    "no-console": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/field-service/_components/DispatchMap.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 7
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "security/detect-object-injection": {
+      "count": 2
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/field-service/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 8
+    }
+  },
+  "apps/web/src/app/financials/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 16
+    },
+    "sonarjs/no-dead-store": {
+      "count": 2
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 2
+    },
+    "sonarjs/unused-import": {
+      "count": 13
+    }
+  },
+  "apps/web/src/app/inventory/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 5
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/invoices/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 9
+    },
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 2
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 6
+    }
+  },
+  "apps/web/src/app/iot/_components/AssetHealthGauge.tsx": {
+    "no-nested-ternary": {
+      "count": 2
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 2
+    }
+  },
+  "apps/web/src/app/iot/_components/PowerConsumptionWidget.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "security/detect-object-injection": {
+      "count": 2
+    }
+  },
+  "apps/web/src/app/iot/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 6
+    },
+    "no-nested-ternary": {
+      "count": 2
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 2
+    }
+  },
+  "apps/web/src/app/line-clearance/[id]/page.tsx": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 2
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 2
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    },
+    "sonarjs/use-type-alias": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/line-clearance/[id]/sign/page.tsx": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/migration/_components/MappingEditor.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/migration/page.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "sonarjs/unused-import": {
+      "count": 2
+    }
+  },
+  "apps/web/src/app/oee/downtime/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 6
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 2
+    },
+    "sonarjs/unused-import": {
+      "count": 4
+    }
+  },
+  "apps/web/src/app/oee/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 4
+    },
+    "no-nested-ternary": {
+      "count": 2
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 2
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 2
+    }
+  },
+  "apps/web/src/app/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "sonarjs/no-dead-store": {
+      "count": 3
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 3
+    }
+  },
+  "apps/web/src/app/payments/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 2
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/predictive/_components/ConfidenceIntervalChart.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/predictive/_components/RiskHeatmap.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/predictive/anomalies/page.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "sonarjs/unused-import": {
+      "count": 2
+    }
+  },
+  "apps/web/src/app/preventive-maintenance/calendar/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 2
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 2
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/preventive-maintenance/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "sonarjs/no-dead-store": {
+      "count": 2
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 2
+    }
+  },
+  "apps/web/src/app/pricing/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 4
+    },
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 2
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/procedures/new/page.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/procedures/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/public/request/[tenantId]/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/reports/builder/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 2
+    }
+  },
+  "apps/web/src/app/reports/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/request/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/settings/ai/CredentialsTab.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 3
+    }
+  },
+  "apps/web/src/app/settings/ai/RoutingTab.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "security/detect-object-injection": {
+      "count": 4
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-invariant-returns": {
+      "count": 1
+    },
+    "sonarjs/no-nested-template-literals": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 2
+    }
+  },
+  "apps/web/src/app/settings/ai/UsageTab.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 2
+    },
+    "prefer-const": {
+      "count": 1
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 3
+    },
+    "sonarjs/no-nested-template-literals": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/settings/api-keys/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 3
+    }
+  },
+  "apps/web/src/app/settings/billing/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/settings/designations/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 7
+    },
+    "no-nested-ternary": {
+      "count": 2
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 2
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 2
+    },
+    "sonarjs/unused-import": {
+      "count": 5
+    }
+  },
+  "apps/web/src/app/settings/escalation/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 2
+    }
+  },
+  "apps/web/src/app/settings/page.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 4
+    },
+    "sonarjs/unused-import": {
+      "count": 4
+    }
+  },
+  "apps/web/src/app/settings/skills/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 5
+    },
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 2
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 3
+    }
+  },
+  "apps/web/src/app/sites/[id]/page.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 4
+    },
+    "sonarjs/unused-import": {
+      "count": 4
+    }
+  },
+  "apps/web/src/app/sites/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 5
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/templates/new/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/templates/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/vendors/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "sonarjs/unused-import": {
+      "count": 3
+    }
+  },
+  "apps/web/src/app/warehouse/locations/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 2
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 2
+    }
+  },
+  "apps/web/src/app/warehouse/materials/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "no-nested-ternary": {
+      "count": 2
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 2
+    }
+  },
+  "apps/web/src/app/warehouse/movements/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 9
+    },
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "security/detect-object-injection": {
+      "count": 1
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/warehouse/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 13
+    },
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/warehouse/stock/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 10
+    },
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "security/detect-object-injection": {
+      "count": 2
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/work-orders/[id]/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 8
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 13
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 6
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 6
+    }
+  },
+  "apps/web/src/app/work-orders/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 7
+    },
+    "sonarjs/no-dead-store": {
+      "count": 2
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 2
+    },
+    "sonarjs/unused-import": {
+      "count": 4
+    }
+  },
+  "apps/web/src/app/work-requests/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 4
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 3
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/workforce/assignment-rules/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 5
+    },
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 4
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/workforce/page.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 5
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 3
+    }
+  },
+  "apps/web/src/components/IntlWrapper.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "security/detect-object-injection": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/LayoutProvider.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/OnboardingWizard.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "security/detect-object-injection": {
+      "count": 1
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/Sidebar.tsx": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/TopBar.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/assets/CreateAssetDialog.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 8
+    }
+  },
+  "apps/web/src/components/assets/PendingTransfersWidget.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/assets/PostmortemModal.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/assets/TransferAssetModal.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/audit/AuditTimeline.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/calibration/CalibrationDashboard.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "sonarjs/unused-import": {
+      "count": 3
+    }
+  },
+  "apps/web/src/components/calibration/RecordCalibrationForm.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 5
+    },
+    "sonarjs/unused-import": {
+      "count": 2
+    }
+  },
+  "apps/web/src/components/contracts/ContractModal.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "no-nested-ternary": {
+      "count": 2
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 2
+    }
+  },
+  "apps/web/src/components/escalation/EscalationAlertBanner.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 2
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 2
+    }
+  },
+  "apps/web/src/components/field-service/TravelLogPanel.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "apps/web/src/components/field-service/TravelLogTable.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/inventory/PartModal.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "apps/web/src/components/invoices/CreateInvoiceDialog.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/notifications/NotificationBell.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 7
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 3
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 2
+    }
+  },
+  "apps/web/src/components/oee/OeeBenchmarkWidget.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/oee/OeeDashboardWidget.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 4
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 2
+    }
+  },
+  "apps/web/src/components/oee/OeeTrendChart.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 5
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/preventive-maintenance/CreatePmScheduleDialog.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    }
+  },
+  "apps/web/src/components/reassign/ReassignModal.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 5
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/ui/textarea.tsx": {
+    "@typescript-eslint/no-empty-object-type": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/warehouse/LocationDialog.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "apps/web/src/components/warehouse/MaterialDialog.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/warehouse/ReceiveStockDialog.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 7
+    }
+  },
+  "apps/web/src/components/warehouse/RecordMovementDialog.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 8
+    },
+    "no-nested-ternary": {
+      "count": 2
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 2
+    }
+  },
+  "apps/web/src/components/work-orders/CreateWorkOrderDialog.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    }
+  },
+  "apps/web/src/components/workforce/UtilisationWidget.tsx": {
+    "no-nested-ternary": {
+      "count": 2
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 2
+    }
+  },
+  "apps/web/src/components/workforce/WorkerAvailabilityPanel.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    }
+  },
+  "apps/web/src/context/AuthContext.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 5
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 6
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 2
+    }
+  },
+  "apps/web/src/i18n.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "no-unsanitized/method": {
+      "count": 1
+    }
+  },
+  "apps/web/src/lib/api.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 2
+    }
+  },
+  "apps/web/src/lib/iam-client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "sonarjs/pseudo-random": {
+      "count": 1
+    }
+  },
+  "apps/web/src/lib/useCapabilities.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/web/src/middleware.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    }
+  },
+  "create_table.js": {
+    "@typescript-eslint/no-require-imports": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 3
+    }
+  },
+  "fix-asset-form.js": {
+    "@typescript-eslint/no-require-imports": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 1
+    }
+  },
+  "fix-assets.js": {
+    "@typescript-eslint/no-require-imports": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 1
+    }
+  },
+  "fix-intl.js": {
+    "@typescript-eslint/no-require-imports": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-expressions": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 2
+    },
+    "security/detect-non-literal-fs-filename": {
+      "count": 4
+    }
+  },
+  "fix-maps.js": {
+    "@typescript-eslint/no-require-imports": {
+      "count": 2
+    },
+    "no-console": {
+      "count": 1
+    },
+    "security/detect-non-literal-fs-filename": {
+      "count": 4
+    },
+    "security/detect-unsafe-regex": {
+      "count": 1
+    },
+    "sonarjs/concise-regex": {
+      "count": 2
+    }
+  },
+  "fix-postmortem.js": {
+    "@typescript-eslint/no-require-imports": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 1
+    }
+  },
+  "fix-site-master.js": {
+    "@typescript-eslint/no-require-imports": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 1
+    }
+  },
+  "fix-utilisation-widget.js": {
+    "@typescript-eslint/no-require-imports": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 1
+    }
+  },
+  "fix-work-order-form.js": {
+    "@typescript-eslint/no-require-imports": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 1
+    }
+  },
+  "fix-worker-panel.js": {
+    "@typescript-eslint/no-require-imports": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 1
+    }
+  },
+  "fix-workforce-grid.js": {
+    "@typescript-eslint/no-require-imports": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 1
+    }
+  },
+  "insert_tenant_config.js": {
+    "@typescript-eslint/no-require-imports": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 3
+    }
+  },
+  "jest.config.js": {
+    "@typescript-eslint/no-require-imports": {
+      "count": 1
+    }
+  },
+  "libs/ai/src/encryption.spec.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/prefer-specific-assertions": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/ai/src/governance/approval-policy.engine.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 5
+    }
+  },
+  "libs/ai/src/governance/approval-policy.engine.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/ai/src/llm-router.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    }
+  },
+  "libs/ai/src/pii-redaction.ts": {
+    "security/detect-unsafe-regex": {
+      "count": 3
+    },
+    "sonarjs/concise-regex": {
+      "count": 1
+    }
+  },
+  "libs/ai/src/pricing.ts": {
+    "security/detect-object-injection": {
+      "count": 2
+    }
+  },
+  "libs/ai/src/providers/azure-openai.provider.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "libs/ai/src/providers/claude.provider.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    }
+  },
+  "libs/ai/src/providers/gemini.provider.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    }
+  },
+  "libs/ai/src/providers/mistral.provider.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "libs/ai/src/providers/openai-compatible.provider.ts": {
+    "@typescript-eslint/ban-ts-comment": {
+      "count": 1
+    }
+  },
+  "libs/ai/src/providers/openai.provider.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "libs/ai/src/providers/qwen.provider.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "libs/api-client/src/admin.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "libs/api-client/src/api-key.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    }
+  },
+  "libs/api-client/src/asset.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 5
+    }
+  },
+  "libs/api-client/src/audit.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 9
+    },
+    "sonarjs/no-nested-template-literals": {
+      "count": 1
+    }
+  },
+  "libs/api-client/src/automation.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 9
+    }
+  },
+  "libs/api-client/src/base.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "prefer-const": {
+      "count": 4
+    },
+    "sonarjs/no-clear-text-protocols": {
+      "count": 2
+    },
+    "sonarjs/no-nested-template-literals": {
+      "count": 2
+    }
+  },
+  "libs/api-client/src/billing.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    }
+  },
+  "libs/api-client/src/calendar.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 10
+    }
+  },
+  "libs/api-client/src/contract-credit.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 16
+    }
+  },
+  "libs/api-client/src/dashboard.client.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "libs/api-client/src/escalation.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 12
+    }
+  },
+  "libs/api-client/src/field-service.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 10
+    }
+  },
+  "libs/api-client/src/financial.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 7
+    }
+  },
+  "libs/api-client/src/hierarchy.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 15
+    }
+  },
+  "libs/api-client/src/inventory.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 25
+    }
+  },
+  "libs/api-client/src/invoice.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 7
+    }
+  },
+  "libs/api-client/src/iot.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "libs/api-client/src/oee.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 10
+    }
+  },
+  "libs/api-client/src/payment.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    }
+  },
+  "libs/api-client/src/pm.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 9
+    }
+  },
+  "libs/api-client/src/procedure.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 8
+    }
+  },
+  "libs/api-client/src/procurement.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 21
+    }
+  },
+  "libs/api-client/src/report.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 6
+    }
+  },
+  "libs/api-client/src/template.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 10
+    }
+  },
+  "libs/api-client/src/tenant.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    }
+  },
+  "libs/api-client/src/warehouse.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 55
+    }
+  },
+  "libs/api-client/src/webhook.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 6
+    }
+  },
+  "libs/api-client/src/work-order.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 39
+    },
+    "sonarjs/no-nested-template-literals": {
+      "count": 1
+    }
+  },
+  "libs/api-client/src/work-request.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 11
+    }
+  },
+  "libs/api-client/src/workforce.client.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 44
+    }
+  },
+  "libs/api-contracts/src/base.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "libs/api-contracts/src/dto/api-key.dto.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/api-contracts/src/dto/asset.dto.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/api-contracts/src/dto/automation-rule.dto.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/api-contracts/src/dto/data-import.dto.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 5
+    },
+    "sonarjs/unused-import": {
+      "count": 5
+    }
+  },
+  "libs/api-contracts/src/dto/line-clearance.dto.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "sonarjs/unused-import": {
+      "count": 2
+    }
+  },
+  "libs/api-contracts/src/dto/notification.dto.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "sonarjs/unused-import": {
+      "count": 3
+    }
+  },
+  "libs/api-contracts/src/dto/payment.dto.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "sonarjs/unused-import": {
+      "count": 2
+    }
+  },
+  "libs/api-contracts/src/dto/pm-schedule.dto.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/api-contracts/src/dto/report.dto.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/api-contracts/src/dto/site.dto.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "libs/api-contracts/src/dto/skill.dto.ts": {
+    "sonarjs/use-type-alias": {
+      "count": 1
+    }
+  },
+  "libs/api-contracts/src/dto/spare-part.dto.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/asset-health/src/health-score.engine.spec.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 7
+    },
+    "sonarjs/no-floating-point-equality": {
+      "count": 1
+    }
+  },
+  "libs/asset-health/src/health-score.engine.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 5
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/assignment/src/index.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 4
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 4
+    },
+    "prefer-const": {
+      "count": 1
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "libs/audit/src/hash-chain.ts": {
+    "security/detect-object-injection": {
+      "count": 2
+    }
+  },
+  "libs/audit/src/regulated-ledger.ts": {
+    "security/detect-object-injection": {
+      "count": 1
+    }
+  },
+  "libs/auth/src/demo-token.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/auth/src/verifier.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/billing/src/contract-credit.engine.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 3
+    }
+  },
+  "libs/billing/src/index.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/cache/src/index.ts": {
+    "@typescript-eslint/no-require-imports": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 1
+    }
+  },
+  "libs/calibration/src/calibration.engine.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "sonarjs/unused-import": {
+      "count": 2
+    }
+  },
+  "libs/calibration/src/certificate-pdf.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "libs/calibration/src/index.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "libs/calibration/src/tolerance.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 10
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "libs/database/src/entities/ai-suggestion.entity.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/database/src/entities/asset.entity.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/database/src/entities/assignment-log.entity.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/database/src/entities/data-import-job.entity.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/database/src/entities/edge.entity.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "sonarjs/unused-import": {
+      "count": 2
+    }
+  },
+  "libs/database/src/entities/escalation-rule.entity.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/database/src/entities/financial.entity.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/database/src/entities/integration.entity.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/database/src/entities/parts-indent.entity.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/database/src/entities/payment.entity.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/database/src/entities/report-definition.entity.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/database/src/entities/site.entity.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/database/src/entities/task.entity.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "sonarjs/unused-import": {
+      "count": 2
+    }
+  },
+  "libs/database/src/entities/work-order.entity.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/database/src/entities/workforce.entity.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/ai-suggestion.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/asset-category.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/asset-health-score.repository.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/asset-note.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 3
+    }
+  },
+  "libs/database/src/repositories/task-claim-concurrency.integration.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/tenant-isolation-extended.integration.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 5
+    },
+    "sonarjs/prefer-specific-assertions": {
+      "count": 5
+    }
+  },
+  "libs/database/src/repositories/tenant-isolation-warehouse.integration.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "sonarjs/prefer-specific-assertions": {
+      "count": 3
+    }
+  },
+  "libs/database/src/repositories/tenant-isolation.integration.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 5
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/prefer-specific-assertions": {
+      "count": 3
+    }
+  },
+  "libs/database/src/repositories/typeorm-asset.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/typeorm-assignment-rule.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 6
+    },
+    "security/detect-object-injection": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/typeorm-audit-job-run.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/typeorm-audit-log.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "libs/database/src/repositories/typeorm-automation-rule.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    }
+  },
+  "libs/database/src/repositories/typeorm-contract-credit-event.repository.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/typeorm-data-import.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "libs/database/src/repositories/typeorm-ehs.repository.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/no-identical-functions": {
+      "count": 2
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/typeorm-invoice.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/typeorm-iot.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 9
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "no-restricted-syntax": {
+      "count": 3
+    },
+    "sonarjs/unused-import": {
+      "count": 3
+    }
+  },
+  "libs/database/src/repositories/typeorm-manual-embedding.repository.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "security/detect-object-injection": {
+      "count": 6
+    }
+  },
+  "libs/database/src/repositories/typeorm-material.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "libs/database/src/repositories/typeorm-meter-reading.repository.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/typeorm-oee.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 8
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/typeorm-onboarding-progress.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    }
+  },
+  "libs/database/src/repositories/typeorm-payment.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/typeorm-pm-schedule.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/typeorm-pricing.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/typeorm-procedure.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "security/detect-object-injection": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/typeorm-procurement.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/typeorm-production-run.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 6
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/typeorm-profile.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/typeorm-purchase-order.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/typeorm-report.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/typeorm-site.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/typeorm-skill.repository.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    }
+  },
+  "libs/database/src/repositories/typeorm-spare-part-usage.repository.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 5
+    },
+    "sonarjs/no-identical-functions": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/typeorm-task.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 5
+    }
+  },
+  "libs/database/src/repositories/typeorm-template.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/typeorm-tenant-config.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "libs/database/src/repositories/typeorm-topology-node.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/typeorm-travel-log.repository.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/typeorm-warehouse.repository.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "libs/database/src/repositories/typeorm-work-request.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "security/detect-object-injection": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/typeorm-workforce.repository.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/database/src/repositories/work-order.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    }
+  },
+  "libs/database/src/seed.ts": {
+    "no-console": {
+      "count": 6
+    }
+  },
+  "libs/database/src/seeders/compliance.seeder.ts": {
+    "no-console": {
+      "count": 1
+    },
+    "security/detect-object-injection": {
+      "count": 2
+    }
+  },
+  "libs/database/src/seeders/plan.seeder.ts": {
+    "no-console": {
+      "count": 1
+    }
+  },
+  "libs/database/src/seeders/pm-template.seeder.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/database/src/utils/regulated-hash.ts": {
+    "security/detect-object-injection": {
+      "count": 2
+    }
+  },
+  "libs/domain/src/asset-dependency.spec.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "libs/domain/src/asset-dependency.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    }
+  },
+  "libs/domain/src/asset-transfer.repository.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/domain/src/audit-log.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/domain/src/capabilities.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "sonarjs/prefer-specific-assertions": {
+      "count": 1
+    }
+  },
+  "libs/domain/src/data-import.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/domain/src/errors.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/domain/src/escalation-rule.repository.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/domain/src/index.ts": {
+    "security/detect-object-injection": {
+      "count": 1
+    }
+  },
+  "libs/domain/src/interfaces.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    }
+  },
+  "libs/domain/src/iot.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/domain/src/migration.interfaces.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/domain/src/payment-gateway.interface.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/domain/src/payment.model.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/domain/src/payment.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/domain/src/pm-schedule.repository.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/domain/src/predictive.interfaces.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "libs/domain/src/procedure.repository.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/domain/src/task.repository.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "libs/domain/src/topology.spec.ts": {
+    "security/detect-object-injection": {
+      "count": 1
+    }
+  },
+  "libs/domain/src/topology.ts": {
+    "security/detect-object-injection": {
+      "count": 2
+    }
+  },
+  "libs/domain/src/vendor-intelligence.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 5
+    }
+  },
+  "libs/domain/src/vendor-intelligence.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 3
+    },
+    "security/detect-object-injection": {
+      "count": 2
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    }
+  },
+  "libs/domain/src/workforce.repository.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/esignature/src/chain.ts": {
+    "security/detect-object-injection": {
+      "count": 2
+    }
+  },
+  "libs/event-bus-kafka/src/index.ts": {
+    "no-console": {
+      "count": 4
+    }
+  },
+  "libs/evidence/src/exif.ts": {
+    "security/detect-object-injection": {
+      "count": 1
+    }
+  },
+  "libs/gps/src/index.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "libs/healthcare-compliance/src/nabh-templates.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    }
+  },
+  "libs/incident-command/src/incident.engine.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    },
+    "security/detect-object-injection": {
+      "count": 1
+    }
+  },
+  "libs/integration/src/connector-reliability.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 7
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "sonarjs/no-ignored-exceptions": {
+      "count": 1
+    }
+  },
+  "libs/integration/src/console-email-transport.ts": {
+    "no-console": {
+      "count": 6
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "libs/integration/src/index.ts": {
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "security/detect-object-injection": {
+      "count": 5
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    }
+  },
+  "libs/integration/src/iot-connectors.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 7
+    }
+  },
+  "libs/integration/src/iot-connectors.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "security/detect-object-injection": {
+      "count": 1
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/integration/src/payment-gateways.ts": {
+    "no-console": {
+      "count": 2
+    }
+  },
+  "libs/integration/src/razorpay.connector.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    }
+  },
+  "libs/integration/src/tally.connector.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 7
+    }
+  },
+  "libs/integration/src/tally.connector.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 2
+    },
+    "security/detect-non-literal-regexp": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/inventory/src/inventory.service.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 5
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "sonarjs/prefer-specific-assertions": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 2
+    }
+  },
+  "libs/inventory/src/inventory.service.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "libs/iot/src/engine.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    },
+    "no-nested-ternary": {
+      "count": 2
+    },
+    "security/detect-object-injection": {
+      "count": 3
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 2
+    }
+  },
+  "libs/migration/src/engine.spec.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/migration/src/engine.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 5
+    }
+  },
+  "libs/notification/src/channel-router.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 8
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    },
+    "security/detect-object-injection": {
+      "count": 1
+    }
+  },
+  "libs/notification/src/firebase.provider.ts": {
+    "@typescript-eslint/no-require-imports": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 7
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    },
+    "security/detect-non-literal-require": {
+      "count": 1
+    }
+  },
+  "libs/notification/src/notification.subscriber.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 5
+    },
+    "no-console": {
+      "count": 3
+    }
+  },
+  "libs/notification/src/whatsapp.provider.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 2
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    }
+  },
+  "libs/predictive/src/detector-selector.ts": {
+    "security/detect-object-injection": {
+      "count": 1
+    }
+  },
+  "libs/predictive/src/drift-detector.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "libs/predictive/src/drift-detector.ts": {
+    "security/detect-object-injection": {
+      "count": 2
+    }
+  },
+  "libs/predictive/src/engine.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    }
+  },
+  "libs/predictive/src/operating-state.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "security/detect-object-injection": {
+      "count": 15
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    },
+    "sonarjs/no-dead-store": {
+      "count": 2
+    }
+  },
+  "libs/preventive-maintenance/src/aem-risk.engine.ts": {
+    "security/detect-object-injection": {
+      "count": 3
+    }
+  },
+  "libs/preventive-maintenance/src/index.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "libs/preventive-maintenance/src/india-factory-act-templates.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "libs/preventive-maintenance/src/pm-generation.orchestrator.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 3
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/preventive-maintenance/src/pm-lifecycle.engine.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "security/detect-object-injection": {
+      "count": 1
+    }
+  },
+  "libs/preventive-maintenance/src/recurrence.engine.spec.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "sonarjs/prefer-specific-assertions": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 2
+    }
+  },
+  "libs/preventive-maintenance/src/recurrence.engine.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "no-restricted-syntax": {
+      "count": 3
+    },
+    "prefer-const": {
+      "count": 1
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    },
+    "sonarjs/no-invariant-returns": {
+      "count": 1
+    },
+    "sonarjs/prefer-single-boolean-return": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/process-workflow/src/engine.spec.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 2
+    },
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "security/detect-object-injection": {
+      "count": 1
+    },
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    }
+  },
+  "libs/process-workflow/src/engine.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 5
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "libs/reliability/src/reliability.engine.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "libs/reporting/src/certification.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 5
+    }
+  },
+  "libs/reporting/src/index.ts": {
+    "security/detect-object-injection": {
+      "count": 2
+    }
+  },
+  "libs/reporting/src/reporting.engine.spec.ts": {
+    "sonarjs/no-floating-point-equality": {
+      "count": 1
+    }
+  },
+  "libs/storage/src/providers/azure-blob.provider.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "security/detect-object-injection": {
+      "count": 1
+    }
+  },
+  "libs/storage/src/providers/local.provider.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "security/detect-non-literal-fs-filename": {
+      "count": 7
+    },
+    "security/detect-object-injection": {
+      "count": 1
+    }
+  },
+  "libs/storage/src/providers/s3.provider.ts": {
+    "security/detect-object-injection": {
+      "count": 1
+    }
+  },
+  "libs/storage/src/storage.factory.spec.ts": {
+    "sonarjs/publicly-writable-directories": {
+      "count": 1
+    }
+  },
+  "libs/workflow/src/asset-transfer.engine.ts": {
+    "sonarjs/no-nested-conditional": {
+      "count": 1
+    }
+  },
+  "libs/workflow/src/automation.engine.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "security/detect-object-injection": {
+      "count": 1
+    },
+    "sonarjs/no-all-duplicated-branches": {
+      "count": 1
+    }
+  },
+  "libs/workflow/src/escalation.engine.ts": {
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    }
+  },
+  "libs/workflow/src/financial.engine.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/concise-regex": {
+      "count": 5
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/workflow/src/index.ts": {
+    "@typescript-eslint/no-require-imports": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 4
+    },
+    "security/detect-object-injection": {
+      "count": 1
+    },
+    "sonarjs/use-type-alias": {
+      "count": 1
+    }
+  },
+  "libs/workflow/src/offline-sync.engine.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "security/detect-object-injection": {
+      "count": 1
+    },
+    "sonarjs/no-dead-store": {
+      "count": 1
+    },
+    "sonarjs/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "libs/workflow/src/shift-handover.engine.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/workflow/src/sla.engine.spec.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/parameterized-tests": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "libs/workflow/src/sla.engine.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    },
+    "prefer-const": {
+      "count": 2
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    }
+  },
+  "libs/workflow/src/workflow.engine.spec.ts": {
+    "sonarjs/no-clear-text-protocols": {
+      "count": 1
+    },
+    "sonarjs/prefer-specific-assertions": {
+      "count": 4
+    }
+  },
+  "query.js": {
+    "@typescript-eslint/no-require-imports": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 2
+    }
+  },
+  "scripts/check-hardcoded-identities.mjs": {
+    "no-console": {
+      "count": 4
+    }
+  },
+  "scripts/dev-db-setup.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 6
+    },
+    "no-unsanitized/method": {
+      "count": 1
+    },
+    "security/detect-non-literal-fs-filename": {
+      "count": 1
+    }
+  },
+  "scripts/run-migrations.ts": {
+    "no-console": {
+      "count": 5
+    }
+  },
+  "scripts/sync-entities-scratch.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "no-console": {
+      "count": 5
+    }
+  },
+  "tests/load/iot-ingest.k6.js": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "sonarjs/unused-import": {
+      "count": 1
+    }
+  },
+  "tests/load/smb-scale.k6.js": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "tests/tenant-isolation/tenant-isolation.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 22
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "unflatten.js": {
+    "@typescript-eslint/no-require-imports": {
+      "count": 3
+    },
+    "no-console": {
+      "count": 1
+    },
+    "security/detect-non-literal-fs-filename": {
+      "count": 3
+    }
+  },
+  "vitest.config.ts": {
+    "security/detect-non-literal-fs-filename": {
+      "count": 1
+    }
+  }
+}

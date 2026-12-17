@@ -23,6 +23,7 @@ Closes #
 
 ## Local gate results
 <!-- Paste the summary lines. Required while CI is unavailable. -->
+- `npm run lint`:
 - `npm test`:
 - `npm run depcruise:validate`:
 - `npx nx run api:build`:

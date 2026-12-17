@@ -36,6 +36,7 @@ These rules are mandatory for every agent, engineer, and future implementation t
 
 ```bash
 git fetch origin
+npm run lint
 npm test
 npm run depcruise:validate
 npx nx run api:build
