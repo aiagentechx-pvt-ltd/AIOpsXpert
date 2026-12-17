@@ -9,7 +9,8 @@
       "options": {
         "commands": [
           "tsc -p libs/database/tsconfig.lib.json --noEmit",
-          "tsc -p libs/database/tsconfig.spec.json"
+          "tsc -p libs/database/tsconfig.spec.json",
+          "vitest run libs/database"
         ],
         "parallel": false
       }

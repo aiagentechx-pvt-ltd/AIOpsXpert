@@ -5,24 +5,29 @@ All schema changes for production must land here as versioned TypeORM migrations
 
 ## Workflow
 
-### 1. Generate a migration from entity changes
+### 1. Migrations are hand-written and additive only
 
-After editing any `*.entity.ts` file under `libs/database/src/entities/`, generate a migration:
+Never generate a migration from the TypeORM schema diff. The live schema and the entities
+differ in ways the diff resolves by dropping and re-creating live columns, including the
+regulated audit hash chain, so a generated migration can destroy production data.
 
-```bash
-DATABASE_URL=postgres://user:pass@localhost:5432/mms_dev \
-  npm run migration:generate -- libs/database/src/migrations/AddYourChangeName
-```
+- Create an empty migration and write its SQL by hand:
 
-This connects to the dev database, diffs the current schema against the entities, and emits a `<timestamp>-AddYourChangeName.ts` file.
+  ```bash
+  npm run migration:create -- libs/database/src/migrations/AddYourChangeName
+  ```
 
-### 2. Create a hand-written migration (data backfill, RLS, hypertables, etc.)
+- Only add: new tables, new columns, new indexes, backfills. Never drop, rename or retype a live column.
+- When an entity and the schema disagree, fix the entity to match the schema, not the other way round.
+- A new `@Entity` class must be added to the `entities` list in `libs/database/src/data-source.ts`.
+  `libs/database/src/schema-guard/entity-registration.spec.ts` fails when it is not. Classes still
+  waiting for their task are listed in `schema-guard/entity-exemptions.ts`; remove an entry when its
+  task registers the class, and add one only for a class whose registering task already exists.
+- A schema drift test that compares the schema the migrations build with the entities is planned in #10.
 
-```bash
-npm run migration:create -- libs/database/src/migrations/EnableTimescaleHypertable
-```
+### 2. Kinds of hand-written migration
 
-Use this for migrations TypeORM can't auto-generate: enabling extensions, creating hypertables, RLS policies, data backfills.
+Tables and columns for new entities, enabling extensions, hypertables, RLS policies and data backfills.
 
 ### 3. Run migrations
 
@@ -46,23 +51,10 @@ Never run `migration:revert` against production — write a forward migration in
 npm run migration:show
 ```
 
-## First-time setup
-
-On a fresh checkout there are no migration files yet — they are generated against your local Postgres.
-
-To create the initial schema migration:
-
-1. Start Postgres (`docker compose up -d postgres`).
-2. Create an empty database: `createdb mms_dev`.
-3. `DATABASE_URL=... npm run migration:generate -- libs/database/src/migrations/InitialSchema`.
-4. Commit the generated file.
-
-After that, every subsequent entity change follows the workflow above.
-
 ## Rules
 
 - **One migration per PR**, named for the change (`AddCalibrationCertificateGstin`, not `Update1`).
 - **Never edit a merged migration.** Write a new one to fix it.
 - **Test on staging first.** Every migration must survive `migration:run` → `migration:revert` → `migration:run` locally before merge.
 - **Data migrations are idempotent.** Use `IF NOT EXISTS`, `ON CONFLICT DO NOTHING`, etc.
-- **TimescaleDB, RLS, and other Postgres-specific features are hand-written**, not generated.
+- **Every migration is hand-written and additive**, including TimescaleDB, RLS and other Postgres-specific features.

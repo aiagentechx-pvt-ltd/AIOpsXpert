@@ -14,7 +14,6 @@
     "db:seed:compliance": "tsx libs/database/src/seed.ts",
     "test:integration:db": "vitest run --config vitest.integration.config.ts libs/database/src/repositories/tenant-isolation.integration.ts libs/database/src/repositories/tenant-isolation-extended.integration.ts libs/database/src/repositories/task-claim-concurrency.integration.ts tests/tenant-isolation/tenant-isolation.spec.ts",
     "typeorm": "ts-node --require tsconfig-paths/register ./node_modules/typeorm/cli.js -d libs/database/src/data-source.ts",
-    "migration:generate": "npm run typeorm -- migration:generate",
     "migration:create": "typeorm-ts-node-commonjs migration:create",
     "migration:run": "npm run typeorm -- migration:run",
     "migration:revert": "npm run typeorm -- migration:revert",

@@ -40,10 +40,10 @@ git checkout -b hotfix/<short-description> <production-commit-sha>
 ### 2. Apply the fix
 
 - Make the minimum change needed. No refactoring, no cleanup.
-- If the fix touches a TypeORM entity or schema: create a migration.
+- If the fix touches a TypeORM entity or schema: write an additive migration by hand.
+  Never generate one from the schema diff (see `libs/database/src/migrations/README.md`).
   ```bash
-  npm run migration:generate -- --name=hotfix-<description>
-  # Verify the generated SQL before committing
+  npm run migration:create -- libs/database/src/migrations/Hotfix<Description>
   ```
 
 ### 3. Run targeted tests
