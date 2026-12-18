@@ -3,7 +3,7 @@ import { BaseTenantEntity } from './base.entity';
 import { WorkOrderType } from '@aiopsxpert/domain';
 
 @Entity({ name: 'wo_type_policy' })
-@Unique(['tenantId', 'workOrderType'])
+@Unique('UQ_wo_type_policy_tenant_type', ['tenantId', 'workOrderType'])
 export class WoTypePolicyEntity extends BaseTenantEntity {
   @Column({ name: 'work_order_type', type: 'enum', enum: WorkOrderType })
   workOrderType!: WorkOrderType;

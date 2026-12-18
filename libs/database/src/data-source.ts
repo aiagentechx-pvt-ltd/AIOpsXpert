@@ -80,6 +80,7 @@ import { SafetyChecklistEntity } from './entities/safety-checklist.entity';
 import { BatchEntity } from './entities/batch.entity';
 import { MaterialCategoryEntity, MaterialMasterEntity, MaterialUomEntity, MaterialVariantEntity } from './entities/material.entity';
 import { StockLotEntity, StockMovementEntity, WarehouseLocationEntity } from './entities/warehouse.entity';
+import { WoTypePolicyEntity } from './entities/wo-type-policy.entity';
 
 export const entities = [
   AssetCategoryEntity,
@@ -180,6 +181,7 @@ export const entities = [
   WarehouseLocationEntity,
   StockLotEntity,
   StockMovementEntity,
+  WoTypePolicyEntity,
 ];
 
 export const AppDataSource = new DataSource({
