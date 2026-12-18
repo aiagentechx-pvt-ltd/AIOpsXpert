@@ -11,7 +11,6 @@
  * being added: add one only for a class whose registering task already exists.
  */
 export const entitiesPendingRegistration: Readonly<Record<string, string>> = {
-  WoTypePolicyEntity: '#11',
   SubscriptionEntity: '#13',
   PricingPlanEntity: '#13',
   VendorEntity: '#14',
