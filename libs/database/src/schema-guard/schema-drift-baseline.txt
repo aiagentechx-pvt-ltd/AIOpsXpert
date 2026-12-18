@@ -1,0 +1,584 @@
+-- Known differences between the schema built by `npm run migration:run` and the entities.
+-- One SQL statement per line, whitespace collapsed, sorted and de-duplicated.
+-- Lines may only be removed: fix the drift on the entity side or with an additive migration, then delete its line.
+-- Checked by schema-drift.integration.ts. Never run these statements: many drop and re-create live columns.
+ALTER TABLE "ai_suggestion_policies" ADD "approver_role_type" character varying
+ALTER TABLE "ai_suggestion_policies" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "ai_suggestion_policies" ADD "created_by" character varying
+ALTER TABLE "ai_suggestion_policies" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "ai_suggestion_policies" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "ai_suggestion_policies" ADD "updated_by" character varying
+ALTER TABLE "ai_suggestion_policies" ADD "version" integer NOT NULL
+ALTER TABLE "ai_suggestion_policies" ALTER COLUMN "min_confidence_for_auto" SET DEFAULT '1'
+ALTER TABLE "ai_suggestion_policies" DROP COLUMN "approver_role_type"
+ALTER TABLE "ai_suggestion_policies" DROP COLUMN "created_at"
+ALTER TABLE "ai_suggestion_policies" DROP CONSTRAINT "UQ_ai_suggestion_policies_type"
+ALTER TABLE "ai_suggestions" ADD "asset_id" character varying
+ALTER TABLE "ai_suggestions" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "ai_suggestions" ADD "created_by" character varying
+ALTER TABLE "ai_suggestions" ADD "decided_by" character varying
+ALTER TABLE "ai_suggestions" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "ai_suggestions" ADD "source_prompt_id" character varying
+ALTER TABLE "ai_suggestions" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "ai_suggestions" ADD "updated_by" character varying
+ALTER TABLE "ai_suggestions" ADD "version" integer NOT NULL
+ALTER TABLE "ai_suggestions" ADD "work_order_id" character varying
+ALTER TABLE "ai_suggestions" ALTER COLUMN "payload" DROP DEFAULT
+ALTER TABLE "ai_suggestions" DROP COLUMN "asset_id"
+ALTER TABLE "ai_suggestions" DROP COLUMN "created_at"
+ALTER TABLE "ai_suggestions" DROP COLUMN "decided_by"
+ALTER TABLE "ai_suggestions" DROP COLUMN "source_prompt_id"
+ALTER TABLE "ai_suggestions" DROP COLUMN "work_order_id"
+ALTER TABLE "asset" DROP COLUMN "import_batch_id"
+ALTER TABLE "asset" DROP COLUMN "topology_node_id"
+ALTER TABLE "asset" DROP CONSTRAINT "asset_topology_node_id_fkey"
+ALTER TABLE "asset_baseline_v2" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "asset_baseline_v2" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "asset_baseline_v2" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "asset_baseline_v2" ALTER COLUMN "decay_factor" SET DEFAULT '0.05'
+ALTER TABLE "asset_baseline_v2" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "asset_baseline_v2" DROP COLUMN "created_at"
+ALTER TABLE "asset_baseline_v2" DROP COLUMN "deleted_at"
+ALTER TABLE "asset_baseline_v2" DROP COLUMN "updated_at"
+ALTER TABLE "asset_dependency" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "asset_dependency" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "asset_dependency" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "asset_dependency" ALTER COLUMN "dependency_type" TYPE "public"."asset_dependency_dependency_type_enum" USING "dependency_type"::"text"::"public"."asset_dependency_dependency_type_enum"
+ALTER TABLE "asset_dependency" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "asset_dependency" DROP COLUMN "created_at"
+ALTER TABLE "asset_dependency" DROP COLUMN "deleted_at"
+ALTER TABLE "asset_dependency" DROP COLUMN "updated_at"
+ALTER TABLE "asset_dependency" DROP CONSTRAINT "no_self_dependency"
+ALTER TABLE "asset_health_scores" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "asset_health_scores" ADD "created_by" character varying
+ALTER TABLE "asset_health_scores" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "asset_health_scores" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "asset_health_scores" ADD "updated_by" character varying
+ALTER TABLE "asset_health_scores" ADD "version" integer NOT NULL
+ALTER TABLE "asset_health_scores" ALTER COLUMN "components" DROP DEFAULT
+ALTER TABLE "asset_health_scores" ALTER COLUMN "risk_band" DROP DEFAULT
+ALTER TABLE "asset_health_scores" DROP COLUMN "created_at"
+ALTER TABLE "asset_notes" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "asset_notes" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "asset_notes" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "asset_notes" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "asset_notes" DROP COLUMN "created_at"
+ALTER TABLE "asset_notes" DROP COLUMN "deleted_at"
+ALTER TABLE "asset_notes" DROP COLUMN "updated_at"
+ALTER TABLE "asset_operating_state_v2" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "asset_operating_state_v2" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "asset_operating_state_v2" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "asset_operating_state_v2" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "asset_operating_state_v2" DROP COLUMN "created_at"
+ALTER TABLE "asset_operating_state_v2" DROP COLUMN "deleted_at"
+ALTER TABLE "asset_operating_state_v2" DROP COLUMN "updated_at"
+ALTER TABLE "audit_job_runs" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "audit_job_runs" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "audit_job_runs" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "audit_job_runs" ALTER COLUMN "tenant_id" SET NOT NULL
+ALTER TABLE "audit_job_runs" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "audit_job_runs" DROP COLUMN "created_at"
+ALTER TABLE "audit_job_runs" DROP COLUMN "deleted_at"
+ALTER TABLE "audit_job_runs" DROP COLUMN "updated_at"
+ALTER TABLE "audit_job_runs" DROP CONSTRAINT "uq_audit_job_runs_job_id"
+ALTER TABLE "batch_asset_links" ADD "linked_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "batch_asset_links" DROP COLUMN "linked_at"
+ALTER TABLE "batch_asset_links" DROP CONSTRAINT "batch_asset_links_batch_id_fkey"
+ALTER TABLE "batch_asset_links" DROP CONSTRAINT "batch_asset_links_tenant_id_batch_id_asset_id_key"
+ALTER TABLE "batches" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "batches" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "batches" DROP COLUMN "created_at"
+ALTER TABLE "batches" DROP COLUMN "updated_at"
+ALTER TABLE "batches" DROP CONSTRAINT "batches_tenant_id_batch_number_key"
+ALTER TABLE "conflict_resolution_log" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "conflict_resolution_log" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "conflict_resolution_log" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "conflict_resolution_log" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "conflict_resolution_log" DROP COLUMN "created_at"
+ALTER TABLE "conflict_resolution_log" DROP COLUMN "deleted_at"
+ALTER TABLE "conflict_resolution_log" DROP COLUMN "updated_at"
+ALTER TABLE "contract_credit_event" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "contract_credit_event" ADD "currency_code" character varying(3) NOT NULL
+ALTER TABLE "contract_credit_event" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "contract_credit_event" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "contract_credit_event" ALTER COLUMN "computed_at" DROP DEFAULT
+ALTER TABLE "contract_credit_event" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "contract_credit_event" DROP COLUMN "created_at"
+ALTER TABLE "contract_credit_event" DROP COLUMN "currency_code"
+ALTER TABLE "contract_credit_event" DROP COLUMN "deleted_at"
+ALTER TABLE "contract_credit_event" DROP COLUMN "updated_at"
+ALTER TABLE "detector_config_v2" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "detector_config_v2" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "detector_config_v2" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "detector_config_v2" ALTER COLUMN "threshold_value" SET DEFAULT '3.5'
+ALTER TABLE "detector_config_v2" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "detector_config_v2" DROP COLUMN "created_at"
+ALTER TABLE "detector_config_v2" DROP COLUMN "deleted_at"
+ALTER TABLE "detector_config_v2" DROP COLUMN "updated_at"
+ALTER TABLE "drift_event" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "drift_event" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "drift_event" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "drift_event" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "drift_event" DROP COLUMN "created_at"
+ALTER TABLE "drift_event" DROP COLUMN "deleted_at"
+ALTER TABLE "drift_event" DROP COLUMN "updated_at"
+ALTER TABLE "ehs_incident_reports" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "ehs_incident_reports" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "ehs_incident_reports" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "ehs_incident_reports" ALTER COLUMN "severity" TYPE "public"."ehs_incident_reports_severity_enum" USING "severity"::"text"::"public"."ehs_incident_reports_severity_enum"
+ALTER TABLE "ehs_incident_reports" ALTER COLUMN "status" DROP DEFAULT
+ALTER TABLE "ehs_incident_reports" ALTER COLUMN "status" SET DEFAULT 'reported'
+ALTER TABLE "ehs_incident_reports" ALTER COLUMN "status" TYPE "public"."ehs_incident_reports_status_enum" USING "status"::"text"::"public"."ehs_incident_reports_status_enum"
+ALTER TABLE "ehs_incident_reports" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "ehs_incident_reports" DROP COLUMN "created_at"
+ALTER TABLE "ehs_incident_reports" DROP COLUMN "deleted_at"
+ALTER TABLE "ehs_incident_reports" DROP COLUMN "updated_at"
+ALTER TABLE "evidence_records" ADD "blob_sha256" character varying(64) NOT NULL
+ALTER TABLE "evidence_records" ADD "uploaded_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "evidence_records" DROP COLUMN "blob_sha256"
+ALTER TABLE "evidence_records" DROP COLUMN "uploaded_at"
+ALTER TABLE "evidence_records" DROP CONSTRAINT "evidence_records_instance_id_fkey"
+ALTER TABLE "evidence_records" DROP CONSTRAINT "evidence_records_tenant_id_idempotency_key_key"
+ALTER TABLE "incidents" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "incidents" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "incidents" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "incidents" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "incidents" DROP COLUMN "created_at"
+ALTER TABLE "incidents" DROP COLUMN "deleted_at"
+ALTER TABLE "incidents" DROP COLUMN "updated_at"
+ALTER TABLE "job_safety_analyses" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "job_safety_analyses" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "job_safety_analyses" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "job_safety_analyses" ALTER COLUMN "status" DROP DEFAULT
+ALTER TABLE "job_safety_analyses" ALTER COLUMN "status" SET DEFAULT 'draft'
+ALTER TABLE "job_safety_analyses" ALTER COLUMN "status" TYPE "public"."job_safety_analyses_status_enum" USING "status"::"text"::"public"."job_safety_analyses_status_enum"
+ALTER TABLE "job_safety_analyses" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "job_safety_analyses" DROP COLUMN "created_at"
+ALTER TABLE "job_safety_analyses" DROP COLUMN "deleted_at"
+ALTER TABLE "job_safety_analyses" DROP COLUMN "updated_at"
+ALTER TABLE "line_clearance_records" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "line_clearance_records" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "line_clearance_records" DROP COLUMN "created_at"
+ALTER TABLE "line_clearance_records" DROP COLUMN "updated_at"
+ALTER TABLE "line_clearance_records" DROP CONSTRAINT "line_clearance_records_batch_id_fkey"
+ALTER TABLE "line_clearance_records" DROP CONSTRAINT "line_clearance_records_process_workflow_instance_id_fkey"
+ALTER TABLE "manual_embedding" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "manual_embedding" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "manual_embedding" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "manual_embedding" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "manual_embedding" DROP COLUMN "created_at"
+ALTER TABLE "manual_embedding" DROP COLUMN "deleted_at"
+ALTER TABLE "manual_embedding" DROP COLUMN "updated_at"
+ALTER TABLE "material_category" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "material_category" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "material_category" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "material_category" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "material_category" DROP COLUMN "created_at"
+ALTER TABLE "material_category" DROP COLUMN "deleted_at"
+ALTER TABLE "material_category" DROP COLUMN "updated_at"
+ALTER TABLE "material_master" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "material_master" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "material_master" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "material_master" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "material_master" DROP COLUMN "created_at"
+ALTER TABLE "material_master" DROP COLUMN "deleted_at"
+ALTER TABLE "material_master" DROP COLUMN "updated_at"
+ALTER TABLE "material_master" DROP CONSTRAINT "material_master_material_category_id_fkey"
+ALTER TABLE "material_uom" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "material_uom" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "material_uom" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "material_uom" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "material_uom" DROP COLUMN "created_at"
+ALTER TABLE "material_uom" DROP COLUMN "deleted_at"
+ALTER TABLE "material_uom" DROP COLUMN "updated_at"
+ALTER TABLE "material_uom" DROP CONSTRAINT "material_uom_material_id_fkey"
+ALTER TABLE "material_variant" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "material_variant" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "material_variant" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "material_variant" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "material_variant" DROP COLUMN "created_at"
+ALTER TABLE "material_variant" DROP COLUMN "deleted_at"
+ALTER TABLE "material_variant" DROP COLUMN "updated_at"
+ALTER TABLE "material_variant" DROP CONSTRAINT "material_variant_material_id_fkey"
+ALTER TABLE "medical_equipment_profile" ADD "asset_id" character varying NOT NULL
+ALTER TABLE "medical_equipment_profile" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "medical_equipment_profile" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "medical_equipment_profile" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "medical_equipment_profile" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "medical_equipment_profile" DROP COLUMN "asset_id"
+ALTER TABLE "medical_equipment_profile" DROP COLUMN "created_at"
+ALTER TABLE "medical_equipment_profile" DROP COLUMN "deleted_at"
+ALTER TABLE "medical_equipment_profile" DROP COLUMN "updated_at"
+ALTER TABLE "migration_snapshot" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "migration_snapshot" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "migration_snapshot" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "migration_snapshot" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "migration_snapshot" DROP COLUMN "created_at"
+ALTER TABLE "migration_snapshot" DROP COLUMN "deleted_at"
+ALTER TABLE "migration_snapshot" DROP COLUMN "updated_at"
+ALTER TABLE "model_master" DROP CONSTRAINT "fk_model_master_provider"
+ALTER TABLE "near_miss_reports" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "near_miss_reports" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "near_miss_reports" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "near_miss_reports" ALTER COLUMN "category" TYPE "public"."near_miss_reports_category_enum" USING "category"::"text"::"public"."near_miss_reports_category_enum"
+ALTER TABLE "near_miss_reports" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "near_miss_reports" DROP COLUMN "created_at"
+ALTER TABLE "near_miss_reports" DROP COLUMN "deleted_at"
+ALTER TABLE "near_miss_reports" DROP COLUMN "updated_at"
+ALTER TABLE "procedure_deviations" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "procedure_deviations" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "procedure_deviations" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "procedure_deviations" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "procedure_deviations" DROP COLUMN "created_at"
+ALTER TABLE "procedure_deviations" DROP COLUMN "deleted_at"
+ALTER TABLE "procedure_deviations" DROP COLUMN "updated_at"
+ALTER TABLE "procedures" DROP COLUMN "deviation_count"
+ALTER TABLE "procedures" DROP COLUMN "last_deviation_at"
+ALTER TABLE "procedures" DROP COLUMN "linked_capa_ids"
+ALTER TABLE "process_workflow_instances" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "process_workflow_instances" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "process_workflow_instances" DROP COLUMN "created_at"
+ALTER TABLE "process_workflow_instances" DROP COLUMN "updated_at"
+ALTER TABLE "process_workflow_instances" DROP CONSTRAINT "process_workflow_instances_definition_version_id_fkey"
+ALTER TABLE "regulated_audit_ledger" ADD "prev_hash" character varying(64)
+ALTER TABLE "regulated_audit_ledger" ADD "row_hash" character varying(64) NOT NULL
+ALTER TABLE "regulated_audit_ledger" DROP COLUMN "prev_hash"
+ALTER TABLE "regulated_audit_ledger" DROP COLUMN "row_hash"
+ALTER TABLE "regulated_audit_ledger" DROP CONSTRAINT "regulated_audit_ledger_tenant_id_aggregate_type_aggregate_i_key"
+ALTER TABLE "safety_checklists" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "safety_checklists" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "safety_checklists" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "safety_checklists" ALTER COLUMN "status" DROP DEFAULT
+ALTER TABLE "safety_checklists" ALTER COLUMN "status" SET DEFAULT 'pending'
+ALTER TABLE "safety_checklists" ALTER COLUMN "status" TYPE "public"."safety_checklists_status_enum" USING "status"::"text"::"public"."safety_checklists_status_enum"
+ALTER TABLE "safety_checklists" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "safety_checklists" DROP COLUMN "created_at"
+ALTER TABLE "safety_checklists" DROP COLUMN "deleted_at"
+ALTER TABLE "safety_checklists" DROP COLUMN "updated_at"
+ALTER TABLE "stock_lot" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "stock_lot" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "stock_lot" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "stock_lot" ALTER COLUMN "status" DROP DEFAULT
+ALTER TABLE "stock_lot" ALTER COLUMN "status" SET DEFAULT 'open'
+ALTER TABLE "stock_lot" ALTER COLUMN "status" TYPE "public"."stock_lot_status_enum" USING "status"::"text"::"public"."stock_lot_status_enum"
+ALTER TABLE "stock_lot" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "stock_lot" DROP COLUMN "created_at"
+ALTER TABLE "stock_lot" DROP COLUMN "deleted_at"
+ALTER TABLE "stock_lot" DROP COLUMN "updated_at"
+ALTER TABLE "stock_lot" DROP CONSTRAINT "stock_lot_batch_id_fkey"
+ALTER TABLE "stock_lot" DROP CONSTRAINT "stock_lot_material_id_fkey"
+ALTER TABLE "stock_lot" DROP CONSTRAINT "stock_lot_material_variant_id_fkey"
+ALTER TABLE "stock_lot" DROP CONSTRAINT "stock_lot_warehouse_location_id_fkey"
+ALTER TABLE "stock_movement" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "stock_movement" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "stock_movement" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "stock_movement" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "stock_movement" DROP COLUMN "created_at"
+ALTER TABLE "stock_movement" DROP COLUMN "deleted_at"
+ALTER TABLE "stock_movement" DROP COLUMN "updated_at"
+ALTER TABLE "stock_movement" DROP CONSTRAINT "stock_movement_from_location_id_fkey"
+ALTER TABLE "stock_movement" DROP CONSTRAINT "stock_movement_material_id_fkey"
+ALTER TABLE "stock_movement" DROP CONSTRAINT "stock_movement_material_variant_id_fkey"
+ALTER TABLE "stock_movement" DROP CONSTRAINT "stock_movement_stock_lot_id_fkey"
+ALTER TABLE "stock_movement" DROP CONSTRAINT "stock_movement_to_location_id_fkey"
+ALTER TABLE "tenant_ai_credential" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "tenant_ai_credential" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "tenant_ai_credential" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "tenant_ai_credential" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "tenant_ai_credential" DROP COLUMN "created_at"
+ALTER TABLE "tenant_ai_credential" DROP COLUMN "deleted_at"
+ALTER TABLE "tenant_ai_credential" DROP COLUMN "updated_at"
+ALTER TABLE "tenant_ai_feature_routing" DROP CONSTRAINT "fk_tenant_ai_routing_credential"
+ALTER TABLE "topology_node" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "topology_node" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "topology_node" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "topology_node" ALTER COLUMN "node_type" TYPE "public"."topology_node_node_type_enum" USING "node_type"::"text"::"public"."topology_node_node_type_enum"
+ALTER TABLE "topology_node" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "topology_node" DROP COLUMN "created_at"
+ALTER TABLE "topology_node" DROP COLUMN "deleted_at"
+ALTER TABLE "topology_node" DROP COLUMN "updated_at"
+ALTER TABLE "topology_node" DROP CONSTRAINT "topology_node_parent_id_fkey"
+ALTER TABLE "warehouse_location" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "warehouse_location" ADD "deleted_at" TIMESTAMP
+ALTER TABLE "warehouse_location" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "warehouse_location" ALTER COLUMN "version" DROP DEFAULT
+ALTER TABLE "warehouse_location" DROP COLUMN "created_at"
+ALTER TABLE "warehouse_location" DROP COLUMN "deleted_at"
+ALTER TABLE "warehouse_location" DROP COLUMN "updated_at"
+ALTER TABLE "workflow_definition_versions" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "workflow_definition_versions" DROP COLUMN "created_at"
+ALTER TABLE "workflow_definition_versions" DROP CONSTRAINT "workflow_definition_versions_definition_id_fkey"
+ALTER TABLE "workflow_definition_versions" DROP CONSTRAINT "workflow_definition_versions_tenant_id_definition_id_versio_key"
+ALTER TABLE "workflow_definitions" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "workflow_definitions" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+ALTER TABLE "workflow_definitions" DROP COLUMN "created_at"
+ALTER TABLE "workflow_definitions" DROP COLUMN "updated_at"
+ALTER TABLE "workflow_definitions" DROP CONSTRAINT "workflow_definitions_tenant_id_code_key"
+ALTER TYPE "public"."asset_dependency_type_enum" RENAME TO "asset_dependency_type_enum_old"
+ALTER TYPE "public"."ehs_incident_severity_enum" RENAME TO "ehs_incident_severity_enum_old"
+ALTER TYPE "public"."ehs_incident_status_enum" RENAME TO "ehs_incident_status_enum_old"
+ALTER TYPE "public"."jsa_status_enum" RENAME TO "jsa_status_enum_old"
+ALTER TYPE "public"."near_miss_category_enum" RENAME TO "near_miss_category_enum_old"
+ALTER TYPE "public"."safety_checklist_status_enum" RENAME TO "safety_checklist_status_enum_old"
+ALTER TYPE "public"."stock_lot_status_enum" RENAME TO "stock_lot_status_enum_old"
+ALTER TYPE "public"."topology_node_type_enum" RENAME TO "topology_node_type_enum_old"
+CREATE INDEX "IDX_001ce9cab6df0f8b51487083be" ON "batch_asset_links" ("batch_id")
+CREATE INDEX "IDX_005b7545b5d6b9f6e46142d4c2" ON "process_workflow_instances" ("batch_id")
+CREATE INDEX "IDX_06d62cfc68be786e3c7f4ca8dd" ON "calibration_record" ("tenant_id")
+CREATE INDEX "IDX_06e591af6f865d78ffca089162" ON "parts_indents" ("tenant_id")
+CREATE INDEX "IDX_0819ee20a1cd555bc7492bcfa7" ON "batch_asset_links" ("asset_id")
+CREATE INDEX "IDX_0c238c1f591e77ac574ec8f40c" ON "vehicle_profile" ("tenant_id", "asset_id")
+CREATE INDEX "IDX_0c8fdb7dff97dcf84ee564e9e2" ON "vehicle_profile" ("tenant_id")
+CREATE INDEX "IDX_10778247d886b5ac49caaf69b6" ON "evidence_records" ("instance_id")
+CREATE INDEX "IDX_14ba3aa05878d5927312640359" ON "material_variant" ("tenant_id", "material_id")
+CREATE INDEX "IDX_177c816f0558a8fb2b17c4b57d" ON "incidents" ("tenant_id", "triggered_at")
+CREATE INDEX "IDX_186461ea1d349ec811dcacc8ee" ON "wo_type_policy" ("tenant_id")
+CREATE INDEX "IDX_188b2e60026de48c45fadf1291" ON "stock_lot" ("tenant_id", "warehouse_location_id")
+CREATE INDEX "IDX_194b1a5a4e35787ecf76dddd46" ON "batch_asset_links" ("tenant_id")
+CREATE INDEX "IDX_1a950622f49008915ac763a87b" ON "incidents" ("tenant_id")
+CREATE INDEX "IDX_1b101ed70113ae7fa2da7c9d02" ON "workflow_definition_versions" ("definition_id")
+CREATE INDEX "IDX_1c7b73fbab5b5690c54a9486d8" ON "asset_notes" ("tenant_id", "asset_id", "created_at")
+CREATE INDEX "IDX_1d6136df7e4643f1a6382d9871" ON "evidence_records" ("idempotency_key")
+CREATE INDEX "IDX_23e6b11688170bb8820756b924" ON "material_variant" ("tenant_id")
+CREATE INDEX "IDX_24b7bb180722159bd22fbb6f48" ON "calibration_schedule" ("asset_id")
+CREATE INDEX "IDX_25848f43139193a36c185c03da" ON "topology_node" ("tenant_id", "parent_id")
+CREATE INDEX "IDX_2dfc8c5000f83b54ec453dc5ff" ON "ehs_incident_reports" ("linked_work_order_id")
+CREATE INDEX "IDX_30e160c5539ad9c9f0559e0bab" ON "machine_profile" ("tenant_id", "asset_id")
+CREATE INDEX "IDX_35954e23ecdf4542488895b5bc" ON "parts_indents" ("work_order_id")
+CREATE INDEX "IDX_380fa39675578b69622c2ab775" ON "calibration_record" ("work_order_id")
+CREATE INDEX "IDX_38ae55dbdf4672100a944e1e39" ON "vendor" ("tenant_id")
+CREATE INDEX "IDX_3928e5dc9173eadc86a093cac6" ON "service_contract" ("tenant_id")
+CREATE INDEX "IDX_39391e53216754ab8200044c35" ON "ai_suggestions" ("tenant_id", "status")
+CREATE INDEX "IDX_3b906a1c63ebf12c1c9663e3c0" ON "job_safety_analyses" ("linked_asset_id")
+CREATE INDEX "IDX_3c4d211d4dab501cfee27ee4d2" ON "calibration_certificate" ("tenant_id")
+CREATE INDEX "IDX_4189d6a832feca8867fdda65e5" ON "batches" ("expiry_date")
+CREATE INDEX "IDX_42a60ab0e89b6eafa5db6b52be" ON "line_clearance_records" ("asset_id")
+CREATE INDEX "IDX_4e10e6be5d50f47e93af0f3c78" ON "topology_node" ("tenant_id", "materialized_path")
+CREATE INDEX "IDX_4eda69d8a40b242a840c9ed468" ON "material_master" ("tenant_id", "material_category_id")
+CREATE INDEX "IDX_50087e01da4745291e97244cbf" ON "line_clearance_records" ("tenant_id")
+CREATE INDEX "IDX_57826ac371bae5313540250f42" ON "ehs_incident_reports" ("location_site_id")
+CREATE INDEX "IDX_5e1fdc5ccfd270817b6de94430" ON "production_runs" ("tenant_id")
+CREATE INDEX "IDX_5f3090eb9e4a588a7d00886c32" ON "incidents" ("tenant_id", "status")
+CREATE INDEX "IDX_62bad1658c553173f580e8b813" ON "workflow_definitions" ("tenant_id")
+CREATE INDEX "IDX_62e2bc6fc9511e448f5aecd5dd" ON "asset_health_scores" ("tenant_id")
+CREATE INDEX "IDX_6400a2b9e54c16645399fa659c" ON "asset_notes" ("tenant_id", "is_pinned")
+CREATE INDEX "IDX_76a4d2684bd6469973b46513ad" ON "warehouse_location" ("tenant_id")
+CREATE INDEX "IDX_77ced0a67afb889c096f575a9b" ON "job_safety_analyses" ("tenant_id")
+CREATE INDEX "IDX_78a363d7abe7e05a0f526568d9" ON "process_workflow_instances" ("asset_id")
+CREATE INDEX "IDX_79df87957166240ae2c8ab7715" ON "near_miss_reports" ("location_site_id")
+CREATE INDEX "IDX_7ac972102d68da1ed984359f90" ON "near_miss_reports" ("tenant_id")
+CREATE INDEX "IDX_7df50aa317c00be9fe2580f303" ON "medical_equipment_profile" ("tenant_id", "nfc_tag") WHERE "nfc_tag" IS NOT NULL
+CREATE INDEX "IDX_7f424dcaaf5e34cb80a6e144e1" ON "evidence_records" ("tenant_id")
+CREATE INDEX "IDX_82a0cd885198bafc5067110fde" ON "asset_baseline_v2" ("tenant_id")
+CREATE INDEX "IDX_82c7a7d4404afd0a1403848144" ON "contract_credit_event" ("tenant_id")
+CREATE INDEX "IDX_8664fb3fc5a173c9b8db550ef2" ON "ai_suggestions" ("tenant_id", "proposed_at")
+CREATE INDEX "IDX_8d10c53d1eeb49b6dd9a3c4a94" ON "process_workflow_instances" ("definition_version_id")
+CREATE INDEX "IDX_8e259f5213c7231faf8e0784a6" ON "detector_config_v2" ("tenant_id")
+CREATE INDEX "IDX_8ed90b2e16c0fbf2633541c51a" ON "ai_suggestions" ("tenant_id")
+CREATE INDEX "IDX_9a659f937cf05e32207b3b7253" ON "asset_operating_state_v2" ("tenant_id")
+CREATE INDEX "IDX_9dbb29294991ee96949127724b" ON "asset_dependency" ("tenant_id", "source_asset_id")
+CREATE INDEX "IDX_a152c070c8b8c14f6a175d8f2f" ON "batches" ("batch_number")
+CREATE INDEX "IDX_a31c93f696dc66dc9a851673cd" ON "batches" ("tenant_id")
+CREATE INDEX "IDX_a39c3a2f83ea498b312d790a29" ON "stock_lot" ("tenant_id", "material_id", "material_variant_id")
+CREATE INDEX "IDX_aaa3d1728171e70fb38eb9c689" ON "drift_event" ("tenant_id")
+CREATE INDEX "IDX_ad77abeaa803582831ac29b5d7" ON "stock_lot" ("tenant_id", "quality_status")
+CREATE INDEX "IDX_ae76d5046796c58512967abca4" ON "calibration_record" ("asset_id")
+CREATE INDEX "IDX_b1ae2a4b7c9f13792bf675579c" ON "job_safety_analyses" ("linked_work_order_id")
+CREATE INDEX "IDX_b27d78bcdeb6c787c9f67fccbf" ON "parts_indents" ("status")
+CREATE INDEX "IDX_b6bc20fc99ea68c5dd2c76406b" ON "migration_snapshot" ("tenant_id")
+CREATE INDEX "IDX_bfa8fa91c9374478b76cccdbc3" ON "production_runs" ("site_id")
+CREATE INDEX "IDX_bfc675f3cc7d461ebbc9b89d30" ON "calibration_certificate" ("calibration_record_id")
+CREATE INDEX "IDX_c05dfb4634d67bf49fad843e87" ON "topology_node" ("tenant_id")
+CREATE INDEX "IDX_c12db0cbc11595062721f0b027" ON "asset_notes" ("tenant_id")
+CREATE INDEX "IDX_c38db804bbbb9e2bb6e534aaeb" ON "asset_dependency" ("tenant_id", "dependent_asset_id")
+CREATE INDEX "IDX_c420389efb818477c7ba2580a4" ON "calibration_record" ("certificate_id")
+CREATE INDEX "IDX_c42fa2cc9823e3285ec7d249ce" ON "stock_movement" ("tenant_id")
+CREATE INDEX "IDX_c59c97d5c1343951e044c137f0" ON "tenant_subscriptions" ("tenant_id")
+CREATE INDEX "IDX_c62a333992ed747944d0372626" ON "asset_transfer_log" ("tenant_id")
+CREATE INDEX "IDX_c66333c1ae365f3ef152bf17e3" ON "material_category" ("tenant_id")
+CREATE INDEX "IDX_c6a7144dcad6c35b106f0d38c5" ON "regulated_audit_ledger" ("tenant_id")
+CREATE INDEX "IDX_cbd86155e473d8f38efa6e985f" ON "medical_equipment_profile" ("tenant_id", "asset_id")
+CREATE INDEX "IDX_cc18f3053729a8ce1a6c63b20b" ON "stock_movement" ("tenant_id", "stock_lot_id")
+CREATE INDEX "IDX_ccb614ea8a234b2bff36aba3fe" ON "material_master" ("tenant_id")
+CREATE INDEX "IDX_cdfd4c204e7957a2ca071c9956" ON "asset_health_scores" ("tenant_id", "asset_id", "computed_at")
+CREATE INDEX "IDX_cfc5ca0075d092975463497ec6" ON "medical_equipment_profile" ("tenant_id", "rfid_tag") WHERE "rfid_tag" IS NOT NULL
+CREATE INDEX "IDX_contract_credit_event_workorder" ON "contract_credit_event" ("tenant_id", "contract_id", "work_order_id")
+CREATE INDEX "IDX_d0fecbee137ef5029b21692055" ON "conflict_resolution_log" ("tenant_id")
+CREATE INDEX "IDX_d115e25fd5cdeb522280fdfa75" ON "medical_equipment_profile" ("tenant_id")
+CREATE INDEX "IDX_d23971fc24597eda5b594a17a8" ON "safety_checklists" ("site_id")
+CREATE INDEX "IDX_da59a2b169d83dbdf3a083aaac" ON "tenant_ai_credential" ("tenant_id")
+CREATE INDEX "IDX_db851c9c2e5dedfea6cd7a21a2" ON "stock_movement" ("tenant_id", "material_id", "occurred_at")
+CREATE INDEX "IDX_dc56197f278fc716f2aa9eda0d" ON "manual_embedding" ("tenant_id")
+CREATE INDEX "IDX_dfd1ed71751f51e847325be65c" ON "workflow_definition_versions" ("tenant_id")
+CREATE INDEX "IDX_e19c1bcfec6fdd8f95090b067a" ON "asset_dependency" ("tenant_id")
+CREATE INDEX "IDX_e2e26cbee84e7ed2c066de2769" ON "stock_lot" ("tenant_id")
+CREATE INDEX "IDX_e5d2f0ea805a652aa910d8d5a0" ON "material_uom" ("tenant_id")
+CREATE INDEX "IDX_e64313ba0f0b4424ba8f28ef6d" ON "audit_job_runs" ("tenant_id")
+CREATE INDEX "IDX_ec250f54ac70d2308fe15d8eee" ON "calibration_schedule" ("tenant_id")
+CREATE INDEX "IDX_ed80c122e6e8eecb8b03648cca" ON "warehouse_location" ("tenant_id", "topology_node_id")
+CREATE INDEX "IDX_ef3683a9d318e5b1292c3b3377" ON "machine_profile" ("tenant_id")
+CREATE INDEX "IDX_ef89945b069c4587f3fee30894" ON "line_clearance_records" ("process_workflow_instance_id")
+CREATE INDEX "IDX_f0021e860ff68b7dddd2e62a48" ON "topology_node" ("tenant_id", "node_type")
+CREATE INDEX "IDX_f3b08403d6c68ddf6b9b271293" ON "ai_suggestion_policies" ("tenant_id")
+CREATE INDEX "IDX_f447877bce6e1006fbd8b43daf" ON "procedure_deviations" ("tenant_id")
+CREATE INDEX "IDX_f4cf7aaae8bae9500e2a131aa6" ON "regulated_audit_ledger" ("aggregate_id")
+CREATE INDEX "IDX_f61c413b73354a52d0799b6a95" ON "calibration_record" ("schedule_id")
+CREATE INDEX "IDX_f7be502047ca735856b94d5e8e" ON "procedure_deviations" ("tenant_id", "procedure_id", "occurred_at")
+CREATE INDEX "IDX_f7d259d7f870e67181c267abb3" ON "ehs_incident_reports" ("tenant_id")
+CREATE INDEX "IDX_fb200f969fed30cca7bea7e5d2" ON "ai_suggestions" ("tenant_id", "asset_id")
+CREATE INDEX "IDX_fb506bac9ae8096d6c3c9cce2c" ON "production_runs" ("asset_id")
+CREATE INDEX "IDX_fbc3fa612f9e7b773f841532cc" ON "safety_checklists" ("tenant_id")
+CREATE INDEX "IDX_fe1ead61896cb8b7ff18a788f9" ON "process_workflow_instances" ("tenant_id")
+CREATE INDEX "IDX_fe33d6d19de6f5eedcc35a9a7d" ON "asset_health_scores" ("tenant_id", "risk_band")
+CREATE TABLE "asset_transfer_log" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "tenant_id" uuid NOT NULL, "version" integer NOT NULL, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "is_deleted" boolean NOT NULL DEFAULT false, "created_by" character varying, "updated_by" character varying, "asset_id" character varying NOT NULL, "from_site_id" character varying NOT NULL, "to_site_id" character varying NOT NULL, "transferred_by" character varying NOT NULL, "transferred_at" TIMESTAMP WITH TIME ZONE NOT NULL, "reason" character varying NOT NULL, "status" "public"."asset_transfer_log_status_enum" NOT NULL, "received_by" character varying, "received_at" TIMESTAMP WITH TIME ZONE, "notes" text, CONSTRAINT "PK_a4e5ae6ca9bcf90aeaebcf82e14" PRIMARY KEY ("id"))
+CREATE TABLE "calibration_certificate" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "tenant_id" uuid NOT NULL, "version" integer NOT NULL, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "is_deleted" boolean NOT NULL DEFAULT false, "created_by" character varying, "updated_by" character varying, "calibration_record_id" uuid NOT NULL, "certificate_number" character varying NOT NULL, "issued_by" character varying NOT NULL, "issued_at" TIMESTAMP NOT NULL, "valid_until" TIMESTAMP NOT NULL, "document_url" character varying, CONSTRAINT "UQ_3960375a03b1341f9a2eaa55c93" UNIQUE ("tenant_id", "certificate_number"), CONSTRAINT "PK_89f4be39d30efc0b1314f43bcd2" PRIMARY KEY ("id"))
+CREATE TABLE "calibration_record" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "tenant_id" uuid NOT NULL, "version" integer NOT NULL, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "is_deleted" boolean NOT NULL DEFAULT false, "created_by" character varying, "updated_by" character varying, "asset_id" uuid NOT NULL, "schedule_id" uuid, "work_order_id" uuid, "calibrated_by" character varying NOT NULL, "calibrated_at" TIMESTAMP NOT NULL, "result" "public"."calibration_record_result_enum" NOT NULL, "reference_standard" character varying NOT NULL, "measured_value" numeric(10,4), "expected_value" numeric(10,4), "tolerance" numeric(10,4), "uncertainty" numeric(10,4), "environmental_conditions" jsonb, "notes" text, "certificate_id" uuid, CONSTRAINT "PK_49d68aa6e8c73bf771e37f5c08b" PRIMARY KEY ("id"))
+CREATE TABLE "calibration_schedule" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "tenant_id" uuid NOT NULL, "version" integer NOT NULL, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "is_deleted" boolean NOT NULL DEFAULT false, "created_by" character varying, "updated_by" character varying, "asset_id" uuid NOT NULL, "component_id" uuid, "interval_type" "public"."calibration_schedule_interval_type_enum" NOT NULL DEFAULT 'days', "interval_value" integer NOT NULL, "last_calibration_date" TIMESTAMP, "next_due_date" TIMESTAMP NOT NULL, "standard_reference" character varying NOT NULL, "auto_create_work_order" boolean NOT NULL DEFAULT true, "responsible_role" character varying NOT NULL, "tolerance" character varying, "is_active" boolean NOT NULL DEFAULT true, CONSTRAINT "UQ_9e9c3b841fc625d6d4ecc88e3f1" UNIQUE ("tenant_id", "asset_id", "standard_reference"), CONSTRAINT "PK_9a7e66e4ddc36e63ecc42cc82c9" PRIMARY KEY ("id"))
+CREATE TABLE "machine_profile" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "tenant_id" uuid NOT NULL, "version" integer NOT NULL, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "is_deleted" boolean NOT NULL DEFAULT false, "created_by" character varying, "updated_by" character varying, "asset_id" character varying NOT NULL, "machine_type" character varying NOT NULL, "power_rating_kw" numeric(10,2), "voltage" numeric(10,2), "operating_pressure" numeric(10,2), "max_rpm" integer, "operating_temperature_range" character varying, "runtime_hours_total" numeric(12,2), "last_service_runtime_hours" numeric(12,2), "next_service_runtime_hours" numeric(12,2), "safety_class" character varying, "requires_lockout_tagout" boolean NOT NULL DEFAULT false, CONSTRAINT "PK_a5449e3cc2c8860547130f1c599" PRIMARY KEY ("id"))
+CREATE TABLE "parts_indents" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "tenant_id" uuid NOT NULL, "version" integer NOT NULL, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "is_deleted" boolean NOT NULL DEFAULT false, "created_by" character varying, "updated_by" character varying, "work_order_id" uuid NOT NULL, "task_id" uuid, "requested_by" character varying NOT NULL, "requested_at" TIMESTAMP WITH TIME ZONE NOT NULL, "items" jsonb NOT NULL DEFAULT '[]', "status" character varying NOT NULL DEFAULT 'pending', "approved_by" character varying, "approved_at" TIMESTAMP WITH TIME ZONE, "issued_by" character varying, "issued_at" TIMESTAMP WITH TIME ZONE, "rejected_reason" text, "notes" text, CONSTRAINT "PK_09b38dd6adec5732956939b4ba0" PRIMARY KEY ("id"))
+CREATE TABLE "production_runs" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "tenant_id" uuid NOT NULL, "version" integer NOT NULL, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "is_deleted" boolean NOT NULL DEFAULT false, "created_by" character varying, "updated_by" character varying, "asset_id" uuid NOT NULL, "site_id" uuid NOT NULL, "start_time" TIMESTAMP NOT NULL, "end_time" TIMESTAMP, "shift_id" character varying, "operator_id" character varying, "planned_production_time_minutes" integer NOT NULL, "ideal_cycle_time_seconds" numeric NOT NULL, "total_pieces_produced" integer NOT NULL DEFAULT '0', "good_pieces_produced" integer NOT NULL DEFAULT '0', "scrap_pieces_produced" integer NOT NULL DEFAULT '0', "status" character varying(20) NOT NULL DEFAULT 'running', "remarks" text, CONSTRAINT "PK_319cb70530e25a50797c9dbd001" PRIMARY KEY ("id"))
+CREATE TABLE "service_contract" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "tenant_id" uuid NOT NULL, "version" integer NOT NULL, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "is_deleted" boolean NOT NULL DEFAULT false, "created_by" character varying, "updated_by" character varying, "asset_id" character varying, "asset_category_id" character varying, "contract_type" "public"."service_contract_contract_type_enum" NOT NULL, "vendor_id" character varying NOT NULL, "contract_number" character varying NOT NULL, "start_date" date NOT NULL, "end_date" date NOT NULL, "coverage_type" "public"."service_contract_coverage_type_enum" NOT NULL, "response_sla_minutes" integer, "resolution_sla_minutes" integer, "currency_code" character varying(3), "cost_per_period" numeric(12,2), "cost_period" character varying, "auto_renew" boolean NOT NULL DEFAULT false, "renewal_reminder_days" integer, "terms_document_url" character varying, "is_active" boolean NOT NULL DEFAULT true, "credit_model" character varying(32) NOT NULL DEFAULT 'none', "credit_unit_amount" numeric(14,2), "credit_cap_per_month" numeric(14,2), "grace_period_minutes" integer, CONSTRAINT "PK_ff58318f8230b8053067edd0343" PRIMARY KEY ("id"))
+CREATE TABLE "subscription_plans" ("id" character varying NOT NULL, "name" character varying NOT NULL, "tier" "public"."subscription_plans_tier_enum" NOT NULL, "monthly_price" numeric(10,2) NOT NULL, "yearly_price" numeric(10,2) NOT NULL, "currency" character varying NOT NULL, "limits" jsonb NOT NULL, "is_active" boolean NOT NULL DEFAULT true, CONSTRAINT "PK_9ab8fe6918451ab3d0a4fb6bb0c" PRIMARY KEY ("id"))
+CREATE TABLE "tenant_subscriptions" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "tenant_id" uuid NOT NULL, "version" integer NOT NULL, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "is_deleted" boolean NOT NULL DEFAULT false, "created_by" character varying, "updated_by" character varying, "plan_id" character varying NOT NULL, "status" character varying NOT NULL, "billing_cycle" character varying NOT NULL, "current_period_start" TIMESTAMP WITH TIME ZONE NOT NULL, "current_period_end" TIMESTAMP WITH TIME ZONE NOT NULL, "trial_end" TIMESTAMP WITH TIME ZONE, "cancel_at_period_end" boolean NOT NULL DEFAULT false, "payment_method_id" character varying, "razorpay_subscription_id" character varying, "usage" jsonb NOT NULL, CONSTRAINT "PK_9455f2b3b10365e81538a079da3" PRIMARY KEY ("id"))
+CREATE TABLE "vehicle_profile" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "tenant_id" uuid NOT NULL, "version" integer NOT NULL, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "is_deleted" boolean NOT NULL DEFAULT false, "created_by" character varying, "updated_by" character varying, "asset_id" character varying NOT NULL, "vehicle_type" character varying NOT NULL, "engine_type" character varying NOT NULL, "engine_capacity" integer, "transmission" character varying NOT NULL, "seating_capacity" integer, "gross_weight_kg" integer, "registration_number" character varying NOT NULL, "registration_expiry" date, "insurance_provider" character varying, "insurance_policy_number" character varying, "insurance_expiry" date, "fitness_certificate_expiry" date, "pollution_certificate_expiry" date, "current_odometer" numeric(12,2), "odometer_unit" character varying NOT NULL, "last_service_odometer" numeric(12,2), "next_service_odometer" numeric(12,2), "assigned_driver_id" character varying, "home_depot_site_id" character varying, CONSTRAINT "PK_6160641757c09be006c0799abf8" PRIMARY KEY ("id"))
+CREATE TABLE "vendor" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "tenant_id" uuid NOT NULL, "version" integer NOT NULL, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "is_deleted" boolean NOT NULL DEFAULT false, "created_by" character varying, "updated_by" character varying, "name" character varying NOT NULL, "vendor_code" character varying NOT NULL, "contact_name" character varying, "contact_phone" character varying, "contact_email" character varying, "address" text, "specializations" jsonb, "is_internal" boolean NOT NULL DEFAULT false, "rating" numeric(3,2), "is_active" boolean NOT NULL DEFAULT true, "gst_number" character varying, "state_code" character varying(8), CONSTRAINT "PK_931a23f6231a57604f5a0e32780" PRIMARY KEY ("id"))
+CREATE TABLE "wo_type_policy" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "tenant_id" uuid NOT NULL, "version" integer NOT NULL, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "is_deleted" boolean NOT NULL DEFAULT false, "created_by" character varying, "updated_by" character varying, "work_order_type" "public"."wo_type_policy_work_order_type_enum" NOT NULL, "allow_draft_status" boolean NOT NULL DEFAULT false, "requires_approval" boolean NOT NULL DEFAULT true, "allow_self_accept" boolean NOT NULL DEFAULT false, "sla_urgency_multiplier" double precision NOT NULL DEFAULT '1', "auto_escalate" boolean NOT NULL DEFAULT false, "auto_close_downtime" boolean NOT NULL DEFAULT false, "requires_completion_photo" boolean NOT NULL DEFAULT false, "requires_breakdown_reason" boolean NOT NULL DEFAULT false, "is_active" boolean NOT NULL DEFAULT true, CONSTRAINT "UQ_185b2641b1e200bcadbcebeec1a" UNIQUE ("tenant_id", "work_order_type"), CONSTRAINT "PK_88f0619c4c9ddb96549816a1f47" PRIMARY KEY ("id"))
+CREATE TYPE "public"."asset_dependency_dependency_type_enum" AS ENUM('power', 'cooling', 'air', 'water', 'gas', 'data', 'process', 'shared_sla')
+CREATE TYPE "public"."asset_transfer_log_status_enum" AS ENUM('initiated', 'in_transit', 'received', 'cancelled')
+CREATE TYPE "public"."calibration_record_result_enum" AS ENUM('pass', 'fail', 'adjusted')
+CREATE TYPE "public"."calibration_schedule_interval_type_enum" AS ENUM('days', 'usage_hours', 'cycle_count')
+CREATE TYPE "public"."ehs_incident_reports_severity_enum" AS ENUM('minor', 'moderate', 'major', 'critical', 'fatality')
+CREATE TYPE "public"."ehs_incident_reports_status_enum" AS ENUM('reported', 'investigating', 'action_taken', 'closed')
+CREATE TYPE "public"."job_safety_analyses_status_enum" AS ENUM('draft', 'approved', 'active', 'completed')
+CREATE TYPE "public"."near_miss_reports_category_enum" AS ENUM('hazardous_condition', 'unsafe_act', 'equipment_failure', 'environmental', 'ergonomic', 'other')
+CREATE TYPE "public"."safety_checklists_status_enum" AS ENUM('pending', 'in_progress', 'completed', 'overdue')
+CREATE TYPE "public"."service_contract_contract_type_enum" AS ENUM('warranty', 'amc', 'extended_warranty', 'insurance', 'rental_service')
+CREATE TYPE "public"."service_contract_coverage_type_enum" AS ENUM('full', 'parts_only', 'labor_only', 'parts_and_labor')
+CREATE TYPE "public"."stock_lot_status_enum" AS ENUM('open', 'closed')
+CREATE TYPE "public"."subscription_plans_tier_enum" AS ENUM('free', 'starter', 'growth', 'pro', 'enterprise')
+CREATE TYPE "public"."topology_node_node_type_enum" AS ENUM('enterprise', 'site', 'plant_hospital', 'building', 'line_ward_unit', 'zone')
+CREATE TYPE "public"."wo_type_policy_work_order_type_enum" AS ENUM('maintenance', 'breakdown', 'qco', 'predictive')
+CREATE UNIQUE INDEX "IDX_05b075e76a9c530018fa5b46b2" ON "topology_node" ("tenant_id", "code")
+CREATE UNIQUE INDEX "IDX_1e458b1038aaa55fd12701c87e" ON "material_variant" ("barcode_value") WHERE "barcode_value" IS NOT NULL
+CREATE UNIQUE INDEX "IDX_321d3fb079cc862aad47e1994c" ON "asset_dependency" ("tenant_id", "source_asset_id", "dependent_asset_id")
+CREATE UNIQUE INDEX "IDX_5804b5ff2900052455d31fa700" ON "material_master" ("tenant_id", "material_code")
+CREATE UNIQUE INDEX "IDX_74d20bd218ba3651ecf2720351" ON "warehouse_location" ("tenant_id", "code")
+CREATE UNIQUE INDEX "IDX_760c4c8c5b51b872927b69b4d5" ON "stock_lot" ("rfid_tag_id") WHERE "rfid_tag_id" IS NOT NULL
+CREATE UNIQUE INDEX "IDX_8dd392278a92726c9530ab6f54" ON "ai_suggestion_policies" ("tenant_id", "suggestion_type")
+CREATE UNIQUE INDEX "IDX_c748f76b447f5b3f6c3ec1b9ab" ON "material_category" ("tenant_id", "name")
+CREATE UNIQUE INDEX "IDX_ca429f223755d243e11c82e611" ON "material_master" ("barcode_value") WHERE "barcode_value" IS NOT NULL
+CREATE UNIQUE INDEX "IDX_d443eb9434bcd46a8ad014ec00" ON "stock_lot" ("serialized_code") WHERE "serialized_code" IS NOT NULL
+CREATE UNIQUE INDEX "IDX_d5daf1aacaf03fccf621768ef5" ON "material_variant" ("tenant_id", "variant_code")
+CREATE UNIQUE INDEX "IDX_dbf74132d3f4d38f0f1d84b86f" ON "stock_lot" ("nfc_tag_id") WHERE "nfc_tag_id" IS NOT NULL
+CREATE UNIQUE INDEX "IDX_e17b5943c20c7bca79107a3ad8" ON "material_uom" ("tenant_id", "material_id", "uom_code")
+CREATE UNIQUE INDEX "IDX_f55cf00e2f38dadbef14502048" ON "vendor" ("vendor_code")
+CREATE UNIQUE INDEX "IDX_f6b98502a605f3b1c3d42b5a4c" ON "warehouse_location" ("location_tag_value") WHERE "location_tag_value" IS NOT NULL
+DROP INDEX "public"."IDX_ai_suggestions_expires"
+DROP INDEX "public"."IDX_ai_suggestions_tenant_asset"
+DROP INDEX "public"."IDX_ai_suggestions_tenant_proposed"
+DROP INDEX "public"."IDX_ai_suggestions_tenant_status"
+DROP INDEX "public"."IDX_asset_category_approval_status"
+DROP INDEX "public"."IDX_asset_health_risk_band"
+DROP INDEX "public"."IDX_asset_health_tenant_asset_computed"
+DROP INDEX "public"."IDX_asset_notes_tenant_asset_created"
+DROP INDEX "public"."IDX_asset_notes_tenant_id"
+DROP INDEX "public"."IDX_asset_notes_tenant_pinned"
+DROP INDEX "public"."IDX_contract_credit_event_tenant_id"
+DROP INDEX "public"."IDX_contract_credit_event_workorder_unique"
+DROP INDEX "public"."IDX_incidents_affected_asset_ids_gin"
+DROP INDEX "public"."IDX_incidents_tenant_id"
+DROP INDEX "public"."IDX_incidents_tenant_status"
+DROP INDEX "public"."IDX_incidents_tenant_triggered_at"
+DROP INDEX "public"."IDX_procedure_deviations_procedure_occurred"
+DROP INDEX "public"."IDX_procedure_deviations_tenant_id"
+DROP INDEX "public"."idx_asset_dep_tenant"
+DROP INDEX "public"."idx_asset_dep_tenant_dependent"
+DROP INDEX "public"."idx_asset_dep_tenant_source"
+DROP INDEX "public"."idx_asset_import_batch"
+DROP INDEX "public"."idx_asset_topology_node"
+DROP INDEX "public"."idx_bal_asset"
+DROP INDEX "public"."idx_bal_batch"
+DROP INDEX "public"."idx_batch_expiry"
+DROP INDEX "public"."idx_batch_product"
+DROP INDEX "public"."idx_batch_status"
+DROP INDEX "public"."idx_batch_tenant"
+DROP INDEX "public"."idx_ehs_incident_at"
+DROP INDEX "public"."idx_ehs_incident_site"
+DROP INDEX "public"."idx_ehs_incident_tenant"
+DROP INDEX "public"."idx_ehs_incident_wo"
+DROP INDEX "public"."idx_evr_idem"
+DROP INDEX "public"."idx_evr_instance"
+DROP INDEX "public"."idx_evr_stage"
+DROP INDEX "public"."idx_jsa_asset"
+DROP INDEX "public"."idx_jsa_tenant"
+DROP INDEX "public"."idx_jsa_wo"
+DROP INDEX "public"."idx_lc_asset"
+DROP INDEX "public"."idx_lc_batch"
+DROP INDEX "public"."idx_lc_instance"
+DROP INDEX "public"."idx_lc_status"
+DROP INDEX "public"."idx_lc_tenant"
+DROP INDEX "public"."idx_lc_topology"
+DROP INDEX "public"."idx_material_category_tenant"
+DROP INDEX "public"."idx_material_master_tenant"
+DROP INDEX "public"."idx_material_master_tenant_category"
+DROP INDEX "public"."idx_material_variant_tenant"
+DROP INDEX "public"."idx_material_variant_tenant_material"
+DROP INDEX "public"."idx_medical_profile_nfc"
+DROP INDEX "public"."idx_medical_profile_rfid"
+DROP INDEX "public"."idx_medical_profile_tenant_asset"
+DROP INDEX "public"."idx_near_miss_at"
+DROP INDEX "public"."idx_near_miss_site"
+DROP INDEX "public"."idx_near_miss_tenant"
+DROP INDEX "public"."idx_pwi_asset"
+DROP INDEX "public"."idx_pwi_batch"
+DROP INDEX "public"."idx_pwi_started"
+DROP INDEX "public"."idx_pwi_status"
+DROP INDEX "public"."idx_pwi_tenant"
+DROP INDEX "public"."idx_pwi_topology"
+DROP INDEX "public"."idx_ral_aggregate"
+DROP INDEX "public"."idx_ral_event"
+DROP INDEX "public"."idx_ral_tenant_time"
+DROP INDEX "public"."idx_safety_checklist_scheduled"
+DROP INDEX "public"."idx_safety_checklist_site"
+DROP INDEX "public"."idx_safety_checklist_tenant"
+DROP INDEX "public"."idx_stock_lot_tenant_location"
+DROP INDEX "public"."idx_stock_lot_tenant_material"
+DROP INDEX "public"."idx_stock_lot_tenant_quality"
+DROP INDEX "public"."idx_stock_movement_tenant_lot"
+DROP INDEX "public"."idx_stock_movement_tenant_material_time"
+DROP INDEX "public"."idx_stock_movement_tenant_reference"
+DROP INDEX "public"."idx_tenant_ai_credential_tenant"
+DROP INDEX "public"."idx_tenant_config_capabilities_gin"
+DROP INDEX "public"."idx_topology_node_tenant"
+DROP INDEX "public"."idx_topology_node_tenant_parent"
+DROP INDEX "public"."idx_topology_node_tenant_path"
+DROP INDEX "public"."idx_topology_node_tenant_type"
+DROP INDEX "public"."idx_warehouse_location_tenant_node"
+DROP INDEX "public"."idx_wfdef_active"
+DROP INDEX "public"."idx_wfdef_tenant"
+DROP INDEX "public"."idx_wfdefver_active"
+DROP INDEX "public"."idx_wfdefver_definition"
+DROP INDEX "public"."uq_asset_dep_tenant_pair"
+DROP INDEX "public"."uq_asset_tenant_barcode"
+DROP INDEX "public"."uq_asset_tenant_rfid"
+DROP INDEX "public"."uq_material_category_tenant_name"
+DROP INDEX "public"."uq_material_master_tenant_barcode"
+DROP INDEX "public"."uq_material_master_tenant_code"
+DROP INDEX "public"."uq_material_uom_tenant_material_code"
+DROP INDEX "public"."uq_material_variant_tenant_barcode"
+DROP INDEX "public"."uq_material_variant_tenant_code"
+DROP INDEX "public"."uq_medical_profile_tenant_asset"
+DROP INDEX "public"."uq_stock_lot_tenant_nfc"
+DROP INDEX "public"."uq_stock_lot_tenant_rfid"
+DROP INDEX "public"."uq_stock_lot_tenant_serialized"
+DROP INDEX "public"."uq_topology_node_tenant_code"
+DROP INDEX "public"."uq_warehouse_location_tenant_code"
+DROP INDEX "public"."uq_warehouse_location_tenant_tag"
+DROP TYPE "public"."asset_dependency_type_enum_old"
+DROP TYPE "public"."ehs_incident_severity_enum_old"
+DROP TYPE "public"."ehs_incident_status_enum_old"
+DROP TYPE "public"."jsa_status_enum_old"
+DROP TYPE "public"."near_miss_category_enum_old"
+DROP TYPE "public"."safety_checklist_status_enum_old"
+DROP TYPE "public"."stock_lot_status_enum_old"
+DROP TYPE "public"."topology_node_type_enum_old"

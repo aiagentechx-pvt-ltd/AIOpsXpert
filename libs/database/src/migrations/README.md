@@ -23,7 +23,11 @@ regulated audit hash chain, so a generated migration can destroy production data
   `libs/database/src/schema-guard/entity-registration.spec.ts` fails when it is not. Classes still
   waiting for their task are listed in `schema-guard/entity-exemptions.ts`; remove an entry when its
   task registers the class, and add one only for a class whose registering task already exists.
-- A schema drift test that compares the schema the migrations build with the entities is planned in #10.
+- `libs/database/src/schema-guard/schema-drift.integration.ts` (run by `npm run test:integration:db`
+  against a database built with `npm run migration:run`) compares the schema the migrations build with
+  every entity. Known differences are listed in `schema-guard/schema-drift-baseline.txt`: a new
+  difference fails the test, and a line for drift you fixed must be deleted. Never run those statements.
+  Run it on plain Postgres: TimescaleDB hypertables add indexes the entities do not declare.
 
 ### 2. Kinds of hand-written migration
 
