@@ -2,7 +2,7 @@ import { Entity, Column, Index, Unique } from 'typeorm';
 import { BaseTenantEntity } from './base.entity';
 
 @Entity({ name: 'calibration_certificate' })
-@Unique(['tenantId', 'certificateNumber'])
+@Unique('UQ_calibration_certificate_tenant_number', ['tenantId', 'certificateNumber'])
 export class CalibrationCertificateEntity extends BaseTenantEntity {
   @Index()
   @Column({ name: 'calibration_record_id', type: 'uuid' })
