@@ -82,6 +82,7 @@ import { MaterialCategoryEntity, MaterialMasterEntity, MaterialUomEntity, Materi
 import { StockLotEntity, StockMovementEntity, WarehouseLocationEntity } from './entities/warehouse.entity';
 import { WoTypePolicyEntity } from './entities/wo-type-policy.entity';
 import { PricingPlanEntity, SubscriptionEntity } from './entities/pricing.entity';
+import { ServiceContractEntity, VendorEntity } from './entities/contract.entity';
 
 export const entities = [
   AssetCategoryEntity,
@@ -185,6 +186,8 @@ export const entities = [
   WoTypePolicyEntity,
   PricingPlanEntity,
   SubscriptionEntity,
+  VendorEntity,
+  ServiceContractEntity,
 ];
 
 export const AppDataSource = new DataSource({
