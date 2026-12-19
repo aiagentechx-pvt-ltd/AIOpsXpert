@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { join } from 'path';
 import { DataSource } from 'typeorm';
 import { AssignmentLogEntity } from './entities/assignment-log.entity';
-import { AssetCategoryEntity, AssetEntity, ComponentEntity, DowntimeRecordEntity } from './entities/asset.entity';
+import { AssetCategoryEntity, AssetEntity, AssetTransferLogEntity, ComponentEntity, DowntimeRecordEntity } from './entities/asset.entity';
 import { MedicalEquipmentProfileEntity } from './entities/extension-profile.entity';
 import { AuditLogEntity, ElectronicSignatureEntity } from './entities/compliance.entity';
 import { EdgeEventEntity } from './entities/edge.entity';
@@ -198,6 +198,7 @@ export const entities = [
   CalibrationRecordEntity,
   CalibrationCertificateEntity,
   ProductionRunEntity,
+  AssetTransferLogEntity,
 ];
 
 export const AppDataSource = new DataSource({
