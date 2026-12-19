@@ -9,12 +9,16 @@ import {
 } from '@aiopsxpert/domain';
 
 @Entity({ name: 'vendor' })
+// Vendor codes are unique per tenant, not globally — see migration 1782000100000.
+@Index('uq_vendor_tenant_code', ['tenantId', 'vendorCode'], {
+  unique: true,
+  where: '"is_deleted" = false',
+})
 export class VendorEntity extends BaseTenantEntity {
 
   @Column()
   name!: string;
 
-  @Index({ unique: true })
   @Column({ name: 'vendor_code' })
   vendorCode!: string;
 
