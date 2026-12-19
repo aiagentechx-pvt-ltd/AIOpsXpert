@@ -3,7 +3,7 @@ import { BaseTenantEntity } from './base.entity';
 import { CalibrationIntervalType } from '@aiopsxpert/domain';
 
 @Entity({ name: 'calibration_schedule' })
-@Unique(['tenantId', 'assetId', 'standardReference'])
+@Unique('UQ_calibration_schedule_tenant_asset_standard', ['tenantId', 'assetId', 'standardReference'])
 export class CalibrationScheduleEntity extends BaseTenantEntity {
   @Index()
   @Column({ name: 'asset_id', type: 'uuid' })
