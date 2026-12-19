@@ -83,6 +83,7 @@ import { StockLotEntity, StockMovementEntity, WarehouseLocationEntity } from './
 import { WoTypePolicyEntity } from './entities/wo-type-policy.entity';
 import { PricingPlanEntity, SubscriptionEntity } from './entities/pricing.entity';
 import { ServiceContractEntity, VendorEntity } from './entities/contract.entity';
+import { PartsIndentEntity } from './entities/parts-indent.entity';
 
 export const entities = [
   AssetCategoryEntity,
@@ -188,6 +189,7 @@ export const entities = [
   SubscriptionEntity,
   VendorEntity,
   ServiceContractEntity,
+  PartsIndentEntity,
 ];
 
 export const AppDataSource = new DataSource({
