@@ -1,0 +1,29 @@
+#!/bin/sh
+# Lints the staged files before each commit (#110), with the same rules and the
+# same suppressions file as `npm run lint`, so only new violations stop a commit.
+# Do not skip it with --no-verify: fix the code instead.
+
+# Patterns go to git as pathspecs, so the shell must not expand them itself.
+set -f
+LINTABLE='*.ts *.tsx *.mts *.cts *.js *.mjs *.cjs'
+
+# Stop early when nothing lintable is staged: xargs would still run eslint with
+# no paths, which lints the whole repository (and `xargs -r` is not portable).
+# shellcheck disable=SC2086 # LINTABLE is a list of pathspecs on purpose.
+if git diff --cached --quiet --diff-filter=ACMR -- $LINTABLE; then
+  exit 0
+fi
+
+# ESLint reads the working-tree copy, so a staged file with further unstaged
+# edits could pass while its staged version has an error. Refuse that case.
+# shellcheck disable=SC2086
+if ! git diff --cached --name-only -z --diff-filter=ACMR -- $LINTABLE | xargs -0 git diff --quiet --; then
+  echo "pre-commit: some staged files also have unstaged changes. Stage the whole file (git add) or stash the rest, then commit again." >&2
+  exit 1
+fi
+
+# --no stops npx downloading eslint where node_modules is missing; the first --
+# hands every later flag to eslint instead of npm.
+# shellcheck disable=SC2086
+git diff --cached --name-only -z --diff-filter=ACMR -- $LINTABLE \
+  | xargs -0 npx --no -- eslint --suppressions-location eslint-suppressions.json --no-warn-ignored --
