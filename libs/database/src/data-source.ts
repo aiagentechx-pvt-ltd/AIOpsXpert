@@ -81,6 +81,7 @@ import { BatchEntity } from './entities/batch.entity';
 import { MaterialCategoryEntity, MaterialMasterEntity, MaterialUomEntity, MaterialVariantEntity } from './entities/material.entity';
 import { StockLotEntity, StockMovementEntity, WarehouseLocationEntity } from './entities/warehouse.entity';
 import { WoTypePolicyEntity } from './entities/wo-type-policy.entity';
+import { PricingPlanEntity, SubscriptionEntity } from './entities/pricing.entity';
 
 export const entities = [
   AssetCategoryEntity,
@@ -182,6 +183,8 @@ export const entities = [
   StockLotEntity,
   StockMovementEntity,
   WoTypePolicyEntity,
+  PricingPlanEntity,
+  SubscriptionEntity,
 ];
 
 export const AppDataSource = new DataSource({
