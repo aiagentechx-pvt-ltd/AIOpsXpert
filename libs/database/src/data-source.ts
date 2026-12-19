@@ -3,7 +3,7 @@ import { join } from 'path';
 import { DataSource } from 'typeorm';
 import { AssignmentLogEntity } from './entities/assignment-log.entity';
 import { AssetCategoryEntity, AssetEntity, AssetTransferLogEntity, ComponentEntity, DowntimeRecordEntity } from './entities/asset.entity';
-import { MedicalEquipmentProfileEntity } from './entities/extension-profile.entity';
+import { MachineProfileEntity, MedicalEquipmentProfileEntity, VehicleProfileEntity } from './entities/extension-profile.entity';
 import { AuditLogEntity, ElectronicSignatureEntity } from './entities/compliance.entity';
 import { EdgeEventEntity } from './entities/edge.entity';
 import { ConnectorEntity, DataMappingEntity, EventEntity, IntegrationEntity, IntegrationLogEntity } from './entities/integration.entity';
@@ -199,6 +199,8 @@ export const entities = [
   CalibrationCertificateEntity,
   ProductionRunEntity,
   AssetTransferLogEntity,
+  MachineProfileEntity,
+  VehicleProfileEntity,
 ];
 
 export const AppDataSource = new DataSource({
