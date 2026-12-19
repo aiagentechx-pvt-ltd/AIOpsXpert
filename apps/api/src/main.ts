@@ -206,11 +206,8 @@ async function bootstrap() {
  */
 async function mountBullBoard(app: import('@nestjs/common').INestApplication): Promise<void> {
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { createBullBoard } = require('@bull-board/api');
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { BullMQAdapter } = require('@bull-board/api/bullMQAdapter');
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { ExpressAdapter } = require('@bull-board/express');
     const { getQueueToken } = await import('@nestjs/bullmq');
     const { QUEUE_MAINTENANCE, QUEUE_SYSTEM } = await import('./scheduler/scheduler.constants');

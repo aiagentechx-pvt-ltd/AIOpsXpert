@@ -25,7 +25,6 @@ type OtelApi = typeof import('@opentelemetry/api');
 
 let otel: OtelApi | null = null;
 try {
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
   otel = require('@opentelemetry/api') as OtelApi;
 } catch {
   otel = null;

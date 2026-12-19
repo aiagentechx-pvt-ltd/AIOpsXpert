@@ -68,7 +68,6 @@ export class RedisCacheBackend implements CacheBackend {
   constructor(redisUrl: string) {
     // Dynamically require so the module doesn't blow up when ioredis is absent
     // in environments that don't install it (tests, mobile, web).
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const Redis = require('ioredis');
     this.client = new Redis(redisUrl, {
       lazyConnect: true,
