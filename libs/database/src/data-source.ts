@@ -87,6 +87,7 @@ import { PartsIndentEntity } from './entities/parts-indent.entity';
 import { CalibrationScheduleEntity } from './entities/calibration-schedule.entity';
 import { CalibrationRecordEntity } from './entities/calibration-record.entity';
 import { CalibrationCertificateEntity } from './entities/calibration-certificate.entity';
+import { ProductionRunEntity } from './entities/production-run.entity';
 
 export const entities = [
   AssetCategoryEntity,
@@ -196,6 +197,7 @@ export const entities = [
   CalibrationScheduleEntity,
   CalibrationRecordEntity,
   CalibrationCertificateEntity,
+  ProductionRunEntity,
 ];
 
 export const AppDataSource = new DataSource({
