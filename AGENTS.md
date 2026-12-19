@@ -43,6 +43,8 @@ npx nx run api:build
 npx nx run web:build   # when web files changed
 ```
 
+A pre-commit hook (`.githooks/pre-commit`, switched on by `npm install`) lints the staged files on every commit. It does not replace the local gate, and it must never be skipped with `--no-verify`.
+
 Say plainly in the pull request what you did not check and any risk the reviewer should know.
 
 ## Readability card
