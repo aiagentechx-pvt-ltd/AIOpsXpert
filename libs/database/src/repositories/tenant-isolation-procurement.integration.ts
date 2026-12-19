@@ -88,7 +88,7 @@ describe('Tenant Isolation Integration (Procurement)', () => {
   });
 
   it('#14 TC3b a vendor code is unique within a tenant but not across tenants', async () => {
-    // beforeAll stored VC-001 for both tenants, so the same code in two tenants is allowed.
+    // beforeAll stored SHARED_VENDOR_CODE for both tenants, so the same code in two tenants is allowed.
     await expect(procurementRepo.saveVendor(vendorFor(TENANT_A, SHARED_VENDOR_CODE))).rejects.toThrow(
       /uq_vendor_tenant_code/,
     );
