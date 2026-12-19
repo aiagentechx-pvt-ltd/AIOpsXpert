@@ -37,15 +37,10 @@ export function setupTracing(): void {
 
   try {
     // Dynamic require so the application starts even without OTel installed.
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { NodeSDK } = require('@opentelemetry/sdk-node');
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { getNodeAutoInstrumentations } = require('@opentelemetry/auto-instrumentations-node');
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { OTLPTraceExporter } = require('@opentelemetry/exporter-trace-otlp-http');
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { Resource } = require('@opentelemetry/resources');
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { SEMRESATTRS_SERVICE_NAME, SEMRESATTRS_SERVICE_VERSION } = require('@opentelemetry/semantic-conventions');
 
     const otlpBase = process.env.OTEL_EXPORTER_OTLP_ENDPOINT ?? 'http://localhost:4318';
@@ -72,9 +67,7 @@ export function setupTracing(): void {
     // self-hosted Prometheus). Enable for backends that prefer push (SigNoz,
     // otelcol pipelines).
     if (process.env.OTEL_METRICS_ENABLED === 'true') {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
       const { PeriodicExportingMetricReader } = require('@opentelemetry/sdk-metrics');
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
       const { OTLPMetricExporter } = require('@opentelemetry/exporter-metrics-otlp-http');
       sdkConfig.metricReader = new PeriodicExportingMetricReader({
         exporter: new OTLPMetricExporter({
