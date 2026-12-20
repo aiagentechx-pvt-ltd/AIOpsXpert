@@ -7,12 +7,12 @@ import {
   StockMovementType,
   WarehouseType,
 } from '@aiopsxpert/domain';
-import { BaseTenantEntity } from './base.entity';
+import { BaseTenantTimestamptzEntity } from './base.entity';
 
 @Entity({ name: 'warehouse_location' })
 @Index(['tenantId', 'code'], { unique: true })
 @Index(['tenantId', 'topologyNodeId'])
-export class WarehouseLocationEntity extends BaseTenantEntity {
+export class WarehouseLocationEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'topology_node_id', type: 'uuid' })
   topologyNodeId!: string;
 
@@ -46,7 +46,7 @@ export class WarehouseLocationEntity extends BaseTenantEntity {
 @Index(['tenantId', 'materialId', 'materialVariantId'])
 @Index(['tenantId', 'warehouseLocationId'])
 @Index(['tenantId', 'qualityStatus'])
-export class StockLotEntity extends BaseTenantEntity {
+export class StockLotEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'material_id', type: 'uuid' })
   materialId!: string;
 
@@ -112,7 +112,7 @@ export class StockLotEntity extends BaseTenantEntity {
 @Entity({ name: 'stock_movement' })
 @Index(['tenantId', 'stockLotId'])
 @Index(['tenantId', 'materialId', 'occurredAt'])
-export class StockMovementEntity extends BaseTenantEntity {
+export class StockMovementEntity extends BaseTenantTimestamptzEntity {
   @Column({
     name: 'movement_type',
     type: 'enum',

@@ -7,7 +7,7 @@ import { MaterialCategoryEntity, MaterialMasterEntity } from '../entities/materi
 import { StockLotEntity } from '../entities/warehouse.entity';
 
 describe('Tenant Isolation Integration (Warehouse & Material)', () => {
-  // tenantId is a `uuid` column (BaseTenantEntity) — must be real UUIDs, not arbitrary strings.
+  // tenantId is a `uuid` column (both tenant base entities) — must be real UUIDs, not arbitrary strings.
   const TENANT_A = uuidv4();
   const TENANT_B = uuidv4();
 

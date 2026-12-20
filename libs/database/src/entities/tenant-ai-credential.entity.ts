@@ -1,5 +1,5 @@
 import { Column, Entity, Index, Unique } from 'typeorm';
-import { BaseTenantEntity } from './base.entity';
+import { BaseTenantTimestamptzEntity } from './base.entity';
 
 /**
  * Per-tenant LLM provider credential. `api_key_ciphertext` is envelope-encrypted —
@@ -8,7 +8,7 @@ import { BaseTenantEntity } from './base.entity';
 @Entity({ name: 'tenant_ai_credential' })
 @Unique('uq_tenant_ai_credential_label', ['tenantId', 'provider', 'accountLabel'])
 @Index('idx_tenant_ai_credential_active', ['tenantId', 'isActive'])
-export class TenantAiCredentialEntity extends BaseTenantEntity {
+export class TenantAiCredentialEntity extends BaseTenantTimestamptzEntity {
   @Column({ type: 'varchar', length: 32 })
   provider!: string;
 

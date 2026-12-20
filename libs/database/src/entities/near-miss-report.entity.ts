@@ -1,9 +1,9 @@
 import { Column, Entity, Index } from 'typeorm';
-import { BaseTenantEntity } from './base.entity';
+import { BaseTenantTimestamptzEntity } from './base.entity';
 import { NearMissCategory } from '@aiopsxpert/domain';
 
 @Entity('near_miss_reports')
-export class NearMissReportEntity extends BaseTenantEntity {
+export class NearMissReportEntity extends BaseTenantTimestamptzEntity {
   @Column({ type: 'text' })
   description!: string;
 

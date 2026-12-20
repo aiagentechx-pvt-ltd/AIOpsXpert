@@ -1,12 +1,12 @@
 import { Column, Entity, Index } from 'typeorm';
-import { BaseTenantEntity } from './base.entity';
+import { BaseTenantTimestamptzEntity } from './base.entity';
 import { AssetDependencyCriticality, AssetDependencyType } from '@aiopsxpert/domain';
 
 @Entity({ name: 'asset_dependency' })
 @Index(['tenantId', 'sourceAssetId'])
 @Index(['tenantId', 'dependentAssetId'])
 @Index(['tenantId', 'sourceAssetId', 'dependentAssetId'], { unique: true })
-export class AssetDependencyEntity extends BaseTenantEntity {
+export class AssetDependencyEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'source_asset_id', type: 'uuid' })
   sourceAssetId!: string;
 

@@ -24,24 +24,10 @@ ALTER TABLE "asset_baseline_v2" ALTER COLUMN "version" DROP DEFAULT
 ALTER TABLE "asset_baseline_v2" DROP COLUMN "created_at"
 ALTER TABLE "asset_baseline_v2" DROP COLUMN "deleted_at"
 ALTER TABLE "asset_baseline_v2" DROP COLUMN "updated_at"
-ALTER TABLE "asset_dependency" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "asset_dependency" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "asset_dependency" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "asset_dependency" ALTER COLUMN "dependency_type" TYPE "public"."asset_dependency_dependency_type_enum" USING "dependency_type"::"text"::"public"."asset_dependency_dependency_type_enum"
-ALTER TABLE "asset_dependency" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "asset_dependency" DROP COLUMN "created_at"
-ALTER TABLE "asset_dependency" DROP COLUMN "deleted_at"
-ALTER TABLE "asset_dependency" DROP COLUMN "updated_at"
 ALTER TABLE "asset_dependency" DROP CONSTRAINT "no_self_dependency"
 ALTER TABLE "asset_health_scores" ALTER COLUMN "components" DROP DEFAULT
 ALTER TABLE "asset_health_scores" ALTER COLUMN "risk_band" DROP DEFAULT
-ALTER TABLE "asset_notes" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "asset_notes" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "asset_notes" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "asset_notes" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "asset_notes" DROP COLUMN "created_at"
-ALTER TABLE "asset_notes" DROP COLUMN "deleted_at"
-ALTER TABLE "asset_notes" DROP COLUMN "updated_at"
 ALTER TABLE "asset_operating_state_v2" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "asset_operating_state_v2" ADD "deleted_at" TIMESTAMP
 ALTER TABLE "asset_operating_state_v2" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
@@ -62,10 +48,6 @@ ALTER TABLE "batch_asset_links" ADD "linked_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "batch_asset_links" DROP COLUMN "linked_at"
 ALTER TABLE "batch_asset_links" DROP CONSTRAINT "batch_asset_links_batch_id_fkey"
 ALTER TABLE "batch_asset_links" DROP CONSTRAINT "batch_asset_links_tenant_id_batch_id_asset_id_key"
-ALTER TABLE "batches" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "batches" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "batches" DROP COLUMN "created_at"
-ALTER TABLE "batches" DROP COLUMN "updated_at"
 ALTER TABLE "batches" DROP CONSTRAINT "batches_tenant_id_batch_number_key"
 ALTER TABLE "conflict_resolution_log" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "conflict_resolution_log" ADD "deleted_at" TIMESTAMP
@@ -99,40 +81,19 @@ ALTER TABLE "drift_event" ALTER COLUMN "version" DROP DEFAULT
 ALTER TABLE "drift_event" DROP COLUMN "created_at"
 ALTER TABLE "drift_event" DROP COLUMN "deleted_at"
 ALTER TABLE "drift_event" DROP COLUMN "updated_at"
-ALTER TABLE "ehs_incident_reports" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "ehs_incident_reports" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "ehs_incident_reports" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "ehs_incident_reports" ALTER COLUMN "severity" TYPE "public"."ehs_incident_reports_severity_enum" USING "severity"::"text"::"public"."ehs_incident_reports_severity_enum"
 ALTER TABLE "ehs_incident_reports" ALTER COLUMN "status" DROP DEFAULT
 ALTER TABLE "ehs_incident_reports" ALTER COLUMN "status" SET DEFAULT 'reported'
 ALTER TABLE "ehs_incident_reports" ALTER COLUMN "status" TYPE "public"."ehs_incident_reports_status_enum" USING "status"::"text"::"public"."ehs_incident_reports_status_enum"
-ALTER TABLE "ehs_incident_reports" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "ehs_incident_reports" DROP COLUMN "created_at"
-ALTER TABLE "ehs_incident_reports" DROP COLUMN "deleted_at"
-ALTER TABLE "ehs_incident_reports" DROP COLUMN "updated_at"
 ALTER TABLE "evidence_records" ADD "blob_sha256" character varying(64) NOT NULL
 ALTER TABLE "evidence_records" ADD "uploaded_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "evidence_records" DROP COLUMN "blob_sha256"
 ALTER TABLE "evidence_records" DROP COLUMN "uploaded_at"
 ALTER TABLE "evidence_records" DROP CONSTRAINT "evidence_records_instance_id_fkey"
 ALTER TABLE "evidence_records" DROP CONSTRAINT "evidence_records_tenant_id_idempotency_key_key"
-ALTER TABLE "incidents" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "incidents" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "incidents" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "incidents" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "incidents" DROP COLUMN "created_at"
-ALTER TABLE "incidents" DROP COLUMN "deleted_at"
-ALTER TABLE "incidents" DROP COLUMN "updated_at"
-ALTER TABLE "job_safety_analyses" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "job_safety_analyses" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "job_safety_analyses" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "job_safety_analyses" ALTER COLUMN "status" DROP DEFAULT
 ALTER TABLE "job_safety_analyses" ALTER COLUMN "status" SET DEFAULT 'draft'
 ALTER TABLE "job_safety_analyses" ALTER COLUMN "status" TYPE "public"."job_safety_analyses_status_enum" USING "status"::"text"::"public"."job_safety_analyses_status_enum"
-ALTER TABLE "job_safety_analyses" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "job_safety_analyses" DROP COLUMN "created_at"
-ALTER TABLE "job_safety_analyses" DROP COLUMN "deleted_at"
-ALTER TABLE "job_safety_analyses" DROP COLUMN "updated_at"
 ALTER TABLE "line_clearance_records" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "line_clearance_records" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "line_clearance_records" DROP COLUMN "created_at"
@@ -146,39 +107,11 @@ ALTER TABLE "manual_embedding" ALTER COLUMN "version" DROP DEFAULT
 ALTER TABLE "manual_embedding" DROP COLUMN "created_at"
 ALTER TABLE "manual_embedding" DROP COLUMN "deleted_at"
 ALTER TABLE "manual_embedding" DROP COLUMN "updated_at"
-ALTER TABLE "material_category" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "material_category" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "material_category" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "material_category" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "material_category" DROP COLUMN "created_at"
-ALTER TABLE "material_category" DROP COLUMN "deleted_at"
-ALTER TABLE "material_category" DROP COLUMN "updated_at"
-ALTER TABLE "material_master" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "material_master" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "material_master" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "material_master" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "material_master" DROP COLUMN "created_at"
-ALTER TABLE "material_master" DROP COLUMN "deleted_at"
-ALTER TABLE "material_master" DROP COLUMN "updated_at"
 ALTER TABLE "material_master" DROP CONSTRAINT "material_master_material_category_id_fkey"
 ALTER TABLE "material_uom" DROP CONSTRAINT "material_uom_material_id_fkey"
-ALTER TABLE "material_variant" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "material_variant" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "material_variant" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "material_variant" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "material_variant" DROP COLUMN "created_at"
-ALTER TABLE "material_variant" DROP COLUMN "deleted_at"
-ALTER TABLE "material_variant" DROP COLUMN "updated_at"
 ALTER TABLE "material_variant" DROP CONSTRAINT "material_variant_material_id_fkey"
 ALTER TABLE "medical_equipment_profile" ADD "asset_id" character varying NOT NULL
-ALTER TABLE "medical_equipment_profile" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "medical_equipment_profile" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "medical_equipment_profile" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "medical_equipment_profile" ALTER COLUMN "version" DROP DEFAULT
 ALTER TABLE "medical_equipment_profile" DROP COLUMN "asset_id"
-ALTER TABLE "medical_equipment_profile" DROP COLUMN "created_at"
-ALTER TABLE "medical_equipment_profile" DROP COLUMN "deleted_at"
-ALTER TABLE "medical_equipment_profile" DROP COLUMN "updated_at"
 ALTER TABLE "migration_snapshot" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "migration_snapshot" ADD "deleted_at" TIMESTAMP
 ALTER TABLE "migration_snapshot" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
@@ -187,21 +120,7 @@ ALTER TABLE "migration_snapshot" DROP COLUMN "created_at"
 ALTER TABLE "migration_snapshot" DROP COLUMN "deleted_at"
 ALTER TABLE "migration_snapshot" DROP COLUMN "updated_at"
 ALTER TABLE "model_master" DROP CONSTRAINT "fk_model_master_provider"
-ALTER TABLE "near_miss_reports" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "near_miss_reports" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "near_miss_reports" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "near_miss_reports" ALTER COLUMN "category" TYPE "public"."near_miss_reports_category_enum" USING "category"::"text"::"public"."near_miss_reports_category_enum"
-ALTER TABLE "near_miss_reports" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "near_miss_reports" DROP COLUMN "created_at"
-ALTER TABLE "near_miss_reports" DROP COLUMN "deleted_at"
-ALTER TABLE "near_miss_reports" DROP COLUMN "updated_at"
-ALTER TABLE "procedure_deviations" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "procedure_deviations" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "procedure_deviations" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "procedure_deviations" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "procedure_deviations" DROP COLUMN "created_at"
-ALTER TABLE "procedure_deviations" DROP COLUMN "deleted_at"
-ALTER TABLE "procedure_deviations" DROP COLUMN "updated_at"
 ALTER TABLE "process_workflow_instances" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "process_workflow_instances" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "process_workflow_instances" DROP COLUMN "created_at"
@@ -212,66 +131,24 @@ ALTER TABLE "regulated_audit_ledger" ADD "row_hash" character varying(64) NOT NU
 ALTER TABLE "regulated_audit_ledger" DROP COLUMN "prev_hash"
 ALTER TABLE "regulated_audit_ledger" DROP COLUMN "row_hash"
 ALTER TABLE "regulated_audit_ledger" DROP CONSTRAINT "regulated_audit_ledger_tenant_id_aggregate_type_aggregate_i_key"
-ALTER TABLE "safety_checklists" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "safety_checklists" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "safety_checklists" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "safety_checklists" ALTER COLUMN "status" DROP DEFAULT
 ALTER TABLE "safety_checklists" ALTER COLUMN "status" SET DEFAULT 'pending'
 ALTER TABLE "safety_checklists" ALTER COLUMN "status" TYPE "public"."safety_checklists_status_enum" USING "status"::"text"::"public"."safety_checklists_status_enum"
-ALTER TABLE "safety_checklists" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "safety_checklists" DROP COLUMN "created_at"
-ALTER TABLE "safety_checklists" DROP COLUMN "deleted_at"
-ALTER TABLE "safety_checklists" DROP COLUMN "updated_at"
-ALTER TABLE "stock_lot" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "stock_lot" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "stock_lot" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "stock_lot" ALTER COLUMN "status" DROP DEFAULT
 ALTER TABLE "stock_lot" ALTER COLUMN "status" SET DEFAULT 'open'
 ALTER TABLE "stock_lot" ALTER COLUMN "status" TYPE "public"."stock_lot_status_enum" USING "status"::"text"::"public"."stock_lot_status_enum"
-ALTER TABLE "stock_lot" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "stock_lot" DROP COLUMN "created_at"
-ALTER TABLE "stock_lot" DROP COLUMN "deleted_at"
-ALTER TABLE "stock_lot" DROP COLUMN "updated_at"
 ALTER TABLE "stock_lot" DROP CONSTRAINT "stock_lot_batch_id_fkey"
 ALTER TABLE "stock_lot" DROP CONSTRAINT "stock_lot_material_id_fkey"
 ALTER TABLE "stock_lot" DROP CONSTRAINT "stock_lot_material_variant_id_fkey"
 ALTER TABLE "stock_lot" DROP CONSTRAINT "stock_lot_warehouse_location_id_fkey"
-ALTER TABLE "stock_movement" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "stock_movement" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "stock_movement" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "stock_movement" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "stock_movement" DROP COLUMN "created_at"
-ALTER TABLE "stock_movement" DROP COLUMN "deleted_at"
-ALTER TABLE "stock_movement" DROP COLUMN "updated_at"
 ALTER TABLE "stock_movement" DROP CONSTRAINT "stock_movement_from_location_id_fkey"
 ALTER TABLE "stock_movement" DROP CONSTRAINT "stock_movement_material_id_fkey"
 ALTER TABLE "stock_movement" DROP CONSTRAINT "stock_movement_material_variant_id_fkey"
 ALTER TABLE "stock_movement" DROP CONSTRAINT "stock_movement_stock_lot_id_fkey"
 ALTER TABLE "stock_movement" DROP CONSTRAINT "stock_movement_to_location_id_fkey"
-ALTER TABLE "tenant_ai_credential" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "tenant_ai_credential" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "tenant_ai_credential" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "tenant_ai_credential" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "tenant_ai_credential" DROP COLUMN "created_at"
-ALTER TABLE "tenant_ai_credential" DROP COLUMN "deleted_at"
-ALTER TABLE "tenant_ai_credential" DROP COLUMN "updated_at"
 ALTER TABLE "tenant_ai_feature_routing" DROP CONSTRAINT "fk_tenant_ai_routing_credential"
-ALTER TABLE "topology_node" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "topology_node" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "topology_node" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "topology_node" ALTER COLUMN "node_type" TYPE "public"."topology_node_node_type_enum" USING "node_type"::"text"::"public"."topology_node_node_type_enum"
-ALTER TABLE "topology_node" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "topology_node" DROP COLUMN "created_at"
-ALTER TABLE "topology_node" DROP COLUMN "deleted_at"
-ALTER TABLE "topology_node" DROP COLUMN "updated_at"
 ALTER TABLE "topology_node" DROP CONSTRAINT "topology_node_parent_id_fkey"
-ALTER TABLE "warehouse_location" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "warehouse_location" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "warehouse_location" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "warehouse_location" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "warehouse_location" DROP COLUMN "created_at"
-ALTER TABLE "warehouse_location" DROP COLUMN "deleted_at"
-ALTER TABLE "warehouse_location" DROP COLUMN "updated_at"
 ALTER TABLE "workflow_definition_versions" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "workflow_definition_versions" DROP COLUMN "created_at"
 ALTER TABLE "workflow_definition_versions" DROP CONSTRAINT "workflow_definition_versions_definition_id_fkey"

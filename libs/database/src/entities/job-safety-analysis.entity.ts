@@ -1,9 +1,9 @@
 import { Column, Entity, Index } from 'typeorm';
-import { BaseTenantEntity } from './base.entity';
+import { BaseTenantTimestamptzEntity } from './base.entity';
 import { JsaStatus, JsaHazard } from '@aiopsxpert/domain';
 
 @Entity('job_safety_analyses')
-export class JobSafetyAnalysisEntity extends BaseTenantEntity {
+export class JobSafetyAnalysisEntity extends BaseTenantTimestamptzEntity {
   @Column()
   title!: string;
 

@@ -1,11 +1,11 @@
 import { Column, Entity, Index } from 'typeorm';
-import { BaseTenantEntity } from './base.entity';
+import { BaseTenantTimestamptzEntity } from './base.entity';
 import { AssetNoteType, AssetNoteVisibility } from '@aiopsxpert/domain';
 
 @Entity({ name: 'asset_notes' })
 @Index(['tenantId', 'assetId', 'createdAt'])
 @Index(['tenantId', 'isPinned'])
-export class AssetNoteEntity extends BaseTenantEntity {
+export class AssetNoteEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'asset_id' })
   assetId!: string;
 

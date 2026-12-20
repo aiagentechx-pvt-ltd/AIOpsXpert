@@ -1,5 +1,5 @@
 import { Column, Entity, Index } from 'typeorm';
-import { BaseTenantEntity } from './base.entity';
+import { BaseTenantEntity, BaseTenantTimestamptzEntity } from './base.entity';
 // MedicalDeviceRiskClass is a string union — no import needed
 
 @Entity({ name: 'vehicle_profile' })
@@ -112,7 +112,7 @@ export class MachineProfileEntity extends BaseTenantEntity {
 @Index(['tenantId', 'assetId'])
 @Index(['tenantId', 'rfidTag'], { where: '"rfid_tag" IS NOT NULL' })
 @Index(['tenantId', 'nfcTag'], { where: '"nfc_tag" IS NOT NULL' })
-export class MedicalEquipmentProfileEntity extends BaseTenantEntity {
+export class MedicalEquipmentProfileEntity extends BaseTenantTimestamptzEntity {
 
   @Column({ name: 'asset_id' })
   assetId!: string;
