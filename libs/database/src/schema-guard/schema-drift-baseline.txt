@@ -15,8 +15,6 @@ ALTER TABLE "ai_suggestions" DROP COLUMN "asset_id"
 ALTER TABLE "ai_suggestions" DROP COLUMN "decided_by"
 ALTER TABLE "ai_suggestions" DROP COLUMN "source_prompt_id"
 ALTER TABLE "ai_suggestions" DROP COLUMN "work_order_id"
-ALTER TABLE "asset" DROP COLUMN "import_batch_id"
-ALTER TABLE "asset" DROP COLUMN "topology_node_id"
 ALTER TABLE "asset" DROP CONSTRAINT "asset_topology_node_id_fkey"
 ALTER TABLE "asset_baseline_v2" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "asset_baseline_v2" ADD "deleted_at" TIMESTAMP
@@ -204,9 +202,6 @@ ALTER TABLE "procedure_deviations" ALTER COLUMN "version" DROP DEFAULT
 ALTER TABLE "procedure_deviations" DROP COLUMN "created_at"
 ALTER TABLE "procedure_deviations" DROP COLUMN "deleted_at"
 ALTER TABLE "procedure_deviations" DROP COLUMN "updated_at"
-ALTER TABLE "procedures" DROP COLUMN "deviation_count"
-ALTER TABLE "procedures" DROP COLUMN "last_deviation_at"
-ALTER TABLE "procedures" DROP COLUMN "linked_capa_ids"
 ALTER TABLE "process_workflow_instances" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "process_workflow_instances" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "process_workflow_instances" DROP COLUMN "created_at"

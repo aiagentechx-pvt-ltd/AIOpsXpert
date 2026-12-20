@@ -31,6 +31,9 @@ export class TypeOrmProcedureRepository implements ProcedureRepository {
       requiredTools: entity.requiredTools,
       safetyWarnings: entity.safetyWarnings,
       tags: entity.tags,
+      deviationCount: entity.deviationCount,
+      lastDeviationAt: entity.lastDeviationAt,
+      linkedCapaIds: entity.linkedCapaIds,
     };
   }
 

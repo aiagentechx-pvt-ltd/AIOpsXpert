@@ -138,6 +138,12 @@ export class AssetEntity extends BaseTenantEntity {
   @Column({ name: 'custom_attributes', type: 'jsonb', nullable: true })
   customAttributes?: Record<string, any>;
 
+  @Column({ name: 'import_batch_id', type: 'uuid', nullable: true })
+  importBatchId?: string;
+
+  @Column({ name: 'topology_node_id', type: 'uuid', nullable: true })
+  topologyNodeId?: string;
+
 }
 
 @Entity({ name: 'asset_transfer_log' })
