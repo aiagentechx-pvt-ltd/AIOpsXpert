@@ -1,5 +1,5 @@
 import { Column, Entity, Index } from 'typeorm';
-import { BaseTenantEntity } from './base.entity';
+import { BaseTenantTimestamptzEntity } from './base.entity';
 import { TopologyNodeType } from '@aiopsxpert/domain';
 
 @Entity({ name: 'topology_node' })
@@ -7,7 +7,7 @@ import { TopologyNodeType } from '@aiopsxpert/domain';
 @Index(['tenantId', 'nodeType'])
 @Index(['tenantId', 'materializedPath'])
 @Index(['tenantId', 'code'], { unique: true })
-export class TopologyNodeEntity extends BaseTenantEntity {
+export class TopologyNodeEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'parent_id', type: 'uuid', nullable: true })
   parentId?: string | null;
 

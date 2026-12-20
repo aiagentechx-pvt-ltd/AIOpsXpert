@@ -1,9 +1,9 @@
 import { Column, Entity, Index } from 'typeorm';
-import { BaseTenantEntity } from './base.entity';
+import { BaseTenantTimestamptzEntity } from './base.entity';
 import { SafetyChecklistStatus, SafetyChecklistItem } from '@aiopsxpert/domain';
 
 @Entity('safety_checklists')
-export class SafetyChecklistEntity extends BaseTenantEntity {
+export class SafetyChecklistEntity extends BaseTenantTimestamptzEntity {
   @Column()
   title!: string;
 

@@ -1,11 +1,11 @@
 import { Column, Entity, Index } from 'typeorm';
-import { BaseTenantEntity } from './base.entity';
+import { BaseTenantTimestamptzEntity } from './base.entity';
 import { IncidentStatus, WorkOrderPriority } from '@aiopsxpert/domain';
 
 @Entity({ name: 'incidents' })
 @Index(['tenantId', 'status'])
 @Index(['tenantId', 'triggeredAt'])
-export class IncidentEntity extends BaseTenantEntity {
+export class IncidentEntity extends BaseTenantTimestamptzEntity {
   @Column()
   title!: string;
 
