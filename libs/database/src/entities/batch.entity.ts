@@ -1,7 +1,8 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, Unique, UpdateDateColumn } from 'typeorm';
 import { BatchStatus } from '@aiopsxpert/domain';
 
 @Entity('batches')
+@Unique('batches_tenant_id_batch_number_key', ['tenantId', 'batchNumber'])
 export class BatchEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;

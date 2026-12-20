@@ -1,4 +1,5 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryColumn, UpdateDateColumn } from 'typeorm';
+import { ProviderMasterEntity } from './provider-master.entity';
 
 /**
  * Platform-level catalog of LLM models. The model id is the natural primary key —
@@ -22,6 +23,10 @@ export class ModelMasterEntity {
 
   @Column({ name: 'provider_id', type: 'varchar', length: 32 })
   providerId!: string;
+
+  @ManyToOne(() => ProviderMasterEntity, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'provider_id', foreignKeyConstraintName: 'fk_model_master_provider' })
+  provider?: ProviderMasterEntity;
 
   @Column({ name: 'display_name', type: 'varchar', length: 150 })
   displayName!: string;

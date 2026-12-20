@@ -132,6 +132,8 @@ export interface WorkOrderRepository {
 9. **JSON columns:** Use `@Column({ type: 'jsonb' })` for PostgreSQL JSONB storage (conditions, configs, metadata). Define a TypeScript type for the JSON shape — never use `any`.
 10. **Enums:** Store as strings in the database (`@Column({ type: 'varchar' })`), not integer ordinals. This prevents migration issues when enum values change.
 11. **Relations:** Prefer explicit foreign key columns (`assetId: string`) over TypeORM `@ManyToOne` eager relations. Load related data explicitly when needed.
+    - A non-eager, optional `@ManyToOne` is allowed next to the id column only to declare a foreign key the database already has: `@JoinColumn({ name, foreignKeyConstraintName })`, with the migration's exact constraint name and `onDelete`. Code keeps reading and writing the id column; nothing loads through the relation. Without the relation, the schema drift test reports the foreign key as missing.
+    - Uniques also take the migration's exact name: `@Unique('name', [...])` when the migration created a UNIQUE constraint, and a class-level `@Index('name', [...], { unique: true, where })` when it created a unique index.
 
 ---
 

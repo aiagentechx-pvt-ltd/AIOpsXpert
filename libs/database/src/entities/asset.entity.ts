@@ -1,4 +1,4 @@
-import { Column, Entity, Index } from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { 
   AssetStatus, 
   WorkOrderPriority, 
@@ -8,6 +8,7 @@ import {
   DowntimeCauseCategory 
 } from '@aiopsxpert/domain';
 import { BaseTenantEntity } from './base.entity';
+import { TopologyNodeEntity } from './topology-node.entity';
 
 @Entity({ name: 'asset_category' })
 export class AssetCategoryEntity extends BaseTenantEntity {
@@ -36,6 +37,8 @@ export class AssetCategoryEntity extends BaseTenantEntity {
 
 @Entity({ name: 'asset' })
 @Index(['tenantId', 'assetType', 'status'])
+@Index('uq_asset_tenant_barcode', ['tenantId', 'barcodeValue'], { unique: true, where: '"barcode_value" IS NOT NULL' })
+@Index('uq_asset_tenant_rfid', ['tenantId', 'rfidTagId'], { unique: true, where: '"rfid_tag_id" IS NOT NULL' })
 export class AssetEntity extends BaseTenantEntity {
 
   @Column()
@@ -143,6 +146,10 @@ export class AssetEntity extends BaseTenantEntity {
 
   @Column({ name: 'topology_node_id', type: 'uuid', nullable: true })
   topologyNodeId?: string;
+
+  @ManyToOne(() => TopologyNodeEntity, { onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'topology_node_id', foreignKeyConstraintName: 'asset_topology_node_id_fkey' })
+  topologyNode?: TopologyNodeEntity;
 
 }
 

@@ -1,4 +1,4 @@
-import { Column, Entity, Index } from 'typeorm';
+import { Column, Entity, Index, Unique } from 'typeorm';
 import { BaseTenantTimestamptzEntity } from './base.entity';
 import { AiSuggestionStatus, AiSuggestionType } from '@aiopsxpert/domain';
 
@@ -54,7 +54,7 @@ export class AiSuggestionEntity extends BaseTenantTimestamptzEntity {
 }
 
 @Entity({ name: 'ai_suggestion_policies' })
-@Index(['tenantId', 'suggestionType'], { unique: true })
+@Unique('UQ_ai_suggestion_policies_type', ['tenantId', 'suggestionType'])
 export class AiSuggestionPolicyEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'suggestion_type', type: 'varchar', length: 50 })
   suggestionType!: AiSuggestionType;

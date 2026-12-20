@@ -5,7 +5,6 @@
 ALTER TABLE "ai_suggestion_policies" ADD "approver_role_type" character varying
 ALTER TABLE "ai_suggestion_policies" ALTER COLUMN "min_confidence_for_auto" SET DEFAULT '1'
 ALTER TABLE "ai_suggestion_policies" DROP COLUMN "approver_role_type"
-ALTER TABLE "ai_suggestion_policies" DROP CONSTRAINT "UQ_ai_suggestion_policies_type"
 ALTER TABLE "ai_suggestions" ADD "asset_id" character varying
 ALTER TABLE "ai_suggestions" ADD "decided_by" character varying
 ALTER TABLE "ai_suggestions" ADD "source_prompt_id" character varying
@@ -15,7 +14,6 @@ ALTER TABLE "ai_suggestions" DROP COLUMN "asset_id"
 ALTER TABLE "ai_suggestions" DROP COLUMN "decided_by"
 ALTER TABLE "ai_suggestions" DROP COLUMN "source_prompt_id"
 ALTER TABLE "ai_suggestions" DROP COLUMN "work_order_id"
-ALTER TABLE "asset" DROP CONSTRAINT "asset_topology_node_id_fkey"
 ALTER TABLE "asset_baseline_v2" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "asset_baseline_v2" ADD "deleted_at" TIMESTAMP
 ALTER TABLE "asset_baseline_v2" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
@@ -47,7 +45,6 @@ ALTER TABLE "batch_asset_links" ADD "linked_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "batch_asset_links" DROP COLUMN "linked_at"
 ALTER TABLE "batch_asset_links" DROP CONSTRAINT "batch_asset_links_batch_id_fkey"
 ALTER TABLE "batch_asset_links" DROP CONSTRAINT "batch_asset_links_tenant_id_batch_id_asset_id_key"
-ALTER TABLE "batches" DROP CONSTRAINT "batches_tenant_id_batch_number_key"
 ALTER TABLE "conflict_resolution_log" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "conflict_resolution_log" ADD "deleted_at" TIMESTAMP
 ALTER TABLE "conflict_resolution_log" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
@@ -99,9 +96,6 @@ ALTER TABLE "manual_embedding" ALTER COLUMN "version" DROP DEFAULT
 ALTER TABLE "manual_embedding" DROP COLUMN "created_at"
 ALTER TABLE "manual_embedding" DROP COLUMN "deleted_at"
 ALTER TABLE "manual_embedding" DROP COLUMN "updated_at"
-ALTER TABLE "material_master" DROP CONSTRAINT "material_master_material_category_id_fkey"
-ALTER TABLE "material_uom" DROP CONSTRAINT "material_uom_material_id_fkey"
-ALTER TABLE "material_variant" DROP CONSTRAINT "material_variant_material_id_fkey"
 ALTER TABLE "medical_equipment_profile" ADD "asset_id" character varying NOT NULL
 ALTER TABLE "medical_equipment_profile" DROP COLUMN "asset_id"
 ALTER TABLE "migration_snapshot" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
@@ -111,7 +105,6 @@ ALTER TABLE "migration_snapshot" ALTER COLUMN "version" DROP DEFAULT
 ALTER TABLE "migration_snapshot" DROP COLUMN "created_at"
 ALTER TABLE "migration_snapshot" DROP COLUMN "deleted_at"
 ALTER TABLE "migration_snapshot" DROP COLUMN "updated_at"
-ALTER TABLE "model_master" DROP CONSTRAINT "fk_model_master_provider"
 ALTER TABLE "process_workflow_instances" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "process_workflow_instances" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "process_workflow_instances" DROP COLUMN "created_at"
@@ -122,17 +115,6 @@ ALTER TABLE "regulated_audit_ledger" ADD "row_hash" character varying(64) NOT NU
 ALTER TABLE "regulated_audit_ledger" DROP COLUMN "prev_hash"
 ALTER TABLE "regulated_audit_ledger" DROP COLUMN "row_hash"
 ALTER TABLE "regulated_audit_ledger" DROP CONSTRAINT "regulated_audit_ledger_tenant_id_aggregate_type_aggregate_i_key"
-ALTER TABLE "stock_lot" DROP CONSTRAINT "stock_lot_batch_id_fkey"
-ALTER TABLE "stock_lot" DROP CONSTRAINT "stock_lot_material_id_fkey"
-ALTER TABLE "stock_lot" DROP CONSTRAINT "stock_lot_material_variant_id_fkey"
-ALTER TABLE "stock_lot" DROP CONSTRAINT "stock_lot_warehouse_location_id_fkey"
-ALTER TABLE "stock_movement" DROP CONSTRAINT "stock_movement_from_location_id_fkey"
-ALTER TABLE "stock_movement" DROP CONSTRAINT "stock_movement_material_id_fkey"
-ALTER TABLE "stock_movement" DROP CONSTRAINT "stock_movement_material_variant_id_fkey"
-ALTER TABLE "stock_movement" DROP CONSTRAINT "stock_movement_stock_lot_id_fkey"
-ALTER TABLE "stock_movement" DROP CONSTRAINT "stock_movement_to_location_id_fkey"
-ALTER TABLE "tenant_ai_feature_routing" DROP CONSTRAINT "fk_tenant_ai_routing_credential"
-ALTER TABLE "topology_node" DROP CONSTRAINT "topology_node_parent_id_fkey"
 ALTER TABLE "workflow_definition_versions" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "workflow_definition_versions" DROP COLUMN "created_at"
 ALTER TABLE "workflow_definition_versions" DROP CONSTRAINT "workflow_definition_versions_definition_id_fkey"
@@ -226,20 +208,6 @@ CREATE INDEX "IDX_fb200f969fed30cca7bea7e5d2" ON "ai_suggestions" ("tenant_id", 
 CREATE INDEX "IDX_fbc3fa612f9e7b773f841532cc" ON "safety_checklists" ("tenant_id")
 CREATE INDEX "IDX_fe1ead61896cb8b7ff18a788f9" ON "process_workflow_instances" ("tenant_id")
 CREATE INDEX "IDX_fe33d6d19de6f5eedcc35a9a7d" ON "asset_health_scores" ("tenant_id", "risk_band")
-CREATE UNIQUE INDEX "IDX_05b075e76a9c530018fa5b46b2" ON "topology_node" ("tenant_id", "code")
-CREATE UNIQUE INDEX "IDX_1e458b1038aaa55fd12701c87e" ON "material_variant" ("barcode_value") WHERE "barcode_value" IS NOT NULL
-CREATE UNIQUE INDEX "IDX_321d3fb079cc862aad47e1994c" ON "asset_dependency" ("tenant_id", "source_asset_id", "dependent_asset_id")
-CREATE UNIQUE INDEX "IDX_5804b5ff2900052455d31fa700" ON "material_master" ("tenant_id", "material_code")
-CREATE UNIQUE INDEX "IDX_74d20bd218ba3651ecf2720351" ON "warehouse_location" ("tenant_id", "code")
-CREATE UNIQUE INDEX "IDX_760c4c8c5b51b872927b69b4d5" ON "stock_lot" ("rfid_tag_id") WHERE "rfid_tag_id" IS NOT NULL
-CREATE UNIQUE INDEX "IDX_8dd392278a92726c9530ab6f54" ON "ai_suggestion_policies" ("tenant_id", "suggestion_type")
-CREATE UNIQUE INDEX "IDX_c748f76b447f5b3f6c3ec1b9ab" ON "material_category" ("tenant_id", "name")
-CREATE UNIQUE INDEX "IDX_ca429f223755d243e11c82e611" ON "material_master" ("barcode_value") WHERE "barcode_value" IS NOT NULL
-CREATE UNIQUE INDEX "IDX_d443eb9434bcd46a8ad014ec00" ON "stock_lot" ("serialized_code") WHERE "serialized_code" IS NOT NULL
-CREATE UNIQUE INDEX "IDX_d5daf1aacaf03fccf621768ef5" ON "material_variant" ("tenant_id", "variant_code")
-CREATE UNIQUE INDEX "IDX_dbf74132d3f4d38f0f1d84b86f" ON "stock_lot" ("nfc_tag_id") WHERE "nfc_tag_id" IS NOT NULL
-CREATE UNIQUE INDEX "IDX_e17b5943c20c7bca79107a3ad8" ON "material_uom" ("tenant_id", "material_id", "uom_code")
-CREATE UNIQUE INDEX "IDX_f6b98502a605f3b1c3d42b5a4c" ON "warehouse_location" ("location_tag_value") WHERE "location_tag_value" IS NOT NULL
 DROP INDEX "public"."IDX_ai_suggestions_expires"
 DROP INDEX "public"."IDX_ai_suggestions_tenant_asset"
 DROP INDEX "public"."IDX_ai_suggestions_tenant_proposed"
@@ -325,19 +293,4 @@ DROP INDEX "public"."idx_wfdef_active"
 DROP INDEX "public"."idx_wfdef_tenant"
 DROP INDEX "public"."idx_wfdefver_active"
 DROP INDEX "public"."idx_wfdefver_definition"
-DROP INDEX "public"."uq_asset_dep_tenant_pair"
-DROP INDEX "public"."uq_asset_tenant_barcode"
-DROP INDEX "public"."uq_asset_tenant_rfid"
-DROP INDEX "public"."uq_material_category_tenant_name"
-DROP INDEX "public"."uq_material_master_tenant_barcode"
-DROP INDEX "public"."uq_material_master_tenant_code"
-DROP INDEX "public"."uq_material_uom_tenant_material_code"
-DROP INDEX "public"."uq_material_variant_tenant_barcode"
-DROP INDEX "public"."uq_material_variant_tenant_code"
 DROP INDEX "public"."uq_medical_profile_tenant_asset"
-DROP INDEX "public"."uq_stock_lot_tenant_nfc"
-DROP INDEX "public"."uq_stock_lot_tenant_rfid"
-DROP INDEX "public"."uq_stock_lot_tenant_serialized"
-DROP INDEX "public"."uq_topology_node_tenant_code"
-DROP INDEX "public"."uq_warehouse_location_tenant_code"
-DROP INDEX "public"."uq_warehouse_location_tenant_tag"

@@ -1,4 +1,5 @@
-import { Column, Entity, Index, PrimaryColumn } from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
+import { TenantAiCredentialEntity } from './tenant-ai-credential.entity';
 
 /**
  * Per-tenant feature → credential mapping with priority-based fallback.
@@ -24,6 +25,10 @@ export class TenantAiFeatureRoutingEntity {
 
   @Column({ name: 'credential_id', type: 'uuid' })
   credentialId!: string;
+
+  @ManyToOne(() => TenantAiCredentialEntity, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'credential_id', foreignKeyConstraintName: 'fk_tenant_ai_routing_credential' })
+  credential?: TenantAiCredentialEntity;
 
   @Column({ name: 'model_id', type: 'varchar', length: 100 })
   modelId!: string;

@@ -1,4 +1,4 @@
-import { Column, Entity, Index } from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseTenantTimestamptzEntity } from './base.entity';
 import { TopologyNodeType } from '@aiopsxpert/domain';
 
@@ -6,10 +6,14 @@ import { TopologyNodeType } from '@aiopsxpert/domain';
 @Index(['tenantId', 'parentId'])
 @Index(['tenantId', 'nodeType'])
 @Index(['tenantId', 'materializedPath'])
-@Index(['tenantId', 'code'], { unique: true })
+@Index('uq_topology_node_tenant_code', ['tenantId', 'code'], { unique: true, where: '"is_deleted" = false' })
 export class TopologyNodeEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'parent_id', type: 'uuid', nullable: true })
   parentId?: string | null;
+
+  @ManyToOne(() => TopologyNodeEntity, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'parent_id', foreignKeyConstraintName: 'topology_node_parent_id_fkey' })
+  parent?: TopologyNodeEntity;
 
   @Column({ name: 'node_type', type: 'enum', enum: TopologyNodeType, enumName: 'topology_node_type_enum' })
   nodeType!: TopologyNodeType;
