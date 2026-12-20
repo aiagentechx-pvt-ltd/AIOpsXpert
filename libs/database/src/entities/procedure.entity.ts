@@ -37,4 +37,13 @@ export class ProcedureEntity extends BaseTenantEntity {
 
   @Column({ type: 'jsonb', default: [] })
   tags!: string[];
+
+  @Column({ name: 'deviation_count', type: 'int', default: 0 })
+  deviationCount!: number;
+
+  @Column({ name: 'last_deviation_at', type: 'timestamptz', nullable: true })
+  lastDeviationAt?: Date;
+
+  @Column({ name: 'linked_capa_ids', type: 'jsonb', default: [] })
+  linkedCapaIds!: string[];
 }
