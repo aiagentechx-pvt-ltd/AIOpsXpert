@@ -3,29 +3,15 @@
 -- Lines may only be removed: fix the drift on the entity side or with an additive migration, then delete its line.
 -- Checked by schema-drift.integration.ts. Never run these statements: many drop and re-create live columns.
 ALTER TABLE "ai_suggestion_policies" ADD "approver_role_type" character varying
-ALTER TABLE "ai_suggestion_policies" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "ai_suggestion_policies" ADD "created_by" character varying
-ALTER TABLE "ai_suggestion_policies" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "ai_suggestion_policies" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "ai_suggestion_policies" ADD "updated_by" character varying
-ALTER TABLE "ai_suggestion_policies" ADD "version" integer NOT NULL
 ALTER TABLE "ai_suggestion_policies" ALTER COLUMN "min_confidence_for_auto" SET DEFAULT '1'
 ALTER TABLE "ai_suggestion_policies" DROP COLUMN "approver_role_type"
-ALTER TABLE "ai_suggestion_policies" DROP COLUMN "created_at"
 ALTER TABLE "ai_suggestion_policies" DROP CONSTRAINT "UQ_ai_suggestion_policies_type"
 ALTER TABLE "ai_suggestions" ADD "asset_id" character varying
-ALTER TABLE "ai_suggestions" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "ai_suggestions" ADD "created_by" character varying
 ALTER TABLE "ai_suggestions" ADD "decided_by" character varying
-ALTER TABLE "ai_suggestions" ADD "deleted_at" TIMESTAMP
 ALTER TABLE "ai_suggestions" ADD "source_prompt_id" character varying
-ALTER TABLE "ai_suggestions" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "ai_suggestions" ADD "updated_by" character varying
-ALTER TABLE "ai_suggestions" ADD "version" integer NOT NULL
 ALTER TABLE "ai_suggestions" ADD "work_order_id" character varying
 ALTER TABLE "ai_suggestions" ALTER COLUMN "payload" DROP DEFAULT
 ALTER TABLE "ai_suggestions" DROP COLUMN "asset_id"
-ALTER TABLE "ai_suggestions" DROP COLUMN "created_at"
 ALTER TABLE "ai_suggestions" DROP COLUMN "decided_by"
 ALTER TABLE "ai_suggestions" DROP COLUMN "source_prompt_id"
 ALTER TABLE "ai_suggestions" DROP COLUMN "work_order_id"
@@ -49,15 +35,8 @@ ALTER TABLE "asset_dependency" DROP COLUMN "created_at"
 ALTER TABLE "asset_dependency" DROP COLUMN "deleted_at"
 ALTER TABLE "asset_dependency" DROP COLUMN "updated_at"
 ALTER TABLE "asset_dependency" DROP CONSTRAINT "no_self_dependency"
-ALTER TABLE "asset_health_scores" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "asset_health_scores" ADD "created_by" character varying
-ALTER TABLE "asset_health_scores" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "asset_health_scores" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "asset_health_scores" ADD "updated_by" character varying
-ALTER TABLE "asset_health_scores" ADD "version" integer NOT NULL
 ALTER TABLE "asset_health_scores" ALTER COLUMN "components" DROP DEFAULT
 ALTER TABLE "asset_health_scores" ALTER COLUMN "risk_band" DROP DEFAULT
-ALTER TABLE "asset_health_scores" DROP COLUMN "created_at"
 ALTER TABLE "asset_notes" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "asset_notes" ADD "deleted_at" TIMESTAMP
 ALTER TABLE "asset_notes" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
