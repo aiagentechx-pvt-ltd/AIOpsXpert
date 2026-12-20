@@ -10,10 +10,15 @@ export class EhsIncidentReportEntity extends BaseTenantTimestamptzEntity {
   @Column({ type: 'text' })
   description!: string;
 
-  @Column({ type: 'enum', enum: EhsIncidentSeverity })
+  @Column({ type: 'enum', enum: EhsIncidentSeverity, enumName: 'ehs_incident_severity_enum' })
   severity!: EhsIncidentSeverity;
 
-  @Column({ type: 'enum', enum: EhsIncidentStatus, default: EhsIncidentStatus.Reported })
+  @Column({
+    type: 'enum',
+    enum: EhsIncidentStatus,
+    enumName: 'ehs_incident_status_enum',
+    default: EhsIncidentStatus.Reported,
+  })
   status!: EhsIncidentStatus;
 
   @Column({ name: 'incident_at', type: 'timestamptz' })

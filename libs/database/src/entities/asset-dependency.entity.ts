@@ -13,7 +13,7 @@ export class AssetDependencyEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'dependent_asset_id', type: 'uuid' })
   dependentAssetId!: string;
 
-  @Column({ name: 'dependency_type', type: 'enum', enum: AssetDependencyType })
+  @Column({ name: 'dependency_type', type: 'enum', enum: AssetDependencyType, enumName: 'asset_dependency_type_enum' })
   dependencyType!: AssetDependencyType;
 
   @Column({ type: 'enum', enum: AssetDependencyCriticality, default: AssetDependencyCriticality.Hard })

@@ -24,7 +24,6 @@ ALTER TABLE "asset_baseline_v2" ALTER COLUMN "version" DROP DEFAULT
 ALTER TABLE "asset_baseline_v2" DROP COLUMN "created_at"
 ALTER TABLE "asset_baseline_v2" DROP COLUMN "deleted_at"
 ALTER TABLE "asset_baseline_v2" DROP COLUMN "updated_at"
-ALTER TABLE "asset_dependency" ALTER COLUMN "dependency_type" TYPE "public"."asset_dependency_dependency_type_enum" USING "dependency_type"::"text"::"public"."asset_dependency_dependency_type_enum"
 ALTER TABLE "asset_dependency" DROP CONSTRAINT "no_self_dependency"
 ALTER TABLE "asset_health_scores" ALTER COLUMN "components" DROP DEFAULT
 ALTER TABLE "asset_health_scores" ALTER COLUMN "risk_band" DROP DEFAULT
@@ -81,19 +80,12 @@ ALTER TABLE "drift_event" ALTER COLUMN "version" DROP DEFAULT
 ALTER TABLE "drift_event" DROP COLUMN "created_at"
 ALTER TABLE "drift_event" DROP COLUMN "deleted_at"
 ALTER TABLE "drift_event" DROP COLUMN "updated_at"
-ALTER TABLE "ehs_incident_reports" ALTER COLUMN "severity" TYPE "public"."ehs_incident_reports_severity_enum" USING "severity"::"text"::"public"."ehs_incident_reports_severity_enum"
-ALTER TABLE "ehs_incident_reports" ALTER COLUMN "status" DROP DEFAULT
-ALTER TABLE "ehs_incident_reports" ALTER COLUMN "status" SET DEFAULT 'reported'
-ALTER TABLE "ehs_incident_reports" ALTER COLUMN "status" TYPE "public"."ehs_incident_reports_status_enum" USING "status"::"text"::"public"."ehs_incident_reports_status_enum"
 ALTER TABLE "evidence_records" ADD "blob_sha256" character varying(64) NOT NULL
 ALTER TABLE "evidence_records" ADD "uploaded_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "evidence_records" DROP COLUMN "blob_sha256"
 ALTER TABLE "evidence_records" DROP COLUMN "uploaded_at"
 ALTER TABLE "evidence_records" DROP CONSTRAINT "evidence_records_instance_id_fkey"
 ALTER TABLE "evidence_records" DROP CONSTRAINT "evidence_records_tenant_id_idempotency_key_key"
-ALTER TABLE "job_safety_analyses" ALTER COLUMN "status" DROP DEFAULT
-ALTER TABLE "job_safety_analyses" ALTER COLUMN "status" SET DEFAULT 'draft'
-ALTER TABLE "job_safety_analyses" ALTER COLUMN "status" TYPE "public"."job_safety_analyses_status_enum" USING "status"::"text"::"public"."job_safety_analyses_status_enum"
 ALTER TABLE "line_clearance_records" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "line_clearance_records" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "line_clearance_records" DROP COLUMN "created_at"
@@ -120,7 +112,6 @@ ALTER TABLE "migration_snapshot" DROP COLUMN "created_at"
 ALTER TABLE "migration_snapshot" DROP COLUMN "deleted_at"
 ALTER TABLE "migration_snapshot" DROP COLUMN "updated_at"
 ALTER TABLE "model_master" DROP CONSTRAINT "fk_model_master_provider"
-ALTER TABLE "near_miss_reports" ALTER COLUMN "category" TYPE "public"."near_miss_reports_category_enum" USING "category"::"text"::"public"."near_miss_reports_category_enum"
 ALTER TABLE "process_workflow_instances" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "process_workflow_instances" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "process_workflow_instances" DROP COLUMN "created_at"
@@ -131,12 +122,6 @@ ALTER TABLE "regulated_audit_ledger" ADD "row_hash" character varying(64) NOT NU
 ALTER TABLE "regulated_audit_ledger" DROP COLUMN "prev_hash"
 ALTER TABLE "regulated_audit_ledger" DROP COLUMN "row_hash"
 ALTER TABLE "regulated_audit_ledger" DROP CONSTRAINT "regulated_audit_ledger_tenant_id_aggregate_type_aggregate_i_key"
-ALTER TABLE "safety_checklists" ALTER COLUMN "status" DROP DEFAULT
-ALTER TABLE "safety_checklists" ALTER COLUMN "status" SET DEFAULT 'pending'
-ALTER TABLE "safety_checklists" ALTER COLUMN "status" TYPE "public"."safety_checklists_status_enum" USING "status"::"text"::"public"."safety_checklists_status_enum"
-ALTER TABLE "stock_lot" ALTER COLUMN "status" DROP DEFAULT
-ALTER TABLE "stock_lot" ALTER COLUMN "status" SET DEFAULT 'open'
-ALTER TABLE "stock_lot" ALTER COLUMN "status" TYPE "public"."stock_lot_status_enum" USING "status"::"text"::"public"."stock_lot_status_enum"
 ALTER TABLE "stock_lot" DROP CONSTRAINT "stock_lot_batch_id_fkey"
 ALTER TABLE "stock_lot" DROP CONSTRAINT "stock_lot_material_id_fkey"
 ALTER TABLE "stock_lot" DROP CONSTRAINT "stock_lot_material_variant_id_fkey"
@@ -147,7 +132,6 @@ ALTER TABLE "stock_movement" DROP CONSTRAINT "stock_movement_material_variant_id
 ALTER TABLE "stock_movement" DROP CONSTRAINT "stock_movement_stock_lot_id_fkey"
 ALTER TABLE "stock_movement" DROP CONSTRAINT "stock_movement_to_location_id_fkey"
 ALTER TABLE "tenant_ai_feature_routing" DROP CONSTRAINT "fk_tenant_ai_routing_credential"
-ALTER TABLE "topology_node" ALTER COLUMN "node_type" TYPE "public"."topology_node_node_type_enum" USING "node_type"::"text"::"public"."topology_node_node_type_enum"
 ALTER TABLE "topology_node" DROP CONSTRAINT "topology_node_parent_id_fkey"
 ALTER TABLE "workflow_definition_versions" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "workflow_definition_versions" DROP COLUMN "created_at"
@@ -158,14 +142,6 @@ ALTER TABLE "workflow_definitions" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT n
 ALTER TABLE "workflow_definitions" DROP COLUMN "created_at"
 ALTER TABLE "workflow_definitions" DROP COLUMN "updated_at"
 ALTER TABLE "workflow_definitions" DROP CONSTRAINT "workflow_definitions_tenant_id_code_key"
-ALTER TYPE "public"."asset_dependency_type_enum" RENAME TO "asset_dependency_type_enum_old"
-ALTER TYPE "public"."ehs_incident_severity_enum" RENAME TO "ehs_incident_severity_enum_old"
-ALTER TYPE "public"."ehs_incident_status_enum" RENAME TO "ehs_incident_status_enum_old"
-ALTER TYPE "public"."jsa_status_enum" RENAME TO "jsa_status_enum_old"
-ALTER TYPE "public"."near_miss_category_enum" RENAME TO "near_miss_category_enum_old"
-ALTER TYPE "public"."safety_checklist_status_enum" RENAME TO "safety_checklist_status_enum_old"
-ALTER TYPE "public"."stock_lot_status_enum" RENAME TO "stock_lot_status_enum_old"
-ALTER TYPE "public"."topology_node_type_enum" RENAME TO "topology_node_type_enum_old"
 CREATE INDEX "IDX_001ce9cab6df0f8b51487083be" ON "batch_asset_links" ("batch_id")
 CREATE INDEX "IDX_005b7545b5d6b9f6e46142d4c2" ON "process_workflow_instances" ("batch_id")
 CREATE INDEX "IDX_0819ee20a1cd555bc7492bcfa7" ON "batch_asset_links" ("asset_id")
@@ -250,14 +226,6 @@ CREATE INDEX "IDX_fb200f969fed30cca7bea7e5d2" ON "ai_suggestions" ("tenant_id", 
 CREATE INDEX "IDX_fbc3fa612f9e7b773f841532cc" ON "safety_checklists" ("tenant_id")
 CREATE INDEX "IDX_fe1ead61896cb8b7ff18a788f9" ON "process_workflow_instances" ("tenant_id")
 CREATE INDEX "IDX_fe33d6d19de6f5eedcc35a9a7d" ON "asset_health_scores" ("tenant_id", "risk_band")
-CREATE TYPE "public"."asset_dependency_dependency_type_enum" AS ENUM('power', 'cooling', 'air', 'water', 'gas', 'data', 'process', 'shared_sla')
-CREATE TYPE "public"."ehs_incident_reports_severity_enum" AS ENUM('minor', 'moderate', 'major', 'critical', 'fatality')
-CREATE TYPE "public"."ehs_incident_reports_status_enum" AS ENUM('reported', 'investigating', 'action_taken', 'closed')
-CREATE TYPE "public"."job_safety_analyses_status_enum" AS ENUM('draft', 'approved', 'active', 'completed')
-CREATE TYPE "public"."near_miss_reports_category_enum" AS ENUM('hazardous_condition', 'unsafe_act', 'equipment_failure', 'environmental', 'ergonomic', 'other')
-CREATE TYPE "public"."safety_checklists_status_enum" AS ENUM('pending', 'in_progress', 'completed', 'overdue')
-CREATE TYPE "public"."stock_lot_status_enum" AS ENUM('open', 'closed')
-CREATE TYPE "public"."topology_node_node_type_enum" AS ENUM('enterprise', 'site', 'plant_hospital', 'building', 'line_ward_unit', 'zone')
 CREATE UNIQUE INDEX "IDX_05b075e76a9c530018fa5b46b2" ON "topology_node" ("tenant_id", "code")
 CREATE UNIQUE INDEX "IDX_1e458b1038aaa55fd12701c87e" ON "material_variant" ("barcode_value") WHERE "barcode_value" IS NOT NULL
 CREATE UNIQUE INDEX "IDX_321d3fb079cc862aad47e1994c" ON "asset_dependency" ("tenant_id", "source_asset_id", "dependent_asset_id")
@@ -373,11 +341,3 @@ DROP INDEX "public"."uq_stock_lot_tenant_serialized"
 DROP INDEX "public"."uq_topology_node_tenant_code"
 DROP INDEX "public"."uq_warehouse_location_tenant_code"
 DROP INDEX "public"."uq_warehouse_location_tenant_tag"
-DROP TYPE "public"."asset_dependency_type_enum_old"
-DROP TYPE "public"."ehs_incident_severity_enum_old"
-DROP TYPE "public"."ehs_incident_status_enum_old"
-DROP TYPE "public"."jsa_status_enum_old"
-DROP TYPE "public"."near_miss_category_enum_old"
-DROP TYPE "public"."safety_checklist_status_enum_old"
-DROP TYPE "public"."stock_lot_status_enum_old"
-DROP TYPE "public"."topology_node_type_enum_old"
