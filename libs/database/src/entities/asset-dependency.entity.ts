@@ -5,7 +5,10 @@ import { AssetDependencyCriticality, AssetDependencyType } from '@aiopsxpert/dom
 @Entity({ name: 'asset_dependency' })
 @Index(['tenantId', 'sourceAssetId'])
 @Index(['tenantId', 'dependentAssetId'])
-@Index(['tenantId', 'sourceAssetId', 'dependentAssetId'], { unique: true })
+@Index('uq_asset_dep_tenant_pair', ['tenantId', 'sourceAssetId', 'dependentAssetId'], {
+  unique: true,
+  where: '"is_deleted" = false',
+})
 export class AssetDependencyEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'source_asset_id', type: 'uuid' })
   sourceAssetId!: string;

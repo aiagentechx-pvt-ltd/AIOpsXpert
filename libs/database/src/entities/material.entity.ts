@@ -1,4 +1,4 @@
-import { Column, Entity, Index } from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import {
   MaterialIndustryType,
   MaterialStatus,
@@ -8,7 +8,7 @@ import {
 import { BaseTenantTimestamptzEntity } from './base.entity';
 
 @Entity({ name: 'material_category' })
-@Index(['tenantId', 'name'], { unique: true })
+@Index('uq_material_category_tenant_name', ['tenantId', 'name'], { unique: true, where: '"is_deleted" = false' })
 export class MaterialCategoryEntity extends BaseTenantTimestamptzEntity {
   @Column()
   name!: string;
@@ -42,7 +42,11 @@ export class MaterialCategoryEntity extends BaseTenantTimestamptzEntity {
 }
 
 @Entity({ name: 'material_master' })
-@Index(['tenantId', 'materialCode'], { unique: true })
+@Index('uq_material_master_tenant_code', ['tenantId', 'materialCode'], { unique: true, where: '"is_deleted" = false' })
+@Index('uq_material_master_tenant_barcode', ['tenantId', 'barcodeValue'], {
+  unique: true,
+  where: '"barcode_value" IS NOT NULL',
+})
 @Index(['tenantId', 'materialCategoryId'])
 export class MaterialMasterEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'material_code' })
@@ -61,6 +65,10 @@ export class MaterialMasterEntity extends BaseTenantTimestamptzEntity {
 
   @Column({ name: 'material_category_id', type: 'uuid' })
   materialCategoryId!: string;
+
+  @ManyToOne(() => MaterialCategoryEntity)
+  @JoinColumn({ name: 'material_category_id', foreignKeyConstraintName: 'material_master_material_category_id_fkey' })
+  materialCategory?: MaterialCategoryEntity;
 
   @Column({ name: 'base_unit_of_measure' })
   baseUnitOfMeasure!: string;
@@ -88,7 +96,6 @@ export class MaterialMasterEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'qr_code', nullable: true })
   qrCode?: string;
 
-  @Index({ unique: true, where: '"barcode_value" IS NOT NULL' })
   @Column({ name: 'barcode_value', nullable: true })
   barcodeValue?: string;
 
@@ -97,11 +104,19 @@ export class MaterialMasterEntity extends BaseTenantTimestamptzEntity {
 }
 
 @Entity({ name: 'material_variant' })
-@Index(['tenantId', 'variantCode'], { unique: true })
+@Index('uq_material_variant_tenant_code', ['tenantId', 'variantCode'], { unique: true, where: '"is_deleted" = false' })
+@Index('uq_material_variant_tenant_barcode', ['tenantId', 'barcodeValue'], {
+  unique: true,
+  where: '"barcode_value" IS NOT NULL',
+})
 @Index(['tenantId', 'materialId'])
 export class MaterialVariantEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'material_id', type: 'uuid' })
   materialId!: string;
+
+  @ManyToOne(() => MaterialMasterEntity)
+  @JoinColumn({ name: 'material_id', foreignKeyConstraintName: 'material_variant_material_id_fkey' })
+  material?: MaterialMasterEntity;
 
   @Column({ name: 'variant_code' })
   variantCode!: string;
@@ -115,7 +130,6 @@ export class MaterialVariantEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'qr_code', nullable: true })
   qrCode?: string;
 
-  @Index({ unique: true, where: '"barcode_value" IS NOT NULL' })
   @Column({ name: 'barcode_value', nullable: true })
   barcodeValue?: string;
 
@@ -135,10 +149,17 @@ export class MaterialVariantEntity extends BaseTenantTimestamptzEntity {
 }
 
 @Entity({ name: 'material_uom' })
-@Index(['tenantId', 'materialId', 'uomCode'], { unique: true })
+@Index('uq_material_uom_tenant_material_code', ['tenantId', 'materialId', 'uomCode'], {
+  unique: true,
+  where: '"is_deleted" = false',
+})
 export class MaterialUomEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'material_id', type: 'uuid' })
   materialId!: string;
+
+  @ManyToOne(() => MaterialMasterEntity)
+  @JoinColumn({ name: 'material_id', foreignKeyConstraintName: 'material_uom_material_id_fkey' })
+  material?: MaterialMasterEntity;
 
   @Column({ name: 'uom_code' })
   uomCode!: string;

@@ -1,4 +1,4 @@
-import { Column, Entity, Index } from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import {
   CaptureMethod,
   LocationTagType,
@@ -8,9 +8,15 @@ import {
   WarehouseType,
 } from '@aiopsxpert/domain';
 import { BaseTenantTimestamptzEntity } from './base.entity';
+import { BatchEntity } from './batch.entity';
+import { MaterialMasterEntity, MaterialVariantEntity } from './material.entity';
 
 @Entity({ name: 'warehouse_location' })
-@Index(['tenantId', 'code'], { unique: true })
+@Index('uq_warehouse_location_tenant_code', ['tenantId', 'code'], { unique: true, where: '"is_deleted" = false' })
+@Index('uq_warehouse_location_tenant_tag', ['tenantId', 'locationTagValue'], {
+  unique: true,
+  where: '"location_tag_value" IS NOT NULL',
+})
 @Index(['tenantId', 'topologyNodeId'])
 export class WarehouseLocationEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'topology_node_id', type: 'uuid' })
@@ -25,7 +31,6 @@ export class WarehouseLocationEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'capacity_units', type: 'numeric', nullable: true })
   capacityUnits?: number;
 
-  @Index({ unique: true, where: '"location_tag_value" IS NOT NULL' })
   @Column({ name: 'location_tag_value', nullable: true })
   locationTagValue?: string;
 
@@ -46,15 +51,33 @@ export class WarehouseLocationEntity extends BaseTenantTimestamptzEntity {
 @Index(['tenantId', 'materialId', 'materialVariantId'])
 @Index(['tenantId', 'warehouseLocationId'])
 @Index(['tenantId', 'qualityStatus'])
+@Index('uq_stock_lot_tenant_rfid', ['tenantId', 'rfidTagId'], { unique: true, where: '"rfid_tag_id" IS NOT NULL' })
+@Index('uq_stock_lot_tenant_nfc', ['tenantId', 'nfcTagId'], { unique: true, where: '"nfc_tag_id" IS NOT NULL' })
+@Index('uq_stock_lot_tenant_serialized', ['tenantId', 'serializedCode'], {
+  unique: true,
+  where: '"serialized_code" IS NOT NULL',
+})
 export class StockLotEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'material_id', type: 'uuid' })
   materialId!: string;
 
+  @ManyToOne(() => MaterialMasterEntity)
+  @JoinColumn({ name: 'material_id', foreignKeyConstraintName: 'stock_lot_material_id_fkey' })
+  material?: MaterialMasterEntity;
+
   @Column({ name: 'material_variant_id', type: 'uuid', nullable: true })
   materialVariantId?: string;
 
+  @ManyToOne(() => MaterialVariantEntity)
+  @JoinColumn({ name: 'material_variant_id', foreignKeyConstraintName: 'stock_lot_material_variant_id_fkey' })
+  materialVariant?: MaterialVariantEntity;
+
   @Column({ name: 'batch_id', type: 'uuid', nullable: true })
   batchId?: string;
+
+  @ManyToOne(() => BatchEntity)
+  @JoinColumn({ name: 'batch_id', foreignKeyConstraintName: 'stock_lot_batch_id_fkey' })
+  batch?: BatchEntity;
 
   @Column({
     name: 'warehouse_type',
@@ -66,6 +89,10 @@ export class StockLotEntity extends BaseTenantTimestamptzEntity {
 
   @Column({ name: 'warehouse_location_id', type: 'uuid', nullable: true })
   warehouseLocationId?: string;
+
+  @ManyToOne(() => WarehouseLocationEntity)
+  @JoinColumn({ name: 'warehouse_location_id', foreignKeyConstraintName: 'stock_lot_warehouse_location_id_fkey' })
+  warehouseLocation?: WarehouseLocationEntity;
 
   @Column({ name: 'topology_node_id', type: 'uuid', nullable: true })
   topologyNodeId?: string;
@@ -97,15 +124,12 @@ export class StockLotEntity extends BaseTenantTimestamptzEntity {
   })
   status!: StockLotStatus;
 
-  @Index({ unique: true, where: '"rfid_tag_id" IS NOT NULL' })
   @Column({ name: 'rfid_tag_id', nullable: true })
   rfidTagId?: string;
 
-  @Index({ unique: true, where: '"nfc_tag_id" IS NOT NULL' })
   @Column({ name: 'nfc_tag_id', nullable: true })
   nfcTagId?: string;
 
-  @Index({ unique: true, where: '"serialized_code" IS NOT NULL' })
   @Column({ name: 'serialized_code', nullable: true })
   serializedCode?: string;
 }
@@ -125,11 +149,23 @@ export class StockMovementEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'material_id', type: 'uuid' })
   materialId!: string;
 
+  @ManyToOne(() => MaterialMasterEntity)
+  @JoinColumn({ name: 'material_id', foreignKeyConstraintName: 'stock_movement_material_id_fkey' })
+  material?: MaterialMasterEntity;
+
   @Column({ name: 'material_variant_id', type: 'uuid', nullable: true })
   materialVariantId?: string;
 
+  @ManyToOne(() => MaterialVariantEntity)
+  @JoinColumn({ name: 'material_variant_id', foreignKeyConstraintName: 'stock_movement_material_variant_id_fkey' })
+  materialVariant?: MaterialVariantEntity;
+
   @Column({ name: 'stock_lot_id', type: 'uuid' })
   stockLotId!: string;
+
+  @ManyToOne(() => StockLotEntity)
+  @JoinColumn({ name: 'stock_lot_id', foreignKeyConstraintName: 'stock_movement_stock_lot_id_fkey' })
+  stockLot?: StockLotEntity;
 
   @Column({ type: 'numeric' })
   quantity!: number;
@@ -137,8 +173,16 @@ export class StockMovementEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'from_location_id', type: 'uuid', nullable: true })
   fromLocationId?: string;
 
+  @ManyToOne(() => WarehouseLocationEntity)
+  @JoinColumn({ name: 'from_location_id', foreignKeyConstraintName: 'stock_movement_from_location_id_fkey' })
+  fromLocation?: WarehouseLocationEntity;
+
   @Column({ name: 'to_location_id', type: 'uuid', nullable: true })
   toLocationId?: string;
+
+  @ManyToOne(() => WarehouseLocationEntity)
+  @JoinColumn({ name: 'to_location_id', foreignKeyConstraintName: 'stock_movement_to_location_id_fkey' })
+  toLocation?: WarehouseLocationEntity;
 
   @Column({ name: 'reference_type', nullable: true })
   referenceType?: string;
