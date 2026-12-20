@@ -5,7 +5,7 @@ import {
   MaterialType,
   StockReceiptStatus,
 } from '@aiopsxpert/domain';
-import { BaseTenantEntity } from './base.entity';
+import { BaseTenantEntity, BaseTenantTimestamptzEntity } from './base.entity';
 
 @Entity({ name: 'material_category' })
 @Index(['tenantId', 'name'], { unique: true })
@@ -136,7 +136,7 @@ export class MaterialVariantEntity extends BaseTenantEntity {
 
 @Entity({ name: 'material_uom' })
 @Index(['tenantId', 'materialId', 'uomCode'], { unique: true })
-export class MaterialUomEntity extends BaseTenantEntity {
+export class MaterialUomEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'material_id', type: 'uuid' })
   materialId!: string;
 
