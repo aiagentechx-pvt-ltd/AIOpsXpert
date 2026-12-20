@@ -184,13 +184,6 @@ ALTER TABLE "material_master" DROP COLUMN "created_at"
 ALTER TABLE "material_master" DROP COLUMN "deleted_at"
 ALTER TABLE "material_master" DROP COLUMN "updated_at"
 ALTER TABLE "material_master" DROP CONSTRAINT "material_master_material_category_id_fkey"
-ALTER TABLE "material_uom" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "material_uom" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "material_uom" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "material_uom" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "material_uom" DROP COLUMN "created_at"
-ALTER TABLE "material_uom" DROP COLUMN "deleted_at"
-ALTER TABLE "material_uom" DROP COLUMN "updated_at"
 ALTER TABLE "material_uom" DROP CONSTRAINT "material_uom_material_id_fkey"
 ALTER TABLE "material_variant" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "material_variant" ADD "deleted_at" TIMESTAMP

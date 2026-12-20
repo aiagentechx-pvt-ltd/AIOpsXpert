@@ -113,27 +113,11 @@ export interface WorkOrderRepository {
 ## Rules
 
 1. **Entities are infrastructure concerns.** They exist ONLY in `libs/database`. Never import an entity from domain or business code.
-2. **Every entity extends `BaseEntity`** (our custom base, not TypeORM's `BaseEntity`):
-   ```typescript
-   // libs/database/src/entities/base.entity.ts
-   @Entity()
-   export abstract class BaseDbEntity {
-     @PrimaryColumn()
-     id: string;
+2. **Every entity extends one of the tenant base classes** in `libs/database/src/entities/base.entity.ts` (our own, not TypeORM's `BaseEntity`). They give every table `id`, `tenant_id` (indexed), `version`, `created_at`, `updated_at`, `deleted_at`, `is_deleted`, `created_by` and `updated_by`:
+   - `BaseTenantEntity` for tables created by the baseline migration, whose timestamps have no time zone;
+   - `BaseTenantTimestamptzEntity` for tables whose migrations store `timestamptz` timestamps and a `version` default of 1.
 
-     @Column()
-     tenantId: string;
-
-     @Column({ default: false })
-     isDeleted: boolean; // soft delete for audit compliance
-
-     @CreateDateColumn()
-     createdAt: Date;
-
-     @UpdateDateColumn()
-     updatedAt: Date;
-   }
-   ```
+   Pick the one that matches the table as its migration created it; the schema drift test fails if the entity and the table disagree.
 3. **Column naming:** Use `snake_case` for database columns (TypeORM `namingStrategy` or explicit `@Column({ name: 'column_name' })`).
 4. **Table naming:** Use `snake_case` plural — `work_orders`, `spare_parts`, `automation_rules`.
 5. **`tenant_id` column:** Every table MUST have a `tenant_id` column. It is always indexed.
