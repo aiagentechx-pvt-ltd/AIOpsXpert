@@ -1,11 +1,11 @@
 import { Column, Entity, Index } from 'typeorm';
-import { BaseTenantEntity } from './base.entity';
+import { BaseTenantTimestamptzEntity } from './base.entity';
 import { HealthRiskBand, AssetHealthComponent } from '@aiopsxpert/domain';
 
 @Entity('asset_health_scores')
 @Index(['tenantId', 'assetId', 'computedAt'])
 @Index(['tenantId', 'riskBand'])
-export class AssetHealthScoreEntity extends BaseTenantEntity {
+export class AssetHealthScoreEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'asset_id', type: 'uuid' })
   assetId!: string;
 

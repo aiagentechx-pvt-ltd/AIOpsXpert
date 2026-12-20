@@ -1,12 +1,12 @@
 import { Column, Entity, Index } from 'typeorm';
-import { BaseTenantEntity } from './base.entity';
+import { BaseTenantTimestamptzEntity } from './base.entity';
 import { AiSuggestionStatus, AiSuggestionType } from '@aiopsxpert/domain';
 
 @Entity({ name: 'ai_suggestions' })
 @Index(['tenantId', 'status'])
 @Index(['tenantId', 'assetId'])
 @Index(['tenantId', 'proposedAt'])
-export class AiSuggestionEntity extends BaseTenantEntity {
+export class AiSuggestionEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'suggestion_type', type: 'varchar', length: 50 })
   suggestionType!: AiSuggestionType;
 
@@ -55,7 +55,7 @@ export class AiSuggestionEntity extends BaseTenantEntity {
 
 @Entity({ name: 'ai_suggestion_policies' })
 @Index(['tenantId', 'suggestionType'], { unique: true })
-export class AiSuggestionPolicyEntity extends BaseTenantEntity {
+export class AiSuggestionPolicyEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'suggestion_type', type: 'varchar', length: 50 })
   suggestionType!: AiSuggestionType;
 
