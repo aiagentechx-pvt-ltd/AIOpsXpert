@@ -91,7 +91,8 @@ export class StockLotEntity extends BaseTenantTimestamptzEntity {
   @Column({
     type: 'enum',
     enum: ['open', 'closed'],
-    enumName: 'stock_lot_status_enum',
+    // No enumName: the database type is stock_lot_status_enum, the name TypeORM generates
+    // itself; naming it explicitly makes the schema comparison want to recreate the type.
     default: 'open',
   })
   status!: StockLotStatus;

@@ -7,7 +7,7 @@ export class NearMissReportEntity extends BaseTenantTimestamptzEntity {
   @Column({ type: 'text' })
   description!: string;
 
-  @Column({ type: 'enum', enum: NearMissCategory })
+  @Column({ type: 'enum', enum: NearMissCategory, enumName: 'near_miss_category_enum' })
   category!: NearMissCategory;
 
   @Column({ name: 'incident_at', type: 'timestamptz' })

@@ -11,7 +11,7 @@ export class TopologyNodeEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'parent_id', type: 'uuid', nullable: true })
   parentId?: string | null;
 
-  @Column({ name: 'node_type', type: 'enum', enum: TopologyNodeType })
+  @Column({ name: 'node_type', type: 'enum', enum: TopologyNodeType, enumName: 'topology_node_type_enum' })
   nodeType!: TopologyNodeType;
 
   @Column()

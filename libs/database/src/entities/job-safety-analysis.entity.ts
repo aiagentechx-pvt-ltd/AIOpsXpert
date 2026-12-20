@@ -10,7 +10,7 @@ export class JobSafetyAnalysisEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'work_description', type: 'text' })
   workDescription!: string;
 
-  @Column({ type: 'enum', enum: JsaStatus, default: JsaStatus.Draft })
+  @Column({ type: 'enum', enum: JsaStatus, enumName: 'jsa_status_enum', default: JsaStatus.Draft })
   status!: JsaStatus;
 
   @Column({ name: 'linked_work_order_id', nullable: true, type: 'uuid' })

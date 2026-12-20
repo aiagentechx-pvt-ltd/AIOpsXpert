@@ -7,7 +7,12 @@ export class SafetyChecklistEntity extends BaseTenantTimestamptzEntity {
   @Column()
   title!: string;
 
-  @Column({ type: 'enum', enum: SafetyChecklistStatus, default: SafetyChecklistStatus.Pending })
+  @Column({
+    type: 'enum',
+    enum: SafetyChecklistStatus,
+    enumName: 'safety_checklist_status_enum',
+    default: SafetyChecklistStatus.Pending,
+  })
   status!: SafetyChecklistStatus;
 
   @Column({ name: 'site_id', nullable: true, type: 'uuid' })
