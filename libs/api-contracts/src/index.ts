@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsEnum, IsNotEmpty, IsArray, IsNumber, ValidateNested, IsBoolean } from 'class-validator';
+import { IsString, IsOptional, IsEnum, IsNotEmpty, IsArray, IsNumber, ValidateNested, IsBoolean, IsUUID } from 'class-validator';
 import { Type } from 'class-transformer';
 
 import { InspectionStatus, JsonObject, UserRole, WorkOrderPriority, WorkOrderType } from '@aiopsxpert/domain';
@@ -39,6 +39,11 @@ export class CreateWorkOrderRequest extends BaseRequest {
   @IsBoolean()
   @IsOptional()
   startAsDraft?: boolean;
+
+  /** Id of a reason from the tenant's breakdown reason list, when the raiser already knows it. */
+  @IsUUID()
+  @IsOptional()
+  breakdownReasonId?: string;
 }
 
 
@@ -83,6 +88,14 @@ export class TransitionTaskRequest extends BaseRequest {
   @IsString()
   @IsOptional()
   actualBreakdownReason?: string;
+
+  /**
+   * Id of a reason from the tenant's breakdown reason list. Until the mobile app has the picker,
+   * the free-text actualBreakdownReason still satisfies the completion policy on its own.
+   */
+  @IsUUID()
+  @IsOptional()
+  breakdownReasonId?: string;
 
   @IsArray()
   @ValidateNested({ each: true })
@@ -333,6 +346,7 @@ export * from './dto/site.dto';
 export * from './dto/workforce.dto';
 export * from './dto/designation.dto';
 export * from './dto/skill.dto';
+export * from './dto/breakdown-reason.dto';
 export * from './dto/work-request.dto';
 export * from './dto/spare-part.dto';
 export * from './dto/spare-part-usage.dto';
