@@ -7,6 +7,7 @@ export * from './assignment-log.entity';
 export * from './assignment-rule.entity';
 export * from './automation-rule.entity';
 export * from './base.entity';
+export * from './breakdown-reason.entity';
 export * from './calendar.entity';
 export * from './calibration-certificate.entity';
 export * from './calibration-record.entity';

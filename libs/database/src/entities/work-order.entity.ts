@@ -54,6 +54,9 @@ export class WorkOrderEntity extends BaseTenantEntity {
   @Column({ name: 'actual_breakdown_reason', nullable: true })
   actualBreakdownReason?: string;
 
+  @Column({ name: 'breakdown_reason_id', type: 'uuid', nullable: true })
+  breakdownReasonId?: string | null;
+
   @Column({ name: 'completion_photo_urls', type: 'jsonb', nullable: true })
   completionPhotoUrls?: string[];
 

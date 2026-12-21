@@ -239,6 +239,7 @@ export class TypeOrmWorkOrderRepository implements WorkOrderRepository {
       progressPercentage: entity.progressPercentage,
       completionRemarks: entity.completionRemarks,
       actualBreakdownReason: entity.actualBreakdownReason,
+      breakdownReasonId: entity.breakdownReasonId ?? undefined,
       completionPhotoUrls: entity.completionPhotoUrls,
       reviewRating: entity.reviewRating,
       reviewComment: entity.reviewComment,
