@@ -88,6 +88,10 @@ import { CalibrationScheduleEntity } from './entities/calibration-schedule.entit
 import { CalibrationRecordEntity } from './entities/calibration-record.entity';
 import { CalibrationCertificateEntity } from './entities/calibration-certificate.entity';
 import { ProductionRunEntity } from './entities/production-run.entity';
+import { DriftEventEntity } from './entities/drift-event.entity';
+import { AssetBaselineV2Entity } from './entities/asset-baseline-v2.entity';
+import { AssetOperatingStateV2Entity } from './entities/asset-operating-state-v2.entity';
+import { DetectorConfigV2Entity } from './entities/detector-config-v2.entity';
 
 export const entities = [
   AssetCategoryEntity,
@@ -201,6 +205,10 @@ export const entities = [
   AssetTransferLogEntity,
   MachineProfileEntity,
   VehicleProfileEntity,
+  DriftEventEntity,
+  AssetBaselineV2Entity,
+  AssetOperatingStateV2Entity,
+  DetectorConfigV2Entity,
 ];
 
 export const AppDataSource = new DataSource({

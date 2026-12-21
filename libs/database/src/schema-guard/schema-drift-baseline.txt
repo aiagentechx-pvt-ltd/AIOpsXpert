@@ -14,24 +14,9 @@ ALTER TABLE "ai_suggestions" DROP COLUMN "asset_id"
 ALTER TABLE "ai_suggestions" DROP COLUMN "decided_by"
 ALTER TABLE "ai_suggestions" DROP COLUMN "source_prompt_id"
 ALTER TABLE "ai_suggestions" DROP COLUMN "work_order_id"
-ALTER TABLE "asset_baseline_v2" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "asset_baseline_v2" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "asset_baseline_v2" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "asset_baseline_v2" ALTER COLUMN "decay_factor" SET DEFAULT '0.05'
-ALTER TABLE "asset_baseline_v2" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "asset_baseline_v2" DROP COLUMN "created_at"
-ALTER TABLE "asset_baseline_v2" DROP COLUMN "deleted_at"
-ALTER TABLE "asset_baseline_v2" DROP COLUMN "updated_at"
 ALTER TABLE "asset_dependency" DROP CONSTRAINT "no_self_dependency"
 ALTER TABLE "asset_health_scores" ALTER COLUMN "components" DROP DEFAULT
 ALTER TABLE "asset_health_scores" ALTER COLUMN "risk_band" DROP DEFAULT
-ALTER TABLE "asset_operating_state_v2" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "asset_operating_state_v2" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "asset_operating_state_v2" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "asset_operating_state_v2" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "asset_operating_state_v2" DROP COLUMN "created_at"
-ALTER TABLE "asset_operating_state_v2" DROP COLUMN "deleted_at"
-ALTER TABLE "asset_operating_state_v2" DROP COLUMN "updated_at"
 ALTER TABLE "audit_job_runs" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "audit_job_runs" ADD "deleted_at" TIMESTAMP
 ALTER TABLE "audit_job_runs" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
@@ -62,21 +47,6 @@ ALTER TABLE "contract_credit_event" DROP COLUMN "created_at"
 ALTER TABLE "contract_credit_event" DROP COLUMN "currency_code"
 ALTER TABLE "contract_credit_event" DROP COLUMN "deleted_at"
 ALTER TABLE "contract_credit_event" DROP COLUMN "updated_at"
-ALTER TABLE "detector_config_v2" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "detector_config_v2" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "detector_config_v2" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "detector_config_v2" ALTER COLUMN "threshold_value" SET DEFAULT '3.5'
-ALTER TABLE "detector_config_v2" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "detector_config_v2" DROP COLUMN "created_at"
-ALTER TABLE "detector_config_v2" DROP COLUMN "deleted_at"
-ALTER TABLE "detector_config_v2" DROP COLUMN "updated_at"
-ALTER TABLE "drift_event" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "drift_event" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "drift_event" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "drift_event" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "drift_event" DROP COLUMN "created_at"
-ALTER TABLE "drift_event" DROP COLUMN "deleted_at"
-ALTER TABLE "drift_event" DROP COLUMN "updated_at"
 ALTER TABLE "evidence_records" ADD "blob_sha256" character varying(64) NOT NULL
 ALTER TABLE "evidence_records" ADD "uploaded_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "evidence_records" DROP COLUMN "blob_sha256"

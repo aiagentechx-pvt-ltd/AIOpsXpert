@@ -1,9 +1,9 @@
 import { Column, Entity, Index } from 'typeorm';
-import { BaseTenantEntity } from './base.entity';
+import { BaseTenantTimestamptzEntity } from './base.entity';
 
 @Entity({ name: 'drift_event' })
 @Index('idx_drift_event_asset_time', ['tenantId', 'assetId', 'detectedAt'])
-export class DriftEventEntity extends BaseTenantEntity {
+export class DriftEventEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'asset_id', type: 'uuid' })
   assetId!: string;
 
