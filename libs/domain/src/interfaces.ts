@@ -708,6 +708,15 @@ export interface AutomationRule extends TenantScoped {
   lastExecutedAt?: Date;
 }
 
+/** A tenant's controlled list entry for why a breakdown happened. */
+export interface BreakdownReason extends TenantScoped, Versioned {
+  id: string;
+  /** Shown to users; unique per tenant, ignoring case. */
+  name: string;
+  /** Inactive reasons cannot be picked, but stay visible on breakdowns that already use them. */
+  isActive: boolean;
+}
+
 export interface BusinessCalendar extends TenantScoped {
   id: string;
   name: string;
@@ -1640,6 +1649,11 @@ export interface WorkOrder extends TenantScoped, Versioned {
   progressPercentage: number;
   completionRemarks?: string;
   actualBreakdownReason?: string;
+  /**
+   * The reason picked from the tenant's breakdown reason list. Until the mobile app has the picker,
+   * the free-text `actualBreakdownReason` still satisfies the completion policy on its own.
+   */
+  breakdownReasonId?: string;
   completionPhotoUrls?: string[];
   reviewRating?: number;
   reviewComment?: string;
