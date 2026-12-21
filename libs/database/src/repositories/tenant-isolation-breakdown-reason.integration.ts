@@ -122,12 +122,7 @@ describe('Tenant Isolation Integration (Breakdown reasons)', () => {
     const withReason = await workOrderRepo.saveWorkOrder(breakdownWorkOrder(TENANT_A, beltSnappedForA.id));
     const withoutReason = await workOrderRepo.saveWorkOrder(breakdownWorkOrder(TENANT_A));
 
-    // Read back through listWorkOrders, which uses the same mapper as findById: findById currently
-    // asks for an `assets` relation the entity does not have, so it throws on any work order (#135).
-    const workOrdersForA = await workOrderRepo.listWorkOrders(TENANT_A);
-    const readBack = (id: string) => workOrdersForA.find((workOrder) => workOrder.id === id);
-
-    expect(readBack(withReason.id)?.breakdownReasonId).toBe(beltSnappedForA.id);
-    expect(readBack(withoutReason.id)?.breakdownReasonId).toBeUndefined();
+    expect((await workOrderRepo.findById(TENANT_A, withReason.id))?.breakdownReasonId).toBe(beltSnappedForA.id);
+    expect((await workOrderRepo.findById(TENANT_A, withoutReason.id))?.breakdownReasonId).toBeUndefined();
   });
 });
