@@ -3,8 +3,9 @@ import { BaseTenantTimestamptzEntity } from './base.entity';
 import { AssetNoteType, AssetNoteVisibility } from '@aiopsxpert/domain';
 
 @Entity({ name: 'asset_notes' })
-@Index(['tenantId', 'assetId', 'createdAt'])
-@Index(['tenantId', 'isPinned'])
+// The migration owns IDX_asset_notes_tenant_asset_created on (tenant_id, asset_id, created_at DESC): @Index cannot express a descending column.
+@Index('IDX_asset_notes_tenant_asset_created', { synchronize: false })
+@Index('IDX_asset_notes_tenant_pinned', ['tenantId', 'isPinned'])
 export class AssetNoteEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'asset_id' })
   assetId!: string;

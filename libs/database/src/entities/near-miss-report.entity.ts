@@ -3,6 +3,8 @@ import { BaseTenantTimestamptzEntity } from './base.entity';
 import { NearMissCategory } from '@aiopsxpert/domain';
 
 @Entity('near_miss_reports')
+// The migration owns idx_near_miss_at on (incident_at DESC): @Index cannot express a descending column.
+@Index('idx_near_miss_at', { synchronize: false })
 export class NearMissReportEntity extends BaseTenantTimestamptzEntity {
   @Column({ type: 'text' })
   description!: string;
@@ -14,7 +16,7 @@ export class NearMissReportEntity extends BaseTenantTimestamptzEntity {
   incidentAt!: Date;
 
   @Column({ name: 'location_site_id', nullable: true, type: 'uuid' })
-  @Index()
+  @Index('idx_near_miss_site')
   locationSiteId?: string;
 
   @Column({ name: 'location_description', nullable: true, type: 'text' })

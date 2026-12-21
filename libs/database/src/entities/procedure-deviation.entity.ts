@@ -3,7 +3,8 @@ import { BaseTenantTimestamptzEntity } from './base.entity';
 import { ProcedureDeviationReason } from '@aiopsxpert/domain';
 
 @Entity({ name: 'procedure_deviations' })
-@Index(['tenantId', 'procedureId', 'occurredAt'])
+// The migration owns IDX_procedure_deviations_procedure_occurred on (tenant_id, procedure_id, occurred_at DESC): @Index cannot express a descending column.
+@Index('IDX_procedure_deviations_procedure_occurred', { synchronize: false })
 export class ProcedureDeviationEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'procedure_id' })
   procedureId!: string;

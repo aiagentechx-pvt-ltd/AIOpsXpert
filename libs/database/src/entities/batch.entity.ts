@@ -2,12 +2,14 @@ import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, Unique
 import { BatchStatus } from '@aiopsxpert/domain';
 
 @Entity('batches')
+@Index('idx_batch_product', ['tenantId', 'productCode'])
+@Index('idx_batch_status', ['tenantId', 'status'])
 @Unique('batches_tenant_id_batch_number_key', ['tenantId', 'batchNumber'])
 export class BatchEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Index()
+  @Index('idx_batch_tenant')
   @Column({ name: 'tenant_id', type: 'uuid' })
   tenantId!: string;
 
@@ -69,7 +71,7 @@ export class BatchEntity {
   @Column({ name: 'manufacturing_date', type: 'date', nullable: true })
   manufacturingDate?: Date;
 
-  @Index()
+  @Index('idx_batch_expiry')
   @Column({ name: 'expiry_date', type: 'date', nullable: true })
   expiryDate?: Date;
 

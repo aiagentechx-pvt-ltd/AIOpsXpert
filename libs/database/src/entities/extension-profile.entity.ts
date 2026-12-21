@@ -110,8 +110,8 @@ export class MachineProfileEntity extends BaseTenantEntity {
 
 @Entity({ name: 'medical_equipment_profile' })
 @Index(['tenantId', 'assetId'])
-@Index(['tenantId', 'rfidTag'], { where: '"rfid_tag" IS NOT NULL' })
-@Index(['tenantId', 'nfcTag'], { where: '"nfc_tag" IS NOT NULL' })
+@Index('idx_medical_profile_rfid', ['tenantId', 'rfidTag'], { where: '"rfid_tag" IS NOT NULL AND "is_deleted" = false' })
+@Index('idx_medical_profile_nfc', ['tenantId', 'nfcTag'], { where: '"nfc_tag" IS NOT NULL AND "is_deleted" = false' })
 export class MedicalEquipmentProfileEntity extends BaseTenantTimestamptzEntity {
 
   @Column({ name: 'asset_id' })

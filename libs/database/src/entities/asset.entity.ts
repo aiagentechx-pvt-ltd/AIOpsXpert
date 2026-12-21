@@ -11,6 +11,7 @@ import { BaseTenantEntity } from './base.entity';
 import { TopologyNodeEntity } from './topology-node.entity';
 
 @Entity({ name: 'asset_category' })
+@Index('IDX_asset_category_approval_status', ['tenantId', 'approvalStatus'])
 export class AssetCategoryEntity extends BaseTenantEntity {
 
   @Column()
@@ -39,6 +40,8 @@ export class AssetCategoryEntity extends BaseTenantEntity {
 @Index(['tenantId', 'assetType', 'status'])
 @Index('uq_asset_tenant_barcode', ['tenantId', 'barcodeValue'], { unique: true, where: '"barcode_value" IS NOT NULL' })
 @Index('uq_asset_tenant_rfid', ['tenantId', 'rfidTagId'], { unique: true, where: '"rfid_tag_id" IS NOT NULL' })
+@Index('idx_asset_import_batch', ['tenantId', 'importBatchId'])
+@Index('idx_asset_topology_node', ['tenantId', 'topologyNodeId'])
 export class AssetEntity extends BaseTenantEntity {
 
   @Column()

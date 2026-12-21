@@ -3,6 +3,7 @@ import { BaseTenantTimestamptzEntity } from './base.entity';
 import { SafetyChecklistStatus, SafetyChecklistItem } from '@aiopsxpert/domain';
 
 @Entity('safety_checklists')
+@Index('idx_safety_checklist_scheduled', ['scheduledAt'])
 export class SafetyChecklistEntity extends BaseTenantTimestamptzEntity {
   @Column()
   title!: string;
@@ -16,7 +17,7 @@ export class SafetyChecklistEntity extends BaseTenantTimestamptzEntity {
   status!: SafetyChecklistStatus;
 
   @Column({ name: 'site_id', nullable: true, type: 'uuid' })
-  @Index()
+  @Index('idx_safety_checklist_site')
   siteId?: string;
 
   @Column({ name: 'scheduled_at', nullable: true, type: 'timestamptz' })
