@@ -127,6 +127,8 @@ export interface WorkOrderRepository {
    - `asset_id` (on work orders, tasks)
    - `site_id` (on assets, work orders)
    - Composite index `(tenant_id, status)` for list queries
+   - Every index takes the name its migration gave it: `@Index('name', [...])`, with the migration's columns in the same order and its exact `where`. Leave an `@Index` unnamed only when the migration used TypeORM's generated `IDX_<hash>` name; otherwise the schema drift test fails. The tenant index the base classes declare is the one exception (#130).
+   - When `@Index` cannot express the index (a descending column, or a GIN or other non-btree index), declare it by name only: `@Index('name', { synchronize: false })`, with a one-line comment giving the database definition. The migration owns that index; TypeORM neither creates it nor drops it.
 7. **Soft delete:** Use `isDeleted` flag, never hard-delete data in production. Audit compliance (21 CFR Part 11, GMP) requires data immutability.
 8. **Version column:** Entities that support optimistic concurrency must have a `@VersionColumn() version: number`.
 9. **JSON columns:** Use `@Column({ type: 'jsonb' })` for PostgreSQL JSONB storage (conditions, configs, metadata). Define a TypeScript type for the JSON shape — never use `any`.

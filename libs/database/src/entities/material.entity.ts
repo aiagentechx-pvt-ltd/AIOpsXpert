@@ -47,7 +47,7 @@ export class MaterialCategoryEntity extends BaseTenantTimestamptzEntity {
   unique: true,
   where: '"barcode_value" IS NOT NULL',
 })
-@Index(['tenantId', 'materialCategoryId'])
+@Index('idx_material_master_tenant_category', ['tenantId', 'materialCategoryId'])
 export class MaterialMasterEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'material_code' })
   materialCode!: string;
@@ -109,7 +109,7 @@ export class MaterialMasterEntity extends BaseTenantTimestamptzEntity {
   unique: true,
   where: '"barcode_value" IS NOT NULL',
 })
-@Index(['tenantId', 'materialId'])
+@Index('idx_material_variant_tenant_material', ['tenantId', 'materialId'])
 export class MaterialVariantEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'material_id', type: 'uuid' })
   materialId!: string;

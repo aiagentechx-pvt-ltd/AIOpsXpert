@@ -3,9 +3,9 @@ import { BaseTenantTimestamptzEntity } from './base.entity';
 import { TopologyNodeType } from '@aiopsxpert/domain';
 
 @Entity({ name: 'topology_node' })
-@Index(['tenantId', 'parentId'])
-@Index(['tenantId', 'nodeType'])
-@Index(['tenantId', 'materializedPath'])
+@Index('idx_topology_node_tenant_parent', ['tenantId', 'parentId'])
+@Index('idx_topology_node_tenant_type', ['tenantId', 'nodeType'])
+@Index('idx_topology_node_tenant_path', ['tenantId', 'materializedPath'])
 @Index('uq_topology_node_tenant_code', ['tenantId', 'code'], { unique: true, where: '"is_deleted" = false' })
 export class TopologyNodeEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'parent_id', type: 'uuid', nullable: true })

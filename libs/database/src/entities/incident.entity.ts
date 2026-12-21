@@ -3,8 +3,10 @@ import { BaseTenantTimestamptzEntity } from './base.entity';
 import { IncidentStatus, WorkOrderPriority } from '@aiopsxpert/domain';
 
 @Entity({ name: 'incidents' })
-@Index(['tenantId', 'status'])
-@Index(['tenantId', 'triggeredAt'])
+@Index('IDX_incidents_tenant_status', ['tenantId', 'status'])
+@Index('IDX_incidents_tenant_triggered_at', ['tenantId', 'triggeredAt'])
+// The migration owns IDX_incidents_affected_asset_ids_gin on GIN (affected_asset_ids jsonb_path_ops): @Index cannot express a GIN index.
+@Index('IDX_incidents_affected_asset_ids_gin', { synchronize: false })
 export class IncidentEntity extends BaseTenantTimestamptzEntity {
   @Column()
   title!: string;

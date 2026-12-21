@@ -17,7 +17,7 @@ import { MaterialMasterEntity, MaterialVariantEntity } from './material.entity';
   unique: true,
   where: '"location_tag_value" IS NOT NULL',
 })
-@Index(['tenantId', 'topologyNodeId'])
+@Index('idx_warehouse_location_tenant_node', ['tenantId', 'topologyNodeId'])
 export class WarehouseLocationEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'topology_node_id', type: 'uuid' })
   topologyNodeId!: string;
@@ -48,9 +48,9 @@ export class WarehouseLocationEntity extends BaseTenantTimestamptzEntity {
 }
 
 @Entity({ name: 'stock_lot' })
-@Index(['tenantId', 'materialId', 'materialVariantId'])
-@Index(['tenantId', 'warehouseLocationId'])
-@Index(['tenantId', 'qualityStatus'])
+@Index('idx_stock_lot_tenant_material', ['tenantId', 'materialId', 'materialVariantId'])
+@Index('idx_stock_lot_tenant_location', ['tenantId', 'warehouseLocationId'])
+@Index('idx_stock_lot_tenant_quality', ['tenantId', 'qualityStatus'])
 @Index('uq_stock_lot_tenant_rfid', ['tenantId', 'rfidTagId'], { unique: true, where: '"rfid_tag_id" IS NOT NULL' })
 @Index('uq_stock_lot_tenant_nfc', ['tenantId', 'nfcTagId'], { unique: true, where: '"nfc_tag_id" IS NOT NULL' })
 @Index('uq_stock_lot_tenant_serialized', ['tenantId', 'serializedCode'], {
@@ -135,8 +135,9 @@ export class StockLotEntity extends BaseTenantTimestamptzEntity {
 }
 
 @Entity({ name: 'stock_movement' })
-@Index(['tenantId', 'stockLotId'])
-@Index(['tenantId', 'materialId', 'occurredAt'])
+@Index('idx_stock_movement_tenant_lot', ['tenantId', 'stockLotId'])
+@Index('idx_stock_movement_tenant_material_time', ['tenantId', 'materialId', 'occurredAt'])
+@Index('idx_stock_movement_tenant_reference', ['tenantId', 'referenceType', 'referenceId'])
 export class StockMovementEntity extends BaseTenantTimestamptzEntity {
   @Column({
     name: 'movement_type',

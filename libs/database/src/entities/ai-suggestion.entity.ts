@@ -3,9 +3,10 @@ import { BaseTenantTimestamptzEntity } from './base.entity';
 import { AiSuggestionStatus, AiSuggestionType } from '@aiopsxpert/domain';
 
 @Entity({ name: 'ai_suggestions' })
-@Index(['tenantId', 'status'])
+@Index('IDX_ai_suggestions_tenant_status', ['tenantId', 'status'])
 @Index(['tenantId', 'assetId'])
-@Index(['tenantId', 'proposedAt'])
+@Index('IDX_ai_suggestions_tenant_proposed', ['tenantId', 'proposedAt'])
+@Index('IDX_ai_suggestions_expires', ['expiresAt'], { where: '"status" = \'proposed\'' })
 export class AiSuggestionEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'suggestion_type', type: 'varchar', length: 50 })
   suggestionType!: AiSuggestionType;

@@ -14,11 +14,11 @@ export class JobSafetyAnalysisEntity extends BaseTenantTimestamptzEntity {
   status!: JsaStatus;
 
   @Column({ name: 'linked_work_order_id', nullable: true, type: 'uuid' })
-  @Index()
+  @Index('idx_jsa_wo')
   linkedWorkOrderId?: string;
 
   @Column({ name: 'linked_asset_id', nullable: true, type: 'uuid' })
-  @Index()
+  @Index('idx_jsa_asset')
   linkedAssetId?: string;
 
   @Column({ name: 'required_ppe', type: 'jsonb', default: [] })

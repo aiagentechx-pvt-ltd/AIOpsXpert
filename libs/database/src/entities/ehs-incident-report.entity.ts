@@ -3,6 +3,8 @@ import { BaseTenantTimestamptzEntity } from './base.entity';
 import { EhsIncidentSeverity, EhsIncidentStatus } from '@aiopsxpert/domain';
 
 @Entity('ehs_incident_reports')
+// The migration owns idx_ehs_incident_at on (incident_at DESC): @Index cannot express a descending column.
+@Index('idx_ehs_incident_at', { synchronize: false })
 export class EhsIncidentReportEntity extends BaseTenantTimestamptzEntity {
   @Column()
   title!: string;
@@ -25,7 +27,7 @@ export class EhsIncidentReportEntity extends BaseTenantTimestamptzEntity {
   incidentAt!: Date;
 
   @Column({ name: 'location_site_id', nullable: true, type: 'uuid' })
-  @Index()
+  @Index('idx_ehs_incident_site')
   locationSiteId?: string;
 
   @Column({ name: 'location_description', nullable: true, type: 'text' })
@@ -44,7 +46,7 @@ export class EhsIncidentReportEntity extends BaseTenantTimestamptzEntity {
   affectedAssetIds!: string[];
 
   @Column({ name: 'linked_work_order_id', nullable: true, type: 'uuid' })
-  @Index()
+  @Index('idx_ehs_incident_wo')
   linkedWorkOrderId?: string;
 
   @Column({ name: 'photo_urls', type: 'jsonb', default: [] })

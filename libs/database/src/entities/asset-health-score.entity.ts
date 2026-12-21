@@ -3,7 +3,8 @@ import { BaseTenantTimestamptzEntity } from './base.entity';
 import { HealthRiskBand, AssetHealthComponent } from '@aiopsxpert/domain';
 
 @Entity('asset_health_scores')
-@Index(['tenantId', 'assetId', 'computedAt'])
+// The migration owns IDX_asset_health_tenant_asset_computed on (tenant_id, asset_id, computed_at DESC): @Index cannot express a descending column.
+@Index('IDX_asset_health_tenant_asset_computed', { synchronize: false })
 @Index(['tenantId', 'riskBand'])
 export class AssetHealthScoreEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'asset_id', type: 'uuid' })

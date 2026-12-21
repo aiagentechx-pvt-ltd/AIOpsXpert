@@ -3,6 +3,8 @@ import { BaseTenantEntity } from './base.entity';
 import { IndustryType, TenantConfig } from '@aiopsxpert/domain';
 
 @Entity({ name: 'tenant_config' })
+// The migration owns idx_tenant_config_capabilities_gin on GIN (capabilities jsonb_path_ops): @Index cannot express a GIN index.
+@Index('idx_tenant_config_capabilities_gin', { synchronize: false })
 export class TenantConfigEntity extends BaseTenantEntity implements Omit<TenantConfig, keyof BaseTenantEntity> {
   @Column({ type: 'enum', enum: IndustryType, default: IndustryType.General })
   industryType!: IndustryType;

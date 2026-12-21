@@ -128,125 +128,70 @@ CREATE INDEX "IDX_001ce9cab6df0f8b51487083be" ON "batch_asset_links" ("batch_id"
 CREATE INDEX "IDX_005b7545b5d6b9f6e46142d4c2" ON "process_workflow_instances" ("batch_id")
 CREATE INDEX "IDX_0819ee20a1cd555bc7492bcfa7" ON "batch_asset_links" ("asset_id")
 CREATE INDEX "IDX_10778247d886b5ac49caaf69b6" ON "evidence_records" ("instance_id")
-CREATE INDEX "IDX_14ba3aa05878d5927312640359" ON "material_variant" ("tenant_id", "material_id")
-CREATE INDEX "IDX_177c816f0558a8fb2b17c4b57d" ON "incidents" ("tenant_id", "triggered_at")
-CREATE INDEX "IDX_188b2e60026de48c45fadf1291" ON "stock_lot" ("tenant_id", "warehouse_location_id")
 CREATE INDEX "IDX_194b1a5a4e35787ecf76dddd46" ON "batch_asset_links" ("tenant_id")
 CREATE INDEX "IDX_1a950622f49008915ac763a87b" ON "incidents" ("tenant_id")
 CREATE INDEX "IDX_1b101ed70113ae7fa2da7c9d02" ON "workflow_definition_versions" ("definition_id")
-CREATE INDEX "IDX_1c7b73fbab5b5690c54a9486d8" ON "asset_notes" ("tenant_id", "asset_id", "created_at")
 CREATE INDEX "IDX_1d6136df7e4643f1a6382d9871" ON "evidence_records" ("idempotency_key")
 CREATE INDEX "IDX_23e6b11688170bb8820756b924" ON "material_variant" ("tenant_id")
-CREATE INDEX "IDX_25848f43139193a36c185c03da" ON "topology_node" ("tenant_id", "parent_id")
-CREATE INDEX "IDX_2dfc8c5000f83b54ec453dc5ff" ON "ehs_incident_reports" ("linked_work_order_id")
-CREATE INDEX "IDX_39391e53216754ab8200044c35" ON "ai_suggestions" ("tenant_id", "status")
-CREATE INDEX "IDX_3b906a1c63ebf12c1c9663e3c0" ON "job_safety_analyses" ("linked_asset_id")
-CREATE INDEX "IDX_4189d6a832feca8867fdda65e5" ON "batches" ("expiry_date")
 CREATE INDEX "IDX_42a60ab0e89b6eafa5db6b52be" ON "line_clearance_records" ("asset_id")
-CREATE INDEX "IDX_4e10e6be5d50f47e93af0f3c78" ON "topology_node" ("tenant_id", "materialized_path")
-CREATE INDEX "IDX_4eda69d8a40b242a840c9ed468" ON "material_master" ("tenant_id", "material_category_id")
 CREATE INDEX "IDX_50087e01da4745291e97244cbf" ON "line_clearance_records" ("tenant_id")
-CREATE INDEX "IDX_57826ac371bae5313540250f42" ON "ehs_incident_reports" ("location_site_id")
-CREATE INDEX "IDX_5f3090eb9e4a588a7d00886c32" ON "incidents" ("tenant_id", "status")
 CREATE INDEX "IDX_62bad1658c553173f580e8b813" ON "workflow_definitions" ("tenant_id")
 CREATE INDEX "IDX_62e2bc6fc9511e448f5aecd5dd" ON "asset_health_scores" ("tenant_id")
-CREATE INDEX "IDX_6400a2b9e54c16645399fa659c" ON "asset_notes" ("tenant_id", "is_pinned")
 CREATE INDEX "IDX_76a4d2684bd6469973b46513ad" ON "warehouse_location" ("tenant_id")
 CREATE INDEX "IDX_77ced0a67afb889c096f575a9b" ON "job_safety_analyses" ("tenant_id")
 CREATE INDEX "IDX_78a363d7abe7e05a0f526568d9" ON "process_workflow_instances" ("asset_id")
-CREATE INDEX "IDX_79df87957166240ae2c8ab7715" ON "near_miss_reports" ("location_site_id")
 CREATE INDEX "IDX_7ac972102d68da1ed984359f90" ON "near_miss_reports" ("tenant_id")
-CREATE INDEX "IDX_7df50aa317c00be9fe2580f303" ON "medical_equipment_profile" ("tenant_id", "nfc_tag") WHERE "nfc_tag" IS NOT NULL
 CREATE INDEX "IDX_7f424dcaaf5e34cb80a6e144e1" ON "evidence_records" ("tenant_id")
 CREATE INDEX "IDX_82a0cd885198bafc5067110fde" ON "asset_baseline_v2" ("tenant_id")
 CREATE INDEX "IDX_82c7a7d4404afd0a1403848144" ON "contract_credit_event" ("tenant_id")
-CREATE INDEX "IDX_8664fb3fc5a173c9b8db550ef2" ON "ai_suggestions" ("tenant_id", "proposed_at")
 CREATE INDEX "IDX_8d10c53d1eeb49b6dd9a3c4a94" ON "process_workflow_instances" ("definition_version_id")
 CREATE INDEX "IDX_8e259f5213c7231faf8e0784a6" ON "detector_config_v2" ("tenant_id")
 CREATE INDEX "IDX_8ed90b2e16c0fbf2633541c51a" ON "ai_suggestions" ("tenant_id")
 CREATE INDEX "IDX_9a659f937cf05e32207b3b7253" ON "asset_operating_state_v2" ("tenant_id")
-CREATE INDEX "IDX_9dbb29294991ee96949127724b" ON "asset_dependency" ("tenant_id", "source_asset_id")
 CREATE INDEX "IDX_a152c070c8b8c14f6a175d8f2f" ON "batches" ("batch_number")
-CREATE INDEX "IDX_a31c93f696dc66dc9a851673cd" ON "batches" ("tenant_id")
-CREATE INDEX "IDX_a39c3a2f83ea498b312d790a29" ON "stock_lot" ("tenant_id", "material_id", "material_variant_id")
 CREATE INDEX "IDX_aaa3d1728171e70fb38eb9c689" ON "drift_event" ("tenant_id")
-CREATE INDEX "IDX_ad77abeaa803582831ac29b5d7" ON "stock_lot" ("tenant_id", "quality_status")
-CREATE INDEX "IDX_b1ae2a4b7c9f13792bf675579c" ON "job_safety_analyses" ("linked_work_order_id")
 CREATE INDEX "IDX_b6bc20fc99ea68c5dd2c76406b" ON "migration_snapshot" ("tenant_id")
 CREATE INDEX "IDX_c05dfb4634d67bf49fad843e87" ON "topology_node" ("tenant_id")
 CREATE INDEX "IDX_c12db0cbc11595062721f0b027" ON "asset_notes" ("tenant_id")
-CREATE INDEX "IDX_c38db804bbbb9e2bb6e534aaeb" ON "asset_dependency" ("tenant_id", "dependent_asset_id")
 CREATE INDEX "IDX_c42fa2cc9823e3285ec7d249ce" ON "stock_movement" ("tenant_id")
 CREATE INDEX "IDX_c66333c1ae365f3ef152bf17e3" ON "material_category" ("tenant_id")
 CREATE INDEX "IDX_c6a7144dcad6c35b106f0d38c5" ON "regulated_audit_ledger" ("tenant_id")
 CREATE INDEX "IDX_cbd86155e473d8f38efa6e985f" ON "medical_equipment_profile" ("tenant_id", "asset_id")
-CREATE INDEX "IDX_cc18f3053729a8ce1a6c63b20b" ON "stock_movement" ("tenant_id", "stock_lot_id")
 CREATE INDEX "IDX_ccb614ea8a234b2bff36aba3fe" ON "material_master" ("tenant_id")
-CREATE INDEX "IDX_cdfd4c204e7957a2ca071c9956" ON "asset_health_scores" ("tenant_id", "asset_id", "computed_at")
-CREATE INDEX "IDX_cfc5ca0075d092975463497ec6" ON "medical_equipment_profile" ("tenant_id", "rfid_tag") WHERE "rfid_tag" IS NOT NULL
 CREATE INDEX "IDX_contract_credit_event_workorder" ON "contract_credit_event" ("tenant_id", "contract_id", "work_order_id")
 CREATE INDEX "IDX_d0fecbee137ef5029b21692055" ON "conflict_resolution_log" ("tenant_id")
 CREATE INDEX "IDX_d115e25fd5cdeb522280fdfa75" ON "medical_equipment_profile" ("tenant_id")
-CREATE INDEX "IDX_d23971fc24597eda5b594a17a8" ON "safety_checklists" ("site_id")
 CREATE INDEX "IDX_da59a2b169d83dbdf3a083aaac" ON "tenant_ai_credential" ("tenant_id")
-CREATE INDEX "IDX_db851c9c2e5dedfea6cd7a21a2" ON "stock_movement" ("tenant_id", "material_id", "occurred_at")
 CREATE INDEX "IDX_dc56197f278fc716f2aa9eda0d" ON "manual_embedding" ("tenant_id")
 CREATE INDEX "IDX_dfd1ed71751f51e847325be65c" ON "workflow_definition_versions" ("tenant_id")
 CREATE INDEX "IDX_e19c1bcfec6fdd8f95090b067a" ON "asset_dependency" ("tenant_id")
 CREATE INDEX "IDX_e2e26cbee84e7ed2c066de2769" ON "stock_lot" ("tenant_id")
 CREATE INDEX "IDX_e5d2f0ea805a652aa910d8d5a0" ON "material_uom" ("tenant_id")
 CREATE INDEX "IDX_e64313ba0f0b4424ba8f28ef6d" ON "audit_job_runs" ("tenant_id")
-CREATE INDEX "IDX_ed80c122e6e8eecb8b03648cca" ON "warehouse_location" ("tenant_id", "topology_node_id")
 CREATE INDEX "IDX_ef89945b069c4587f3fee30894" ON "line_clearance_records" ("process_workflow_instance_id")
-CREATE INDEX "IDX_f0021e860ff68b7dddd2e62a48" ON "topology_node" ("tenant_id", "node_type")
 CREATE INDEX "IDX_f3b08403d6c68ddf6b9b271293" ON "ai_suggestion_policies" ("tenant_id")
 CREATE INDEX "IDX_f447877bce6e1006fbd8b43daf" ON "procedure_deviations" ("tenant_id")
 CREATE INDEX "IDX_f4cf7aaae8bae9500e2a131aa6" ON "regulated_audit_ledger" ("aggregate_id")
-CREATE INDEX "IDX_f7be502047ca735856b94d5e8e" ON "procedure_deviations" ("tenant_id", "procedure_id", "occurred_at")
 CREATE INDEX "IDX_f7d259d7f870e67181c267abb3" ON "ehs_incident_reports" ("tenant_id")
 CREATE INDEX "IDX_fb200f969fed30cca7bea7e5d2" ON "ai_suggestions" ("tenant_id", "asset_id")
 CREATE INDEX "IDX_fbc3fa612f9e7b773f841532cc" ON "safety_checklists" ("tenant_id")
 CREATE INDEX "IDX_fe1ead61896cb8b7ff18a788f9" ON "process_workflow_instances" ("tenant_id")
 CREATE INDEX "IDX_fe33d6d19de6f5eedcc35a9a7d" ON "asset_health_scores" ("tenant_id", "risk_band")
-DROP INDEX "public"."IDX_ai_suggestions_expires"
 DROP INDEX "public"."IDX_ai_suggestions_tenant_asset"
-DROP INDEX "public"."IDX_ai_suggestions_tenant_proposed"
-DROP INDEX "public"."IDX_ai_suggestions_tenant_status"
-DROP INDEX "public"."IDX_asset_category_approval_status"
 DROP INDEX "public"."IDX_asset_health_risk_band"
-DROP INDEX "public"."IDX_asset_health_tenant_asset_computed"
-DROP INDEX "public"."IDX_asset_notes_tenant_asset_created"
 DROP INDEX "public"."IDX_asset_notes_tenant_id"
-DROP INDEX "public"."IDX_asset_notes_tenant_pinned"
 DROP INDEX "public"."IDX_contract_credit_event_tenant_id"
 DROP INDEX "public"."IDX_contract_credit_event_workorder_unique"
-DROP INDEX "public"."IDX_incidents_affected_asset_ids_gin"
 DROP INDEX "public"."IDX_incidents_tenant_id"
-DROP INDEX "public"."IDX_incidents_tenant_status"
-DROP INDEX "public"."IDX_incidents_tenant_triggered_at"
-DROP INDEX "public"."IDX_procedure_deviations_procedure_occurred"
 DROP INDEX "public"."IDX_procedure_deviations_tenant_id"
 DROP INDEX "public"."idx_asset_dep_tenant"
-DROP INDEX "public"."idx_asset_dep_tenant_dependent"
-DROP INDEX "public"."idx_asset_dep_tenant_source"
-DROP INDEX "public"."idx_asset_import_batch"
-DROP INDEX "public"."idx_asset_topology_node"
 DROP INDEX "public"."idx_bal_asset"
 DROP INDEX "public"."idx_bal_batch"
-DROP INDEX "public"."idx_batch_expiry"
-DROP INDEX "public"."idx_batch_product"
-DROP INDEX "public"."idx_batch_status"
-DROP INDEX "public"."idx_batch_tenant"
-DROP INDEX "public"."idx_ehs_incident_at"
-DROP INDEX "public"."idx_ehs_incident_site"
 DROP INDEX "public"."idx_ehs_incident_tenant"
-DROP INDEX "public"."idx_ehs_incident_wo"
 DROP INDEX "public"."idx_evr_idem"
 DROP INDEX "public"."idx_evr_instance"
 DROP INDEX "public"."idx_evr_stage"
-DROP INDEX "public"."idx_jsa_asset"
 DROP INDEX "public"."idx_jsa_tenant"
-DROP INDEX "public"."idx_jsa_wo"
 DROP INDEX "public"."idx_lc_asset"
 DROP INDEX "public"."idx_lc_batch"
 DROP INDEX "public"."idx_lc_instance"
@@ -255,14 +200,8 @@ DROP INDEX "public"."idx_lc_tenant"
 DROP INDEX "public"."idx_lc_topology"
 DROP INDEX "public"."idx_material_category_tenant"
 DROP INDEX "public"."idx_material_master_tenant"
-DROP INDEX "public"."idx_material_master_tenant_category"
 DROP INDEX "public"."idx_material_variant_tenant"
-DROP INDEX "public"."idx_material_variant_tenant_material"
-DROP INDEX "public"."idx_medical_profile_nfc"
-DROP INDEX "public"."idx_medical_profile_rfid"
 DROP INDEX "public"."idx_medical_profile_tenant_asset"
-DROP INDEX "public"."idx_near_miss_at"
-DROP INDEX "public"."idx_near_miss_site"
 DROP INDEX "public"."idx_near_miss_tenant"
 DROP INDEX "public"."idx_pwi_asset"
 DROP INDEX "public"."idx_pwi_batch"
@@ -273,22 +212,9 @@ DROP INDEX "public"."idx_pwi_topology"
 DROP INDEX "public"."idx_ral_aggregate"
 DROP INDEX "public"."idx_ral_event"
 DROP INDEX "public"."idx_ral_tenant_time"
-DROP INDEX "public"."idx_safety_checklist_scheduled"
-DROP INDEX "public"."idx_safety_checklist_site"
 DROP INDEX "public"."idx_safety_checklist_tenant"
-DROP INDEX "public"."idx_stock_lot_tenant_location"
-DROP INDEX "public"."idx_stock_lot_tenant_material"
-DROP INDEX "public"."idx_stock_lot_tenant_quality"
-DROP INDEX "public"."idx_stock_movement_tenant_lot"
-DROP INDEX "public"."idx_stock_movement_tenant_material_time"
-DROP INDEX "public"."idx_stock_movement_tenant_reference"
 DROP INDEX "public"."idx_tenant_ai_credential_tenant"
-DROP INDEX "public"."idx_tenant_config_capabilities_gin"
 DROP INDEX "public"."idx_topology_node_tenant"
-DROP INDEX "public"."idx_topology_node_tenant_parent"
-DROP INDEX "public"."idx_topology_node_tenant_path"
-DROP INDEX "public"."idx_topology_node_tenant_type"
-DROP INDEX "public"."idx_warehouse_location_tenant_node"
 DROP INDEX "public"."idx_wfdef_active"
 DROP INDEX "public"."idx_wfdef_tenant"
 DROP INDEX "public"."idx_wfdefver_active"

@@ -3,8 +3,8 @@ import { BaseTenantTimestamptzEntity } from './base.entity';
 import { AssetDependencyCriticality, AssetDependencyType } from '@aiopsxpert/domain';
 
 @Entity({ name: 'asset_dependency' })
-@Index(['tenantId', 'sourceAssetId'])
-@Index(['tenantId', 'dependentAssetId'])
+@Index('idx_asset_dep_tenant_source', ['tenantId', 'sourceAssetId'])
+@Index('idx_asset_dep_tenant_dependent', ['tenantId', 'dependentAssetId'])
 @Index('uq_asset_dep_tenant_pair', ['tenantId', 'sourceAssetId', 'dependentAssetId'], {
   unique: true,
   where: '"is_deleted" = false',
