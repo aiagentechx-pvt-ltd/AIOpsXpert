@@ -1,9 +1,9 @@
 import { Column, Entity, Index } from 'typeorm';
-import { BaseTenantEntity } from './base.entity';
+import { BaseTenantTimestamptzEntity } from './base.entity';
 
 @Entity({ name: 'detector_config_v2' })
 @Index('idx_detector_config_v2_key', ['tenantId', 'assetId', 'readingType'])
-export class DetectorConfigV2Entity extends BaseTenantEntity {
+export class DetectorConfigV2Entity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'asset_id', type: 'uuid' })
   assetId!: string;
 
@@ -13,7 +13,9 @@ export class DetectorConfigV2Entity extends BaseTenantEntity {
   @Column({ name: 'detector_kind', type: 'varchar', length: 32 })
   detectorKind!: string;
 
-  @Column({ name: 'threshold_value', type: 'double precision', default: 3.5 })
+  // Raw SQL default: written as the number 3.5, the schema drift test reported
+  // SET DEFAULT '3.5' against the migration's DEFAULT 3.5.
+  @Column({ name: 'threshold_value', type: 'double precision', default: () => '3.5' })
   thresholdValue!: number;
 
   @Column({ name: 'evaluated_at', type: 'timestamptz' })

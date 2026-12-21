@@ -1,9 +1,9 @@
 import { Column, Entity, Index } from 'typeorm';
-import { BaseTenantEntity } from './base.entity';
+import { BaseTenantTimestamptzEntity } from './base.entity';
 
 @Entity({ name: 'asset_operating_state_v2' })
 @Index('idx_asset_op_state_v2_asset', ['tenantId', 'assetId'])
-export class AssetOperatingStateV2Entity extends BaseTenantEntity {
+export class AssetOperatingStateV2Entity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'asset_id', type: 'uuid' })
   assetId!: string;
 

@@ -1,9 +1,9 @@
 import { Column, Entity, Index } from 'typeorm';
-import { BaseTenantEntity } from './base.entity';
+import { BaseTenantTimestamptzEntity } from './base.entity';
 
 @Entity({ name: 'asset_baseline_v2' })
 @Index('idx_asset_baseline_v2_lookup', ['tenantId', 'assetId', 'readingType', 'dayType'])
-export class AssetBaselineV2Entity extends BaseTenantEntity {
+export class AssetBaselineV2Entity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'asset_id', type: 'uuid' })
   assetId!: string;
 
@@ -37,7 +37,9 @@ export class AssetBaselineV2Entity extends BaseTenantEntity {
   @Column({ name: 'p01', type: 'double precision', default: 0 })
   p01!: number;
 
-  @Column({ name: 'decay_factor', type: 'double precision', default: 0.05 })
+  // Raw SQL default: written as the number 0.05, the schema drift test reported
+  // SET DEFAULT '0.05' against the migration's DEFAULT 0.05.
+  @Column({ name: 'decay_factor', type: 'double precision', default: () => '0.05' })
   decayFactor!: number;
 
   @Column({ name: 'sample_count', type: 'int', default: 0 })
