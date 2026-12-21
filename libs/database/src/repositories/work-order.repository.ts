@@ -34,10 +34,7 @@ export class TypeOrmWorkOrderRepository implements WorkOrderRepository {
   }
 
   async findById(tenantId: string, id: string): Promise<WorkOrder | null> {
-    const entity = await this.workOrderRepo.findOne({
-      where: { tenantId, id },
-      relations: ['assets']
-    });
+    const entity = await this.workOrderRepo.findOne({ where: { tenantId, id } });
     return entity ? this.toDomainWorkOrder(entity) : null;
   }
 
