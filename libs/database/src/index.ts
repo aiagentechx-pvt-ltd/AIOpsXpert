@@ -63,6 +63,7 @@ export * from './entities/tenant-config.entity';
 export * from './entities/pm-category-config.entity';
 export * from './entities/meter-reading.entity';
 export * from './entities/wo-type-policy.entity';
+export * from './entities/breakdown-reason.entity';
 export * from './entities/production-run.entity';
 
 export * from './repositories/typeorm-designation.repository';
@@ -89,6 +90,7 @@ export * from './repositories/typeorm-tenant-config.repository';
 export * from './repositories/typeorm-pm-category-config.repository';
 export * from './repositories/typeorm-meter-reading.repository';
 export * from './repositories/typeorm-wo-type-policy.repository';
+export * from './repositories/typeorm-breakdown-reason.repository';
 export * from './repositories/typeorm-production-run.repository';
 export * from './entities/invoice.entity';
 export * from './entities/invoice-line-item.entity';
