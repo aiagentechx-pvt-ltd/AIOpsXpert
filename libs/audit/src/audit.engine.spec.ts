@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { validate as isUuid } from 'uuid';
 import { AuditEngine, computeAuditHash, auditContent, verifyAuditChain } from './index';
 
 describe('AuditEngine', () => {
@@ -94,5 +95,26 @@ describe('AuditEngine', () => {
       timestamp: new Date('2026-01-01T00:00:00Z'),
     });
     expect(computeAuditHash(null, content)).toBe(computeAuditHash(null, same));
+  });
+
+  it('#153 TC1 audit rows and signatures get uuid ids', () => {
+    const engine = new AuditEngine(() => new Date('2026-04-30T10:00:00.000Z'));
+
+    const log = engine.record({
+      entityType: 'WORK_ORDER',
+      entityId: 'wo_1',
+      action: 'CREATED',
+      context: { tenantId: 't', performedBy: 'u' },
+    });
+    const signature = engine.sign({
+      tenantId: 't',
+      entityType: 'WORK_ORDER',
+      entityId: 'wo_1',
+      signedBy: 'u',
+      meaning: 'Approved the repair',
+    });
+
+    expect(isUuid(log.id)).toBe(true);
+    expect(isUuid(signature.id)).toBe(true);
   });
 });
