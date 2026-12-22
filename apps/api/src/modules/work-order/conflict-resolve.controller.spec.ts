@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { validate as isUuid } from 'uuid';
 import { BadRequestException } from '@nestjs/common';
 import { ConflictResolveController } from './conflict-resolve.controller';
 
@@ -83,5 +84,13 @@ describe('ConflictResolveController', () => {
         localState: {},
       }),
     ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('#139 TC2 work-order module rows get uuid ids: conflict resolution log', async () => {
+    const ctrl = new ConflictResolveController(makeRepo(), makeContext());
+
+    const result = await ctrl.resolve('evt_7', { decision: 'server', serverState: {}, localState: {} });
+
+    expect(isUuid(result.id)).toBe(true);
   });
 });

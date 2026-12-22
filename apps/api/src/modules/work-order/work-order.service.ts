@@ -63,6 +63,7 @@ import {
 import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 
 import { InMemoryEventBus } from '@aiopsxpert/event-bus';
+// Ids are plain uuids, never createId('<prefix>'): the tables written here store id as uuid.
 import { createId } from '@aiopsxpert/utils';
 import { WorkflowEngine, createChecklistByType, AutomationEngine, getDefaultPolicy } from '@aiopsxpert/workflow';
 import { InventoryService } from '@aiopsxpert/inventory';
@@ -133,7 +134,7 @@ export class WorkOrderService {
 
     for (const assetId of input.assetIds ?? []) {
       await this.repository.saveWorkOrderAsset({
-        id: createId('woasset'),
+        id: createId(),
         tenantId: tenantId,
         workOrderId: savedWorkOrder.id,
         assetId
@@ -144,7 +145,7 @@ export class WorkOrderService {
         const activeDowntime = await this.downtimeRepo.findActiveByAssetId(tenantId, assetId);
         if (!activeDowntime) {
           await this.downtimeRepo.save({
-            id: createId('dt'),
+            id: createId(),
             tenantId,
             assetId,
             workOrderId: savedWorkOrder.id,
@@ -561,7 +562,7 @@ export class WorkOrderService {
     }
 
     const assignment = decision?.assignment || {
-      id: createId('assignment'),
+      id: createId(),
       tenantId: task.tenantId,
       woTaskId: task.id,
       userId: targetUser.id,
@@ -709,9 +710,9 @@ export class WorkOrderService {
   async createInspection(workOrderId: string, input: CreateInspectionRequest) {
     const tenantId = this.tenantId;
     const workOrder = await this.getWorkOrder(tenantId, workOrderId);
-    const inspectionId = createId('inspection');
+    const inspectionId = createId();
     const items: InspectionItem[] = input.items.map((item) => ({
-      id: createId('inspectionitem'),
+      id: createId(),
       tenantId: workOrder.tenantId,
       inspectionId,
       name: item.name,

@@ -12,6 +12,7 @@ import {
   WORKFLOW_ENGINE,
 } from '@aiopsxpert/domain';
 import { WorkflowEngine } from '@aiopsxpert/workflow';
+// Ids are plain uuids, never createId('<prefix>'): the tables written here store id as uuid.
 import { createId } from '@aiopsxpert/utils';
 import { AiSuggestionService } from '../ai-suggestions/ai-suggestion.service';
 import { EhsService } from '../ehs/ehs.service';
@@ -188,7 +189,7 @@ export class WorkOrderEventListenerService implements OnModuleInit {
 
     if (assetId) {
       await this.workOrderRepo.saveWorkOrderAsset({
-        id: createId('woasset'),
+        id: createId(),
         tenantId,
         workOrderId: saved.id,
         assetId,
