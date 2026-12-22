@@ -129,6 +129,8 @@ import {
   TypeOrmPaymentRepository,
   WoTypePolicyEntity,
   TypeOrmWoTypePolicyRepository,
+  BreakdownReasonEntity,
+  TypeOrmBreakdownReasonRepository,
   CalibrationScheduleEntity,
   CalibrationRecordEntity,
   CalibrationCertificateEntity,
@@ -214,6 +216,7 @@ import {
   INVOICE_REPOSITORY,
   PAYMENT_REPOSITORY,
   WO_TYPE_POLICY_REPOSITORY,
+  BREAKDOWN_REASON_REPOSITORY,
   TRAVEL_LOG_REPOSITORY,
   AUDIT_LOG_REPOSITORY,
   ELECTRONIC_SIGNATURE_REPOSITORY,
@@ -272,6 +275,11 @@ import { OeeService } from './modules/oee/oee.service';
 import { OeeCronService } from './modules/oee/oee-cron.service';
 import { SettingsController } from './modules/settings/settings.controller';
 import { SettingsService } from './modules/settings/settings.service';
+import {
+  BreakdownReasonPickerController,
+  BreakdownReasonSettingsController
+} from './modules/breakdown-reason/breakdown-reason.controller';
+import { BreakdownReasonService } from './modules/breakdown-reason/breakdown-reason.service';
 import { PmController } from './modules/preventive-maintenance/pm.controller';
 import { PmService } from './modules/preventive-maintenance/pm.service';
 import { PmScheduleEngine, RecurrenceEngine, PmGenerationOrchestrator, PmLifecycleEngine, PmNumberingEngine, PmRecoveryEngine, PmOnboardingEngine } from '@aiopsxpert/preventive-maintenance';
@@ -420,6 +428,8 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
     PublicApiController,
     OeeController,
     SettingsController,
+    BreakdownReasonPickerController,
+    BreakdownReasonSettingsController,
     PmController,
     AdminController,
     EscalationController,
@@ -501,6 +511,7 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
     OeeService,
     OeeCronService,
     SettingsService,
+    BreakdownReasonService,
     PmService,
     PmCronService,
     AdminService,
@@ -777,6 +788,10 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
     {
       provide: WO_TYPE_POLICY_REPOSITORY,
       useFactory: () => new TypeOrmWoTypePolicyRepository(AppDataSource.getRepository(WoTypePolicyEntity))
+    },
+    {
+      provide: BREAKDOWN_REASON_REPOSITORY,
+      useFactory: () => new TypeOrmBreakdownReasonRepository(AppDataSource.getRepository(BreakdownReasonEntity))
     },
     {
       provide: CALIBRATION_SCHEDULE_REPOSITORY,

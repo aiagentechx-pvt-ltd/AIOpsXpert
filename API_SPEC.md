@@ -364,6 +364,89 @@ List inspections for a work order.
 
 ---
 
+# Breakdown Reason Endpoints
+
+A tenant keeps its own list of reasons a breakdown can happen. The tenant always comes from the token; a `tenantId` in the body or query is ignored. Every response item is a `BreakdownReasonResponse`:
+
+```json
+{ "id": "5f0c1d7e-2b53-4c6a-9d0e-8a1b2c3d4e5f", "name": "Belt snapped", "isActive": true, "version": 1 }
+```
+
+---
+
+## GET /breakdown-reasons
+
+List the reasons a user can pick: active ones only, ordered by name.
+
+**Auth:** any signed-in user of the tenant; no extra permission
+
+**Response:** `200 OK` with an array of `BreakdownReasonResponse`
+
+---
+
+## GET /settings/breakdown-reasons
+
+List every reason of the tenant, deactivated ones included, ordered by name.
+
+**Auth:** `settings:manage` permission required
+
+**Response:** `200 OK` with an array of `BreakdownReasonResponse`
+
+---
+
+## POST /settings/breakdown-reasons
+
+Add a reason. It starts active, at version 1.
+
+**Auth:** `settings:manage` permission required
+
+**Request Body:**
+
+```json
+{ "name": "Belt snapped" }
+```
+
+- `name`: required, 1 to 100 characters after trimming. Unique per tenant, ignoring case, among active and deactivated reasons.
+
+**Response:** `201 Created` with the `BreakdownReasonResponse`
+
+**Errors:**
+
+- `400` with `intlCode: "ERROR_VALIDATION"`: the name is empty, too long, or already used.
+- `401` with `intlCode: "ERROR_UNAUTHORIZED"`: the token carries no user id; a change needs one for its audit row.
+- `403` with `intlCode: "ERROR_FORBIDDEN"`: the user lacks `settings:manage`.
+
+---
+
+## PATCH /settings/breakdown-reasons/:id
+
+Rename, deactivate or reactivate a reason. A deactivated reason can no longer be picked, but stays on the breakdowns that already use it.
+
+**Auth:** `settings:manage` permission required
+
+**Request Body:**
+
+```json
+{ "name": "Belt torn", "isActive": true, "expectedVersion": 1 }
+```
+
+- `expectedVersion`: required. The version the user last saw.
+- `name`, `isActive`: optional; send only what changes.
+
+**Response:** `200 OK` with the `BreakdownReasonResponse`; `version` is one higher.
+
+**Errors:**
+
+- `400` with `intlCode: "ERROR_VALIDATION"`: the name is empty, too long, or already used.
+- `401` with `intlCode: "ERROR_UNAUTHORIZED"`: the token carries no user id; a change needs one for its audit row.
+- `403` with `intlCode: "ERROR_FORBIDDEN"`: the user lacks `settings:manage`.
+- `404` with `intlCode: "ERROR_NOT_FOUND"`: the tenant has no reason with this id (a malformed id included).
+- `409` with `intlCode: "ERROR_VERSION_CONFLICT"`: `expectedVersion` is not the stored version; someone else changed the reason first.
+
+Each successful create and update writes one audit row with entity type `BREAKDOWN_REASON`, the old and new values, and the user.
+
+---
+
 # 📱 QR / Mobile Endpoints
 
 ---
