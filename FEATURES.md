@@ -264,6 +264,13 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [x] persistence layer wiring to TypeORM completed
   - [x] dashboard UI integration — web pages (list/detail/create) implemented
   - [x] mobile integration — 7 work-order screens shipped (TaskExecution, RaiseBreakdown, Reassign, Review, PartsIndent, MyRaisedTickets, WorkOrderList) + QR scanner
+  - [ ] Breakdown reasons (epic #70, story #75): a tenant-managed list of reasons, one recorded on each breakdown
+    - [x] `BreakdownReason` domain model, repository interface and `WorkOrder.breakdownReasonId` in `libs/domain` (#78)
+    - [x] request and response DTOs in `libs/api-contracts` (#79)
+    - [x] `breakdown_reason` table, `work_order.breakdown_reason_id` and TypeORM repository in `libs/database` (#80); tenant isolation integration-tested
+    - [x] rules in `libs/workflow/src/breakdown-reason.rules.ts` (#81): unique names per tenant ignoring case, stale edits refused, only active reasons on breakdowns, history row per recording; completion accepts a picked reason or the old free text; unit-tested
+    - [ ] API endpoints and recording on raise/complete pending (#82, #83)
+    - [ ] API client, settings screen and work-order page display pending (#84–#86)
 - [ ] Template layer (design time)
   - [x] `ChecklistTemplate`, `TaskTemplate`, `TaskTemplateDependency` domain models defined
   - [x] task generation and sorting logic implemented in `libs/workflow`
