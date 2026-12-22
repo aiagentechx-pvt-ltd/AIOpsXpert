@@ -1,6 +1,7 @@
 export * from './regulated-ledger';
 
 import { AuditLog, ElectronicSignature, JsonObject } from '@aiopsxpert/domain';
+// Ids are plain uuids, never createId('<prefix>'): the audit_log and electronic_signature tables store id as uuid.
 import { Clock, createId, systemClock } from '@aiopsxpert/utils';
 import { auditContent, computeAuditHash } from './hash-chain';
 
@@ -54,7 +55,7 @@ export class AuditEngine {
 
   record(input: RecordAuditInput): AuditLog {
     const base: AuditLog = {
-      id: createId('audit'),
+      id: createId(),
       tenantId: input.context.tenantId,
       entityType: input.entityType,
       entityId: input.entityId,
@@ -83,7 +84,7 @@ export class AuditEngine {
     }
 
     const signature: ElectronicSignature = {
-      id: createId('sig'),
+      id: createId(),
       tenantId: input.tenantId,
       entityType: input.entityType,
       entityId: input.entityId,
