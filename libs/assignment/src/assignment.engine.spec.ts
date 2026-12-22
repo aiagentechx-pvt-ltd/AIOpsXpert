@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { validate as isUuid } from 'uuid';
 import {
   User,
   UserRole,
@@ -260,5 +261,24 @@ describe('AssignmentEngine', () => {
       skillRequirements: []
     });
     expect(decisionMaintenance.log.decisionReason).toContain('Rule: Global Rule');
+  });
+
+  it('#144 TC1 an engine assignment gets uuid ids', () => {
+    const decision = engine.assign({
+      tenantId: 'tenant_a',
+      workOrderId: 'wo_1',
+      task,
+      priority: WorkOrderPriority.Medium,
+      users,
+      sessions,
+      loadItems: [],
+      rules: [],
+      userSkills: [],
+      skillRequirements: [],
+      workOrderType: WorkOrderType.Breakdown
+    });
+
+    expect(isUuid(decision.assignment.id)).toBe(true);
+    expect(isUuid(decision.log.id)).toBe(true);
   });
 });
