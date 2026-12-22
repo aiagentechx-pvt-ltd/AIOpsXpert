@@ -292,7 +292,7 @@ Use CSS custom properties defined in `apps/web/src/app/globals.css`. Never use r
 5. **Show offline indicator** in the app header when no network is detected.
 6. **Cache asset data and assigned work orders** locally for offline access.
 7. **Photo capture** must work offline — queue photo uploads for sync.
-8. **Conflict resolution** follows the rules in `aiopsxpert-spec.md` (completion wins, evidence merges).
+8. **Conflict resolution** follows the rules in `docs/product/aiopsxpert-spec.md` (completion wins, evidence merges).
 
 ---
 

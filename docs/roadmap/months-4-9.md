@@ -1,5 +1,7 @@
 # Months 4–9 Roadmap: Post-Pilot Scale-out
 
+> **Historical.** This roadmap covered June to November 2026 and is no longer maintained. The open issues set what is built next.
+
 **Status**: Approved 2026-05-18
 **Owner**: Founder / CTO
 **Horizon**: 2026-06 through 2026-11 (6 months, 24 weeks)
@@ -11,7 +13,7 @@
 
 The 90-day plan closed Sprints 0–5 and shipped two Vizag-area factory pilots. This roadmap covers the items deferred in the 90-day "Out of Scope" section, plus the natural next phase: enterprise GTM readiness, AI parity with UpKeep Nova / MaintainX CoPilot, and global expansion beyond India.
 
-**Permanently excluded** (off-strategy per [competitive_analysis.md](../../competitive_analysis.md)):
+**Permanently excluded** (off-strategy per [competitive_analysis.md](../business/competitive_analysis.md)):
 
 - No-code workflow builder (UpKeep Studio clone) — explicitly off-strategy.
 - Full IoT sensor marketplace (Tractian model) — we sell software, not hardware.

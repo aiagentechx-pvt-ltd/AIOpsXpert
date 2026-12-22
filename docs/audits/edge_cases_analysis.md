@@ -1,5 +1,7 @@
 # 🔍 MMS — Edge Cases, Design Challenges & Missing Features
 
+> **Snapshot from May 2026.** Kept for reference; it does not describe the current status. For that, see [FEATURES.md](../../FEATURES.md) and the open issues.
+
 > **Purpose:** Stress-test the spec before writing code. Every issue below is something that will break in production if we don't address it now.
 
 ---

@@ -1,5 +1,7 @@
 # AIAgentechX MMS — Premortem Analysis
 
+> **Snapshot from May 2026.** Kept for reference; it does not describe the current status. For that, see [FEATURES.md](../../FEATURES.md) and the open issues.
+
 > **Framework:** MBB-style Premortem  
 > **Premise:** It is December 2027. MMS launched 18 months ago and has **failed**. We work backwards from each failure mode to identify the root cause and the preventive feature that would have saved us.
 
