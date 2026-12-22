@@ -19,6 +19,7 @@ import {
 
 // Ids are plain uuids, never createId('<prefix>'): the work-order, task, history and checklist tables store id as uuid.
 import { Clock, createId, minutesBetween, systemClock } from '@aiopsxpert/utils';
+import { VersionConflictError } from './version-conflict.error';
 
 export interface CreateWorkOrderInput {
   tenantId: string;
@@ -55,6 +56,8 @@ export interface TaskTransitionContext {
   remarks?: string;
   photoUrls?: string[];
   actualBreakdownReason?: string;
+  /** The picked reason, or the reason already recorded on the work order; either satisfies requiresBreakdownReason. */
+  breakdownReasonId?: string;
   policy?: Omit<WorkOrderTypePolicy, 'id' | 'tenantId' | 'isActive'>;
   workOrderType?: WorkOrderType;
 }
@@ -75,13 +78,6 @@ export interface WorkOrderMetrics {
   responseTimeMinutes: number | null;
   startDelayMinutes: number | null;
   mttrMinutes: number | null;
-}
-
-export class VersionConflictError extends Error {
-  constructor(entity: string, id: string, expectedVersion: number, actualVersion: number) {
-    super(`${entity} ${id} expected version ${expectedVersion}, received ${actualVersion}`);
-    this.name = 'VersionConflictError';
-  }
 }
 
 export class InvalidTransitionError extends Error {
@@ -215,6 +211,8 @@ export * from './escalation.engine';
 export * from './asset-transfer.engine';
 export * from './financial.engine';
 export * from './automation.engine';
+export * from './version-conflict.error';
+export * from './breakdown-reason.rules';
 
 export class WorkflowEngine {
   constructor(private readonly clock: Clock = systemClock) {}
@@ -401,7 +399,7 @@ export class WorkflowEngine {
   }
 
   completeTask(task: WoTask, context: TaskTransitionContext): TaskTransitionResult {
-    if (context.policy?.requiresBreakdownReason && !context.actualBreakdownReason) {
+    if (context.policy?.requiresBreakdownReason && !context.breakdownReasonId && !context.actualBreakdownReason) {
       throw new MissingBreakdownReasonError(task.id);
     }
     if (context.policy?.requiresCompletionPhoto && (!context.photoUrls || context.photoUrls.length === 0)) {

@@ -261,4 +261,34 @@ describe('WorkflowEngine', () => {
     expect(isUuid(created.history.id)).toBe(true);
     expect(isUuid(cancelled.history.id)).toBe(true);
   });
+
+  describe('#81 TC6 completion needs a picked reason or the old free text when the policy asks for one', () => {
+    const policy = { ...DEFAULT_WO_TYPE_POLICIES[WorkOrderType.Breakdown], requiresCompletionPhoto: false };
+
+    function startedBreakdownTask() {
+      const { checklist, tasks, dependencies } = createDefaultChecklist('tenant_a', 'cat_1');
+      const [task] = engine.generateTasks({
+        tenantId: 'tenant_a',
+        workOrderId: 'wo_1',
+        checklistTemplate: checklist,
+        taskTemplates: tasks,
+        dependencies
+      });
+      return engine.startTask(task, { byUserId: 'u1', expectedVersion: 1 }).task;
+    }
+
+    it('refuses completion with no reason at all', () => {
+      expect(() => engine.completeTask(startedBreakdownTask(), { byUserId: 'u1', expectedVersion: 2, policy })).toThrow(MissingBreakdownReasonError);
+    });
+
+    it.each([
+      ['a reason picked on this task', { breakdownReasonId: 'reason_motor' }],
+      ["the work order's existing reason", { breakdownReasonId: 'reason_recorded_earlier' }],
+      ['the old free text', { actualBreakdownReason: 'Failed motor' }]
+    ])('completes with %s', (_label, evidence) => {
+      const completed = engine.completeTask(startedBreakdownTask(), { byUserId: 'u1', expectedVersion: 2, policy, ...evidence });
+
+      expect(completed.task.status).toBe(WoTaskStatus.Completed);
+    });
+  });
 });
