@@ -17,6 +17,7 @@ import {
   Holiday
 } from '@aiopsxpert/domain';
 
+// Ids are plain uuids, never createId('<prefix>'): the work-order, task, history and checklist tables store id as uuid.
 import { Clock, createId, minutesBetween, systemClock } from '@aiopsxpert/utils';
 
 export interface CreateWorkOrderInput {
@@ -224,7 +225,7 @@ export class WorkflowEngine {
     const status = input.startAsDraft && policy.allowDraftStatus ? WorkOrderStatus.Draft : WorkOrderStatus.Created;
 
     const workOrder: WorkOrder = {
-      id: createId('wo'),
+      id: createId(),
       tenantId: input.tenantId,
       siteId: input.siteId,
       title: input.title,
@@ -266,7 +267,7 @@ export class WorkflowEngine {
         : sortedTemplates.map((template, index) => ({ template, assetId: index === 0 ? assetIds[0] : undefined }));
 
     return templatesToMaterialize.map(({ template, assetId }) => ({
-      id: createId('task'),
+      id: createId(),
       tenantId: input.tenantId,
       workOrderId: input.workOrderId,
       taskTemplateId: template.id,
@@ -524,7 +525,7 @@ export class WorkflowEngine {
     } = {}
   ): WorkOrderHistory {
     return {
-      id: createId('hist'),
+      id: createId(),
       tenantId,
       workOrderId,
       eventType,
@@ -668,11 +669,11 @@ export function createDefaultChecklist(tenantId: string, categoryId: string): {
   tasks: TaskTemplate[];
   dependencies: TaskTemplateDependency[];
 } {
-  const checklistId = createId('checklist');
-  const inspectId = createId('tmpl');
-  const isolateId = createId('tmpl');
-  const repairId = createId('tmpl');
-  const verifyId = createId('tmpl');
+  const checklistId = createId();
+  const inspectId = createId();
+  const isolateId = createId();
+  const repairId = createId();
+  const verifyId = createId();
 
   const tasks: TaskTemplate[] = [
     {
@@ -731,19 +732,19 @@ export function createDefaultChecklist(tenantId: string, categoryId: string): {
 
   const dependencies: TaskTemplateDependency[] = [
     {
-      id: createId('dep'),
+      id: createId(),
       tenantId,
       taskTemplateId: repairId,
       dependsOnTaskTemplateId: inspectId
     },
     {
-      id: createId('dep'),
+      id: createId(),
       tenantId,
       taskTemplateId: repairId,
       dependsOnTaskTemplateId: isolateId
     },
     {
-      id: createId('dep'),
+      id: createId(),
       tenantId,
       taskTemplateId: verifyId,
       dependsOnTaskTemplateId: repairId
@@ -768,11 +769,11 @@ export function createPmChecklist(tenantId: string, categoryId: string): {
   tasks: TaskTemplate[];
   dependencies: TaskTemplateDependency[];
 } {
-  const checklistId = createId('checklist');
-  const reviewSopId = createId('tmpl');
-  const performPmId = createId('tmpl');
-  const recordMeterId = createId('tmpl');
-  const signOffId = createId('tmpl');
+  const checklistId = createId();
+  const reviewSopId = createId();
+  const performPmId = createId();
+  const recordMeterId = createId();
+  const signOffId = createId();
 
   const tasks: TaskTemplate[] = [
     {
@@ -830,9 +831,9 @@ export function createPmChecklist(tenantId: string, categoryId: string): {
   ];
 
   const dependencies: TaskTemplateDependency[] = [
-    { id: createId('dep'), tenantId, taskTemplateId: performPmId, dependsOnTaskTemplateId: reviewSopId },
-    { id: createId('dep'), tenantId, taskTemplateId: recordMeterId, dependsOnTaskTemplateId: performPmId },
-    { id: createId('dep'), tenantId, taskTemplateId: signOffId, dependsOnTaskTemplateId: recordMeterId }
+    { id: createId(), tenantId, taskTemplateId: performPmId, dependsOnTaskTemplateId: reviewSopId },
+    { id: createId(), tenantId, taskTemplateId: recordMeterId, dependsOnTaskTemplateId: performPmId },
+    { id: createId(), tenantId, taskTemplateId: signOffId, dependsOnTaskTemplateId: recordMeterId }
   ];
 
   return {
@@ -853,11 +854,11 @@ export function createQcoChecklist(tenantId: string, categoryId: string): {
   tasks: TaskTemplate[];
   dependencies: TaskTemplateDependency[];
 } {
-  const checklistId = createId('checklist');
-  const prepToolsId = createId('tmpl');
-  const removeToolId = createId('tmpl');
-  const installToolId = createId('tmpl');
-  const verifyToolId = createId('tmpl');
+  const checklistId = createId();
+  const prepToolsId = createId();
+  const removeToolId = createId();
+  const installToolId = createId();
+  const verifyToolId = createId();
 
   const tasks: TaskTemplate[] = [
     {
@@ -915,9 +916,9 @@ export function createQcoChecklist(tenantId: string, categoryId: string): {
   ];
 
   const dependencies: TaskTemplateDependency[] = [
-    { id: createId('dep'), tenantId, taskTemplateId: removeToolId, dependsOnTaskTemplateId: prepToolsId },
-    { id: createId('dep'), tenantId, taskTemplateId: installToolId, dependsOnTaskTemplateId: removeToolId },
-    { id: createId('dep'), tenantId, taskTemplateId: verifyToolId, dependsOnTaskTemplateId: installToolId }
+    { id: createId(), tenantId, taskTemplateId: removeToolId, dependsOnTaskTemplateId: prepToolsId },
+    { id: createId(), tenantId, taskTemplateId: installToolId, dependsOnTaskTemplateId: removeToolId },
+    { id: createId(), tenantId, taskTemplateId: verifyToolId, dependsOnTaskTemplateId: installToolId }
   ];
 
   return {
