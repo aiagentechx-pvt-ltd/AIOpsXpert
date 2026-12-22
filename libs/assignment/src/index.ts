@@ -16,6 +16,7 @@ import {
   AssignmentStrategyType,
   WorkOrderType
 } from '@aiopsxpert/domain';
+// Ids are plain uuids, never createId('<prefix>'): wo_task_assignment and assignment_log store id as uuid.
 import { Clock, createId, systemClock } from '@aiopsxpert/utils';
 import { GpsEngine } from '@aiopsxpert/gps';
 
@@ -148,7 +149,7 @@ export class AssignmentEngine {
     const wasPreempted = Boolean(preemptedTaskId);
 
     const assignment: WoTaskAssignment = {
-      id: createId('assignment'),
+      id: createId(),
       tenantId: input.tenantId,
       woTaskId: input.task.id,
       userId: selected.id,
@@ -158,7 +159,7 @@ export class AssignmentEngine {
     };
 
     const log: AssignmentLog = {
-      id: createId('assignlog'),
+      id: createId(),
       tenantId: input.tenantId,
       workOrderId: input.workOrderId,
       selectedUserId: selected.id,
