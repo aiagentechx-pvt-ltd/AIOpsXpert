@@ -1,6 +1,6 @@
 # AIOpsXpert Feature Tracker
 
-This file tracks implementation progress against the spec in `aiopsxpert-spec.md`.
+This file tracks what is built and what is validated, feature by feature. The order of work is set by the open GitHub issues and [ADR-0055](docs/architecture/decisions/ADR-0055-delivery-discipline-architectural-freeze.md), not by this file; priority and phase labels inside its older sections are historical. The domain reference is [docs/product/aiopsxpert-spec.md](docs/product/aiopsxpert-spec.md).
 
 This tracker now includes test and validation requirements for every feature before final completion. A feature should only be considered fully complete after:
 - unit tests are written and passing,
@@ -679,7 +679,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
 
 ## Premortem Prevention — Survival Features
 
-> **Context:** These features come from a rigorous premortem analysis (see `premortem_analysis.md`). They address the 10 most likely failure modes for AIOpsXpert. They are NOT nice-to-haves — they are insurance against project failure. Ordered by risk severity.
+> **Context:** These features come from a rigorous premortem analysis (see `docs/audits/premortem_analysis.md`). They address the 10 most likely failure modes for AIOpsXpert. They are NOT nice-to-haves — they are insurance against project failure. Ordered by risk severity.
 
 ### 🔴 CRITICAL — Build in Phase 1 (Without These, We Fail)
 
@@ -849,7 +849,7 @@ These capabilities are prioritized to win deals against MaintainX, Facilio, Oxma
 
 ### India Market — Must-Have Differentiators
 
-> **Context:** Extended competitor analysis (see `extended_competitor_analysis.md`) reveals that Facilio (Chennai, $52M funded) is the only India-origin competitor with real tech, but targets FM/commercial — not manufacturing. Oxmaint offers INR pricing but lacks depth. NONE of the 10+ competitors analyzed offer WhatsApp notifications, Telugu UI, or calibration management. These are your India-specific moats.
+> **Context:** Extended competitor analysis (see `docs/business/extended_competitor_analysis.md`) reveals that Facilio (Chennai, $52M funded) is the only India-origin competitor with real tech, but targets FM/commercial — not manufacturing. Oxmaint offers INR pricing but lacks depth. NONE of the 10+ competitors analyzed offer WhatsApp notifications, Telugu UI, or calibration management. These are your India-specific moats.
 
 - [ ] **WhatsApp Business API Integration** — task notifications via WhatsApp (India's de facto factory communication tool)
   - [x] `MetaWhatsAppProvider` in `libs/notification/src/whatsapp.provider.ts` — free-form + template message sending (direct Meta Cloud API)
@@ -895,7 +895,7 @@ These capabilities are prioritized to win deals against MaintainX, Facilio, Oxma
 
 ### Learnings from StitchMES & Solvei8 — Features to Close Gaps
 
-> **Context:** StitchMES (India, apparel MES) and Solvei8/Maintaini8 (India, Factory OS) are India-native competitors with machine maintenance modules. They target apparel/textile only, but have features we should adopt for all manufacturing verticals. See `extended_competitor_analysis.md`.
+> **Context:** StitchMES (India, apparel MES) and Solvei8/Maintaini8 (India, Factory OS) are India-native competitors with machine maintenance modules. They target apparel/textile only, but have features we should adopt for all manufacturing verticals. See `docs/business/extended_competitor_analysis.md`.
 
 - [x] **OEE Tracking (Overall Equipment Effectiveness)** — #1 factory KPI globally
   - [x] `OeeRecord`, `DowntimeRecord`, `ProductionRun` domain models + repositories in `libs/domain`
@@ -1057,7 +1057,7 @@ This section describes how the current codebase supports the new competitive cap
 
 ### Key implementation gaps
 
-> **Status updated per May 16, 2026 coverage audit.** Most original gaps resolved; new prioritized gaps below. See [competitive_coverage_audit.md](competitive_coverage_audit.md) for full evidence.
+> **Status updated per May 16, 2026 coverage audit.** Most original gaps resolved; new prioritized gaps below. See [competitive_coverage_audit.md](docs/audits/competitive_coverage_audit.md) for full evidence.
 
 Resolved since May 10:
 

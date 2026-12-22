@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-05-26
-- **Scope:** Community forum feature (Month 9 deliverable in [months-4-9.md](../../../months-4-9.md))
+- **Scope:** Community forum feature (Month 9 deliverable in [months-4-9.md](../../roadmap/months-4-9.md))
 - **Related:** [feedback_forum_migration_ready](../../../C%3A/Users/USER/.claude/projects/d--Personal-my-start-up-aiopsxpert/memory/feedback_forum_migration_ready.md)
 
 ---

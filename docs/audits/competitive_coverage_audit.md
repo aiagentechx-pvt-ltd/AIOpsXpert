@@ -1,7 +1,9 @@
 # Competitive Coverage Audit — May 16, 2026
 
-> **Previous audit:** [competitive_readiness_audit.md](file:///d:/Personal/my-start-up/aiagentechx-mms/competitive_readiness_audit.md) (May 10) — scored ~30%
-> **Source:** [competitive_analysis.md](file:///d:/Personal/my-start-up/aiagentechx-mms/competitive_analysis.md)
+> **Snapshot from May 2026.** Kept for reference; it does not describe the current status. For that, see [FEATURES.md](../../FEATURES.md) and the open issues.
+
+> **Previous audit:** [competitive_readiness_audit.md](competitive_readiness_audit.md) (May 10) — scored ~30%
+> **Source:** [competitive_analysis.md](../business/competitive_analysis.md)
 
 ---
 

@@ -1,5 +1,7 @@
 # PM Scheduling Feature Audit — All 23 Categories
 
+> **Snapshot from May 2026.** Kept for reference; it does not describe the current status. For that, see [FEATURES.md](../../FEATURES.md) and the open issues.
+
 > **Audit Date:** 2026-05-10  
 > **Source:** Codebase scan of `libs/domain`, `libs/workflow`, `libs/preventive-maintenance`, `libs/database`, `libs/assignment`, `apps/api`
 

@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-06-22
 - **Scope:** Platform-wide — every module built from this date forward, not just Warehouse
-- **Related:** [ADR-0037](ADR-0037-single-deployable-role-differentiated-scaling.md) through [ADR-0044](ADR-0044-stock-reconciliation-audit-and-freezing.md), [2026-industrial-ai-vision.md](../../../2026-industrial-ai-vision.md)
+- **Related:** [ADR-0037](ADR-0037-single-deployable-role-differentiated-scaling.md) through [ADR-0044](ADR-0044-stock-reconciliation-audit-and-freezing.md), [2026-industrial-ai-vision.md](../../business/2026-industrial-ai-vision.md)
 
 ---
 

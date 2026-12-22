@@ -1,5 +1,7 @@
 # AIAgentechX MMS — Honest Viability Assessment
 
+> **Snapshot from May 2026.** Kept for reference; it does not describe the current status. For that, see [FEATURES.md](../../FEATURES.md) and the open issues.
+
 > **Perspective:** MBB Partner-level. No sugar coating.  
 > **Question:** Will this survive? Can you get clients in Vizag without burning cash?
 

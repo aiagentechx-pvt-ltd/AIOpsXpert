@@ -1,6 +1,13 @@
 # 🏭 MMS – Multi-Industry Maintenance & Workforce Orchestration Platform
 
-**Company:** AIAgentechX | **Product:** MMS (Maintenance Management System)
+**Company:** AIAgentechX | **Product:** AIOpsXpert | **This document covers:** MMS, the maintenance module of AIOpsXpert
+
+> **What this document is.** The product and domain reference for the maintenance module (MMS): the vision, the entities and the rules they follow. **It is not the plan and it is not a status report.**
+>
+> * **What to build next:** the open GitHub issues, in the layered order set by [ADR-0055](../architecture/decisions/ADR-0055-delivery-discipline-architectural-freeze.md). A new idea goes to [`feature_graveyard.md`](../../feature_graveyard.md) first.
+> * **What is built:** [`FEATURES.md`](../../FEATURES.md).
+> * **Who wins a disagreement:** an ADR, `AGENTS.md` or the code. Where this document differs from them, correct it; where the original design is kept as vision, add an "In the code today" note beside it.
+> * **Coverage:** this is the full multi-industry vision. Parts of it are built and parts are not, and nothing here is a commitment to build it. The platform has also grown beyond maintenance (warehouse, sourcing, dispatch, regulated process workflows: ADR-0001 and ADR-0037 to ADR-0054); those are described in their ADRs, not here.
 
 ---
 
@@ -26,7 +33,7 @@ It enables:
 * Pluggable spare parts / third-party inventory integration
 * Audit-ready compliance (GMP / GAMP 5 / 21 CFR Part 11 / ISO 55000)
 * Real-time operational visibility
-* Multi-tenant with centralized IAM (tenant config, roles, color palettes from IAM)
+* Multi-tenant with centralized IAM (tenants, users, roles and branding from IAM; MMS business config in MMS, keyed by the IAM tenant_id)
 
 ---
 
@@ -54,7 +61,7 @@ It enables:
 | Platform | Technology | Purpose |
 |---|---|---|
 | **Web App** | Next.js (React) | Supervisor dashboard, reports, configuration, admin, bulk operations |
-| **Mobile App** | React Native | Field worker task execution, QR/NFC scan, GPS tracking, offline mode |
+| **Mobile App** | React Native (its own repository, `aiopsxpert-mobile`) | Field worker task execution, QR/NFC scan, GPS tracking, offline mode |
 | **API** | NestJS (Node.js) | Backend REST API consumed by both web and mobile |
 
 ## Responsive Design — MANDATORY
@@ -197,7 +204,9 @@ MMS stores its own **business configuration** per tenant, using the IAM `tenant_
 * category_id (FK → ASSET_CATEGORY — determines what "type" of asset this is)
 * asset_type (machine / vehicle / equipment / facility / infrastructure / instrument / furniture / general) — determines which extension profile to use
 * serial_number (unique per tenant)
-* site_id (FK → SITE — current location, garage, factory floor, tower site)
+* site_id (FK → SITE — the owning site; see the note below)
+* active_site_id (FK → SITE — where the asset works now; not yet built, issue #116)
+* asset_location_id (where the asset stands within its active site; not yet built, issue #116)
 * parent_asset_id (nullable — for hierarchy: tower → antenna → amplifier, vehicle → engine → battery)
 * status (grn / active / maintenance / disposed / decommissioned)
 * mobility (fixed / movable / portable)
@@ -223,6 +232,10 @@ MMS stores its own **business configuration** per tenant, using the IAM `tenant_
 * qr_code
 * nfc_tag
 * custom_attributes (JSON — catch-all for edge cases only, prefer extension profiles)
+
+👉 **Owning site and active site (owner decision, issue #116, not yet built):** `site_id` is the **owning site**, the site that purchased or registered the asset. Each asset also gets an **active site**, where it physically works now. The two differ while a machine is borrowed by another site; a loan changes only the active site.
+
+👉 **Asset location (issue #116, not yet built):** the place an asset physically stands within its active site, such as a production line, an area, a store or a utility room. Every asset is mapped to exactly one. Today an asset has only `site_id`.
 
 👉 **NO industry-specific fields here.** No VIN, no odometer, no cash capacity, no RPM. Those go in extension profiles.
 
@@ -553,6 +566,9 @@ MMS stores its own **business configuration** per tenant, using the IAM `tenant_
 * customer_contact_name
 * customer_contact_phone
 * scheduled_date (for preventive maintenance)
+* breakdown_reason_id (nullable — a reason from the tenant's own list; breakdowns only, issue #75; the field and its rules are built, the API and screens are not)
+
+👉 **In the code today** (`WorkOrderType` and `WorkOrderStatus` in `libs/domain`): the types are `maintenance`, `breakdown`, `qco` and `predictive`; the statuses are `draft`, `created`, `assigned`, `in_progress`, `paused`, `completed`, `approved`, `cancelled` and `reopened`. The other types listed above and the `dispatched` status are from the original design and are not in the code.
 
 ---
 
@@ -739,14 +755,17 @@ MMS stores its own **business configuration** per tenant, using the IAM `tenant_
 
 ---
 
-## POOL (ZONE)
+## POOL (WORK LOCATION)
 
 * id
 * tenant_id
 * name
-* site_ids (JSON array)
-* skill_type
-* is_field_pool (boolean)
+* asset_location_ids (the asset locations grouped into this pool)
+* fallback_pool_id (nullable — tried next when nobody suitable is logged into this pool)
+
+👉 **Agreed model (owner decision, issue #116, not yet built):** a pool is a **work location**: a named group of **asset locations** (defined under ASSET) that the tenant sets up to match how its maintenance teams work, for example all utility rooms of a unit as one pool. An asset location belongs to exactly one pool. A maintenance worker logs into one pool for the shift. A breakdown is offered only to workers logged into the pool that contains the asset's asset location and who hold the trade (for example electrician) that the breakdown's reason requires.
+
+👉 **In the code today:** `Pool` has `name`, `locationIds` and `skillType`, and assignment filters by role across the whole tenant.
 
 ---
 
@@ -1425,33 +1444,11 @@ interface InventoryService {
 
 ---
 
-# 🚀 MVP SCOPE
+# 🚀 SCOPE AND ORDER OF WORK
 
 ---
 
-1. Asset system (universal — movable + non-movable + vehicles, with extension profiles)
-2. Site management (with geofencing for field, garage/depot for fleet)
-3. Work Order + History (all 9 types)
-4. WO_TASK + SLA (configurable policies with business calendar + pause/resume)
-5. Assignment Engine (load + skill + proximity for field + double assignment prevention)
-6. Worker Sessions + GPS tracking (field workers, with GPS reliability handling)
-7. Calibration management (schedule, record, certificate)
-8. Preventive maintenance scheduling (with auto-create edge case rules)
-9. Inspection system (with photos, measurements, signatures)
-10. Spare parts interface (pluggable)
-11. Dashboard (supervisor + field map + MTBF/MTTR/downtime metrics)
-12. QR / NFC scanning
-13. Notification system
-14. Offline mobile support (with conflict resolution strategy)
-15. Tenant config (MMS-managed, keyed by IAM tenant_id)
-16. Asset transfer tracking (in-transit status, receive workflow)
-17. Downtime tracking (per-asset, with MTBF/MTTR/OEE metrics)
-18. Vendor + Service Contract management (warranty/AMC auto-check on WO creation)
-19. Business calendar + Holiday (for SLA business-hours calculation)
-20. Soft delete + data retention (compliance-first, audit trail)
-21. Data import system (CSV/Excel templates, validation, preview, rollback)
-22. Ownership model (owned/rented/leased/franchised/AMC)
-23. Concurrency control (optimistic locking + double assignment prevention)
+This document does not set scope or order. The open GitHub issues do, in the layered order of [ADR-0055](../architecture/decisions/ADR-0055-delivery-discipline-architectural-freeze.md). [`FEATURES.md`](../../FEATURES.md) records what is built.
 
 ---
 
@@ -1474,7 +1471,7 @@ Design MMS as an **integration-first platform** that:
 
 * Event-driven, not tightly coupled APIs
 * Backward-compatible with manual workflows
-* Configurable per tenant (from IAM)
+* Configurable per tenant (in MMS, keyed by the IAM tenant_id)
 * Observable and debuggable
 * Plugin-based connectors
 * Pluggable inventory (own or third-party)
@@ -1858,7 +1855,7 @@ WMS → Event → Work Order → Assignment → Field Dispatch → Travel → Ar
 * ❌ No tight coupling with SAP/MES
 * ❌ No silent failures
 * ❌ No missing logs
-* ❌ No storing tenant config in MMS — always from IAM
+* ❌ No storing users, roles, permissions or branding in MMS — these always come from IAM. MMS business configuration stays in MMS, keyed by the IAM `tenant_id` (see Tenant Configuration)
 * ❌ No hard-coding inventory — use pluggable interface
 
 ---
@@ -1882,7 +1879,7 @@ Outbound Connectors + Notifications
    ↓
 Web Dashboard + Mobile App (with GPS + Offline)
    ↓
-Centralized IAM (tenant config, users, roles, theme)
+Centralized IAM (tenants, users, roles, theme)
 ```
 
 ---

@@ -1,7 +1,9 @@
 # MMS Competitive Readiness Audit
 
+> **Snapshot from May 2026.** Kept for reference; it does not describe the current status. For that, see [FEATURES.md](../../FEATURES.md) and the open issues.
+
 > **Date:** 2026-05-10  
-> **Source files:** [extended_competitor_analysis.md](file:///d:/Personal/my-start-up/aiagentechx-mms/extended_competitor_analysis.md) · [FEATURES.md](file:///d:/Personal/my-start-up/aiagentechx-mms/FEATURES.md)
+> **Source files:** [extended_competitor_analysis.md](../business/extended_competitor_analysis.md) · [FEATURES.md](../../FEATURES.md)
 
 ---
 
