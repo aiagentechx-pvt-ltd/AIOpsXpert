@@ -18,10 +18,22 @@ import {
   SKILL_REPOSITORY,
   WorkOrderStatus,
   WorkOrderType,
-  WorkOrderPriority
+  WorkOrderPriority,
+  InspectionStatus,
+  WorkOrder,
+  WorkOrderAsset,
+  WoTaskAssignment,
+  Inspection,
+  InspectionItem,
+  DowntimeRecord,
+  ProcurementRepository,
+  WoTypePolicyRepository,
+  DowntimeRepository
 } from '@aiopsxpert/domain';
 import { NotFoundException } from '@nestjs/common';
 import { describe, expect, it, beforeEach, vi } from 'vitest';
+import { validate as isUuid } from 'uuid';
+import { WorkflowEngine } from '@aiopsxpert/workflow';
 
 describe('WorkOrderService Tenant Isolation', () => {
   let service: WorkOrderService;
@@ -135,5 +147,116 @@ describe('WorkOrderService Tenant Isolation', () => {
       .rejects.toThrow(NotFoundException);
     
     expect(workOrderRepo.findById).toHaveBeenCalledWith('tenant-a', 'wo-other-tenant');
+  });
+});
+
+describe('WorkOrderService ids (#139)', () => {
+  const tenantContext = new TenantContext('tenant-a');
+  const existingWorkOrder: WorkOrder = {
+    id: 'wo-1',
+    tenantId: 'tenant-a',
+    siteId: 'site-1',
+    type: WorkOrderType.Breakdown,
+    priority: WorkOrderPriority.High,
+    status: WorkOrderStatus.Assigned,
+    title: 'Loom 4',
+    createdBy: 'user-1',
+    createdAt: new Date(),
+    reassignmentCount: 0,
+    progressPercentage: 0,
+    version: 1
+  };
+
+  // A test double implements only the methods the path under test calls; the parameter it is passed to gives T.
+  function stub<T>(implemented: Partial<NoInfer<T>> = {}): T {
+    return implemented as T;
+  }
+
+  function serviceWith(doubles: {
+    workOrderRepo: Partial<WorkOrderRepository>;
+    taskRepo?: Partial<TaskRepository>;
+    workforceRepo?: Partial<WorkforceRepository>;
+    procurementRepo?: Partial<ProcurementRepository>;
+    woTypePolicyRepo?: Partial<WoTypePolicyRepository>;
+    downtimeRepo?: Partial<DowntimeRepository>;
+  }): WorkOrderService {
+    return new WorkOrderService(
+      stub(doubles.workOrderRepo),
+      new WorkflowEngine(),
+      stub(), // assignmentEngine
+      stub({ record: vi.fn() }), // audit
+      stub({ publish: vi.fn() }), // eventBus
+      stub(doubles.taskRepo),
+      stub(doubles.workforceRepo),
+      stub(doubles.procurementRepo),
+      stub(), // calendarRepo
+      stub(), // assignmentRuleRepo
+      stub(), // assetRepo
+      stub(), // skillRepo
+      stub(), // automationRuleRepo
+      stub(), // automationEngine
+      stub(), // inventoryService
+      stub(doubles.woTypePolicyRepo),
+      stub(doubles.downtimeRepo),
+      tenantContext
+    );
+  }
+
+  it('#139 TC2 work-order module rows get uuid ids: asset link and downtime of a new breakdown', async () => {
+    const saveWorkOrderAsset = vi.fn(async (link: WorkOrderAsset) => link);
+    const saveDowntime = vi.fn(async (record: DowntimeRecord) => record);
+    const service = serviceWith({
+      workOrderRepo: { saveWorkOrder: vi.fn(async (workOrder: WorkOrder) => workOrder), saveWorkOrderAsset, saveWorkOrderHistory: vi.fn() },
+      downtimeRepo: { findActiveByAssetId: vi.fn().mockResolvedValue(null), save: saveDowntime },
+      procurementRepo: { findContractsByAsset: vi.fn().mockResolvedValue([]) },
+      woTypePolicyRepo: { findByTenantAndType: vi.fn().mockResolvedValue({ autoCloseDowntime: true }) }
+    });
+
+    await service.createWorkOrder({
+      siteId: 'site-1',
+      type: WorkOrderType.Breakdown,
+      priority: WorkOrderPriority.High,
+      createdBy: 'user-1',
+      assetIds: ['asset-7']
+    });
+
+    expect(isUuid(saveWorkOrderAsset.mock.calls[0][0].id)).toBe(true);
+    expect(isUuid(saveDowntime.mock.calls[0][0].id)).toBe(true);
+  });
+
+  it('#139 TC2 work-order module rows get uuid ids: assignment from a manual reassignment', async () => {
+    const saveAssignment = vi.fn(async (assignment: WoTaskAssignment) => assignment);
+    const service = serviceWith({
+      workOrderRepo: { findById: vi.fn().mockResolvedValue({ ...existingWorkOrder }), saveWorkOrder: vi.fn(), saveWorkOrderHistory: vi.fn() },
+      taskRepo: {
+        findTaskById: vi.fn().mockResolvedValue({ id: 't-1', tenantId: 'tenant-a', workOrderId: 'wo-1', version: 1, assignedRole: 'mechanic' }),
+        saveTask: vi.fn(),
+        saveAssignment
+      },
+      workforceRepo: { findUserById: vi.fn().mockResolvedValue({ id: 'iam-user-2' }) }
+    });
+
+    await service.reassignTask('t-1', { targetUserId: 'iam-user-2', byUserId: 'iam-user-0', cause: 'unable_to_fix', expectedVersion: 1 });
+
+    expect(isUuid(saveAssignment.mock.calls[0][0].id)).toBe(true);
+  });
+
+  it('#139 TC2 work-order module rows get uuid ids: inspection and its items', async () => {
+    const saveInspection = vi.fn(async (inspection: Inspection, items: InspectionItem[]) => ({ inspection, items }));
+    const service = serviceWith({
+      workOrderRepo: { findById: vi.fn().mockResolvedValue({ ...existingWorkOrder }), saveInspection, saveWorkOrderHistory: vi.fn() }
+    });
+
+    await service.createInspection('wo-1', {
+      workOrderId: 'wo-1',
+      assetId: 'asset-7',
+      inspectorId: 'user-1',
+      status: InspectionStatus.Passed,
+      items: [{ name: 'Belt tension', status: InspectionStatus.Passed }]
+    });
+
+    const [inspection, items] = saveInspection.mock.calls[0];
+    expect(isUuid(inspection.id)).toBe(true);
+    expect(items.every((item) => isUuid(item.id))).toBe(true);
   });
 });

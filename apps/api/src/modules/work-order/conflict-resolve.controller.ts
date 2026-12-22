@@ -7,6 +7,7 @@ import {
   ConflictResolutionLogRepository,
   TenantContext,
 } from '@aiopsxpert/domain';
+// Ids are plain uuids, never createId('<prefix>'): the tables written here store id as uuid.
 import { createId } from '@aiopsxpert/utils';
 
 interface ResolveDto {
@@ -49,7 +50,7 @@ export class ConflictResolveController {
     }
 
     return this.logRepo.save({
-      id: createId('conflict_res'),
+      id: createId(),
       tenantId: this.tenantContext.tenantId,
       entityType: dto.entityType ?? 'unknown',
       entityId: dto.entityId ?? eventId,

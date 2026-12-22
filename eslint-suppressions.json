@@ -874,10 +874,10 @@
       "count": 33
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 17
+      "count": 12
     },
     "sonarjs/unused-import": {
-      "count": 17
+      "count": 12
     }
   },
   "apps/api/src/modules/work-order/work-order.service.ts": {
