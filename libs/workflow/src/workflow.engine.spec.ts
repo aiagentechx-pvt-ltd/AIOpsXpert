@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { validate as isUuid } from 'uuid';
 import { TaskTemplateDependency, UserRole, WoTaskStatus, WorkOrderPriority, WorkOrderStatus, WorkOrderType } from '@aiopsxpert/domain';
 import { CircularDependencyError, WorkflowEngine, createDefaultChecklist, DEFAULT_WO_TYPE_POLICIES, MissingBreakdownReasonError, MissingCompletionPhotoError, getDefaultPolicy, createPmChecklist, createQcoChecklist, createChecklistByType } from './index';
 
@@ -211,5 +212,53 @@ describe('WorkflowEngine', () => {
       policy
     });
     expect(completed.task.status).toBe(WoTaskStatus.Completed);
+  });
+
+  it('#138 TC1 a new work order gets a uuid id', () => {
+    const { workOrder } = engine.createWorkOrder({
+      tenantId: 'tenant_a',
+      siteId: 'site_1',
+      type: WorkOrderType.Breakdown,
+      priority: WorkOrderPriority.High,
+      createdBy: 'user_1'
+    });
+
+    expect(isUuid(workOrder.id)).toBe(true);
+  });
+
+  it.each([WorkOrderType.Breakdown, WorkOrderType.Maintenance, WorkOrderType.Qco])(
+    '#138 TC2 checklist, task template, dependency and task ids are uuids for a %s work order',
+    (type) => {
+      const { checklist, tasks, dependencies } = createChecklistByType('tenant_a', 'cat_1', type);
+      const generated = engine.generateTasks({
+        tenantId: 'tenant_a',
+        workOrderId: 'wo_1',
+        checklistTemplate: checklist,
+        taskTemplates: tasks,
+        dependencies
+      });
+
+      const ids = [
+        checklist.id,
+        ...tasks.map((template) => template.id),
+        ...dependencies.map((dependency) => dependency.id),
+        ...generated.map((task) => task.id)
+      ];
+      expect(ids.filter((id) => !isUuid(id))).toEqual([]);
+    }
+  );
+
+  it('#138 TC3 history rows get uuid ids', () => {
+    const created = engine.createWorkOrder({
+      tenantId: 'tenant_a',
+      siteId: 'site_1',
+      type: WorkOrderType.Breakdown,
+      priority: WorkOrderPriority.High,
+      createdBy: 'user_1'
+    });
+    const cancelled = engine.cancelWorkOrder(created.workOrder, { byUserId: 'user_1', expectedVersion: 1 });
+
+    expect(isUuid(created.history.id)).toBe(true);
+    expect(isUuid(cancelled.history.id)).toBe(true);
   });
 });
