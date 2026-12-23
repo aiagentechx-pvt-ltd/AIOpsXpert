@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AuditLog,
-  AuditLogRepository,
   BreakdownReason,
   BreakdownReasonRepository,
-  ElectronicSignature,
-  ElectronicSignatureRepository,
   EntityNotFoundError,
   TenantContext,
   UnauthorizedError
@@ -13,6 +9,7 @@ import {
 import { AuditEngine } from '@aiopsxpert/audit';
 import { VersionConflictError } from '@aiopsxpert/workflow';
 import { AppAuditService } from '../audit/app-audit.service';
+import { InMemoryAuditLogRepository, NoSignatures } from '../audit/in-memory-audit.test';
 import { BreakdownReasonService } from './breakdown-reason.service';
 
 const TENANT_A = 'tenant-a';
@@ -53,40 +50,6 @@ class InMemoryBreakdownReasonRepository implements BreakdownReasonRepository {
 
   stored(id: string): BreakdownReason | undefined {
     return this.reasons.find((reason) => reason.id === id);
-  }
-}
-
-class InMemoryAuditLogRepository implements AuditLogRepository {
-  readonly saved: AuditLog[] = [];
-
-  async save(log: AuditLog): Promise<AuditLog> {
-    this.saved.push(log);
-    return log;
-  }
-
-  async findByEntity(tenantId: string, entityType: string, entityId: string): Promise<AuditLog[]> {
-    return this.saved.filter(
-      (log) => log.tenantId === tenantId && log.entityType === entityType && log.entityId === entityId
-    );
-  }
-
-  async findByUser(tenantId: string, userId: string): Promise<AuditLog[]> {
-    return this.saved.filter((log) => log.tenantId === tenantId && log.userId === userId);
-  }
-
-  async findByTenantPaginated(tenantId: string): Promise<{ items: AuditLog[]; total: number }> {
-    const items = this.saved.filter((log) => log.tenantId === tenantId);
-    return { items, total: items.length };
-  }
-}
-
-class NoSignatures implements ElectronicSignatureRepository {
-  async save(signature: ElectronicSignature): Promise<ElectronicSignature> {
-    return signature;
-  }
-
-  async findByEntity(): Promise<ElectronicSignature[]> {
-    return [];
   }
 }
 

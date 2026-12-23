@@ -28,8 +28,13 @@ import {
   DowntimeRecord,
   ProcurementRepository,
   WoTypePolicyRepository,
-  DowntimeRepository
+  DowntimeRepository,
+  AuditLog,
+  AuditLogRepository
 } from '@aiopsxpert/domain';
+import { AuditEngine } from '@aiopsxpert/audit';
+import { AppAuditService } from '../audit/app-audit.service';
+import { InMemoryAuditLogRepository, NoSignatures } from '../audit/in-memory-audit.test';
 import { NotFoundException } from '@nestjs/common';
 import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { validate as isUuid } from 'uuid';
@@ -150,7 +155,7 @@ describe('WorkOrderService Tenant Isolation', () => {
   });
 });
 
-describe('WorkOrderService ids (#139)', () => {
+describe('WorkOrderService rows it saves', () => {
   const tenantContext = new TenantContext('tenant-a');
   const existingWorkOrder: WorkOrder = {
     id: 'wo-1',
@@ -179,12 +184,13 @@ describe('WorkOrderService ids (#139)', () => {
     procurementRepo?: Partial<ProcurementRepository>;
     woTypePolicyRepo?: Partial<WoTypePolicyRepository>;
     downtimeRepo?: Partial<DowntimeRepository>;
+    audit?: AppAuditService;
   }): WorkOrderService {
     return new WorkOrderService(
       stub(doubles.workOrderRepo),
       new WorkflowEngine(),
       stub(), // assignmentEngine
-      stub({ record: vi.fn() }), // audit
+      doubles.audit ?? stub({ record: vi.fn() }),
       stub({ publish: vi.fn() }), // eventBus
       stub(doubles.taskRepo),
       stub(doubles.workforceRepo),
@@ -258,5 +264,89 @@ describe('WorkOrderService ids (#139)', () => {
     const [inspection, items] = saveInspection.mock.calls[0];
     expect(isUuid(inspection.id)).toBe(true);
     expect(items.every((item) => isUuid(item.id))).toBe(true);
+  });
+
+  class UnreachableAuditLogRepository extends InMemoryAuditLogRepository {
+    override async save(): Promise<AuditLog> {
+      throw new Error('audit store unreachable');
+    }
+  }
+
+  type AuditedChange = {
+    entityType: string;
+    action: string;
+    statusBefore: WorkOrderStatus;
+    change: (service: WorkOrderService) => Promise<unknown>;
+  };
+
+  const auditedChanges: AuditedChange[] = [
+    {
+      entityType: 'WORK_ORDER',
+      action: 'CREATED',
+      statusBefore: WorkOrderStatus.Created,
+      change: (service) =>
+        service.createWorkOrder({ siteId: 'site-1', type: WorkOrderType.Breakdown, priority: WorkOrderPriority.High, createdBy: 'user-1' })
+    },
+    {
+      entityType: 'WORK_ORDER',
+      action: 'APPROVED',
+      statusBefore: WorkOrderStatus.Completed,
+      change: (service) => service.approveWorkOrder('wo-1', { byUserId: 'user-1' })
+    },
+    {
+      entityType: 'WORK_ORDER',
+      action: 'CANCELLED',
+      statusBefore: WorkOrderStatus.Assigned,
+      change: (service) => service.cancelWorkOrder('wo-1', { byUserId: 'user-1' })
+    },
+    {
+      entityType: 'WORK_ORDER',
+      action: 'REVIEWED',
+      statusBefore: WorkOrderStatus.Approved,
+      change: (service) => service.reviewWorkOrder('wo-1', { byUserId: 'user-1', rating: 4 })
+    },
+    {
+      entityType: 'WORK_ORDER',
+      action: 'REOPENED',
+      statusBefore: WorkOrderStatus.Completed,
+      change: (service) => service.reopenWorkOrder('wo-1', { byUserId: 'user-1', reason: 'Belt slipped again' })
+    },
+    {
+      entityType: 'INSPECTION',
+      action: 'CREATED',
+      statusBefore: WorkOrderStatus.Completed,
+      change: (service) =>
+        service.createInspection('wo-1', { workOrderId: 'wo-1', assetId: 'asset-7', inspectorId: 'user-1', status: InspectionStatus.Passed, items: [] })
+    }
+  ];
+
+  function serviceAuditingTo(auditLogRepo: AuditLogRepository, statusBefore: WorkOrderStatus): WorkOrderService {
+    return serviceWith({
+      workOrderRepo: {
+        findById: vi.fn().mockResolvedValue({ ...existingWorkOrder, status: statusBefore }),
+        saveWorkOrder: vi.fn(async (workOrder: WorkOrder) => workOrder),
+        saveWorkOrderHistory: vi.fn(),
+        saveInspection: vi.fn(async (inspection: Inspection, items: InspectionItem[]) => ({ inspection, items }))
+      },
+      taskRepo: { listTasksByWorkOrder: vi.fn().mockResolvedValue([]) },
+      woTypePolicyRepo: { findByTenantAndType: vi.fn().mockResolvedValue(null) },
+      audit: new AppAuditService(auditLogRepo, new NoSignatures(), new AuditEngine())
+    });
+  }
+
+  it.each(auditedChanges)('#73 TC1 a work order change fails when its audit row cannot be saved: $entityType $action', async ({ statusBefore, change }) => {
+    const service = serviceAuditingTo(new UnreachableAuditLogRepository(), statusBefore);
+
+    await expect(change(service)).rejects.toThrow('audit store unreachable');
+  });
+
+  it.each(auditedChanges)('#73 TC2 a work order change saves its audit row for the signed-in tenant: $entityType $action', async ({ entityType, action, statusBefore, change }) => {
+    const auditLogRepo = new InMemoryAuditLogRepository();
+    const service = serviceAuditingTo(auditLogRepo, statusBefore);
+
+    await change(service);
+
+    expect(auditLogRepo.saved).toHaveLength(1);
+    expect(auditLogRepo.saved[0]).toMatchObject({ tenantId: 'tenant-a', userId: 'user-1', entityType, action });
   });
 });
