@@ -272,6 +272,8 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] list API in `apps/api/src/modules/breakdown-reason` (#82): `GET /breakdown-reasons` for pickers; `GET`, `POST` and `PATCH /settings/breakdown-reasons` behind `settings:manage`; one audit row per change; unit-tested
     - [x] recording a reason on raise and on completion in `WorkOrderService` (#83): validated through `recordBreakdownReason`, with a history row and an audit row; the work-order detail returns `breakdownReasonName`; unit-tested
     - [ ] API client, settings screen and work-order page display pending (#84–#86)
+  - [ ] Breakdown Control Center (epic #70, story #77): breakdown KPIs and filters, limited to the user's sites
+    - [x] read model, site scope and `BreakdownAnalyticsRepository` interface in `libs/domain/src/breakdown-analytics.ts` (#94); type-checked, no implementation yet (#101)
 - [ ] Template layer (design time)
   - [x] `ChecklistTemplate`, `TaskTemplate`, `TaskTemplateDependency` domain models defined
   - [x] task generation and sorting logic implemented in `libs/workflow`
