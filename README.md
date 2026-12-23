@@ -94,6 +94,15 @@ npm run lint:hardcoded      # check for hardcoded tenant/user IDs
 
 `npm install` also switches on a pre-commit hook (`.githooks/pre-commit`) that lints the staged files with the same rules, so a commit with a new lint error is refused. The `prepare` script that switches it on does nothing outside a git checkout (`|| exit 0`), so `npm ci` in the Docker builds still works. If a commit is refused with "There are suppressions left that do not occur anymore", you fixed a suppressed violation: run `npx eslint . --suppressions-location eslint-suppressions.json --prune-suppressions` and stage the updated file. Fix the code; do not skip the hook with `--no-verify`.
 
+### Format
+
+```bash
+npm run format:check:changed   # name the changed files that Prettier would reformat
+npm run format:changed         # format them
+```
+
+Both look only at files that differ from `origin/main`, so run `git fetch origin` first. Do not run Prettier on the whole repository.
+
 ### Seed sample data
 
 ```bash
