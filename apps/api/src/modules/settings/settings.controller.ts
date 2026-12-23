@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Delete } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Delete, HttpCode, HttpStatus } from '@nestjs/common';
 import { SettingsService } from './settings.service';
 import { WorkOrderType, WorkOrderTypePolicy } from '@aiopsxpert/domain';
 import { UpdateWoTypePolicyDto } from '@aiopsxpert/api-contracts';
@@ -19,6 +19,7 @@ export class SettingsController {
   }
 
   @Post('wo-type-policies/reset')
+  @HttpCode(HttpStatus.OK)
   async resetPolicies() {
     await this.settingsService.resetWoTypePolicies();
     return { success: true };
