@@ -23,10 +23,6 @@ export class CreateWorkOrderRequest extends BaseRequest {
   @IsNotEmpty()
   priority!: WorkOrderPriority;
 
-  @IsString()
-  @IsNotEmpty()
-  createdBy!: string;
-
   @IsArray()
   @IsString({ each: true })
   @IsOptional()
