@@ -271,7 +271,8 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] rules in `libs/workflow/src/breakdown-reason.rules.ts` (#81): unique names per tenant ignoring case, stale edits refused, only active reasons on breakdowns, history row per recording; completion accepts a picked reason or the old free text; unit-tested
     - [x] list API in `apps/api/src/modules/breakdown-reason` (#82): `GET /breakdown-reasons` for pickers; `GET`, `POST` and `PATCH /settings/breakdown-reasons` behind `settings:manage`; one audit row per change; unit-tested
     - [x] recording a reason on raise and on completion in `WorkOrderService` (#83): validated through `recordBreakdownReason`, with a history row and an audit row; the work-order detail returns `breakdownReasonName`; unit-tested
-    - [ ] API client, settings screen and work-order page display pending (#84–#86)
+    - [x] `BreakdownReasonClient` and `breakdownReasonName` on `WorkOrderDetail` in `libs/api-client` (#84); unit-tested
+    - [ ] settings screen and work-order page display pending (#85, #86)
 - [ ] Template layer (design time)
   - [x] `ChecklistTemplate`, `TaskTemplate`, `TaskTemplateDependency` domain models defined
   - [x] task generation and sorting logic implemented in `libs/workflow`

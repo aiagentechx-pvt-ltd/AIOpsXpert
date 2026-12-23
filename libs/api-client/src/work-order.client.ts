@@ -1,4 +1,17 @@
 import { BaseApiClient } from './base.client';
+import { BaseResponse } from '@aiopsxpert/api-contracts';
+import { WorkOrder, WorkOrderHistory, WoTask } from '@aiopsxpert/domain';
+
+/**
+ * One work order with its tasks and history, from `GET /work-orders/:id`.
+ * The domain types say `Date`, but dates arrive as ISO strings: wrap them in `new Date(...)` before use.
+ */
+export interface WorkOrderDetail extends WorkOrder {
+  tasks: WoTask[];
+  history: WorkOrderHistory[];
+  /** Absent when no breakdown reason is recorded. */
+  breakdownReasonName?: string;
+}
 
 export class WorkOrderClient extends BaseApiClient {
   public static readonly BASE_PATH = 'work-orders';
@@ -33,8 +46,9 @@ export class WorkOrderClient extends BaseApiClient {
     return this.get<any[]>(`/${WorkOrderClient.BASE_PATH}${WorkOrderClient.ROUTES.LIST}${queryString ? `?${queryString}` : ''}`);
   }
 
-  async getWorkOrder(id: string): Promise<any> {
-    return this.get<any>(`/${WorkOrderClient.BASE_PATH}/${WorkOrderClient.ROUTES.GET_ONE.replace(':id', id)}`);
+  /** Returns the API's whole response, which the work-order page already unwraps; the work order is in `data`. */
+  async getWorkOrder(id: string): Promise<BaseResponse<WorkOrderDetail>> {
+    return this.get<BaseResponse<WorkOrderDetail>>(`/${WorkOrderClient.BASE_PATH}/${WorkOrderClient.ROUTES.GET_ONE.replace(':id', id)}`);
   }
 
   async createWorkOrder(data: any): Promise<any> {

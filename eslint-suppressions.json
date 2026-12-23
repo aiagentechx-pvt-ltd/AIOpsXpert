@@ -2714,7 +2714,7 @@
   },
   "libs/api-client/src/work-order.client.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 39
+      "count": 37
     },
     "sonarjs/no-nested-template-literals": {
       "count": 1
