@@ -85,6 +85,14 @@ npm run test:integration:db # integration tests (requires live DB)
 npm run build               # build API + Web + libs in parallel
 ```
 
+### Unused code
+
+```bash
+npm run quality:knip        # find unused files, exports and dependencies
+```
+
+It fails on unused code that `quality/knip-baseline.json` does not record: remove the code or use it. If it is used in a way knip cannot see, such as a name in a string, record that in `knip.json` and give the reason in `tools/quality/check-knip.mjs`. It also fails when a recorded entry is no longer unused, and says which line of the baseline to remove or lower. The baseline counts the unused files, exports and types in each file; it may only shrink, so never add to it. `knip.json` says what counts as used, for example everything a library exports from its `index.ts`.
+
 ### Lint
 
 ```bash

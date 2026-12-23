@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "entry": ["apps/api/src/main.ts", "apps/api/scripts/*.ts", "libs/*/src/index.{ts,tsx}"],
+  "project": ["apps/**/*.{ts,tsx,js,mjs}", "apps/web/src/**/*.css", "libs/**/*.{ts,tsx,js,mjs}"],
+  "ignore": ["libs/database/src/migrations/**"],
+  "ignoreDependencies": ["pino-pretty"],
+  "include": ["files", "exports", "types", "dependencies"],
+  "next": { "config": ["apps/web/next.config.js"] },
+  "postcss": { "config": ["apps/web/postcss.config.mjs"] },
+  "jest": false
+}

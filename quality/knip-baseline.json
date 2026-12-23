@@ -1,0 +1,117 @@
+{
+  "unusedCodeByFile": {
+    "apps/api/src/common/guards/api-key.guard.ts": {
+      "types": 1
+    },
+    "apps/api/src/common/guards/auth.guard.ts": {
+      "exports": 1
+    },
+    "apps/api/src/common/guards/plan-enforcement.guard.ts": {
+      "files": 1
+    },
+    "apps/api/src/common/logger/log-context.ts": {
+      "exports": 1
+    },
+    "apps/api/src/interceptors/timezone-response.interceptor.ts": {
+      "files": 1
+    },
+    "apps/api/src/modules/ai/ai.module.ts": {
+      "exports": 3
+    },
+    "apps/api/src/modules/integration/connector-reliability.service.ts": {
+      "exports": 2
+    },
+    "apps/api/src/modules/integrations/integration.service.ts": {
+      "files": 1
+    },
+    "apps/api/src/modules/preventive-maintenance/preventive-maintenance.module.ts": {
+      "files": 1
+    },
+    "apps/web/src/app/field-service/_components/DispatchMap.tsx": {
+      "types": 1
+    },
+    "apps/web/src/components/LanguageSwitcher.tsx": {
+      "files": 1
+    },
+    "apps/web/src/components/audit/AuditTimeline.tsx": {
+      "types": 1
+    },
+    "apps/web/src/components/calibration/RecordCalibrationForm.tsx": {
+      "files": 1
+    },
+    "apps/web/src/components/field-service/TravelLogTable.tsx": {
+      "files": 1
+    },
+    "apps/web/src/components/ui/badge.tsx": {
+      "exports": 1,
+      "types": 1
+    },
+    "apps/web/src/components/ui/button.tsx": {
+      "exports": 1,
+      "types": 1
+    },
+    "apps/web/src/components/ui/dialog.tsx": {
+      "exports": 3
+    },
+    "apps/web/src/components/ui/dropdown-menu.tsx": {
+      "exports": 10
+    },
+    "apps/web/src/components/ui/form.tsx": {
+      "exports": 2
+    },
+    "apps/web/src/components/ui/scroll-area.tsx": {
+      "exports": 1
+    },
+    "apps/web/src/components/ui/select.tsx": {
+      "exports": 5
+    },
+    "apps/web/src/components/ui/table.tsx": {
+      "exports": 2
+    },
+    "apps/web/src/components/ui/textarea.tsx": {
+      "types": 1
+    },
+    "apps/web/src/config.ts": {
+      "files": 1
+    },
+    "apps/web/src/i18n.ts": {
+      "files": 1
+    },
+    "apps/web/src/lib/useCapabilities.ts": {
+      "files": 1
+    },
+    "libs/auth/src/demo-token.ts": {
+      "files": 1
+    },
+    "libs/database/src/seeders/plan.seeder.ts": {
+      "exports": 1
+    },
+    "libs/database/src/seeders/pm-template.seeder.ts": {
+      "files": 1
+    },
+    "libs/domain/src/email-transport.interface.ts": {
+      "files": 1
+    },
+    "libs/domain/src/pricing.interfaces.ts": {
+      "files": 1
+    },
+    "libs/domain/src/pricing.repository.ts": {
+      "files": 1
+    },
+    "libs/domain/src/shutdown-window.repository.ts": {
+      "files": 1
+    },
+    "libs/migration/jest.config.ts": {
+      "files": 1
+    }
+  },
+  "unusedDependencies": [
+    "@bull-board/nestjs",
+    "jest",
+    "multer",
+    "react-intl",
+    "redlock",
+    "swagger-ui-express",
+    "ts-jest"
+  ]
+}
