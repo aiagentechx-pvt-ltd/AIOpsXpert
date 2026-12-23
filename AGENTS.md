@@ -32,7 +32,7 @@ These rules are mandatory for every agent, engineer, and future implementation t
 
 **Never** push to `main`, merge or approve your own work, force-push a shared branch, edit a merged migration, hand-edit `package-lock.json`, or add a dependency without approval.
 
-**Local gate** (CI runs the same checks; until CI is available, paste these results into the pull request):
+**Local gate.** Run it before you push and paste the results into the pull request. CI runs the same checks on every pull request into `main`, with a secret scan and the database migration guard. CI is the merge gate: merge only when every check has passed.
 
 ```bash
 git fetch origin

@@ -179,6 +179,8 @@ A PR cannot be merged unless:
 - [ ] No decrease in test coverage
 - [ ] At least 1 code review approval
 - [ ] Architecture compliance check passes (no ORM/framework leakage)
+- [ ] Secret scan passes (gitleaks, `.github/workflows/secret-scan.yml`)
+- [ ] Database migration guard passes (`.github/workflows/migrations.yml`)
 
 ---
 
