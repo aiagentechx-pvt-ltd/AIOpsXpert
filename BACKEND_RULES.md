@@ -204,7 +204,7 @@ Layer 5: INFRASTRUCTURE (libs/database, libs/event-bus adapters)
    }
    ```
 
-4. **Throw domain errors.** Engines throw `VersionConflictError`, `InvalidTransitionError`, `NoEligibleWorkerError`, etc. These are plain `Error` subclasses in the same library — no framework exception types:
+4. **Throw domain errors.** Engines throw `VersionConflictError`, `InvalidTransitionError`, `NoEligibleWorkerError`, etc. These are plain `Error` subclasses in the same library, or in `libs/domain` when `libs/database` throws them too (`VersionConflictError`) — no framework exception types:
    ```typescript
    // libs/workflow/src/errors.ts
    export class InvalidTransitionError extends Error {

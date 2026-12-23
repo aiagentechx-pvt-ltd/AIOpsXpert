@@ -89,6 +89,7 @@ export function recordBreakdownReason(
   };
 }
 
+/** `TypeOrmBreakdownReasonRepository.nameTakenError` repeats this message for a name taken during the request; keep the two alike. */
 function assertNameUnused(name: string, others: BreakdownReason[]): void {
   const clash = others.find((other) => other.name.toLowerCase() === name.toLowerCase());
   if (clash) {
