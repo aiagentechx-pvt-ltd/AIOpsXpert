@@ -25,6 +25,7 @@ import {
 } from '@aiopsxpert/domain';
 import { evaluatePolicy, isTerminalStatus, isExpired } from '@aiopsxpert/ai';
 import { WorkflowEngine } from '@aiopsxpert/workflow';
+// Ids are plain uuids, never createId('<prefix>'): the tables written here store id as uuid.
 import { createId } from '@aiopsxpert/utils';
 
 @Injectable()
@@ -82,7 +83,7 @@ export class AiSuggestionService {
     }
 
     const suggestion: AiSuggestion = {
-      id: createId('aisugg'),
+      id: createId(),
       tenantId,
       suggestionType: input.suggestionType,
       sourceModelKey: input.sourceModelKey,
@@ -177,7 +178,7 @@ export class AiSuggestionService {
     const existing = await this.policyRepo.findByType(this.tenantId, policy.suggestionType);
     return this.policyRepo.save({
       ...policy,
-      id: existing?.id ?? createId('aipol'),
+      id: existing?.id ?? createId(),
     } as AiSuggestionPolicy);
   }
 
@@ -210,7 +211,7 @@ export class AiSuggestionService {
       const saved = await this.woRepo.saveWorkOrder(wo.workOrder);
       if (p.assetId) {
         await this.woRepo.saveWorkOrderAsset({
-          id: createId('woasset'),
+          id: createId(),
           tenantId,
           workOrderId: saved.id,
           assetId: p.assetId,
