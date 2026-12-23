@@ -178,6 +178,8 @@ export class AiSuggestionService {
     const existing = await this.policyRepo.findByType(this.tenantId, policy.suggestionType);
     return this.policyRepo.save({
       ...policy,
+      // The policy comes from the request body, so its tenantId is never trusted.
+      tenantId: this.tenantId,
       id: existing?.id ?? createId(),
     } as AiSuggestionPolicy);
   }

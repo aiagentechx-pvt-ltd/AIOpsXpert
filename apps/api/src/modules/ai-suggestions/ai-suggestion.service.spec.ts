@@ -98,4 +98,22 @@ describe('AiSuggestionService rows it saves', () => {
 
     expect(isUuid(saveWorkOrderAsset.mock.calls[0][0].id)).toBe(true);
   });
+
+  it('#145 TC4 a policy that names another tenant is saved under the signed-in tenant', async () => {
+    const savePolicy = vi.fn(async (policy: AiSuggestionPolicy) => policy);
+    const service = serviceWith({
+      policyRepo: { findByType: vi.fn().mockResolvedValue(null), save: savePolicy }
+    });
+
+    await service.updatePolicy({
+      tenantId: 'tenant-b',
+      suggestionType: AiSuggestionType.CreateWorkOrder,
+      requiresApproval: false,
+      minConfidenceForAuto: 0,
+      expiryMinutes: 60,
+      isActive: true
+    });
+
+    expect(savePolicy.mock.calls[0][0].tenantId).toBe('tenant-a');
+  });
 });
