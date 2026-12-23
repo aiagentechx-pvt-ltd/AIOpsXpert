@@ -1,6 +1,10 @@
 /**
  * Runs a Node command-line tool on only the files this branch changes, so a check
- * never reports, or rewrites, code the change did not touch (R24).
+ * never reports, or rewrites, a file the change did not touch (R24). The tool is an
+ * argument because the local gate (#43) runs other checks on the same files.
+ *
+ * Not `nx format`: it also rewrites nx.json and the root tsconfig, and formats the
+ * whole repository when it cannot list the changed files.
  *
  * Usage: node tools/quality/changed-files.mjs <tool.js> [tool options]
  */
@@ -29,7 +33,8 @@ const changedFiles = listChangedFiles();
 if (changedFiles.length === 0) {
   process.stdout.write('No files changed against origin/main.\n');
 } else {
-  const { status } = spawnSync(process.execPath, [...toolCommand, '--', ...changedFiles], { stdio: 'inherit' });
+  const { status, error } = spawnSync(process.execPath, [...toolCommand, '--', ...changedFiles], { stdio: 'inherit' });
+  if (error) throw error;
   // A tool that was killed has no exit status; that is a failure, not a pass.
   process.exitCode = status ?? 1;
 }

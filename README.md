@@ -98,10 +98,10 @@ npm run lint:hardcoded      # check for hardcoded tenant/user IDs
 
 ```bash
 npm run format:check:changed   # name the changed files that Prettier would reformat
-npm run format:changed         # format them
+npm run format:changed         # format them (each whole file, not only your lines)
 ```
 
-Both look only at files that differ from `origin/main`, so run `git fetch origin` first. Do not run Prettier on the whole repository.
+Both look only at files that differ from `origin/main`, so run `git fetch origin` first. Do not run Prettier on the whole repository: it would rewrite files your change does not touch.
 
 ### Seed sample data
 

@@ -3,3 +3,5 @@
 singleQuote: true
 # Measured on apps/api/src and libs/*/src: 130 changes the fewest lines (#42).
 printWidth: 130
+# Git on Windows may check files out with CRLF; that is not a formatting problem.
+endOfLine: auto
