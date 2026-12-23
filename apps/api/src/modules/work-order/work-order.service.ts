@@ -13,7 +13,6 @@ import {
   BulkReassignTasksRequest
 } from '@aiopsxpert/api-contracts';
 import { AssignmentDecision, AssignmentEngine, WorkerLoadItem } from '@aiopsxpert/assignment';
-import { AuditEngine } from '@aiopsxpert/audit';
 import {
   ASSIGNMENT_ENGINE,
   AUDIT_ENGINE,
@@ -67,6 +66,7 @@ import { InMemoryEventBus } from '@aiopsxpert/event-bus';
 import { createId } from '@aiopsxpert/utils';
 import { WorkflowEngine, createChecklistByType, AutomationEngine, getDefaultPolicy } from '@aiopsxpert/workflow';
 import { InventoryService } from '@aiopsxpert/inventory';
+import { AppAuditService } from '../audit/app-audit.service';
 
 @Injectable()
 export class WorkOrderService {
@@ -77,8 +77,9 @@ export class WorkOrderService {
     private readonly workflow: WorkflowEngine,
     @Inject(ASSIGNMENT_ENGINE)
     private readonly assignmentEngine: AssignmentEngine,
+    // AUDIT_ENGINE is bound to AppAuditService, which saves the row: await every record call.
     @Inject(AUDIT_ENGINE)
-    private readonly audit: AuditEngine,
+    private readonly audit: AppAuditService,
     @Inject(EVENT_BUS)
     private readonly eventBus: InMemoryEventBus,
     @Inject(TASK_REPOSITORY)
@@ -183,7 +184,7 @@ export class WorkOrderService {
       }
     });
 
-    this.audit.record({
+    await this.audit.record({
       entityType: 'WORK_ORDER',
       entityId: created.workOrder.id,
       action: 'CREATED',
@@ -657,7 +658,8 @@ export class WorkOrderService {
     });
 
     await this.repository.saveWorkOrderHistory(history);
-    this.audit.record({
+    await this.repository.saveWorkOrder(updatedWorkOrder);
+    await this.audit.record({
       entityType: 'WORK_ORDER',
       entityId: updatedWorkOrder.id,
       action: 'APPROVED',
@@ -671,8 +673,6 @@ export class WorkOrderService {
         reason: input.reason ?? 'Work order approved'
       }
     });
-
-    await this.repository.saveWorkOrder(updatedWorkOrder);
 
     return updatedWorkOrder;
   }
@@ -688,7 +688,8 @@ export class WorkOrderService {
     });
 
     await this.repository.saveWorkOrderHistory(history);
-    this.audit.record({
+    await this.repository.saveWorkOrder(updatedWorkOrder);
+    await this.audit.record({
       entityType: 'WORK_ORDER',
       entityId: updatedWorkOrder.id,
       action: 'CANCELLED',
@@ -701,8 +702,6 @@ export class WorkOrderService {
         reason: input.reason ?? 'Work order cancelled'
       }
     });
-
-    await this.repository.saveWorkOrder(updatedWorkOrder);
 
     return updatedWorkOrder;
   }
@@ -744,7 +743,7 @@ export class WorkOrderService {
       })
     );
 
-    this.audit.record({
+    await this.audit.record({
       entityType: 'INSPECTION',
       entityId: inspection.id,
       action: 'CREATED',
@@ -821,7 +820,7 @@ export class WorkOrderService {
     await this.repository.saveWorkOrderHistory(history);
     await this.repository.saveWorkOrder(updatedWorkOrder);
 
-    this.audit.record({
+    await this.audit.record({
       entityType: 'WORK_ORDER',
       entityId: updatedWorkOrder.id,
       action: 'REVIEWED',
@@ -867,7 +866,7 @@ export class WorkOrderService {
       }
     }
 
-    this.audit.record({
+    await this.audit.record({
       entityType: 'WORK_ORDER',
       entityId: updatedWorkOrder.id,
       action: 'REOPENED',

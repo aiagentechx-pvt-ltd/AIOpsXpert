@@ -342,7 +342,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
 - [x] `AuditLog` support
 - [x] `ElectronicSignature` engine
 - [x] audit record calls in service flows
-- [ ] audit record persistence to database — partially fixed: events flow through `EventBus`, but still needs explicit DB write-through to `audit_log` table (~55% per May 16 audit)
+- [ ] audit record persistence to database — work-order and inspection changes save their audit row before the request returns, after the change itself is saved; if the row cannot be saved the request returns an error but the change is not rolled back (#73, unit-tested); audit rows written from published events are still mostly lost (#155)
 - [x] Soft Delete implementation for all domain models (isDeleted/deletedAt fields added)
 
 ## Integration & Event Architecture
