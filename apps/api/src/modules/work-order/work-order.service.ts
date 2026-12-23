@@ -52,6 +52,9 @@ import {
   WoTypePolicyRepository,
   DOWNTIME_REPOSITORY,
   DowntimeRepository,
+  BREAKDOWN_REASON_REPOSITORY,
+  BreakdownReasonRepository,
+  WorkOrderHistory,
   DowntimeCauseCategory,
   DowntimeRecord,
   WorkOrderType,
@@ -64,7 +67,7 @@ import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { InMemoryEventBus } from '@aiopsxpert/event-bus';
 // Ids are plain uuids, never createId('<prefix>'): the tables written here store id as uuid.
 import { createId } from '@aiopsxpert/utils';
-import { WorkflowEngine, createChecklistByType, AutomationEngine, getDefaultPolicy } from '@aiopsxpert/workflow';
+import { WorkflowEngine, createChecklistByType, AutomationEngine, getDefaultPolicy, recordBreakdownReason } from '@aiopsxpert/workflow';
 import { InventoryService } from '@aiopsxpert/inventory';
 import { AppAuditService } from '../audit/app-audit.service';
 
@@ -106,6 +109,8 @@ export class WorkOrderService {
     private readonly woTypePolicyRepo: WoTypePolicyRepository,
     @Inject(DOWNTIME_REPOSITORY)
     private readonly downtimeRepo: DowntimeRepository,
+    @Inject(BREAKDOWN_REASON_REPOSITORY)
+    private readonly breakdownReasonRepo: BreakdownReasonRepository,
     private readonly tenantContext: TenantContext
   ) { }
 
@@ -116,6 +121,39 @@ export class WorkOrderService {
   private async getWoTypePolicy(type: WorkOrderType) {
     const policy = await this.woTypePolicyRepo.findByTenantAndType(this.tenantId, type);
     return policy || { ...getDefaultPolicy(type), id: 'fallback', tenantId: this.tenantId, isActive: true };
+  }
+
+  /**
+   * Loads the tenant's reason and applies the recording rules without saving anything,
+   * so an unknown or deactivated reason, or a reason on a work order that is not a breakdown, is refused before the change is stored.
+   */
+  private async applyBreakdownReason(workOrder: WorkOrder, breakdownReasonId: string, byUserId: string) {
+    const reason = await this.breakdownReasonRepo.findById(this.tenantId, breakdownReasonId);
+    if (!reason) {
+      throw new EntityNotFoundError('BreakdownReason', breakdownReasonId);
+    }
+    return recordBreakdownReason(workOrder, reason, byUserId);
+  }
+
+  /** Saves the history and audit rows of a recorded reason; call it after the work order itself is saved. */
+  private async saveRecordedBreakdownReason(
+    previous: WorkOrder,
+    recorded: ReturnType<typeof recordBreakdownReason>,
+    byUserId: string
+  ) {
+    await this.repository.saveWorkOrderHistory(recorded.history);
+    await this.audit.record({
+      entityType: 'WORK_ORDER',
+      entityId: recorded.workOrder.id,
+      action: 'BREAKDOWN_REASON_RECORDED',
+      oldValue: { breakdownReasonId: previous.breakdownReasonId ?? null },
+      newValue: { breakdownReasonId: recorded.workOrder.breakdownReasonId ?? null },
+      context: {
+        tenantId: recorded.workOrder.tenantId,
+        performedBy: byUserId,
+        reason: 'Breakdown reason recorded'
+      }
+    });
   }
 
 
@@ -131,7 +169,10 @@ export class WorkOrderService {
       description: input.description,
       startAsDraft: input.startAsDraft
     });
-    const savedWorkOrder = await this.repository.saveWorkOrder(created.workOrder);
+    const reasonRecording = input.breakdownReasonId
+      ? await this.applyBreakdownReason(created.workOrder, input.breakdownReasonId, input.createdBy)
+      : null;
+    const savedWorkOrder = await this.repository.saveWorkOrder(reasonRecording?.workOrder ?? created.workOrder);
 
     for (const assetId of input.assetIds ?? []) {
       await this.repository.saveWorkOrderAsset({
@@ -199,6 +240,9 @@ export class WorkOrderService {
         reason: 'Work order created'
       }
     });
+    if (reasonRecording) {
+      await this.saveRecordedBreakdownReason(created.workOrder, reasonRecording, input.createdBy);
+    }
 
 
     return {
@@ -393,13 +437,19 @@ export class WorkOrderService {
     const task = await this.getTask(tenantId, taskId);
     const workOrder = await this.getWorkOrder(tenantId, task.workOrderId);
     const policy = await this.getWoTypePolicy(workOrder.type);
+    const byUserId = input.byUserId as string;
+    const reasonRecording = input.breakdownReasonId
+      ? await this.applyBreakdownReason(workOrder, input.breakdownReasonId, byUserId)
+      : null;
+    const workOrderWithReason = reasonRecording?.workOrder ?? workOrder;
 
     const result = this.workflow.completeTask(task, {
       ...input,
-      byUserId: input.byUserId as string,
+      byUserId,
       expectedVersion: task.version,
       policy,
-      workOrderType: workOrder.type
+      workOrderType: workOrder.type,
+      breakdownReasonId: workOrderWithReason.breakdownReasonId
     });
 
     // Inventory consumption
@@ -420,8 +470,11 @@ export class WorkOrderService {
 
     // Update progress
     const tasks = await this.taskRepo.listTasksByWorkOrder(tenantId, workOrder.id);
-    const updatedWo = this.workflow.updateWorkOrderProgress(workOrder, tasks, workOrder.version);
+    const updatedWo = this.workflow.updateWorkOrderProgress(workOrderWithReason, tasks, workOrderWithReason.version);
     const savedWo = await this.repository.saveWorkOrder(updatedWo);
+    if (reasonRecording) {
+      await this.saveRecordedBreakdownReason(workOrder, reasonRecording, byUserId);
+    }
 
     // Auto-close Downtime if policy requires it and WO is completed
     if (policy.autoCloseDowntime && savedWo.status === WorkOrderStatus.Completed) {
@@ -803,7 +856,16 @@ export class WorkOrderService {
     const workOrder = await this.getWorkOrder(tenantId, workOrderId);
     const tasks = await this.taskRepo.listTasksByWorkOrder(tenantId, workOrderId);
     const history = await this.repository.listWorkOrderHistory(tenantId, workOrderId);
-    return { ...workOrder, tasks, history };
+    const detail: WorkOrder & { tasks: WoTask[]; history: WorkOrderHistory[]; breakdownReasonName?: string } = { ...workOrder, tasks, history };
+    if (!workOrder.breakdownReasonId) {
+      return detail;
+    }
+    // A deactivated reason still names what happened, so its name is shown.
+    const breakdownReason = await this.breakdownReasonRepo.findById(tenantId, workOrder.breakdownReasonId);
+    if (breakdownReason) {
+      detail.breakdownReasonName = breakdownReason.name;
+    }
+    return detail;
   }
 
   async reviewWorkOrder(workOrderId: string, input: ReviewWorkOrderRequest) {

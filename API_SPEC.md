@@ -177,9 +177,16 @@ Create a new work order.
 {
   "type": "breakdown",
   "priority": "high",
-  "assetIds": ["asset_pump_900"]
+  "assetIds": ["asset_pump_900"],
+  "breakdownReasonId": "7b1e2c3d-0000-4000-8000-000000000001"
 }
 ```
+
+`breakdownReasonId` is optional and applies only to breakdowns. It must be an active reason of the caller's tenant (see Breakdown Reason Endpoints). When given, the work order keeps it, a `BreakdownReasonRecorded` history row and a `BREAKDOWN_REASON_RECORDED` audit row are written, and the new work order is returned at version 2, because recording the reason is a second change to it.
+
+**Errors for the reason** (nothing is saved):
+- `404 ERROR_NOT_FOUND`: the reason does not exist or belongs to another tenant.
+- `400 ERROR_VALIDATION`: the reason is deactivated, or the work order is not a breakdown.
 
 **Response:** `201 Created`
 
@@ -215,6 +222,16 @@ List work orders with tasks and history.
 **Query Params:** Standard pagination + `status`, `priority`, `type` filters
 
 **Response:** `200 OK` (paginated)
+
+---
+
+## GET /work-orders/:id
+
+One work order of the caller's tenant with its tasks and history.
+
+**Response:** `200 OK`. The work order's fields plus `tasks`, `history` and, when a breakdown reason is recorded, `breakdownReasonName`. The name is shown even if the reason has since been deactivated. With no reason recorded, `breakdownReasonName` is absent.
+
+**Errors:** `404 ERROR_NOT_FOUND` when the work order does not exist in the tenant.
 
 ---
 
@@ -305,6 +322,8 @@ Start an assigned task.
 Complete an in-progress task.
 
 **Auth:** `task:execute` permission required
+
+`breakdownReasonId` is optional. When given, it replaces any reason already recorded on the breakdown, with the same history row, audit row and errors as on `POST /work-orders`; the history row keeps both the previous and the new reason id. When the work-order type requires a reason, a reason recorded earlier, for example when the breakdown was raised, is enough.
 
 ---
 
