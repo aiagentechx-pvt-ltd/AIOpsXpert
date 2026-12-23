@@ -2,17 +2,19 @@
 # AIOPSXPERT — CI / Build / Push / Deploy
 #
 # Flow:
-#   1. Test & build (Nx monorepo)
-#   2. Push API + Web images to GHCR as ghcr.io/aiagentechx-pvt-ltd/<name>:latest
+#   1. Lint, architecture lint, unit tests and build (Nx monorepo)
+#   2. Push API + Web images to GHCR as ghcr.io/aiagentechx-pvt-ltd/<name>:sha-<short>,
+#      and :latest when the run is on main
 #   3. Dispatch repository_dispatch to aiagentechx-infra to trigger selective deploy
 #
-# A pull request into main runs step 1 only. With secret-scan.yml and
-# migrations.yml, it is the merge gate.
-# Steps 2 and 3 run only when someone starts this workflow by hand on main
-# (Actions tab → Run workflow, or `gh workflow run deploy.yml --ref main`, as in
-# docs/runbooks/hotfix.md). Started by hand on another branch, it builds and
-# pushes images but deploys nothing. A merge into main starts nothing, so
-# production changes only when a person decides.
+# A pull request into main runs step 1 only. Step 1, secret-scan.yml and
+# migrations.yml together are the merge gate.
+# Steps 2 and 3 need someone to start this workflow by hand (Actions tab → Run
+# workflow, or `gh workflow run deploy.yml --ref main`, as in docs/runbooks/hotfix.md).
+# When started by hand, step 2 runs on any branch; step 3 runs only on main. A run on
+# another branch pushes images tagged sha-<short> only (not :latest) and deploys
+# nothing. A merge into main starts nothing, so production changes only when a
+# person decides.
 #
 # Required secrets (repository or org level):
 #   INFRA_DEPLOY_TOKEN   — PAT with 'repo' scope on aiagentechx-pvt-ltd/aiagentechx-infra
@@ -25,9 +27,13 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# A new commit on a pull request cancels that pull request's older run. A run
+# started by hand is not cancelled once it has started: stopping one half-way could
+# deploy the API without the web. A newer one on the same branch waits for it, and
+# replaces any run that is still waiting.
 concurrency:
   group: aiopsxpert-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   REGISTRY: ghcr.io
@@ -167,7 +173,8 @@ jobs:
           cache-to:   type=gha,mode=max,scope=aiopsxpert-web
 
   # ---------------------------------------------------------------------------
-  # 3. Dispatch selective deploy to infra repo (once both images are pushed)
+  # 3. Dispatch selective deploy to infra repo. Each service is dispatched once its
+  #    own image is pushed, and only when the run is on main.
   # ---------------------------------------------------------------------------
   dispatch-api:
     name: Trigger infra deploy (API)
