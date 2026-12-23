@@ -1,12 +1,14 @@
 /**
  * Runs a Node command-line tool on only the files this branch changes, so a check
  * never reports, or rewrites, a file the change did not touch (R24). The tool is an
- * argument because the local gate (#43) runs other checks on the same files.
+ * argument because the local gate (#43) will run other checks on the same files.
  *
  * Not `nx format`: it also rewrites nx.json and the root tsconfig, and formats the
  * whole repository when it cannot list the changed files.
  *
  * Usage: node tools/quality/changed-files.mjs <tool.js> [tool options]
+ * <tool.js> is the path of the tool's JavaScript file, not its command name: Windows
+ * cannot start npm's command wrappers without a shell.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 
