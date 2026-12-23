@@ -105,7 +105,8 @@ export class SettingsService {
   async updateWoTypePolicy(type: WorkOrderType, updates: Partial<WorkOrderTypePolicy>): Promise<WorkOrderTypePolicy> {
     const existing = await this.getPolicyByType(type);
     // Fields left out of the request arrive as undefined and would erase the values already in force.
-    const sentUpdates = Object.fromEntries(Object.entries(updates).filter(([, setting]) => setting !== undefined));
+    const sentEntries = Object.entries(updates).filter(([, setting]) => setting !== undefined);
+    const sentUpdates: Partial<WorkOrderTypePolicy> = Object.fromEntries(sentEntries);
 
     const toSave: WorkOrderTypePolicy = {
       ...existing,
