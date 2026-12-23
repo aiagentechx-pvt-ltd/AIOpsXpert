@@ -41,7 +41,7 @@ function main() {
   const baseline = JSON.parse(readFileSync(BASELINE_PATH, 'utf8'));
   const { newFindings, staleEntries } = compareWithBaseline(summariseFindings(runKnip()), baseline);
 
-  printList('New unused code. Remove it, or use it; never add it to the baseline:', newFindings);
+  printList('New unused code. Remove it, or use it; never add it to the baseline (README.md, Unused code):', newFindings);
   printList(`No longer unused. Update ${BASELINE_PATH}, which may only shrink:`, staleEntries);
   if (newFindings.length > 0 || staleEntries.length > 0) {
     process.exitCode = 1;
