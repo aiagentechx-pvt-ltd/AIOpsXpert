@@ -22,7 +22,7 @@ Closes #
 - [ ] No schema change, or: a new migration is added (merged migrations are never edited), it was run locally, and the rollback is described below.
 
 ## Local gate results
-<!-- Paste the summary lines. Required while CI is unavailable. -->
+<!-- Paste the summary lines from your local run, so the reviewer sees the checks passed before CI finishes. CI runs the same checks and is the merge gate. -->
 - `npm run lint`:
 - `npm test`:
 - `npm run depcruise:validate`:
