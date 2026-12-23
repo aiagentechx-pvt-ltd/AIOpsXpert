@@ -13,6 +13,7 @@
  *   1. Apply only to non-idempotent HTTP methods (POST/PATCH/PUT/DELETE).
  *   2. Compute the cache key as `idem:${tenantId}:${idempotencyKey}` so two
  *      tenants can't collide and a leaked key can't be replayed across tenants.
+ *      Without a signed-in user the key is `idem:not-signed-in:${tenantId}:${idempotencyKey}`.
  *   3. Check the cache:
  *        - HIT  → respond immediately with the cached body + status.
  *        - MISS → mark the key as "in-flight" with a short TTL (10 s) to lock
@@ -32,6 +33,7 @@
 import { Injectable, Logger, NestMiddleware } from '@nestjs/common';
 import type { Request, Response, NextFunction } from 'express';
 import { CacheService } from '@aiopsxpert/cache';
+import { TenantContext } from '@aiopsxpert/domain';
 
 const IDEMPOTENCY_HEADER = 'x-idempotency-key';
 const IN_FLIGHT_TTL_SECONDS = 10;
@@ -54,14 +56,17 @@ export class IdempotencyMiddleware implements NestMiddleware {
     this.cache = CacheService.create();
   }
 
-  async use(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async use(req: Request & { tenantContext?: TenantContext }, res: Response, next: NextFunction): Promise<void> {
     if (!APPLICABLE_METHODS.has(req.method)) return next();
 
     const idempotencyKey = req.header(IDEMPOTENCY_HEADER);
     if (!idempotencyKey) return next(); // optional header
 
-    const tenantId = (req as any).tenantContext?.tenantId ?? req.header('x-tenant-id') ?? 'unknown';
-    const cacheKey = `idem:${tenantId}:${idempotencyKey}`;
+    const tenantId = req.tenantContext?.tenantId ?? req.header('x-tenant-id') ?? 'unknown';
+    // The guards run after this middleware, so an answer stored with a signed-in user must never
+    // serve a request without one, or the other way round.
+    const keyScope = req.tenantContext?.userId ? tenantId : `not-signed-in:${tenantId}`;
+    const cacheKey = `idem:${keyScope}:${idempotencyKey}`;
 
     // ── Replay path ─────────────────────────────────────────────────────────
     const existing = await this.cache.get<CachedResponse | string>(cacheKey);
