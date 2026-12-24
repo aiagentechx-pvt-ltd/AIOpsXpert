@@ -208,7 +208,7 @@ export default function WorkOrderDetailPage() {
                 </div>
               </CardHeader>
               <CardContent className="p-6 space-y-4">
-                {/* Free text from before reasons were picked from a list; shown as notes next to the picked reason. */}
+                {/* Free text, still accepted until the mobile app has the reason picker; shown as notes, so that it is not mistaken for the picked reason. */}
                 {workOrder.actualBreakdownReason && (
                   <div className="p-4 bg-background rounded-xl border border-border">
                     <p className="text-[10px] uppercase text-muted-foreground mb-1">{tDetail('notes')}</p>
