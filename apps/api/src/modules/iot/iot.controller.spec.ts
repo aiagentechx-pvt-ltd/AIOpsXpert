@@ -25,12 +25,11 @@ describe('IoTController webhook', () => {
   beforeEach(() => {
     processReadings.mockReset();
     logError.mockReset();
-    controller = new IoTController(
-      Object.create(null),
-      Object.assign(Object.create(null), { processReadings }),
-      new MqttIngestHandler(),
-      Object.create(null),
-    );
+    const ingestionService = Object.assign(Object.create(null), { processReadings });
+    // The webhook never uses these two services.
+    const provisioningService = Object.create(null);
+    const queryService = Object.create(null);
+    controller = new IoTController(provisioningService, ingestionService, new MqttIngestHandler(), queryService);
   });
 
   afterEach(() => {

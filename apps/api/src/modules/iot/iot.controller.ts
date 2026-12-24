@@ -117,9 +117,11 @@ export class IoTController {
       throw new UnauthorizedException('Missing signature');
     }
 
-    const expected = Buffer.from(crypto.createHmac('sha256', secret).update(JSON.stringify(payload)).digest('hex'));
+    const expectedSignature = crypto.createHmac('sha256', secret).update(JSON.stringify(payload)).digest('hex');
+    const expected = Buffer.from(expectedSignature);
     const received = Buffer.from(signature);
-    // timingSafeEqual throws when the lengths differ.
+    // Constant-time, so the response time says nothing about the expected signature.
+    // timingSafeEqual throws when the lengths differ, hence the length check.
     if (received.length !== expected.length || !crypto.timingSafeEqual(received, expected)) {
       throw new UnauthorizedException('Invalid signature');
     }
