@@ -2,8 +2,7 @@ import { Injectable, CanActivate, ExecutionContext, BadRequestException, Inject 
 import { Reflector } from '@nestjs/core';
 import { REQUIRE_GPS_KEY, RequireGpsOptions } from './require-gps.decorator';
 import { GpsEngine } from '@aiopsxpert/gps';
-import { validate as isUuid } from 'uuid';
-import { malformedIdError } from '../../common/decorators/uuid-param.decorator';
+import { createUuidPipe } from '../../common/decorators/uuid-param.decorator';
 import { 
   TENANT_CONFIG_REPOSITORY, TenantConfigRepository,
   WORK_ORDER_REPOSITORY, WorkOrderRepository,
@@ -98,8 +97,8 @@ export class GpsValidationGuard implements CanActivate {
       const params = request.params;
 
       if (params.taskId) {
-        // Guards run before the controller checks its parameters.
-        if (!isUuid(params.taskId)) throw malformedIdError('taskId');
+        // Guards run before the controller checks its parameters, so the same check runs here first.
+        await createUuidPipe('taskId').transform(params.taskId, { type: 'param' });
         const task = await this.taskRepo.findTaskById(tenantId, params.taskId);
         if (task) {
           const wo = await this.woRepo.findById(tenantId, task.workOrderId);

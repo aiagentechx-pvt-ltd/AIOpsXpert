@@ -6,8 +6,11 @@ import {
   SITE_REPOSITORY,
   TASK_REPOSITORY,
   TENANT_CONFIG_REPOSITORY,
+  TaskRepository,
+  TenantConfigRepository,
   TenantContext,
   WORK_ORDER_REPOSITORY,
+  WorkOrderRepository,
 } from '@aiopsxpert/domain';
 import { GpsEngine } from '@aiopsxpert/gps';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -23,21 +26,23 @@ const tenantContext = TenantContext.create({ tenantId: 'tenant-a', userId: 'user
 const findWorkOrder = vi.fn();
 const findTask = vi.fn();
 
-function standIn(members: object) {
-  return Object.assign(Object.create(null), members);
-}
+// Partial<> keeps the methods type-checked; the routes under test never reach the ones left out.
+const workOrders: Partial<WorkOrderRepository> = { findById: findWorkOrder };
+const tasks: Partial<TaskRepository> = { findTaskById: findTask };
+const tenantConfigs: Partial<TenantConfigRepository> = {
+  findByTenantId: async () => Object.assign(Object.create(null), { enforceGpsGeofence: true }),
+};
 
 function createService(): WorkOrderService {
-  const workOrders = standIn({ findById: findWorkOrder });
-  const tasks = standIn({ findTaskById: findTask });
-  const unused = standIn({});
+  const unused = Object.create(null);
   return new WorkOrderService(
-    workOrders, unused, unused, unused, unused, tasks, unused, unused, unused, unused,
+    workOrders as WorkOrderRepository, unused, unused, unused, unused, tasks as TaskRepository, unused, unused, unused, unused,
     unused, unused, unused, unused, unused, unused, unused, unused, tenantContext,
   );
 }
 
 // The test compiler leaves out the types Nest needs to inject these, so they are named here.
+// The number is the parameter's position in the constructor.
 Inject(WorkOrderService)(WorkOrderController, undefined, 0);
 Inject(Reflector)(GpsValidationGuard, undefined, 0);
 Inject(TenantContext)(GpsValidationGuard, undefined, 5);
@@ -48,10 +53,10 @@ Inject(GpsEngine)(GpsValidationGuard, undefined, 6);
   providers: [
     { provide: WorkOrderService, useFactory: createService },
     // What the real GPS guard needs. It looks the task up only when the tenant enforces the geofence.
-    { provide: TENANT_CONFIG_REPOSITORY, useValue: standIn({ findByTenantId: async () => ({ enforceGpsGeofence: true }) }) },
-    { provide: WORK_ORDER_REPOSITORY, useValue: standIn({ findById: findWorkOrder }) },
-    { provide: SITE_REPOSITORY, useValue: standIn({}) },
-    { provide: TASK_REPOSITORY, useValue: standIn({ findTaskById: findTask }) },
+    { provide: TENANT_CONFIG_REPOSITORY, useValue: tenantConfigs },
+    { provide: WORK_ORDER_REPOSITORY, useValue: workOrders },
+    { provide: SITE_REPOSITORY, useValue: {} },
+    { provide: TASK_REPOSITORY, useValue: tasks },
     { provide: TenantContext, useValue: tenantContext },
     GpsEngine,
   ],
