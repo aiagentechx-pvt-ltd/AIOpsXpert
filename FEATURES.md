@@ -288,6 +288,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] query, summary and filter-option DTOs in `libs/api-contracts/src/dto/breakdown-control-center.dto.ts` (#95); unit-tested
     - [x] classification, technician and filters in `libs/workflow/src/breakdown-filters.ts` (#98): draft and cancelled left out, technician is the latest assignee; unit-tested
     - [x] `BreakdownControlCenterClient` in `libs/api-client` (#103): summary and filter options; unit-tested. The API routes it calls are pending (#102)
+    - [x] filter bar in `apps/web/src/components/breakdown-control-center` (#104): period and seven filters kept in the address bar, custom dates checked before any request; address-bar and date rules unit-tested. The page that shows it is pending (#105)
 - [ ] Template layer (design time)
   - [x] `ChecklistTemplate`, `TaskTemplate`, `TaskTemplateDependency` domain models defined
   - [x] task generation and sorting logic implemented in `libs/workflow`
