@@ -25,7 +25,11 @@ These rules are mandatory for every agent, engineer, and future implementation t
 
 **Shared session settings.** `.claude/settings.json` applies to every Claude Code session that opens this repository, on a developer's machine or in the cloud. It switches on two plugins: superpowers (plan, test first, verify before claiming done) and andrej-karpathy-skills (its karpathy-guidelines skill: small, surgical changes), which comes from the marketplace declared in the same file. It sets high effort, and opus as the advisor model, so a session can have its plan checked before it writes code. It also turns off the commit trailer, the pull request footer and the session link, because commits and pull requests here carry no attribution lines. Personal settings go in `.claude/settings.local.json`, which git ignores.
 
-andrej-karpathy-skills is third-party text, so `ref` pins it to one reviewed commit. A pinned commit needs version 2.1.324 or later of the command-line tool. To move the pin, read the changes between the two commits, then change `ref` in a pull request. In each clone, open a session, trust the folder, then install the plugin once with `claude plugin install andrej-karpathy-skills@karpathy-skills --scope local`. After the pin moves, open a session, run the same command with `uninstall`, then install again: `update` can record the new commit but keep the old files.
+andrej-karpathy-skills is third-party text, so `ref` in the settings file pins it to one reviewed commit. This needs Claude Code 2.1.324 or later (`claude --version`).
+
+- **Install it, once in each clone:** open a session, trust the folder, then run `claude plugin install andrej-karpathy-skills@karpathy-skills --scope local` in a terminal. Hosted cloud sessions do not load marketplaces that a repository declares, so the skill is missing there.
+- **Move the pin:** read the changes between the two commits, then change `ref` in a pull request.
+- **After you pull a moved pin:** open a session, then in each clone run `claude plugin uninstall andrej-karpathy-skills@karpathy-skills --scope local` and install it again. `claude plugin update` is not enough: it can record the new commit but keep the old files.
 
 **Keep it small.**
 
