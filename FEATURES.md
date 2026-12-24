@@ -265,7 +265,6 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [x] dashboard UI integration — web pages (list/detail/create) implemented
   - [x] mobile integration — 7 work-order screens shipped (TaskExecution, RaiseBreakdown, Reassign, Review, PartsIndent, MyRaisedTickets, WorkOrderList) + QR scanner
   - [x] breakdown SLA target request and response DTOs in `libs/api-contracts` (#88; epic #70, story #76): whole minutes up to 30 days, one target per priority; unit-tested
-  - [x] `BreakdownSlaClient` in `libs/api-client` (#92; epic #70, story #76): lists and saves the tenant's breakdown SLA targets; unit-tested. The API routes it calls are pending (#91)
   - [ ] Breakdown reasons (epic #70, story #75): a tenant-managed list of reasons, one recorded on each breakdown
     - [x] `BreakdownReason` domain model, repository interface and `WorkOrder.breakdownReasonId` in `libs/domain` (#78)
     - [x] request and response DTOs in `libs/api-contracts` (#79)
@@ -280,7 +279,8 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] `breakdown_sla_target` table and TypeORM repository in `libs/database` (#89): one target per tenant and priority, all-or-nothing saves, stale edits refused; tenant isolation integration-tested
     - [x] rules in `libs/workflow/src/breakdown-sla.rules.ts` (#90): past SLA when the response or the repair target is exceeded, never without a target; stale edits refused; unit-tested
     - [x] API in `apps/api/src/modules/breakdown-sla` (#91): `GET` and `PUT /settings/breakdown-sla-targets` behind `settings:manage`; one audit row per saved target; unit-tested
-    - [ ] API client and settings screen pending (#92, #93)
+    - [x] `BreakdownSlaClient` in `libs/api-client` (#92): lists and saves the tenant's breakdown SLA targets; unit-tested
+    - [ ] settings screen pending (#93)
   - [ ] Breakdown Control Center (epic #70, story #77): breakdown KPIs and filters, limited to the user's sites
     - [x] `resolveSiteScope` in `libs/auth/src/site-scope.ts` (#96): the sites a request may see, never more than the user's own; unit-tested
     - [x] read model, site scope and `BreakdownAnalyticsRepository` interface in `libs/domain/src/breakdown-analytics.ts` (#94); type-checked, no implementation yet (#101)
