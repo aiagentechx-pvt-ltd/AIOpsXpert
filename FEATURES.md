@@ -278,10 +278,12 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] `BreakdownSlaTarget` domain model, repository interface and token in `libs/domain` (#87); type-checked
     - [x] `breakdown_sla_target` table and TypeORM repository in `libs/database` (#89): one target per tenant and priority, all-or-nothing saves, stale edits refused; tenant isolation integration-tested
     - [x] rules in `libs/workflow/src/breakdown-sla.rules.ts` (#90): past SLA when the response or the repair target is exceeded, never without a target; stale edits refused; unit-tested
-    - [ ] API, API client and settings screen pending (#91–#93)
+    - [x] API in `apps/api/src/modules/breakdown-sla` (#91): `GET` and `PUT /settings/breakdown-sla-targets` behind `settings:manage`; one audit row per saved target; unit-tested
+    - [ ] API client and settings screen pending (#92, #93)
   - [ ] Breakdown Control Center (epic #70, story #77): breakdown KPIs and filters, limited to the user's sites
     - [x] `resolveSiteScope` in `libs/auth/src/site-scope.ts` (#96): the sites a request may see, never more than the user's own; unit-tested
     - [x] read model, site scope and `BreakdownAnalyticsRepository` interface in `libs/domain/src/breakdown-analytics.ts` (#94); type-checked, no implementation yet (#101)
+    - [x] `resolveBreakdownPeriod` in `libs/workflow/src/breakdown-period.ts` (#97): presets and custom dates by the tenant's calendar, at most 92 days; unit-tested
     - [x] query, summary and filter-option DTOs in `libs/api-contracts/src/dto/breakdown-control-center.dto.ts` (#95); unit-tested
     - [x] classification, technician and filters in `libs/workflow/src/breakdown-filters.ts` (#98): draft and cancelled left out, technician is the latest assignee; unit-tested
     - [x] `BreakdownControlCenterClient` in `libs/api-client` (#103): summary and filter options; unit-tested. The API routes it calls are pending (#102)
