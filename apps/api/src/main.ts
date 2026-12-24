@@ -5,6 +5,7 @@ setupTracing();
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { AppDataSource } from '@aiopsxpert/database';
@@ -78,11 +79,14 @@ async function bootstrap() {
     baseLogger.warn('DATABASE_URL not set — running without DB-backed persistence');
   }
 
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     // Silence NestJS built-in logger; structured logging handled by pino-http + StructuredLogger
     bufferLogs: true,
     logger: ['error', 'warn'],
   });
+
+  // Express 5 reads only flat query strings by default; clients may send nested ones (`a[b]=c`).
+  app.set('query parser', 'extended');
 
   // ─── Pino HTTP request logging ─────────────────────────────────────────────
   // Attaches a child pino logger to every request with requestId + tenantId.
@@ -129,7 +133,7 @@ async function bootstrap() {
     : ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:4000'];
 
   app.enableCors({
-    origin: (origin, callback) => {
+    origin: (origin: string | undefined, callback: (error: Error | null, allow?: boolean) => void) => {
       // Allow server-to-server requests (no Origin header) and preflight
       if (!origin || allowedOrigins.includes(origin)) {
         callback(null, true);
@@ -179,6 +183,7 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config, {
     operationIdFactory: (controllerKey, methodKey) => `${controllerKey}_${methodKey}`,
     deepScanRoutes: true,
+    autoTagControllers: false,
   });
   SwaggerModule.setup('docs', app, document, {
     swaggerOptions: {

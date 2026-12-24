@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { IAM_TOKEN_VERIFIER, TenantMiddleware, isHealthCheck } from './tenant.middleware';
 
 /**
- * Boots a REAL Nest app with the same `forRoutes('*')` mounting as AppModule.
+ * Boots a REAL Nest app with the same `forRoutes('{*splat}')` mounting as AppModule.
  * A unit test of isHealthCheck alone cannot catch the production bug: Express
  * strips the mount path, so inside the middleware `req.path` was `/` and the
  * health exemption never matched — /health returned 400 and Docker marked the
@@ -26,7 +26,7 @@ class ProbeController {
 })
 class ProbeModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(TenantMiddleware).forRoutes('*');
+    consumer.apply(TenantMiddleware).forRoutes('{*splat}');
   }
 }
 

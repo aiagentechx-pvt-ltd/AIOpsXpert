@@ -92,7 +92,7 @@ export class TenantMiddleware implements NestMiddleware {
 
 /**
  * Takes `req.originalUrl`, NOT `req.path`. The middleware is mounted with
- * `forRoutes('*')`, and Express strips the matched mount path, so inside it
+ * `forRoutes('{*splat}')`, and Express strips the matched mount path, so inside it
  * `req.path` is always `/` — the exemption never matched, every probe got a 400,
  * and Docker marked the container unhealthy while it was serving fine.
  */
