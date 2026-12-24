@@ -5,18 +5,14 @@
 ALTER TABLE "ai_suggestion_policies" ADD "approver_role_type" character varying
 ALTER TABLE "ai_suggestion_policies" ALTER COLUMN "min_confidence_for_auto" SET DEFAULT '1'
 ALTER TABLE "ai_suggestion_policies" DROP COLUMN "approver_role_type"
-ALTER TABLE "ai_suggestions" ADD "asset_id" character varying
 ALTER TABLE "ai_suggestions" ADD "decided_by" character varying
 ALTER TABLE "ai_suggestions" ADD "source_prompt_id" character varying
 ALTER TABLE "ai_suggestions" ADD "work_order_id" character varying
 ALTER TABLE "ai_suggestions" ALTER COLUMN "payload" DROP DEFAULT
-ALTER TABLE "ai_suggestions" DROP COLUMN "asset_id"
 ALTER TABLE "ai_suggestions" DROP COLUMN "decided_by"
 ALTER TABLE "ai_suggestions" DROP COLUMN "source_prompt_id"
 ALTER TABLE "ai_suggestions" DROP COLUMN "work_order_id"
-ALTER TABLE "asset_dependency" DROP CONSTRAINT "no_self_dependency"
 ALTER TABLE "asset_health_scores" ALTER COLUMN "components" DROP DEFAULT
-ALTER TABLE "asset_health_scores" ALTER COLUMN "risk_band" DROP DEFAULT
 ALTER TABLE "batch_asset_links" ADD "linked_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "batch_asset_links" DROP COLUMN "linked_at"
 ALTER TABLE "batch_asset_links" DROP CONSTRAINT "batch_asset_links_batch_id_fkey"
@@ -33,8 +29,6 @@ ALTER TABLE "line_clearance_records" DROP COLUMN "created_at"
 ALTER TABLE "line_clearance_records" DROP COLUMN "updated_at"
 ALTER TABLE "line_clearance_records" DROP CONSTRAINT "line_clearance_records_batch_id_fkey"
 ALTER TABLE "line_clearance_records" DROP CONSTRAINT "line_clearance_records_process_workflow_instance_id_fkey"
-ALTER TABLE "medical_equipment_profile" ADD "asset_id" character varying NOT NULL
-ALTER TABLE "medical_equipment_profile" DROP COLUMN "asset_id"
 ALTER TABLE "process_workflow_instances" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "process_workflow_instances" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "process_workflow_instances" DROP COLUMN "created_at"
@@ -86,7 +80,6 @@ CREATE INDEX "IDX_c12db0cbc11595062721f0b027" ON "asset_notes" ("tenant_id")
 CREATE INDEX "IDX_c42fa2cc9823e3285ec7d249ce" ON "stock_movement" ("tenant_id")
 CREATE INDEX "IDX_c66333c1ae365f3ef152bf17e3" ON "material_category" ("tenant_id")
 CREATE INDEX "IDX_c6a7144dcad6c35b106f0d38c5" ON "regulated_audit_ledger" ("tenant_id")
-CREATE INDEX "IDX_cbd86155e473d8f38efa6e985f" ON "medical_equipment_profile" ("tenant_id", "asset_id")
 CREATE INDEX "IDX_ccb614ea8a234b2bff36aba3fe" ON "material_master" ("tenant_id")
 CREATE INDEX "IDX_d0fecbee137ef5029b21692055" ON "conflict_resolution_log" ("tenant_id")
 CREATE INDEX "IDX_d115e25fd5cdeb522280fdfa75" ON "medical_equipment_profile" ("tenant_id")
@@ -101,12 +94,8 @@ CREATE INDEX "IDX_f3b08403d6c68ddf6b9b271293" ON "ai_suggestion_policies" ("tena
 CREATE INDEX "IDX_f447877bce6e1006fbd8b43daf" ON "procedure_deviations" ("tenant_id")
 CREATE INDEX "IDX_f4cf7aaae8bae9500e2a131aa6" ON "regulated_audit_ledger" ("aggregate_id")
 CREATE INDEX "IDX_f7d259d7f870e67181c267abb3" ON "ehs_incident_reports" ("tenant_id")
-CREATE INDEX "IDX_fb200f969fed30cca7bea7e5d2" ON "ai_suggestions" ("tenant_id", "asset_id")
 CREATE INDEX "IDX_fbc3fa612f9e7b773f841532cc" ON "safety_checklists" ("tenant_id")
 CREATE INDEX "IDX_fe1ead61896cb8b7ff18a788f9" ON "process_workflow_instances" ("tenant_id")
-CREATE INDEX "IDX_fe33d6d19de6f5eedcc35a9a7d" ON "asset_health_scores" ("tenant_id", "risk_band")
-DROP INDEX "public"."IDX_ai_suggestions_tenant_asset"
-DROP INDEX "public"."IDX_asset_health_risk_band"
 DROP INDEX "public"."IDX_asset_notes_tenant_id"
 DROP INDEX "public"."IDX_contract_credit_event_tenant_id"
 DROP INDEX "public"."IDX_incidents_tenant_id"
@@ -128,7 +117,6 @@ DROP INDEX "public"."idx_lc_topology"
 DROP INDEX "public"."idx_material_category_tenant"
 DROP INDEX "public"."idx_material_master_tenant"
 DROP INDEX "public"."idx_material_variant_tenant"
-DROP INDEX "public"."idx_medical_profile_tenant_asset"
 DROP INDEX "public"."idx_near_miss_tenant"
 DROP INDEX "public"."idx_pwi_asset"
 DROP INDEX "public"."idx_pwi_batch"
@@ -146,4 +134,3 @@ DROP INDEX "public"."idx_wfdef_active"
 DROP INDEX "public"."idx_wfdef_tenant"
 DROP INDEX "public"."idx_wfdefver_active"
 DROP INDEX "public"."idx_wfdefver_definition"
-DROP INDEX "public"."uq_medical_profile_tenant_asset"
