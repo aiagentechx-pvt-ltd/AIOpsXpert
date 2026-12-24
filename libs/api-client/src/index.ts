@@ -9,6 +9,7 @@ export * from './hierarchy.client';
 export * from './procurement.client';
 export * from './workforce.client';
 export * from './work-order.client';
+export * from './breakdown-reason.client';
 export * from './report.client';
 export * from './billing.client';
 export * from './oee.client';

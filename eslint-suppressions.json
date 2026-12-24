@@ -655,7 +655,7 @@
   },
   "apps/api/src/modules/payments/payments.controller.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 2
+      "count": 1
     }
   },
   "apps/api/src/modules/payments/payments.service.ts": {
@@ -2711,7 +2711,7 @@
   },
   "libs/api-client/src/work-order.client.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 39
+      "count": 37
     },
     "sonarjs/no-nested-template-literals": {
       "count": 1
