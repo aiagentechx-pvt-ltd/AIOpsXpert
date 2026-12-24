@@ -1,6 +1,10 @@
+import { generateKeyPairSync } from 'crypto';
+import { IamTokenVerifier } from '@aiopsxpert/auth';
 import { Controller, Get, INestApplication, MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { sign } from 'jsonwebtoken';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { GlobalExceptionFilter } from '../filters/global-exception.filter';
 import { IAM_TOKEN_VERIFIER, TenantMiddleware, isHealthCheck } from './tenant.middleware';
 
 /**
@@ -60,6 +64,68 @@ describe('TenantMiddleware health-check exemption', () => {
   it('accepts tenant-scoped routes with X-Tenant-Id', async () => {
     const res = await fetch(`${base}/assets`, { headers: { 'x-tenant-id': 't-1' } });
     expect(res.status).toBe(200);
+  });
+});
+
+describe('TenantMiddleware sign-in errors', () => {
+  const signInService = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const someoneElse = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const publicKey = signInService.publicKey.export({ type: 'spki', format: 'pem' }).toString();
+  const claims = { user_id: 'user-1', tenant_id: 'tenant-1' };
+
+  @Module({
+    controllers: [ProbeController],
+    providers: [TenantMiddleware, { provide: IAM_TOKEN_VERIFIER, useValue: new IamTokenVerifier({ publicKey }) }],
+  })
+  class SignInModule extends ProbeModule {}
+
+  let app: INestApplication;
+  let base: string;
+
+  beforeAll(async () => {
+    app = await NestFactory.create(SignInModule, { logger: false });
+    app.useGlobalFilters(new GlobalExceptionFilter());
+    await app.listen(0, '127.0.0.1');
+    base = await app.getUrl();
+  });
+
+  afterAll(async () => {
+    await app?.close();
+  });
+
+  async function callWith(token: string) {
+    const response = await fetch(`${base}/assets`, { headers: { Authorization: `Bearer ${token}` } });
+    return { status: response.status, body: await response.json() };
+  }
+
+  it('#229 TC1 an expired sign-in is answered with a plain sentence', async () => {
+    const token = sign(claims, signInService.privateKey, { algorithm: 'RS256', expiresIn: '-5m' });
+
+    expect(await callWith(token)).toEqual({
+      status: 401,
+      body: expect.objectContaining({
+        intlCode: 'ERROR_UNAUTHORIZED',
+        error: expect.objectContaining({ message: 'Your sign-in has expired. Please sign in again.' }),
+      }),
+    });
+  });
+
+  it('#229 TC2 a token that is not valid keeps its answer', async () => {
+    const token = sign(claims, someoneElse.privateKey, { algorithm: 'RS256', expiresIn: '5m' });
+
+    expect(await callWith(token)).toEqual({
+      status: 401,
+      body: expect.objectContaining({
+        intlCode: 'ERROR_UNAUTHORIZED',
+        error: expect.objectContaining({ message: 'invalid signature' }),
+      }),
+    });
+  });
+
+  it('#229 TC3 a valid token is let through', async () => {
+    const token = sign(claims, signInService.privateKey, { algorithm: 'RS256', expiresIn: '5m' });
+
+    expect(await callWith(token)).toEqual({ status: 200, body: [] });
   });
 });
 
