@@ -466,6 +466,62 @@ Each successful create and update writes one audit row with entity type `BREAKDO
 
 ---
 
+# Breakdown SLA Target Endpoints
+
+The tenant always comes from the token; a `tenantId` in the body is ignored.
+
+---
+
+## GET /settings/breakdown-sla-targets
+
+List the tenant's breakdown SLA targets. A priority without a target is left out, and a breakdown of that priority is never past SLA.
+
+**Auth:** `settings:manage` permission required
+
+**Response:** `200 OK` with an array of `BreakdownSlaTargetResponse`. The order is not guaranteed: match the targets by `priority`.
+
+```json
+[{ "priority": "high", "responseMinutes": 15, "repairMinutes": 60, "version": 2 }]
+```
+
+---
+
+## PUT /settings/breakdown-sla-targets
+
+Set the targets of one or more priorities. Either all of them are saved or none. Priorities not in the request keep their targets.
+
+**Auth:** `settings:manage` permission required
+
+**Request Body:**
+
+```json
+{
+  "targets": [
+    { "priority": "high", "responseMinutes": 10, "repairMinutes": 45, "expectedVersion": 2 },
+    { "priority": "low", "responseMinutes": 240, "repairMinutes": 1440 }
+  ]
+}
+```
+
+- `targets`: required, 1 to 4 items, one per priority.
+- `priority`: `low`, `medium`, `high` or `critical`.
+- `responseMinutes`: from reported to started. `repairMinutes`: from started to resolved. Both are whole minutes from 1 to 43200 (30 days).
+- `expectedVersion`: the version the user last saw. Required when the priority already has a target; leave it out for its first one.
+
+**Response:** `200 OK` with all the tenant's targets, as in `GET`. A new target has version 1; a saved change has a version one higher.
+
+**Errors:**
+
+- `400` with `intlCode: "ERROR_VALIDATION"`: a field is missing or out of range, or a priority is repeated.
+- `401` with `intlCode: "ERROR_UNAUTHORIZED"`: the token carries no user id; a change needs one for its audit row.
+- `403` with `intlCode: "ERROR_FORBIDDEN"`: the user lacks `settings:manage`.
+- `409` with `intlCode: "ERROR_VERSION_CONFLICT"`: an `expectedVersion` is not the stored version, or is missing for a priority that already has a target; someone else changed the targets first.
+- `500` with `intlCode: "ERROR_INTERNAL"`: two requests saved the first target of the same priority at the same moment. The second one is refused and nothing of it is saved. Reload the targets and save again.
+
+Each saved target writes one audit row with entity type `BREAKDOWN_SLA_TARGET`, the old and new values, and the user.
+
+---
+
 # 📱 QR / Mobile Endpoints
 
 ---
