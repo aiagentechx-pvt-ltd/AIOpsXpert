@@ -18,6 +18,7 @@ export * from './procedure.client';
 export * from './admin.client';
 export * from './escalation.client';
 export * from './dashboard.client';
+export * from './breakdown-control-center.client';
 export * from './inventory.client';
 export * from './invoice.client';
 export * from './payment.client';
