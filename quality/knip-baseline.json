@@ -78,7 +78,7 @@
       "files": 1
     },
     "apps/web/src/lib/api.ts": {
-      "exports": 1
+      "exports": 2
     },
     "apps/web/src/lib/useCapabilities.ts": {
       "files": 1

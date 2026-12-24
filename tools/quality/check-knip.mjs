@@ -7,6 +7,7 @@
  * - `jest` is off: knip cannot load jest.config.js, and no script runs Jest.
  * - `next` and `postcss` give a path: their config files are in apps/web, not in the root.
  * - `pino-pretty` is ignored: the logger names it in a string, which knip cannot follow.
+ * - `prettier` is ignored: package.json scripts start it by its file path (#42), which knip cannot follow.
  * - migrations are ignored: TypeORM loads them by path.
  *
  * Usage: npm run quality:knip
