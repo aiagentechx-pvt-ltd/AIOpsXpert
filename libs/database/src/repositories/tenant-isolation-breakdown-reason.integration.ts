@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { v4 as uuidv4 } from 'uuid';
-import { BreakdownReason, WorkOrder, WorkOrderPriority, WorkOrderStatus, WorkOrderType } from '@aiopsxpert/domain';
+import { BreakdownReason, ValidationError, VersionConflictError, WorkOrder, WorkOrderPriority, WorkOrderStatus, WorkOrderType } from '@aiopsxpert/domain';
 import { AppDataSource } from '../data-source';
 import { TypeOrmBreakdownReasonRepository } from './typeorm-breakdown-reason.repository';
 import { TypeOrmWorkOrderRepository } from './work-order.repository';
@@ -104,7 +104,7 @@ describe('Tenant Isolation Integration (Breakdown reasons)', () => {
   });
 
   it('#80 TC4 reason names are unique per tenant ignoring case', async () => {
-    await expect(reasonRepo.save(reasonFor(TENANT_A, 'motor failure'))).rejects.toThrow(/UQ_breakdown_reason_tenant_name/);
+    await expect(reasonRepo.save(reasonFor(TENANT_A, 'motor failure'))).rejects.toThrow(ValidationError);
     // Tenant B already holds "Motor failure" (saved in setup) alongside tenant A's.
     expect((await reasonRepo.findById(TENANT_B, motorFailureForB.id))?.name).toBe('Motor failure');
   });
@@ -114,7 +114,7 @@ describe('Tenant Isolation Integration (Breakdown reasons)', () => {
     await reasonRepo.save({ ...original, name: 'Bearing seized (main drive)', version: 2 });
 
     // A second editor who also started from version 1 must not overwrite the first edit.
-    await expect(reasonRepo.save({ ...original, name: 'Bearing worn', version: 2 })).rejects.toThrow(/not saved/);
+    await expect(reasonRepo.save({ ...original, name: 'Bearing worn', version: 2 })).rejects.toThrow(VersionConflictError);
     expect((await reasonRepo.findById(TENANT_A, original.id))?.name).toBe('Bearing seized (main drive)');
   });
 

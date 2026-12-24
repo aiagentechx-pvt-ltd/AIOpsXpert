@@ -61,7 +61,7 @@ All error responses use the `BaseResponse` envelope:
 
 ---
 
-## Business Domain Errors (from `libs/workflow`, `libs/assignment`, `libs/audit`)
+## Business Domain Errors (from `libs/domain`, `libs/workflow`, `libs/assignment`, `libs/audit`)
 
 | Domain Error Class | HTTP Status | Error Code | intlCode |
 |---|---|---|---|
@@ -126,12 +126,14 @@ All error responses use the `BaseResponse` envelope:
 
 ---
 
-## Domain Errors (in `libs/workflow`, `libs/assignment`)
+## Domain Errors (in `libs/domain`, `libs/workflow`, `libs/assignment`)
 
 Domain errors are plain TypeScript classes extending `Error`. They contain NO framework imports.
 
+An error that `libs/database` also throws lives in `libs/domain`, because `libs/database` may not import the engines.
+
 ```typescript
-// libs/workflow/src/errors.ts
+// libs/domain/src/version-conflict.error.ts
 export class VersionConflictError extends Error {
   constructor(entity: string, id: string, expected: number, actual: number) {
     super(`${entity} ${id} expected version ${expected}, received ${actual}`);
