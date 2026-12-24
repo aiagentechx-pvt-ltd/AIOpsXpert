@@ -101,9 +101,6 @@
     "@typescript-eslint/no-explicit-any": {
       "count": 3
     },
-    "@typescript-eslint/no-require-imports": {
-      "count": 3
-    },
     "security/detect-object-injection": {
       "count": 1
     }
@@ -3023,10 +3020,10 @@
   },
   "libs/database/src/entities/task.entity.ts": {
     "@typescript-eslint/no-unused-vars": {
-      "count": 2
+      "count": 1
     },
     "sonarjs/unused-import": {
-      "count": 2
+      "count": 1
     }
   },
   "libs/database/src/entities/work-order.entity.ts": {

@@ -81,6 +81,8 @@ SAML authentication is handled entirely by the centralized IAM system. AIOpsXper
 | `dashboard:read` | ✅ | ✅ | ✅ | ✅ |
 | `user:manage` | ✅ | ❌ | ❌ | ❌ |
 | `tenant:configure` | ✅ | ❌ | ❌ | ❌ |
+| `settings:manage` | ✅ | ❌ | ❌ | ❌ |
+| `line-clearance:sign` | ✅ | ✅ | ❌ | ❌ |
 
 ## Authorization Enforcement
 
