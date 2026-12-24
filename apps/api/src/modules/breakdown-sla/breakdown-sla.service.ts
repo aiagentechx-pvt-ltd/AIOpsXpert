@@ -97,5 +97,6 @@ function toResponse(target: BreakdownSlaTarget): BreakdownSlaTargetResponse {
 
 /** The audit row records what an administrator sees; the target's id and tenant have columns of their own there. */
 function toAuditValue(target: BreakdownSlaTarget): JsonObject {
+  // Spread because TypeScript does not accept an interface where a JsonObject is expected.
   return { ...toResponse(target) };
 }
