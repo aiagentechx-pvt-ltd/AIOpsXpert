@@ -5,13 +5,14 @@ import {
   WORK_ORDER_REPOSITORY,
   PM_SCHEDULE_REPOSITORY, PmScheduleRepository,
   WORKFORCE_REPOSITORY, WorkforceRepository,
+  TEMPLATE_REPOSITORY, TemplateRepository,
   TenantContext,
   AssetStatus, AssetType, AssetOwnership,
   WorkOrderType, WorkOrderStatus, WorkOrderPriority,
   SiteType,
-  MaintenanceSchedule,
+  IntervalType, PmCategory, PmScheduleStatus,
 } from '@aiopsxpert/domain';
-// Ids are plain uuids, never createId('<prefix>'): the site, asset, work_order and maintenance_schedules tables store id as uuid.
+// Ids are plain uuids, never createId('<prefix>'): the site, asset, work_order, checklist_template and maintenance_schedules tables store id as uuid.
 import { createId } from '@aiopsxpert/utils';
 
 /** Thin interface for what seed needs from the WO repo (no full type required) */
@@ -37,6 +38,7 @@ export class TenantSampleDataService {
     @Inject(WORK_ORDER_REPOSITORY) private readonly woRepo: WoRepository,
     @Inject(PM_SCHEDULE_REPOSITORY) private readonly pmRepo: PmScheduleRepository,
     @Inject(WORKFORCE_REPOSITORY) private readonly workforceRepo: WorkforceRepository,
+    @Inject(TEMPLATE_REPOSITORY) private readonly templateRepo: TemplateRepository,
   ) {}
 
   async seedSampleData(industry: 'PHARMA' | 'AUTOMOTIVE' | 'GENERAL' = 'GENERAL'): Promise<{
@@ -65,6 +67,8 @@ export class TenantSampleDataService {
     // 2. Create 5 assets
     const assetNames = SAMPLE_ASSET_CATEGORIES[industry] ?? SAMPLE_ASSET_CATEGORIES.GENERAL;
     const assetIds: string[] = [];
+    // Serial numbers are unique across all tenants, so each run needs its own part in them.
+    const serialNumberPrefix = `DEMO-${industry.slice(0, 2)}-${siteId.slice(0, 8)}`;
     for (let i = 0; i < assetNames.length; i++) {
       const id = createId();
       await this.assetRepo.save({
@@ -73,7 +77,7 @@ export class TenantSampleDataService {
         name: assetNames[i],
         categoryId: 'cat_general',
         assetType: AssetType.Equipment,
-        serialNumber: `DEMO-${industry.slice(0, 2)}-${String(i + 1).padStart(4, '0')}`,
+        serialNumber: `${serialNumberPrefix}-${String(i + 1).padStart(4, '0')}`,
         siteId,
         status: AssetStatus.Active,
         mobility: 'fixed',
@@ -113,10 +117,20 @@ export class TenantSampleDataService {
       workOrderIds.push(id);
     }
 
-    // 4. Create 2 PM schedules
+    // 4. Create the checklist template that the PM schedules use
+    const checklistTemplateId = createId();
+    await this.templateRepo.saveChecklistTemplate({
+      id: checklistTemplateId,
+      tenantId,
+      name: 'Demo inspection checklist',
+      categoryId: 'cat_general',
+      operationType: WorkOrderType.Maintenance,
+    });
+
+    // 5. Create 2 PM schedules
     const pmConfigs = [
-      { name: 'Monthly Preventive Inspection', intervalType: 'days' as const, intervalValue: 30 },
-      { name: 'Quarterly Equipment Servicing', intervalType: 'days' as const, intervalValue: 90 },
+      { name: 'Monthly Preventive Inspection', intervalType: IntervalType.Days, intervalValue: 30 },
+      { name: 'Quarterly Equipment Servicing', intervalType: IntervalType.Days, intervalValue: 90 },
     ];
 
     const pmScheduleIds: string[] = [];
@@ -132,20 +146,27 @@ export class TenantSampleDataService {
         name: pm.name,
         code: `DEMO-${id.slice(-4).toUpperCase()}`,
         description: `Sample ${pm.name} schedule`,
+        category: PmCategory.General,
         assetId: assetIds[0],
         siteId,
+        checklistTemplateId,
+        timezone: this.tenantContext.timezone || 'UTC',
         intervalType: pm.intervalType,
         intervalValue: pm.intervalValue,
+        dualTriggerMode: 'time_only',
+        requiresLoto: false,
+        requiresPermit: false,
+        status: PmScheduleStatus.Draft,
         isActive: true,
         nextDueDate: nextDue,
         autoCreateWorkOrder: true,
-        isSampleData: true,
-      } as unknown as MaintenanceSchedule);
+        version: 1,
+      });
       pmScheduleIds.push(id);
     }
 
     this.logger.log(
-      `Sample data seeded: 1 site, ${assetIds.length} assets, ${workOrderIds.length} WOs, ${pmScheduleIds.length} PM schedules`,
+      `Sample data seeded: 1 site, ${assetIds.length} assets, ${workOrderIds.length} WOs, 1 checklist template, ${pmScheduleIds.length} PM schedules`,
     );
 
     return { siteId, assetIds, workOrderIds, pmScheduleIds };
