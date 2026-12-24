@@ -209,7 +209,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] 6 new `StandardEventType` entries — `ContractCreditEarned`, `ContractCreditRecomputed`, `ContractCreditClaimed`, `ContractCreditApplied`, `ContractCreditDisputed`, `ContractCreditVoid`
   - [x] **Infrastructure layer** (`libs/database`)
     - [x] `ServiceContractEntity` extended with 4 credit-policy columns (`credit_model`, `credit_unit_amount`, `credit_cap_per_month`, `grace_period_minutes`)
-    - [x] `ContractCreditEventEntity` — new TypeORM entity with full ledger schema, 4 composite indexes, 1 unique partial index for WO-level idempotency
+    - [x] `ContractCreditEventEntity` — new TypeORM entity with full ledger schema, 3 composite indexes, 1 unique partial index for WO-level idempotency
     - [x] Migration `1780000000000-AddContractCreditEvent` — `ALTER TABLE service_contract`, `CREATE TABLE contract_credit_event`, all indexes
     - [x] `TypeOrmContractCreditEventRepository` — full implementation including `sumEarnedInWindow` via QueryBuilder + `COALESCE SUM`
     - [x] `CONTRACT_CREDIT_EVENT_REPOSITORY_PROVIDER` DI binding
