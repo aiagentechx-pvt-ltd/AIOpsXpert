@@ -159,7 +159,7 @@ export class TenantSampleDataService {
         dualTriggerMode: 'time_only',
         requiresLoto: false,
         requiresPermit: false,
-        // A draft is listed but creates no work orders until someone activates it.
+        // A draft is listed, but no work orders are generated automatically until someone activates it.
         status: PmScheduleStatus.Draft,
         isActive: true,
         nextDueDate: nextDue,
