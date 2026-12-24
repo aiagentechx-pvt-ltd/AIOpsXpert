@@ -19,6 +19,12 @@ import { v4 as uuidv4 } from 'uuid';
 import { StructuredLogger } from '../../common/logger/structured-logger.service';
 import { verifyStripeSignature } from './stripe-webhook-signature';
 
+/** The fields this service reads from a Stripe event. */
+interface StripeEvent {
+  type?: string;
+  data?: { object?: { id?: string; metadata?: { orderId?: string } } };
+}
+
 @Injectable()
 export class PaymentsService {
   private gateways: PaymentGateway[] = [];
@@ -134,6 +140,10 @@ export class PaymentsService {
     return payment;
   }
 
+  /**
+   * For Stripe the payload is the raw request body, because Stripe signs that exact text.
+   * For Razorpay it is the parsed body.
+   */
   async handleWebhook(provider: string, payload: any, signature: string | undefined) {
     this.logger.log(`Received webhook from ${provider}`);
     const crypto = require('crypto');
@@ -173,17 +183,17 @@ export class PaymentsService {
   private async handleStripeWebhook(rawBody: string, signature: string | undefined) {
     this.assertSignedByStripe(rawBody, signature);
 
-    const event = JSON.parse(rawBody);
-    if (event.type === 'payment_intent.succeeded') {
-      const orderId = event.data?.object?.metadata?.orderId || event.data?.object?.id;
-      if (orderId) {
-        const payment = await this.paymentRepository.findByReference(orderId);
-        if (payment) {
-          await this.paymentRepository.updateStatus(payment.tenantId, payment.id, PaymentStatus.COMPLETED, new Date(), event);
-          await this.invoiceRepository.updateStatus(payment.tenantId, payment.invoiceId, InvoiceStatus.Paid, 'Payment processed via Stripe webhook');
-        }
-      }
-    }
+    const event: StripeEvent = JSON.parse(rawBody);
+    if (event.type !== 'payment_intent.succeeded') return { success: true };
+
+    const orderId = event.data?.object?.metadata?.orderId || event.data?.object?.id;
+    if (!orderId) return { success: true };
+
+    const payment = await this.paymentRepository.findByReference(orderId);
+    if (!payment) return { success: true };
+
+    await this.paymentRepository.updateStatus(payment.tenantId, payment.id, PaymentStatus.COMPLETED, new Date(), event);
+    await this.invoiceRepository.updateStatus(payment.tenantId, payment.invoiceId, InvoiceStatus.Paid, 'Payment processed via Stripe webhook');
     return { success: true };
   }
 

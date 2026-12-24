@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'crypto';
 
-const MAX_AGE_SECONDS = 5 * 60;
+const MAX_TIME_DIFFERENCE_SECONDS = 5 * 60;
 
 interface StripeWebhookRequest {
   rawBody: string;
@@ -23,8 +23,8 @@ export function verifyStripeSignature({ rawBody, signatureHeader, secret, now }:
   const [time] = times;
   if (times.length !== 1 || !/^\d+$/.test(time)) return false;
 
-  const ageInSeconds = now.getTime() / 1000 - Number(time);
-  if (Math.abs(ageInSeconds) > MAX_AGE_SECONDS) return false;
+  const differenceInSeconds = now.getTime() / 1000 - Number(time);
+  if (Math.abs(differenceInSeconds) > MAX_TIME_DIFFERENCE_SECONDS) return false;
 
   const expected = createHmac('sha256', secret).update(`${time}.${rawBody}`).digest('hex');
   return signatures.some((signature) => isSameSignature(signature, expected));
