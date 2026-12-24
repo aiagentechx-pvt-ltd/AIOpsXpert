@@ -120,5 +120,34 @@
       "medium": "Moyenne",
       "low": "Basse"
     }
+  },
+  "breakdownReasons": {
+    "title": "Motifs de panne",
+    "description": "Les motifs que l’on peut choisir en signalant ou en clôturant une panne.",
+    "add": "Ajouter un motif",
+    "name": "Nom",
+    "status": "Statut",
+    "actions": "Actions",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "edit": "Modifier",
+    "editReason": "Modifier {name}",
+    "addTitle": "Ajouter un motif de panne",
+    "editTitle": "Modifier le motif de panne",
+    "nameLabel": "Nom du motif",
+    "invalidName": "Saisissez un nom de 1 à {max} caractères.",
+    "activeLabel": "Actif",
+    "activeHelp": "Seuls les motifs actifs peuvent être choisis. Un motif inactif reste sur les pannes qui l’ont déjà.",
+    "saving": "Enregistrement…",
+    "retry": "Réessayer",
+    "saved": "{name} : enregistré.",
+    "empty": "Aucun motif de panne pour le moment.",
+    "emptyHelp": "Ajoutez le premier pour pouvoir le choisir sur une panne.",
+    "loadFailed": "Les motifs de panne n’ont pas pu être chargés.",
+    "noAccess": "Vous n’avez pas accès aux motifs de panne. Adressez-vous à un administrateur.",
+    "nameTaken": "Ce nom est déjà utilisé. Saisissez-en un autre.",
+    "saveFailed": "L’enregistrement n’a pas pu être confirmé. Réessayez.",
+    "conflict": "Quelqu’un d’autre a modifié ce motif. Les valeurs actuelles sont maintenant affichées ; saisissez à nouveau votre modification.",
+    "reloadFailed": "Quelqu’un d’autre a modifié ce motif et les valeurs actuelles n’ont pas pu être chargées. Réessayez avant d’enregistrer."
   }
 }
