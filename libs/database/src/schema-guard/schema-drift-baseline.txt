@@ -17,36 +17,10 @@ ALTER TABLE "ai_suggestions" DROP COLUMN "work_order_id"
 ALTER TABLE "asset_dependency" DROP CONSTRAINT "no_self_dependency"
 ALTER TABLE "asset_health_scores" ALTER COLUMN "components" DROP DEFAULT
 ALTER TABLE "asset_health_scores" ALTER COLUMN "risk_band" DROP DEFAULT
-ALTER TABLE "audit_job_runs" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "audit_job_runs" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "audit_job_runs" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "audit_job_runs" ALTER COLUMN "tenant_id" SET NOT NULL
-ALTER TABLE "audit_job_runs" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "audit_job_runs" DROP COLUMN "created_at"
-ALTER TABLE "audit_job_runs" DROP COLUMN "deleted_at"
-ALTER TABLE "audit_job_runs" DROP COLUMN "updated_at"
-ALTER TABLE "audit_job_runs" DROP CONSTRAINT "uq_audit_job_runs_job_id"
 ALTER TABLE "batch_asset_links" ADD "linked_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "batch_asset_links" DROP COLUMN "linked_at"
 ALTER TABLE "batch_asset_links" DROP CONSTRAINT "batch_asset_links_batch_id_fkey"
 ALTER TABLE "batch_asset_links" DROP CONSTRAINT "batch_asset_links_tenant_id_batch_id_asset_id_key"
-ALTER TABLE "conflict_resolution_log" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "conflict_resolution_log" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "conflict_resolution_log" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "conflict_resolution_log" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "conflict_resolution_log" DROP COLUMN "created_at"
-ALTER TABLE "conflict_resolution_log" DROP COLUMN "deleted_at"
-ALTER TABLE "conflict_resolution_log" DROP COLUMN "updated_at"
-ALTER TABLE "contract_credit_event" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "contract_credit_event" ADD "currency_code" character varying(3) NOT NULL
-ALTER TABLE "contract_credit_event" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "contract_credit_event" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "contract_credit_event" ALTER COLUMN "computed_at" DROP DEFAULT
-ALTER TABLE "contract_credit_event" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "contract_credit_event" DROP COLUMN "created_at"
-ALTER TABLE "contract_credit_event" DROP COLUMN "currency_code"
-ALTER TABLE "contract_credit_event" DROP COLUMN "deleted_at"
-ALTER TABLE "contract_credit_event" DROP COLUMN "updated_at"
 ALTER TABLE "evidence_records" ADD "blob_sha256" character varying(64) NOT NULL
 ALTER TABLE "evidence_records" ADD "uploaded_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "evidence_records" DROP COLUMN "blob_sha256"
@@ -59,22 +33,8 @@ ALTER TABLE "line_clearance_records" DROP COLUMN "created_at"
 ALTER TABLE "line_clearance_records" DROP COLUMN "updated_at"
 ALTER TABLE "line_clearance_records" DROP CONSTRAINT "line_clearance_records_batch_id_fkey"
 ALTER TABLE "line_clearance_records" DROP CONSTRAINT "line_clearance_records_process_workflow_instance_id_fkey"
-ALTER TABLE "manual_embedding" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "manual_embedding" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "manual_embedding" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "manual_embedding" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "manual_embedding" DROP COLUMN "created_at"
-ALTER TABLE "manual_embedding" DROP COLUMN "deleted_at"
-ALTER TABLE "manual_embedding" DROP COLUMN "updated_at"
 ALTER TABLE "medical_equipment_profile" ADD "asset_id" character varying NOT NULL
 ALTER TABLE "medical_equipment_profile" DROP COLUMN "asset_id"
-ALTER TABLE "migration_snapshot" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "migration_snapshot" ADD "deleted_at" TIMESTAMP
-ALTER TABLE "migration_snapshot" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "migration_snapshot" ALTER COLUMN "version" DROP DEFAULT
-ALTER TABLE "migration_snapshot" DROP COLUMN "created_at"
-ALTER TABLE "migration_snapshot" DROP COLUMN "deleted_at"
-ALTER TABLE "migration_snapshot" DROP COLUMN "updated_at"
 ALTER TABLE "process_workflow_instances" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "process_workflow_instances" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "process_workflow_instances" DROP COLUMN "created_at"
@@ -128,7 +88,6 @@ CREATE INDEX "IDX_c66333c1ae365f3ef152bf17e3" ON "material_category" ("tenant_id
 CREATE INDEX "IDX_c6a7144dcad6c35b106f0d38c5" ON "regulated_audit_ledger" ("tenant_id")
 CREATE INDEX "IDX_cbd86155e473d8f38efa6e985f" ON "medical_equipment_profile" ("tenant_id", "asset_id")
 CREATE INDEX "IDX_ccb614ea8a234b2bff36aba3fe" ON "material_master" ("tenant_id")
-CREATE INDEX "IDX_contract_credit_event_workorder" ON "contract_credit_event" ("tenant_id", "contract_id", "work_order_id")
 CREATE INDEX "IDX_d0fecbee137ef5029b21692055" ON "conflict_resolution_log" ("tenant_id")
 CREATE INDEX "IDX_d115e25fd5cdeb522280fdfa75" ON "medical_equipment_profile" ("tenant_id")
 CREATE INDEX "IDX_da59a2b169d83dbdf3a083aaac" ON "tenant_ai_credential" ("tenant_id")
@@ -137,7 +96,6 @@ CREATE INDEX "IDX_dfd1ed71751f51e847325be65c" ON "workflow_definition_versions" 
 CREATE INDEX "IDX_e19c1bcfec6fdd8f95090b067a" ON "asset_dependency" ("tenant_id")
 CREATE INDEX "IDX_e2e26cbee84e7ed2c066de2769" ON "stock_lot" ("tenant_id")
 CREATE INDEX "IDX_e5d2f0ea805a652aa910d8d5a0" ON "material_uom" ("tenant_id")
-CREATE INDEX "IDX_e64313ba0f0b4424ba8f28ef6d" ON "audit_job_runs" ("tenant_id")
 CREATE INDEX "IDX_ef89945b069c4587f3fee30894" ON "line_clearance_records" ("process_workflow_instance_id")
 CREATE INDEX "IDX_f3b08403d6c68ddf6b9b271293" ON "ai_suggestion_policies" ("tenant_id")
 CREATE INDEX "IDX_f447877bce6e1006fbd8b43daf" ON "procedure_deviations" ("tenant_id")
@@ -151,7 +109,6 @@ DROP INDEX "public"."IDX_ai_suggestions_tenant_asset"
 DROP INDEX "public"."IDX_asset_health_risk_band"
 DROP INDEX "public"."IDX_asset_notes_tenant_id"
 DROP INDEX "public"."IDX_contract_credit_event_tenant_id"
-DROP INDEX "public"."IDX_contract_credit_event_workorder_unique"
 DROP INDEX "public"."IDX_incidents_tenant_id"
 DROP INDEX "public"."IDX_procedure_deviations_tenant_id"
 DROP INDEX "public"."idx_asset_dep_tenant"

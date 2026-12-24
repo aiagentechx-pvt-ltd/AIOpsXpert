@@ -209,7 +209,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] 6 new `StandardEventType` entries — `ContractCreditEarned`, `ContractCreditRecomputed`, `ContractCreditClaimed`, `ContractCreditApplied`, `ContractCreditDisputed`, `ContractCreditVoid`
   - [x] **Infrastructure layer** (`libs/database`)
     - [x] `ServiceContractEntity` extended with 4 credit-policy columns (`credit_model`, `credit_unit_amount`, `credit_cap_per_month`, `grace_period_minutes`)
-    - [x] `ContractCreditEventEntity` — new TypeORM entity with full ledger schema, 4 composite indexes, 1 unique partial index for WO-level idempotency
+    - [x] `ContractCreditEventEntity` — new TypeORM entity with full ledger schema, 3 composite indexes, 1 unique partial index for WO-level idempotency
     - [x] Migration `1780000000000-AddContractCreditEvent` — `ALTER TABLE service_contract`, `CREATE TABLE contract_credit_event`, all indexes
     - [x] `TypeOrmContractCreditEventRepository` — full implementation including `sumEarnedInWindow` via QueryBuilder + `COALESCE SUM`
     - [x] `CONTRACT_CREDIT_EVENT_REPOSITORY_PROVIDER` DI binding
@@ -264,15 +264,22 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [x] persistence layer wiring to TypeORM completed
   - [x] dashboard UI integration — web pages (list/detail/create) implemented
   - [x] mobile integration — 7 work-order screens shipped (TaskExecution, RaiseBreakdown, Reassign, Review, PartsIndent, MyRaisedTickets, WorkOrderList) + QR scanner
+  - [x] breakdown SLA target request and response DTOs in `libs/api-contracts` (#88; epic #70, story #76): whole minutes up to 30 days, one target per priority; unit-tested
   - [ ] Breakdown reasons (epic #70, story #75): a tenant-managed list of reasons, one recorded on each breakdown
     - [x] `BreakdownReason` domain model, repository interface and `WorkOrder.breakdownReasonId` in `libs/domain` (#78)
     - [x] request and response DTOs in `libs/api-contracts` (#79)
     - [x] `breakdown_reason` table, `work_order.breakdown_reason_id` and TypeORM repository in `libs/database` (#80); tenant isolation integration-tested
+    - [x] two users changing the list at the same moment (#154): the one who loses gets a validation error (name taken) or a version conflict instead of a 500; integration-tested
     - [x] rules in `libs/workflow/src/breakdown-reason.rules.ts` (#81): unique names per tenant ignoring case, stale edits refused, only active reasons on breakdowns, history row per recording; completion accepts a picked reason or the old free text; unit-tested
     - [x] list API in `apps/api/src/modules/breakdown-reason` (#82): `GET /breakdown-reasons` for pickers; `GET`, `POST` and `PATCH /settings/breakdown-reasons` behind `settings:manage`; one audit row per change; unit-tested
     - [x] recording a reason on raise and on completion in `WorkOrderService` (#83): validated through `recordBreakdownReason`, with a history row and an audit row; the work-order detail returns `breakdownReasonName`; unit-tested
     - [ ] API client, settings screen and work-order page display pending (#84–#86)
+  - [ ] SLA targets for breakdowns (epic #70, story #76): each tenant sets a response and a repair target in minutes per work-order priority
+    - [x] `BreakdownSlaTarget` domain model, repository interface and token in `libs/domain` (#87); type-checked
+    - [x] `breakdown_sla_target` table and TypeORM repository in `libs/database` (#89): one target per tenant and priority, all-or-nothing saves, stale edits refused; tenant isolation integration-tested
+    - [ ] rules, API, API client and settings screen pending (#90–#93)
   - [ ] Breakdown Control Center (epic #70, story #77): breakdown KPIs and filters, limited to the user's sites
+    - [x] read model, site scope and `BreakdownAnalyticsRepository` interface in `libs/domain/src/breakdown-analytics.ts` (#94); type-checked, no implementation yet (#101)
     - [x] query, summary and filter-option DTOs in `libs/api-contracts/src/dto/breakdown-control-center.dto.ts` (#95); unit-tested
 - [ ] Template layer (design time)
   - [x] `ChecklistTemplate`, `TaskTemplate`, `TaskTemplateDependency` domain models defined
