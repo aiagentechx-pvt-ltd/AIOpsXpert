@@ -45,7 +45,7 @@ import { ReassignModal } from '@/components/reassign/ReassignModal';
 export default function WorkOrderDetailPage() {
   const { id } = useParams()!;
   const router = useRouter();
-  const t = useTranslations('workOrderDetail');
+  const tDetail = useTranslations('workOrderDetail');
   
   const [workOrder, setWorkOrder] = useState<any>(null);
   const [tasks, setTasks] = useState<any[]>([]);
@@ -208,9 +208,10 @@ export default function WorkOrderDetailPage() {
                 </div>
               </CardHeader>
               <CardContent className="p-6 space-y-4">
+                {/* Free text from before reasons were picked from a list; shown as notes next to the picked reason. */}
                 {workOrder.actualBreakdownReason && (
                   <div className="p-4 bg-background rounded-xl border border-border">
-                    <p className="text-[10px] uppercase text-muted-foreground mb-1">{t('notes')}</p>
+                    <p className="text-[10px] uppercase text-muted-foreground mb-1">{tDetail('notes')}</p>
                     <p className="text-foreground text-sm leading-relaxed">{workOrder.actualBreakdownReason}</p>
                   </div>
                 )}
