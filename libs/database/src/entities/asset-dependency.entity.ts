@@ -1,4 +1,4 @@
-import { Column, Entity, Index } from 'typeorm';
+import { Check, Column, Entity, Index } from 'typeorm';
 import { BaseTenantTimestamptzEntity } from './base.entity';
 import { AssetDependencyCriticality, AssetDependencyType } from '@aiopsxpert/domain';
 
@@ -9,6 +9,7 @@ import { AssetDependencyCriticality, AssetDependencyType } from '@aiopsxpert/dom
   unique: true,
   where: '"is_deleted" = false',
 })
+@Check('no_self_dependency', '"source_asset_id" <> "dependent_asset_id"')
 export class AssetDependencyEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'source_asset_id', type: 'uuid' })
   sourceAssetId!: string;

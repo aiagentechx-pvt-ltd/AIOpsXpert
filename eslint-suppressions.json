@@ -101,9 +101,6 @@
     "@typescript-eslint/no-explicit-any": {
       "count": 3
     },
-    "@typescript-eslint/no-require-imports": {
-      "count": 3
-    },
     "security/detect-object-injection": {
       "count": 1
     }

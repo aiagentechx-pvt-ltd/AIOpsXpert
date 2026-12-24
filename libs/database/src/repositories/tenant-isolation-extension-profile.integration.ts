@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { v4 as uuidv4 } from 'uuid';
-import { MachineProfile, VehicleProfile } from '@aiopsxpert/domain';
+import { MachineProfile, MedicalEquipmentProfile, VehicleProfile } from '@aiopsxpert/domain';
 import { AppDataSource } from '../data-source';
 import { TypeOrmProfileRepository } from './typeorm-profile.repository';
 import {
@@ -9,7 +9,7 @@ import {
   VehicleProfileEntity,
 } from '../entities/extension-profile.entity';
 
-describe('Tenant Isolation Integration (Machine and vehicle profiles)', () => {
+describe('Tenant Isolation Integration (Machine, vehicle and medical profiles)', () => {
   // tenantId and id are `uuid` columns, so both must be real UUIDs.
   const TENANT_A = uuidv4();
   const TENANT_B = uuidv4();
@@ -64,6 +64,7 @@ describe('Tenant Isolation Integration (Machine and vehicle profiles)', () => {
     for (const tenantId of [TENANT_A, TENANT_B]) {
       await AppDataSource.getRepository(MachineProfileEntity).delete({ tenantId });
       await AppDataSource.getRepository(VehicleProfileEntity).delete({ tenantId });
+      await AppDataSource.getRepository(MedicalEquipmentProfileEntity).delete({ tenantId });
     }
 
     if (AppDataSource.isInitialized) {
@@ -85,5 +86,24 @@ describe('Tenant Isolation Integration (Machine and vehicle profiles)', () => {
 
     expect(await profileRepo.findMachineProfileByAssetId(TENANT_A, ASSET_ONLY_B_PROFILES)).toBeNull();
     expect(await profileRepo.findVehicleProfileByAssetId(TENANT_A, ASSET_ONLY_B_PROFILES)).toBeNull();
+  });
+
+  it('#128 TC2 a medical equipment profile keeps its asset id through a repository round trip', async () => {
+    const infusionPump: MedicalEquipmentProfile = {
+      id: uuidv4(),
+      tenantId: TENANT_A,
+      assetId: SHARED_ASSET_ID,
+      manufacturer: 'pump-maker',
+      modality: 'infusion_pump',
+      riskClass: 'IIb',
+      aemEligible: false,
+      isLifeSupport: true,
+    };
+    await profileRepo.saveMedicalEquipmentProfile(infusionPump);
+
+    const storedProfile = await profileRepo.findMedicalEquipmentProfileByAssetId(TENANT_A, SHARED_ASSET_ID);
+
+    expect(storedProfile?.id).toBe(infusionPump.id);
+    expect(storedProfile?.assetId).toBe(SHARED_ASSET_ID);
   });
 });
