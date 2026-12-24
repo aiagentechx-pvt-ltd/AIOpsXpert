@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Query, Headers, Inject, Logger, BadRequestException, ForbiddenException } from '@nestjs/common';
+import { Controller, Get, Post, Body, Query, Headers, Inject, Logger, BadRequestException, ForbiddenException, UnauthorizedException } from '@nestjs/common';
 import { Public } from '../../common/guards/auth.guard';
 import {
   parseInboundWhatsApp,
@@ -153,9 +153,8 @@ export class WhatsAppWebhookController {
   private assertValidSignature(signatureHeader: string | undefined, body: any) {
     const appSecret = process.env.WHATSAPP_APP_SECRET;
     if (!appSecret) {
-      // No secret configured — accept everything but log loudly so prod misconfig is obvious.
-      this.logger.warn('WHATSAPP_APP_SECRET not set — webhook signature verification disabled');
-      return;
+      this.logger.error('WHATSAPP_APP_SECRET is not set: every WhatsApp message is rejected');
+      throw new UnauthorizedException('Webhook is not configured');
     }
     if (!signatureHeader) {
       throw new BadRequestException({

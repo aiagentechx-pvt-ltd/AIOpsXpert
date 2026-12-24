@@ -11,6 +11,8 @@ import {
   PmRequiredPart
 } from '@aiopsxpert/domain';
 import { PmScheduleEngine, PmRecoveryEngine, RecurrenceEngine } from './index';
+// Ids are plain uuids, never createId('<prefix>'): the pm_execution_log table stores id as uuid.
+import { createId } from '@aiopsxpert/utils';
 import dayjs from 'dayjs';
 interface EventBus { publish(event: any): void; }
 
@@ -140,7 +142,7 @@ export class PmGenerationOrchestrator {
       const tz = tenantConfig?.defaultTimezone || 'UTC';
       
       const log = {
-          id: `skip-${schedule.id}-${dayjs(now).unix()}`,
+          id: createId(),
           tenantId,
           scheduleId: schedule.id,
           executionDate: now,
