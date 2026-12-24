@@ -52,7 +52,7 @@
   },
   "apps/api/src/common/idempotency/idempotency.middleware.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 2
+      "count": 1
     }
   },
   "apps/api/src/common/logger/log-context.ts": {
