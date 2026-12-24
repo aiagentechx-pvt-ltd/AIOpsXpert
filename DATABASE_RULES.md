@@ -118,6 +118,8 @@ export interface WorkOrderRepository {
    - `BaseTenantTimestamptzEntity` for tables whose migrations store `timestamptz` timestamps and a `version` default of 1.
 
    Pick the one that matches the table as its migration created it; the schema drift test fails if the entity and the table disagree.
+
+   `AuditJobRunEntity` extends neither: scheduler-level jobs belong to no tenant, so its `tenant_id` is nullable and unindexed, and TypeORM ignores a subclass's override of an inherited column. It declares the standard columns itself.
 3. **Column naming:** Use `snake_case` for database columns (TypeORM `namingStrategy` or explicit `@Column({ name: 'column_name' })`).
 4. **Table naming:** Use `snake_case` plural — `work_orders`, `spare_parts`, `automation_rules`.
 5. **`tenant_id` column:** Every table MUST have a `tenant_id` column. It is always indexed.

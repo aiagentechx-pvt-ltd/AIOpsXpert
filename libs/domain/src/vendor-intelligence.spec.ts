@@ -125,7 +125,7 @@ describe('computeVendorIntelligence', () => {
       expect(result.failureAttributionRate).toBe(0);
     });
 
-    it('returns 100 when every closed WO is followed by another within 30 days', () => {
+    it('#167 TC1 one of two closed work orders recurring within 30 days gives a failure attribution rate of 50', () => {
       const closedAt = new Date('2026-02-01');
       const recurrenceCreated = new Date('2026-02-10'); // 9 days later
       const input: VendorIntelligenceInput = {
@@ -139,7 +139,7 @@ describe('computeVendorIntelligence', () => {
         },
       };
       const result = computeVendorIntelligence(input, NOW);
-      expect(result.failureAttributionRate).toBe(100);
+      expect(result.failureAttributionRate).toBe(50);
       expect(result.failureAttributedWoCount).toBe(1);
       expect(result.totalClosedWoCount).toBe(2);
     });

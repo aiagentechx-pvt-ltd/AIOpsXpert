@@ -5,6 +5,7 @@ import {
   TaskTemplate,
   TaskTemplateDependency,
   UserRole,
+  VersionConflictError,
   WoTask,
   WoTaskStatus,
   WorkOrder,
@@ -19,7 +20,6 @@ import {
 
 // Ids are plain uuids, never createId('<prefix>'): the work-order, task, history and checklist tables store id as uuid.
 import { Clock, createId, minutesBetween, systemClock } from '@aiopsxpert/utils';
-import { VersionConflictError } from './version-conflict.error';
 
 export interface CreateWorkOrderInput {
   tenantId: string;
@@ -204,15 +204,19 @@ const taskTransitions: Record<WoTaskStatus, WoTaskStatus[]> = {
 
 
 export * from './sla.engine';
+export * from './breakdown-period';
 export * from './offline-sync.engine';
 export * from './shift-handover.engine';
 export * from './hierarchy.engine';
 export * from './escalation.engine';
+export * from './breakdown-filters';
 export * from './asset-transfer.engine';
 export * from './financial.engine';
 export * from './automation.engine';
-export * from './version-conflict.error';
+export { VersionConflictError } from '@aiopsxpert/domain';
 export * from './breakdown-reason.rules';
+export * from './breakdown-sla.rules';
+export * from './breakdown-metrics';
 
 export class WorkflowEngine {
   constructor(private readonly clock: Clock = systemClock) {}

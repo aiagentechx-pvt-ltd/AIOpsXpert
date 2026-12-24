@@ -4,6 +4,6 @@
   "sourceRoot": "libs/api-client/src",
   "targets": {
     "build": { "executor": "nx:run-commands", "options": { "command": "tsc -p libs/api-client/tsconfig.lib.json" } },
-    "test": { "executor": "nx:run-commands", "options": { "command": "tsc -p libs/api-client/tsconfig.lib.json --noEmit" } }
+    "test": { "executor": "nx:run-commands", "options": { "command": "tsc -p libs/api-client/tsconfig.lib.json --noEmit && vitest run libs/api-client" } }
   }
 }
