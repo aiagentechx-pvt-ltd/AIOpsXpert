@@ -11,6 +11,7 @@ import { AppModule } from './app.module';
 import { AppDataSource } from '@aiopsxpert/database';
 import { TransformInterceptor } from './interceptors/transform.interceptor';
 import { GlobalExceptionFilter } from './filters/global-exception.filter';
+import { keepExpress4RequestDefaults } from './common/http/express-4-request-defaults';
 import { baseLogger } from './common/logger/structured-logger.service';
 import { mountQueueAdminPage } from './scheduler/queue-admin-page';
 import pinoHttp from 'pino-http';
@@ -85,8 +86,7 @@ async function bootstrap() {
     logger: ['error', 'warn'],
   });
 
-  // Express 5 reads only flat query strings by default; clients may send nested ones (`a[b]=c`).
-  app.set('query parser', 'extended');
+  keepExpress4RequestDefaults(app);
 
   // ─── Pino HTTP request logging ─────────────────────────────────────────────
   // Attaches a child pino logger to every request with requestId + tenantId.
@@ -133,7 +133,7 @@ async function bootstrap() {
     : ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:4000'];
 
   app.enableCors({
-    origin: (origin: string | undefined, callback: (error: Error | null, allow?: boolean) => void) => {
+    origin: (origin, callback) => {
       // Allow server-to-server requests (no Origin header) and preflight
       if (!origin || allowedOrigins.includes(origin)) {
         callback(null, true);
@@ -183,6 +183,7 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config, {
     operationIdFactory: (controllerKey, methodKey) => `${controllerKey}_${methodKey}`,
     deepScanRoutes: true,
+    // Swagger 11 tags untagged controllers by default; the published document stays as it was.
     autoTagControllers: false,
   });
   SwaggerModule.setup('docs', app, document, {

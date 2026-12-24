@@ -1010,6 +1010,7 @@ export class AppModule implements NestModule, OnModuleInit {
   }
 
   configure(consumer: MiddlewareConsumer) {
+    // Express 5 wildcards need a name; the braces make it optional, so '/' matches too.
     consumer
       .apply(TenantMiddleware)
       .forRoutes('{*splat}');
