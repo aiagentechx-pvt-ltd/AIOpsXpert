@@ -20,6 +20,7 @@ import {
   TenantAiUsageLog,
   TenantContext,
 } from '@aiopsxpert/domain';
+import { RequirePermissions } from '../../common/guards/auth.guard';
 import { AiCredentialService } from './ai-credential.service';
 import { AiCatalogService } from './ai-catalog.service';
 import { AiUsageService } from './ai-usage.service';
@@ -55,6 +56,10 @@ interface ReplaceRoutingDto {
 /**
  * Settings endpoints for tenant admins to manage AI credentials, feature routing,
  * and view usage. Mounted under /settings/ai for clarity with the web UI.
+ *
+ * Provider keys and feature routing need `settings:manage`. Any signed-in user of the tenant may
+ * read the providers, the models and the usage. The rule is set per route, so a new route that
+ * touches keys or routing must carry it too.
  */
 @ApiTags('AI Settings')
 @ApiBearerAuth('JWT')
@@ -74,12 +79,14 @@ export class AiController {
   // ── credentials ──────────────────────────────────────────────────────────
 
   @Get('credentials')
+  @RequirePermissions('settings:manage')
   listCredentials() {
     return this.credentialService.listCredentials(this.tenantId);
   }
 
   @Post('credentials')
   @HttpCode(HttpStatus.CREATED)
+  @RequirePermissions('settings:manage')
   createCredential(@Body() dto: CreateCredentialDto) {
     return this.credentialService.createCredential(this.tenantId, {
       provider: dto.provider,
@@ -94,6 +101,7 @@ export class AiController {
 
   @Put('credentials/:id/rotate')
   @HttpCode(HttpStatus.OK)
+  @RequirePermissions('settings:manage')
   async rotateCredential(@Param('id') id: string, @Body() dto: RotateCredentialDto) {
     await this.credentialService.rotateCredential(this.tenantId, id, dto.apiKey);
     return { rotated: true };
@@ -101,12 +109,14 @@ export class AiController {
 
   @Delete('credentials/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @RequirePermissions('settings:manage')
   async deleteCredential(@Param('id') id: string) {
     await this.credentialService.deleteCredential(this.tenantId, id);
     return { deleted: true };
   }
 
   @Post('credentials/:id/test')
+  @RequirePermissions('settings:manage')
   testCredential(@Param('id') id: string, @Body() dto: TestCredentialDto) {
     return this.credentialService.testCredential(this.tenantId, id, dto.modelId);
   }
@@ -114,12 +124,14 @@ export class AiController {
   // ── routing ──────────────────────────────────────────────────────────────
 
   @Get('routing')
+  @RequirePermissions('settings:manage')
   listRouting(): Promise<TenantAiFeatureRouting[]> {
     return this.credentialService.listRouting(this.tenantId);
   }
 
   @Put('routing/:featureKey')
   @HttpCode(HttpStatus.OK)
+  @RequirePermissions('settings:manage')
   async replaceRouting(
     @Param('featureKey') featureKey: AiFeatureKey,
     @Body() dto: ReplaceRoutingDto,
