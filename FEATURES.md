@@ -276,7 +276,8 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [ ] API client, settings screen and work-order page display pending (#84–#86)
   - [ ] SLA targets for breakdowns (epic #70, story #76): each tenant sets a response and a repair target in minutes per work-order priority
     - [x] `BreakdownSlaTarget` domain model, repository interface and token in `libs/domain` (#87); type-checked
-    - [ ] API contracts, persistence, rules, API and settings screen pending (#88–#93)
+    - [x] `breakdown_sla_target` table and TypeORM repository in `libs/database` (#89): one target per tenant and priority, all-or-nothing saves, stale edits refused; tenant isolation integration-tested
+    - [ ] rules, API, API client and settings screen pending (#90–#93)
 - [ ] Template layer (design time)
   - [x] `ChecklistTemplate`, `TaskTemplate`, `TaskTemplateDependency` domain models defined
   - [x] task generation and sorting logic implemented in `libs/workflow`

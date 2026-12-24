@@ -82,6 +82,7 @@ import { MaterialCategoryEntity, MaterialMasterEntity, MaterialUomEntity, Materi
 import { StockLotEntity, StockMovementEntity, WarehouseLocationEntity } from './entities/warehouse.entity';
 import { WoTypePolicyEntity } from './entities/wo-type-policy.entity';
 import { BreakdownReasonEntity } from './entities/breakdown-reason.entity';
+import { BreakdownSlaTargetEntity } from './entities/breakdown-sla-target.entity';
 import { PricingPlanEntity, SubscriptionEntity } from './entities/pricing.entity';
 import { ContractCreditEventEntity, ServiceContractEntity, VendorEntity } from './entities/contract.entity';
 import { PartsIndentEntity } from './entities/parts-indent.entity';
@@ -206,6 +207,7 @@ export const entities = [
   StockMovementEntity,
   WoTypePolicyEntity,
   BreakdownReasonEntity,
+  BreakdownSlaTargetEntity,
   PricingPlanEntity,
   SubscriptionEntity,
   VendorEntity,
