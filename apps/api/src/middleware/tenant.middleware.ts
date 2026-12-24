@@ -87,7 +87,10 @@ export class TenantMiddleware implements NestMiddleware {
   }
 }
 
-/** Screens show this message to the user as it is, so an expired sign-in says what to do. */
+/**
+ * Screens show this message to the user as it is, so an expired sign-in says what to do.
+ * The caller gets only the message: GlobalExceptionFilter sets `intlCode` to ERROR_UNAUTHORIZED.
+ */
 function toUnauthorized(error: IamTokenError): UnauthorizedException {
   if (error.code === 'EXPIRED') {
     return new UnauthorizedException({
