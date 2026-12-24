@@ -84,7 +84,7 @@ import { WoTypePolicyEntity } from './entities/wo-type-policy.entity';
 import { BreakdownReasonEntity } from './entities/breakdown-reason.entity';
 import { BreakdownSlaTargetEntity } from './entities/breakdown-sla-target.entity';
 import { PricingPlanEntity, SubscriptionEntity } from './entities/pricing.entity';
-import { ServiceContractEntity, VendorEntity } from './entities/contract.entity';
+import { ContractCreditEventEntity, ServiceContractEntity, VendorEntity } from './entities/contract.entity';
 import { PartsIndentEntity } from './entities/parts-indent.entity';
 import { CalibrationScheduleEntity } from './entities/calibration-schedule.entity';
 import { CalibrationRecordEntity } from './entities/calibration-record.entity';
@@ -94,6 +94,10 @@ import { DriftEventEntity } from './entities/drift-event.entity';
 import { AssetBaselineV2Entity } from './entities/asset-baseline-v2.entity';
 import { AssetOperatingStateV2Entity } from './entities/asset-operating-state-v2.entity';
 import { DetectorConfigV2Entity } from './entities/detector-config-v2.entity';
+import { AuditJobRunEntity } from './entities/audit-job-run.entity';
+import { ConflictResolutionLogEntity } from './entities/conflict-resolution-log.entity';
+import { ManualEmbeddingEntity } from './entities/manual-embedding.entity';
+import { MigrationSnapshotEntity } from './entities/migration-snapshot.entity';
 
 export const entities = [
   AssetCategoryEntity,
@@ -213,6 +217,11 @@ export const entities = [
   AssetBaselineV2Entity,
   AssetOperatingStateV2Entity,
   DetectorConfigV2Entity,
+  AuditJobRunEntity,
+  ConflictResolutionLogEntity,
+  ManualEmbeddingEntity,
+  MigrationSnapshotEntity,
+  ContractCreditEventEntity,
 ];
 
 export const AppDataSource = new DataSource({
