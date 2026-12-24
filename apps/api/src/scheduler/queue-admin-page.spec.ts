@@ -18,11 +18,6 @@ class OtherController {}
   controllers: [OtherController],
   providers: [
     { provide: IAM_TOKEN_VERIFIER, useValue: { verify: vi.fn() } },
-    {
-      provide: TenantMiddleware,
-      useFactory: (verifier: ConstructorParameters<typeof TenantMiddleware>[0]) => new TenantMiddleware(verifier),
-      inject: [IAM_TOKEN_VERIFIER],
-    },
     { provide: getQueueToken(QUEUE_MAINTENANCE), useValue: fakeQueue(QUEUE_MAINTENANCE) },
     { provide: getQueueToken(QUEUE_SYSTEM), useValue: fakeQueue(QUEUE_SYSTEM) },
   ],

@@ -190,6 +190,8 @@ async function bootstrap() {
     customSiteTitle: 'AIOpsXpert — API Reference',
   });
 
+  // No guard runs for this page and it has no sign-in of its own: QUEUE_ADMIN_ENABLED
+  // is switched on only on a host the internet cannot reach.
   await mountQueueAdminPage(app);
 
   const port = Number(process.env.PORT ?? 3333);

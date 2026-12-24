@@ -1,5 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { getQueueToken } from '@nestjs/bullmq';
+import { BaseResponse } from '@aiopsxpert/api-contracts';
 import type { Queue } from 'bullmq';
 import type { Request, Response } from 'express';
 import { baseLogger } from '../common/logger/structured-logger.service';
@@ -47,10 +48,11 @@ async function createQueueAdminRouter(app: INestApplication) {
 }
 
 function answerNotFound(_req: Request, res: Response): void {
-  res.status(404).json({
+  const notFoundResponse: BaseResponse<null> = {
     success: false,
     data: null,
     error: { code: 'NOT_FOUND', message: 'Resource not found' },
     intlCode: 'ERROR_NOT_FOUND',
-  });
+  };
+  res.status(404).json(notFoundResponse);
 }
