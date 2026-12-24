@@ -515,8 +515,7 @@ Set the targets of one or more priorities. Either all of them are saved or none.
 - `400` with `intlCode: "ERROR_VALIDATION"`: a field is missing or out of range, or a priority is repeated.
 - `401` with `intlCode: "ERROR_UNAUTHORIZED"`: the token carries no user id; a change needs one for its audit row.
 - `403` with `intlCode: "ERROR_FORBIDDEN"`: the user lacks `settings:manage`.
-- `409` with `intlCode: "ERROR_VERSION_CONFLICT"`: an `expectedVersion` is not the stored version, or is missing for a priority that already has a target; someone else changed the targets first.
-- `500` with `intlCode: "ERROR_INTERNAL"`: two requests saved the first target of the same priority at the same moment. The second one is refused and nothing of it is saved. Reload the targets and save again.
+- `409` with `intlCode: "ERROR_VERSION_CONFLICT"`: an `expectedVersion` is not the stored version, or is missing for a priority that already has a target; someone else changed the targets first. This includes two requests that save the first target of the same priority at the same moment: the second one is refused and nothing of it is saved.
 
 Each saved target writes one audit row with entity type `BREAKDOWN_SLA_TARGET`, the old and new values, and the user.
 

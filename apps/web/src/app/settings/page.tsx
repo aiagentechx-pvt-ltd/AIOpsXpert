@@ -13,11 +13,15 @@ import {
   Database,
   ChevronRight,
   CreditCard,
-  Sparkles
+  Sparkles,
+  Timer
 } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 export default function SettingsPage() {
+  const tBreakdownSla = useTranslations('breakdownSla');
   const settingSections = [
     {
       title: 'Profile Settings',
@@ -124,6 +128,23 @@ export default function SettingsPage() {
             </CardContent>
           </Card>
         ))}
+        {/* A real link, so that the keyboard can reach it; the cards above only react to a click. */}
+        <Link href="/settings/breakdown-sla" className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Card className="glass border-border hover:border-primary/50 transition-all group">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-4">
+                <div className="p-3 rounded-xl bg-background border border-border text-amber-600 dark:text-amber-400">
+                  <Timer size={24} />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-lg font-bold text-foreground font-heading">{tBreakdownSla('title')}</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">{tBreakdownSla('description')}</p>
+                </div>
+                <ChevronRight className="text-muted-foreground group-hover:text-primary transition-colors" size={20} />
+              </div>
+            </CardContent>
+          </Card>
+        </Link>
       </div>
 
       <div className="pt-6 flex justify-end gap-3">
