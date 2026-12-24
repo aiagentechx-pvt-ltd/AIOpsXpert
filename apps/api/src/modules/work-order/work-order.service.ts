@@ -157,7 +157,7 @@ export class WorkOrderService {
   }
 
 
-  async createWorkOrder(input: CreateWorkOrderRequest) {
+  async createWorkOrder(input: CreateWorkOrderRequest & { createdBy: string }) {
     const tenantId = this.tenantId;
     const policy = await this.getWoTypePolicy(input.type);
     
