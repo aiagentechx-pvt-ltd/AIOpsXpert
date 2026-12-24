@@ -1,4 +1,5 @@
-import { Controller, Get, Post, Body, Param, Req, Headers, BadRequestException } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Req, Headers, BadRequestException, RawBodyRequest } from '@nestjs/common';
+import type { Request } from 'express';
 import { PaymentsService } from './payments.service';
 import { ProcessPaymentRequest } from '@aiopsxpert/api-contracts';
 
@@ -27,9 +28,12 @@ export class PaymentsController {
   }
 
   @Post('webhook/stripe')
-  async handleStripeWebhook(@Req() req: any, @Headers('stripe-signature') signature: string) {
-    if (!signature) throw new BadRequestException('Missing stripe signature');
-    return this.paymentsService.handleWebhook('stripe', req.body, signature);
+  async handleStripeWebhook(
+    @Req() req: RawBodyRequest<Request>,
+    @Headers('stripe-signature') signature: string | undefined,
+  ) {
+    const rawBody = (req.rawBody ?? Buffer.alloc(0)).toString('utf-8');
+    return this.paymentsService.handleWebhook('stripe', rawBody, signature);
   }
 
   @Post('webhook/razorpay')
