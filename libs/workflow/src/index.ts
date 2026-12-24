@@ -216,6 +216,7 @@ export * from './automation.engine';
 export { VersionConflictError } from '@aiopsxpert/domain';
 export * from './breakdown-reason.rules';
 export * from './breakdown-sla.rules';
+export * from './breakdown-metrics';
 
 export class WorkflowEngine {
   constructor(private readonly clock: Clock = systemClock) {}

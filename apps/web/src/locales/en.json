@@ -130,6 +130,39 @@
     "logProduction": "Log Production Run",
     "logDowntime": "Log Downtime"
   },
+  "breakdownSla": {
+    "title": "Breakdown SLA Targets",
+    "description": "How soon work on a breakdown must start and how soon it must be repaired, for each priority.",
+    "priority": "Priority",
+    "response": "Response",
+    "repair": "Repair",
+    "actions": "Actions",
+    "minutes": "{count, plural, one {# minute} other {# minutes}}",
+    "notSet": "Not set",
+    "neverPastSla": "Breakdowns of this priority are never past SLA.",
+    "edit": "Edit",
+    "editTargets": "Edit targets for {priority} priority",
+    "dialogTitle": "{priority} priority targets",
+    "responseHelp": "From the report until work starts.",
+    "repairHelp": "From the start of work until the breakdown is resolved.",
+    "responseMinutes": "Response time (minutes)",
+    "repairMinutes": "Repair time (minutes)",
+    "invalidMinutes": "Enter a whole number from 1 to {max}.",
+    "saving": "Saving…",
+    "retry": "Retry",
+    "saved": "Targets for {priority} priority saved.",
+    "loadFailed": "The SLA targets could not be loaded.",
+    "noAccess": "You do not have access to the SLA targets. Ask an administrator.",
+    "saveFailed": "The save could not be confirmed. Try again.",
+    "conflict": "Someone else changed the targets. The current ones are shown now; enter your change again.",
+    "reloadFailed": "Someone else changed the targets, and the current ones could not be loaded. Retry before you save.",
+    "priorities": {
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    }
+  },
   "breakdownControlCenter": {
     "filters": {
       "title": "Breakdown filters",
