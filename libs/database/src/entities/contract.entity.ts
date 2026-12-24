@@ -1,5 +1,5 @@
 import { Column, Entity, Index } from 'typeorm';
-import { BaseTenantEntity } from './base.entity';
+import { BaseTenantEntity, BaseTenantTimestamptzEntity } from './base.entity';
 import {
   ContractCoverageType,
   ContractCreditModel,
@@ -130,10 +130,16 @@ export class ServiceContractEntity extends BaseTenantEntity {
 
 @Entity({ name: 'contract_credit_event' })
 @Index('IDX_contract_credit_event_tenant_status', ['tenantId', 'status'])
-@Index('IDX_contract_credit_event_contract', ['tenantId', 'contractId', 'breachStartedAt'])
-@Index('IDX_contract_credit_event_asset', ['tenantId', 'assetId', 'breachStartedAt'])
-@Index('IDX_contract_credit_event_workorder', ['tenantId', 'contractId', 'workOrderId'])
-export class ContractCreditEventEntity extends BaseTenantEntity {
+// The migration owns IDX_contract_credit_event_contract on (tenant_id, contract_id, breach_started_at DESC): @Index cannot express a descending column.
+@Index('IDX_contract_credit_event_contract', { synchronize: false })
+// The migration owns IDX_contract_credit_event_asset on (tenant_id, asset_id, breach_started_at DESC): @Index cannot express a descending column.
+@Index('IDX_contract_credit_event_asset', { synchronize: false })
+// The credit engine's idempotency key: one live credit per tenant, contract and work order.
+@Index('IDX_contract_credit_event_workorder_unique', ['tenantId', 'contractId', 'workOrderId'], {
+  unique: true,
+  where: '"work_order_id" IS NOT NULL AND "is_deleted" = false',
+})
+export class ContractCreditEventEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'contract_id', type: 'uuid' })
   contractId!: string;
 
@@ -164,7 +170,7 @@ export class ContractCreditEventEntity extends BaseTenantEntity {
   @Column({ name: 'credit_amount', type: 'numeric', precision: 14, scale: 2 })
   creditAmount!: number;
 
-  @Column({ name: 'currency_code', length: 3 })
+  @Column({ name: 'currency_code', type: 'char', length: 3 })
   currencyCode!: string;
 
   @Column({
@@ -190,7 +196,7 @@ export class ContractCreditEventEntity extends BaseTenantEntity {
   @Column({ name: 'computation_version', type: 'int' })
   computationVersion!: number;
 
-  @Column({ name: 'computed_at', type: 'timestamptz' })
+  @Column({ name: 'computed_at', type: 'timestamptz', default: () => 'now()' })
   computedAt!: Date;
 
   @Column({ name: 'recomputed_at', type: 'timestamptz', nullable: true })

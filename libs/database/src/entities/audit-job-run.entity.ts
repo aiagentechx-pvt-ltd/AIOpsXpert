@@ -1,5 +1,14 @@
-import { Column, Entity, Index } from 'typeorm';
-import { BaseTenantEntity } from './base.entity';
+import {
+  Column,
+  CreateDateColumn,
+  DeleteDateColumn,
+  Entity,
+  Index,
+  PrimaryGeneratedColumn,
+  Unique,
+  UpdateDateColumn,
+  VersionColumn,
+} from 'typeorm';
 
 /**
  * Postgres mirror of BullMQ completed/failed jobs.
@@ -10,12 +19,42 @@ import { BaseTenantEntity } from './base.entity';
  * archival job, not by this entity directly).
  *
  * `tenant_id` is nullable because scheduler-level jobs (cron dispatchers)
- * are tenant-agnostic; tenant child jobs carry the id.
+ * are tenant-agnostic; tenant child jobs carry the id. The standard columns are
+ * declared here, not inherited, because the tenant base classes make `tenant_id`
+ * NOT NULL and TypeORM ignores a subclass's override of an inherited column.
  */
 @Entity({ name: 'audit_job_runs' })
 @Index('idx_audit_job_runs_queue_time', ['queue', 'startedAt'])
 @Index('idx_audit_job_runs_status', ['status'])
-export class AuditJobRunEntity extends BaseTenantEntity {
+@Unique('uq_audit_job_runs_job_id', ['queue', 'jobId'])
+export class AuditJobRunEntity {
+  @PrimaryGeneratedColumn('uuid')
+  id!: string;
+
+  @Column({ name: 'tenant_id', type: 'uuid', nullable: true })
+  tenantId!: string | null;
+
+  @VersionColumn({ name: 'version', default: 1 })
+  version!: number;
+
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  createdAt!: Date;
+
+  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
+  updatedAt!: Date;
+
+  @DeleteDateColumn({ name: 'deleted_at', type: 'timestamptz' })
+  deletedAt?: Date;
+
+  @Column({ name: 'is_deleted', default: false })
+  isDeleted!: boolean;
+
+  @Column({ name: 'created_by', type: 'varchar', nullable: true })
+  createdBy?: string;
+
+  @Column({ name: 'updated_by', type: 'varchar', nullable: true })
+  updatedBy?: string;
+
   @Column({ name: 'job_id', type: 'varchar' })
   jobId!: string;
 

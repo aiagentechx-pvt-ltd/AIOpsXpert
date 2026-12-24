@@ -60,6 +60,7 @@ export class TaskTemplateDependencyEntity extends BaseTenantEntity {
 }
 
 @Entity({ name: 'wo_task' })
+@Index('IDX_wo_task_tenant_work_order', ['tenantId', 'workOrderId'])
 export class WoTaskEntity extends BaseTenantEntity {
 
 
@@ -148,6 +149,7 @@ export class WoTaskEntity extends BaseTenantEntity {
 
 
 @Entity({ name: 'wo_task_assignment' })
+@Index('IDX_wo_task_assignment_tenant_task', ['tenantId', 'woTaskId'])
 export class WoTaskAssignmentEntity extends BaseTenantEntity {
 
 

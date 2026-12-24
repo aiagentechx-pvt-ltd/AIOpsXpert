@@ -1,5 +1,5 @@
 import { Column, Entity, Index } from 'typeorm';
-import { BaseTenantEntity } from './base.entity';
+import { BaseTenantTimestamptzEntity } from './base.entity';
 
 /**
  * Snapshot of an entity's state before a migration import wrote to it.
@@ -13,7 +13,7 @@ import { BaseTenantEntity } from './base.entity';
 @Index('idx_migration_snapshot_job', ['migrationJobId'])
 @Index('idx_migration_snapshot_batch', ['importBatchId'])
 @Index('idx_migration_snapshot_expiry', ['expiresAt'])
-export class MigrationSnapshotEntity extends BaseTenantEntity {
+export class MigrationSnapshotEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'migration_job_id', type: 'uuid' })
   migrationJobId!: string;
 

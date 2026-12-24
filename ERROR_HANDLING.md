@@ -195,6 +195,14 @@ Every response (success and error) includes an `intlCode`. The client uses this 
 const message = intl.formatMessage({ id: response.intlCode });
 ```
 
+In the web app, every client in `libs/api-client` throws an `ApiRequestError` for a failed request. It carries the HTTP `status`, the `intlCode` and the API's `error.message`; a list of validation messages is joined with `; `:
+
+```typescript
+if (error instanceof ApiRequestError && error.intlCode === 'ERROR_VERSION_CONFLICT') {
+  // Someone else changed the record first: say so and reload it.
+}
+```
+
 ## Standard intlCode Naming Convention
 
 ```text

@@ -209,7 +209,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] 6 new `StandardEventType` entries — `ContractCreditEarned`, `ContractCreditRecomputed`, `ContractCreditClaimed`, `ContractCreditApplied`, `ContractCreditDisputed`, `ContractCreditVoid`
   - [x] **Infrastructure layer** (`libs/database`)
     - [x] `ServiceContractEntity` extended with 4 credit-policy columns (`credit_model`, `credit_unit_amount`, `credit_cap_per_month`, `grace_period_minutes`)
-    - [x] `ContractCreditEventEntity` — new TypeORM entity with full ledger schema, 4 composite indexes, 1 unique partial index for WO-level idempotency
+    - [x] `ContractCreditEventEntity` — new TypeORM entity with full ledger schema, 3 composite indexes, 1 unique partial index for WO-level idempotency
     - [x] Migration `1780000000000-AddContractCreditEvent` — `ALTER TABLE service_contract`, `CREATE TABLE contract_credit_event`, all indexes
     - [x] `TypeOrmContractCreditEventRepository` — full implementation including `sumEarnedInWindow` via QueryBuilder + `COALESCE SUM`
     - [x] `CONTRACT_CREDIT_EVENT_REPOSITORY_PROVIDER` DI binding
@@ -276,7 +276,17 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [ ] API client, settings screen and work-order page display pending (#84–#86)
   - [ ] SLA targets for breakdowns (epic #70, story #76): each tenant sets a response and a repair target in minutes per work-order priority
     - [x] `BreakdownSlaTarget` domain model, repository interface and token in `libs/domain` (#87); type-checked
-    - [ ] API contracts, persistence, rules, API and settings screen pending (#88–#93)
+    - [x] `breakdown_sla_target` table and TypeORM repository in `libs/database` (#89): one target per tenant and priority, all-or-nothing saves, stale edits refused; tenant isolation integration-tested
+    - [x] rules in `libs/workflow/src/breakdown-sla.rules.ts` (#90): past SLA when the response or the repair target is exceeded, never without a target; stale edits refused; unit-tested
+    - [x] API in `apps/api/src/modules/breakdown-sla` (#91): `GET` and `PUT /settings/breakdown-sla-targets` behind `settings:manage`; one audit row per saved target; unit-tested
+    - [x] `BreakdownSlaClient` in `libs/api-client` (#92): lists and saves the tenant's breakdown SLA targets; unit-tested
+    - [ ] settings screen pending (#93)
+  - [ ] Breakdown Control Center (epic #70, story #77): breakdown KPIs and filters, limited to the user's sites
+    - [x] `resolveSiteScope` in `libs/auth/src/site-scope.ts` (#96): the sites a request may see, never more than the user's own; unit-tested
+    - [x] read model, site scope and `BreakdownAnalyticsRepository` interface in `libs/domain/src/breakdown-analytics.ts` (#94); type-checked, no implementation yet (#101)
+    - [x] `resolveBreakdownPeriod` in `libs/workflow/src/breakdown-period.ts` (#97): presets and custom dates by the tenant's calendar, at most 92 days; unit-tested
+    - [x] query, summary and filter-option DTOs in `libs/api-contracts/src/dto/breakdown-control-center.dto.ts` (#95); unit-tested
+    - [x] classification, technician and filters in `libs/workflow/src/breakdown-filters.ts` (#98): draft and cancelled left out, technician is the latest assignee; unit-tested
 - [ ] Template layer (design time)
   - [x] `ChecklistTemplate`, `TaskTemplate`, `TaskTemplateDependency` domain models defined
   - [x] task generation and sorting logic implemented in `libs/workflow`
