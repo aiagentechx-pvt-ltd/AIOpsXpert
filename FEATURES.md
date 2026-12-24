@@ -265,6 +265,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [x] dashboard UI integration — web pages (list/detail/create) implemented
   - [x] mobile integration — 7 work-order screens shipped (TaskExecution, RaiseBreakdown, Reassign, Review, PartsIndent, MyRaisedTickets, WorkOrderList) + QR scanner
   - [x] breakdown SLA target request and response DTOs in `libs/api-contracts` (#88; epic #70, story #76): whole minutes up to 30 days, one target per priority; unit-tested
+  - [x] `BreakdownSlaClient` in `libs/api-client` (#92; epic #70, story #76): lists and saves the tenant's breakdown SLA targets; unit-tested. The API routes it calls are pending (#91)
   - [ ] Breakdown reasons (epic #70, story #75): a tenant-managed list of reasons, one recorded on each breakdown
     - [x] `BreakdownReason` domain model, repository interface and `WorkOrder.breakdownReasonId` in `libs/domain` (#78)
     - [x] request and response DTOs in `libs/api-contracts` (#79)
