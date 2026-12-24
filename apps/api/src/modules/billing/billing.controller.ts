@@ -10,8 +10,12 @@ import {
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { Request } from 'express';
 import { BillingService } from './billing.service';
-import { Public } from '../../common/guards/auth.guard';
+import { Public, RequirePermissions } from '../../common/guards/auth.guard';
 
+/**
+ * Every signed-in user may read the plans, the subscription and the usage. Starting and cancelling the subscription
+ * need `settings:manage`. The rule is set per route, so a new route that changes the subscription must carry it too.
+ */
 @ApiTags('Billing')
 @ApiBearerAuth('JWT')
 @Controller('billing')
@@ -38,6 +42,7 @@ export class BillingController {
    * Returns `checkoutUrl` — the frontend redirects there for UPI Autopay mandate.
    */
   @Post('subscriptions')
+  @RequirePermissions('settings:manage')
   createSubscription(
     @Body() body: { planId: string; notifyPhone?: string; notifyEmail?: string },
   ) {
@@ -45,6 +50,7 @@ export class BillingController {
   }
 
   @Post('subscriptions/current/cancel')
+  @RequirePermissions('settings:manage')
   cancelSubscription(@Body() body: { immediate?: boolean }) {
     return this.billingService.cancelSubscription(!body.immediate);
   }
