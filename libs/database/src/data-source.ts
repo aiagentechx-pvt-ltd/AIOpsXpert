@@ -97,6 +97,13 @@ import { AuditJobRunEntity } from './entities/audit-job-run.entity';
 import { ConflictResolutionLogEntity } from './entities/conflict-resolution-log.entity';
 import { ManualEmbeddingEntity } from './entities/manual-embedding.entity';
 import { MigrationSnapshotEntity } from './entities/migration-snapshot.entity';
+import { WorkflowDefinitionEntity } from './entities/workflow-definition.entity';
+import { WorkflowDefinitionVersionEntity } from './entities/workflow-definition-version.entity';
+import { ProcessWorkflowInstanceEntity } from './entities/process-workflow-instance.entity';
+import { RegulatedAuditLedgerEntity } from './entities/regulated-audit-ledger.entity';
+import { EvidenceRecordEntity } from './entities/evidence-record.entity';
+import { LineClearanceRecordEntity } from './entities/line-clearance-record.entity';
+import { BatchAssetLinkEntity } from './entities/batch-asset-link.entity';
 
 export const entities = [
   AssetCategoryEntity,
@@ -220,6 +227,13 @@ export const entities = [
   ManualEmbeddingEntity,
   MigrationSnapshotEntity,
   ContractCreditEventEntity,
+  WorkflowDefinitionEntity,
+  WorkflowDefinitionVersionEntity,
+  ProcessWorkflowInstanceEntity,
+  RegulatedAuditLedgerEntity,
+  EvidenceRecordEntity,
+  LineClearanceRecordEntity,
+  BatchAssetLinkEntity,
 ];
 
 export const AppDataSource = new DataSource({
