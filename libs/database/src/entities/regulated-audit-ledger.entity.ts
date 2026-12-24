@@ -1,4 +1,4 @@
-import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, Index, PrimaryGeneratedColumn, Unique } from 'typeorm';
 import { JsonObject } from '@aiopsxpert/domain';
 
 /**
@@ -6,18 +6,21 @@ import { JsonObject } from '@aiopsxpert/domain';
  * DB-level rules enforce immutability (see migration 1781000020000).
  */
 @Entity('regulated_audit_ledger')
+@Unique('regulated_audit_ledger_tenant_id_aggregate_type_aggregate_i_key', ['tenantId', 'aggregateType', 'aggregateId', 'sequence'])
+@Index('idx_ral_aggregate', ['tenantId', 'aggregateType', 'aggregateId', 'sequence'])
+// The migration owns idx_ral_tenant_time on (tenant_id, trusted_occurred_at DESC): @Index cannot express a descending column.
+@Index('idx_ral_tenant_time', { synchronize: false })
+@Index('idx_ral_event', ['eventId'])
 export class RegulatedAuditLedgerEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Index()
   @Column({ name: 'tenant_id', type: 'uuid' })
   tenantId!: string;
 
   @Column({ name: 'aggregate_type' })
   aggregateType!: string;
 
-  @Index()
   @Column({ name: 'aggregate_id', type: 'uuid' })
   aggregateId!: string;
 
@@ -36,10 +39,10 @@ export class RegulatedAuditLedgerEntity {
   @Column({ name: 'action_detail', type: 'jsonb', default: {} })
   actionDetail!: JsonObject;
 
-  @Column({ name: 'prev_hash', nullable: true, type: 'varchar', length: 64 })
+  @Column({ name: 'prev_hash', nullable: true, type: 'char', length: 64 })
   prevHash?: string;
 
-  @Column({ name: 'row_hash', type: 'varchar', length: 64 })
+  @Column({ name: 'row_hash', type: 'char', length: 64 })
   rowHash!: string;
 
   @Column({ name: 'request_id', nullable: true })
