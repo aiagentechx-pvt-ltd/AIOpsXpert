@@ -60,7 +60,7 @@ export class TypeOrmAuditJobRunRepository implements AuditJobRunRepository {
 
   private toEntity(r: AuditJobRun): AuditJobRunEntity {
     const e = new AuditJobRunEntity();
-    e.tenantId = (r.tenantId ?? null) as unknown as string;
+    e.tenantId = r.tenantId ?? null;
     e.jobId = r.jobId;
     e.queue = r.queue;
     e.jobName = r.jobName;
