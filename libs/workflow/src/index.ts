@@ -204,15 +204,18 @@ const taskTransitions: Record<WoTaskStatus, WoTaskStatus[]> = {
 
 
 export * from './sla.engine';
+export * from './breakdown-period';
 export * from './offline-sync.engine';
 export * from './shift-handover.engine';
 export * from './hierarchy.engine';
 export * from './escalation.engine';
+export * from './breakdown-filters';
 export * from './asset-transfer.engine';
 export * from './financial.engine';
 export * from './automation.engine';
 export { VersionConflictError } from '@aiopsxpert/domain';
 export * from './breakdown-reason.rules';
+export * from './breakdown-sla.rules';
 
 export class WorkflowEngine {
   constructor(private readonly clock: Clock = systemClock) {}
