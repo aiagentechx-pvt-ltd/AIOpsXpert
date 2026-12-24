@@ -15,7 +15,7 @@ import {
 } from '@aiopsxpert/domain';
 import { EventBus } from '@aiopsxpert/event-bus';
 import { BillingEngine } from '@aiopsxpert/billing';
-import { createId } from '@aiopsxpert/utils';
+import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
 export class BillingService {
@@ -104,7 +104,7 @@ export class BillingService {
 
     // Persist a "pending" subscription record
     const subRecord: TenantSubscription = {
-      id: createId('sub'),
+      id: uuidv4(),
       tenantId: this.tenantId,
       planId: plan.id,
       status: 'active',
@@ -181,7 +181,7 @@ export class BillingService {
       const existing = await this.subscriptionRepo.findByTenantId(tenantId);
 
       const subData: TenantSubscription = {
-        id: existing?.id ?? createId('sub'),
+        id: existing?.id ?? uuidv4(),
         tenantId,
         planId: plan?.id ?? 'plan_unknown',
         status: 'active',
@@ -228,7 +228,7 @@ export class BillingService {
     const freePlan = await this.planRepo.findByTier(SubscriptionTier.Free);
     const planId = freePlan?.id ?? 'plan_free';
     const sub: TenantSubscription = {
-      id: createId('sub'),
+      id: uuidv4(),
       tenantId,
       planId,
       status: 'active',
