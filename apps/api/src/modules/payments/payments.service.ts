@@ -171,12 +171,17 @@ export class PaymentsService {
     const orderId = event.payload?.payment?.entity?.order_id || event.payload?.order?.entity?.id;
     if (!orderId) return { success: true };
 
+    await this.completePayment(orderId, event, 'Payment processed via Razorpay webhook');
+    return { success: true };
+  }
+
+  /** An event for an order without a stored payment changes nothing. The tenant comes from the stored payment. */
+  private async completePayment(orderId: string, event: RazorpayEvent | StripeEvent, reason: string): Promise<void> {
     const payment = await this.paymentRepository.findByReference(orderId);
-    if (!payment) return { success: true };
+    if (!payment) return;
 
     await this.paymentRepository.updateStatus(payment.tenantId, payment.id, PaymentStatus.COMPLETED, new Date(), event);
-    await this.invoiceRepository.updateStatus(payment.tenantId, payment.invoiceId, InvoiceStatus.Paid, 'Payment processed via Razorpay webhook');
-    return { success: true };
+    await this.invoiceRepository.updateStatus(payment.tenantId, payment.invoiceId, InvoiceStatus.Paid, reason);
   }
 
   /** Rejects the request with 401 unless its signature was made with RAZORPAY_WEBHOOK_SECRET. */
@@ -200,11 +205,7 @@ export class PaymentsService {
     const orderId = event.data?.object?.metadata?.orderId || event.data?.object?.id;
     if (!orderId) return { success: true };
 
-    const payment = await this.paymentRepository.findByReference(orderId);
-    if (!payment) return { success: true };
-
-    await this.paymentRepository.updateStatus(payment.tenantId, payment.id, PaymentStatus.COMPLETED, new Date(), event);
-    await this.invoiceRepository.updateStatus(payment.tenantId, payment.invoiceId, InvoiceStatus.Paid, 'Payment processed via Stripe webhook');
+    await this.completePayment(orderId, event, 'Payment processed via Stripe webhook');
     return { success: true };
   }
 

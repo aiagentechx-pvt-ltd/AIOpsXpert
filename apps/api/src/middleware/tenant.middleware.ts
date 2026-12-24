@@ -15,6 +15,8 @@ export const IAM_TOKEN_VERIFIER = 'IAM_TOKEN_VERIFIER';
  * The legacy X-Tenant-Id header is still accepted as a fallback when no Authorization header
  * is present — used by the public work-request portal and the mobile demo flow. Routes that
  * require a real principal should not accept this header (gated by @Public or RBAC).
+ *
+ * Health checks and Razorpay webhooks pass through without a tenant context.
  */
 @Injectable()
 export class TenantMiddleware implements NestMiddleware {

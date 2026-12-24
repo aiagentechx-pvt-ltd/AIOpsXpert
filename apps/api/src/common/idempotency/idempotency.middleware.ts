@@ -23,7 +23,7 @@
  *
  * Scope: idempotency-key is OPTIONAL. Endpoints that don't receive the header
  * pass through unchanged. This keeps backwards compatibility with web requests
- * that don't yet send the header.
+ * that don't yet send the header. The Razorpay webhooks always pass through.
  *
  * Required for SOC 2 CC8.1 (change control via idempotent writes) and is the
  * server side of [[feedback-offline-sync-hardening]].

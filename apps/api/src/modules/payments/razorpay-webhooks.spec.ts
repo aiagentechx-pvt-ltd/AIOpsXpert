@@ -34,6 +34,7 @@ const updatePaymentStatus = vi.fn();
 const updateInvoiceStatus = vi.fn();
 const logError = vi.fn();
 
+/** Holds only the members a webhook uses, so it is left untyped: a complete repository would hide which ones count. */
 function standIn(members: object) {
   return Object.assign(Object.create(null), members);
 }
