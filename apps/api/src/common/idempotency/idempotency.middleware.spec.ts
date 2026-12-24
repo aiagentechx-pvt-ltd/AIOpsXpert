@@ -65,6 +65,7 @@ describe('IdempotencyMiddleware', () => {
     const store = cache.set.bind(cache);
     vi.spyOn(cache, 'set').mockImplementation(async (key, value, ttlSeconds) => {
       await store(key, value, ttlSeconds);
+      // The mark of a running request is text; only a finished answer is an object.
       if (typeof value === 'object') answersStored += 1;
     });
     vi.spyOn(CacheService, 'create').mockReturnValue(cache);
@@ -143,12 +144,25 @@ describe('IdempotencyMiddleware', () => {
 
   // Simply joined with the separator, both requests of a pair would give the same text.
   it.each([
-    { separator: ':', first: { userId: 'a', key: 'b:c' }, second: { userId: 'a:b', key: 'c' } },
-    { separator: '","', first: { userId: 'a', key: 'b","c' }, second: { userId: 'a","b', key: 'c' } },
+    {
+      separator: ':',
+      first: { sender: { ...ANN, userId: 'a' }, key: 'b:c' },
+      second: { sender: { ...ANN, userId: 'a:b' }, key: 'c' },
+    },
+    {
+      separator: '","',
+      first: { sender: { ...ANN, userId: 'a' }, key: 'b","c' },
+      second: { sender: { ...ANN, userId: 'a","b' }, key: 'c' },
+    },
+    {
+      separator: ': in the tenant',
+      first: { sender: { tenantId: 'a', userId: 'b:c' }, key: 'key-1' },
+      second: { sender: { tenantId: 'a:b', userId: 'c' }, key: 'key-1' },
+    },
   ])('#227 TC6 separators inside a key do not mix up two users: $separator', async ({ first, second }) => {
-    await send({ ...ANN, userId: first.userId }, first.key);
+    await send(first.sender, first.key);
 
-    expect(await send({ ...ANN, userId: second.userId }, second.key)).toEqual({ status: 201, run: 2, isReplay: false });
+    expect(await send(second.sender, second.key)).toEqual({ status: 201, run: 2, isReplay: false });
   });
 
   it('#227 TC6 a user named "null" is not taken for a request without a user', async () => {
