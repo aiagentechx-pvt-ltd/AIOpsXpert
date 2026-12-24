@@ -1,8 +1,6 @@
 import { WorkOrderService } from './work-order.service';
+import { serviceWith } from './work-order-service.test';
 import { 
-  WorkOrderRepository, 
-  TaskRepository, 
-  WorkforceRepository,
   TenantContext,
   WORK_ORDER_REPOSITORY,
   TASK_REPOSITORY,
@@ -26,9 +24,6 @@ import {
   Inspection,
   InspectionItem,
   DowntimeRecord,
-  ProcurementRepository,
-  WoTypePolicyRepository,
-  DowntimeRepository,
   AuditLog,
   AuditLogRepository,
   BreakdownReason,
@@ -46,8 +41,7 @@ import { InMemoryAuditLogRepository, NoSignatures } from '../audit/in-memory-aud
 import { NotFoundException } from '@nestjs/common';
 import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { validate as isUuid } from 'uuid';
-import { BREAKDOWN_REASON_RECORDED, MissingBreakdownReasonError, WorkflowEngine } from '@aiopsxpert/workflow';
-import { InventoryService } from '@aiopsxpert/inventory';
+import { BREAKDOWN_REASON_RECORDED, MissingBreakdownReasonError } from '@aiopsxpert/workflow';
 
 const noBreakdownReasons: BreakdownReasonRepository = {
   listByTenant: async () => [],
@@ -175,7 +169,6 @@ describe('WorkOrderService Tenant Isolation', () => {
 });
 
 describe('WorkOrderService rows it saves', () => {
-  const tenantContext = new TenantContext('tenant-a');
   const existingWorkOrder: WorkOrder = {
     id: 'wo-1',
     tenantId: 'tenant-a',
@@ -190,45 +183,6 @@ describe('WorkOrderService rows it saves', () => {
     progressPercentage: 0,
     version: 1
   };
-
-  // A test double implements only the methods the path under test calls; the parameter it is passed to gives T.
-  function stub<T>(implemented: Partial<NoInfer<T>> = {}): T {
-    return implemented as T;
-  }
-
-  function serviceWith(doubles: {
-    workOrderRepo: Partial<WorkOrderRepository>;
-    taskRepo?: Partial<TaskRepository>;
-    workforceRepo?: Partial<WorkforceRepository>;
-    procurementRepo?: Partial<ProcurementRepository>;
-    woTypePolicyRepo?: Partial<WoTypePolicyRepository>;
-    downtimeRepo?: Partial<DowntimeRepository>;
-    audit?: AppAuditService;
-    breakdownReasonRepo?: Partial<BreakdownReasonRepository>;
-    inventoryService?: Partial<InventoryService>;
-  }): WorkOrderService {
-    return new WorkOrderService(
-      stub(doubles.workOrderRepo),
-      new WorkflowEngine(),
-      stub(), // assignmentEngine
-      doubles.audit ?? stub({ record: vi.fn() }),
-      stub({ publish: vi.fn() }), // eventBus
-      stub(doubles.taskRepo),
-      stub(doubles.workforceRepo),
-      stub(doubles.procurementRepo),
-      stub(), // calendarRepo
-      stub(), // assignmentRuleRepo
-      stub(), // assetRepo
-      stub(), // skillRepo
-      stub(), // automationRuleRepo
-      stub(), // automationEngine
-      stub(doubles.inventoryService),
-      stub(doubles.woTypePolicyRepo),
-      stub(doubles.downtimeRepo),
-      stub(doubles.breakdownReasonRepo),
-      tenantContext
-    );
-  }
 
   it('#139 TC2 work-order module rows get uuid ids: asset link and downtime of a new breakdown', async () => {
     const saveWorkOrderAsset = vi.fn(async (link: WorkOrderAsset) => link);

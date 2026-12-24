@@ -31,10 +31,19 @@ BullMQ-based job scheduler that replaces `@nestjs/schedule` for multi-replica Ku
 
 ## Daily operations
 
+### Switch on Bull Board
+
+Bull Board, the queue admin page, is off by default: `/admin/queues` returns 404. Set
+`QUEUE_ADMIN_ENABLED=true` and restart the api to mount it. Every step in this runbook that uses
+Bull Board needs it switched on.
+
+The page has no sign-in of its own: anyone who can open it can read, retry and remove jobs. Switch it
+on only on a host the internet cannot reach, and switch it off again when you are done.
+
 ### Force-run a job
 
 ```powershell
-# Open Bull Board at https://<api-host>/admin/queues (behind tenant admin auth)
+# Open Bull Board at https://<api-host>/admin/queues (it must be switched on, see above)
 # Click queue -> repeatable jobs -> "Run now"
 # Or via redis-cli (requires worker pod running):
 redis-cli -n 1 XADD bull:maintenance-jobs:jobs * name escalation.evaluate
@@ -159,7 +168,8 @@ kubectl rollout restart deploy api
 | --- | --- | --- |
 | `Job X failed: timeout` repeatedly | Long job exceeds `lockDuration` | Add `job.updateProgress(...)` heartbeat in processor; or raise `lockDuration` per queue |
 | Job marked `delayed` indefinitely | Worker not running or wrong `SCHEDULER_ROLE` | Check api-worker pod logs; verify `SCHEDULER_ROLE=worker` |
-| Bull Board returns 404 | Mount soft-failed; check api logs for "Bull Board not mounted" | Install `@bull-board/*` deps; restart api |
+| Bull Board returns 404 | `QUEUE_ADMIN_ENABLED` is not exactly `true` | See "Switch on Bull Board" |
+| Bull Board is switched on but returns 400 or 404 | Mount soft-failed; check api logs for "Bull Board not mounted" | Install `@bull-board/*` deps; restart api |
 | `audit_job_runs` empty | audit.mirror driver flag not set or worker not running | `kubectl set env deploy api SCHEDULER_AUDIT_MIRROR_DRIVER=bull` |
 | Duplicate writes in DB | Both drivers active for same queue | Unset legacy or unset bull flag — never both |
 | `mms_job_failures_total` spiking | Specific reason in label tells you: timeout/lock/connection/validation/app | Inspect Bull Board → failed jobs for stack traces |

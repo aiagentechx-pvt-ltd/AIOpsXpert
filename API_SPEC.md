@@ -182,6 +182,8 @@ Create a new work order.
 }
 ```
 
+The creator is the signed-in user, taken from the token: `createdBy` on the work order and the user on its history and audit rows. A `createdBy` in the body is ignored.
+
 `breakdownReasonId` is optional and applies only to breakdowns. It must be an active reason of the caller's tenant (see Breakdown Reason Endpoints). When given, the work order keeps it, a `BreakdownReasonRecorded` history row and a `BREAKDOWN_REASON_RECORDED` audit row are written, and the new work order is returned at version 2, because recording the reason is a second change to it.
 
 **Errors for the reason** (nothing is saved):
@@ -463,6 +465,61 @@ Rename, deactivate or reactivate a reason. A deactivated reason can no longer be
 - `409` with `intlCode: "ERROR_VERSION_CONFLICT"`: `expectedVersion` is not the stored version; someone else changed the reason first.
 
 Each successful create and update writes one audit row with entity type `BREAKDOWN_REASON`, the old and new values, and the user.
+
+---
+
+# Breakdown SLA Target Endpoints
+
+The tenant always comes from the token; a `tenantId` in the body is ignored.
+
+---
+
+## GET /settings/breakdown-sla-targets
+
+List the tenant's breakdown SLA targets. A priority without a target is left out, and a breakdown of that priority is never past SLA.
+
+**Auth:** `settings:manage` permission required
+
+**Response:** `200 OK` with an array of `BreakdownSlaTargetResponse`. The order is not guaranteed: match the targets by `priority`.
+
+```json
+[{ "priority": "high", "responseMinutes": 15, "repairMinutes": 60, "version": 2 }]
+```
+
+---
+
+## PUT /settings/breakdown-sla-targets
+
+Set the targets of one or more priorities. Either all of them are saved or none. Priorities not in the request keep their targets.
+
+**Auth:** `settings:manage` permission required
+
+**Request Body:**
+
+```json
+{
+  "targets": [
+    { "priority": "high", "responseMinutes": 10, "repairMinutes": 45, "expectedVersion": 2 },
+    { "priority": "low", "responseMinutes": 240, "repairMinutes": 1440 }
+  ]
+}
+```
+
+- `targets`: required, 1 to 4 items, one per priority.
+- `priority`: `low`, `medium`, `high` or `critical`.
+- `responseMinutes`: from reported to started. `repairMinutes`: from started to resolved. Both are whole minutes from 1 to 43200 (30 days).
+- `expectedVersion`: the version the user last saw. Required when the priority already has a target; leave it out for its first one.
+
+**Response:** `200 OK` with all the tenant's targets, as in `GET`. A new target has version 1; a saved change has a version one higher.
+
+**Errors:**
+
+- `400` with `intlCode: "ERROR_VALIDATION"`: a field is missing or out of range, or a priority is repeated.
+- `401` with `intlCode: "ERROR_UNAUTHORIZED"`: the token carries no user id; a change needs one for its audit row.
+- `403` with `intlCode: "ERROR_FORBIDDEN"`: the user lacks `settings:manage`.
+- `409` with `intlCode: "ERROR_VERSION_CONFLICT"`: an `expectedVersion` is not the stored version, or is missing for a priority that already has a target; someone else changed the targets first. This includes two requests that save the first target of the same priority at the same moment: the second one is refused and nothing of it is saved.
+
+Each saved target writes one audit row with entity type `BREAKDOWN_SLA_TARGET`, the old and new values, and the user.
 
 ---
 

@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body, Param, Query, UseGuards, Req, HttpCode, HttpStatus, UnauthorizedException, Header, Headers } from '@nestjs/common';
+import { Controller, Post, Get, Body, Param, Query, UseGuards, Req, HttpCode, HttpStatus, UnauthorizedException, Header, Headers, Logger } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { DeviceProvisioningService } from './device-provisioning.service';
 import { IoTIngestionService } from './iot-ingestion.service';
@@ -12,6 +12,8 @@ import { IotQueryService } from './iot-query.service';
 @ApiBearerAuth('JWT')
 @Controller('api/v1/iot')
 export class IoTController {
+  private readonly logger = new Logger(IoTController.name);
+
   constructor(
     private readonly provisioningService: DeviceProvisioningService,
     private readonly ingestionService: IoTIngestionService,
@@ -47,20 +49,10 @@ export class IoTController {
 
   @Post('ingest/webhook')
   @HttpCode(HttpStatus.OK)
-  async webhookIngest(@Body() payload: any, @Headers('x-mms-signature') signature: string) {
+  async webhookIngest(@Body() payload: any, @Headers('x-mms-signature') signature: string | undefined) {
     // 1. Validate HMAC signature
-    const secret = process.env.IOT_WEBHOOK_SECRET || 'test-secret';
-    if (!signature) {
-      throw new UnauthorizedException('Missing signature');
-    }
+    this.assertSignedWithSecret(payload, signature);
 
-    const hmac = crypto.createHmac('sha256', secret);
-    const digest = hmac.update(JSON.stringify(payload)).digest('hex');
-    
-    if (signature !== digest) {
-      throw new UnauthorizedException('Invalid signature');
-    }
-    
     // 2. Parse tenant from payload or headers
     const tenantId = payload.tenantId;
     if (!tenantId) throw new Error('Missing tenantId');
@@ -112,5 +104,26 @@ export class IoTController {
       to: to.toISOString(),
       topConsumers: topN ?? [],
     };
+  }
+
+  /** Rejects the request with 401 unless its signature was made with IOT_WEBHOOK_SECRET. */
+  private assertSignedWithSecret(payload: unknown, signature: string | undefined): void {
+    const secret = process.env.IOT_WEBHOOK_SECRET;
+    if (!secret) {
+      this.logger.error('IOT_WEBHOOK_SECRET is not set: every IoT webhook request is rejected');
+      throw new UnauthorizedException('Webhook is not configured');
+    }
+    if (!signature) {
+      throw new UnauthorizedException('Missing signature');
+    }
+
+    const expectedSignature = crypto.createHmac('sha256', secret).update(JSON.stringify(payload)).digest('hex');
+    const expected = Buffer.from(expectedSignature);
+    const received = Buffer.from(signature);
+    // Constant-time, so the response time says nothing about the expected signature.
+    // timingSafeEqual throws when the lengths differ, hence the length check.
+    if (received.length !== expected.length || !crypto.timingSafeEqual(received, expected)) {
+      throw new UnauthorizedException('Invalid signature');
+    }
   }
 }

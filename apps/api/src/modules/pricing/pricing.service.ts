@@ -7,9 +7,11 @@ import {
   PricingTier,
   TenantContext,
   PlanEnforcementEngine,
+  TenantSubscription,
   UsageMetrics
 } from '@aiopsxpert/domain';
-import { createId } from '@aiopsxpert/utils';
+// Ids are plain uuids, never createId('<prefix>'): tenant_subscriptions stores id as uuid.
+import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
 export class PricingService implements OnModuleInit {
@@ -45,17 +47,19 @@ export class PricingService implements OnModuleInit {
     const nextMonth = new Date();
     nextMonth.setMonth(now.getMonth() + 1);
 
-    const sub = {
-      id: createId('sub'),
+    const subscription: TenantSubscription = {
+      id: uuidv4(),
       tenantId: this.tenantContext.tenantId,
       planId: plan.id,
-      status: 'ACTIVE' as const,
+      status: 'active',
+      billingCycle: 'monthly',
       currentPeriodStart: now,
       currentPeriodEnd: nextMonth,
-      cancelAtPeriodEnd: false
+      cancelAtPeriodEnd: false,
+      usage: { assetsCount: 0, usersCount: 0, sitesCount: 0, monthlyWorkOrderCount: 0, storageBytes: 0 }
     };
 
-    return this.subRepo.save(sub);
+    return this.subRepo.saveSubscription(subscription);
   }
 
   // Example of how the engine is used in business logic
