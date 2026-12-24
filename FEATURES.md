@@ -283,6 +283,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] `resolveSiteScope` in `libs/auth/src/site-scope.ts` (#96): the sites a request may see, never more than the user's own; unit-tested
     - [x] read model, site scope and `BreakdownAnalyticsRepository` interface in `libs/domain/src/breakdown-analytics.ts` (#94); type-checked, no implementation yet (#101)
     - [x] query, summary and filter-option DTOs in `libs/api-contracts/src/dto/breakdown-control-center.dto.ts` (#95); unit-tested
+    - [x] classification, technician and filters in `libs/workflow/src/breakdown-filters.ts` (#98): draft and cancelled left out, technician is the latest assignee; unit-tested
 - [ ] Template layer (design time)
   - [x] `ChecklistTemplate`, `TaskTemplate`, `TaskTemplateDependency` domain models defined
   - [x] task generation and sorting logic implemented in `libs/workflow`

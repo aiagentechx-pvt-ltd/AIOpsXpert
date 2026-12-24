@@ -208,6 +208,7 @@ export * from './offline-sync.engine';
 export * from './shift-handover.engine';
 export * from './hierarchy.engine';
 export * from './escalation.engine';
+export * from './breakdown-filters';
 export * from './asset-transfer.engine';
 export * from './financial.engine';
 export * from './automation.engine';
