@@ -31,6 +31,12 @@ export class TenantMiddleware implements NestMiddleware {
       return next();
     }
 
+    // The signature proves the sender, and the signed event names the tenant or the payment. A tenant
+    // or a token that the caller sends with it must not count, so no header is read.
+    if (isRazorpayWebhook(req.method, req.originalUrl)) {
+      return next();
+    }
+
     const authHeader = req.headers['authorization'] as string;
     const requestId = (req.headers['x-request-id'] as string) || uuidv4();
     const correlationId = req.headers['x-correlation-id'] as string;
@@ -99,4 +105,14 @@ export class TenantMiddleware implements NestMiddleware {
 export function isHealthCheck(originalUrl: string): boolean {
   const path = originalUrl.split('?')[0];
   return path === '/health' || path === '/readiness' || path === '/health/ready';
+}
+
+const RAZORPAY_WEBHOOK_PATHS = ['/billing/webhook/razorpay', '/payments/webhook/razorpay'];
+
+/**
+ * True for the requests that Razorpay sends to the API. Takes `req.originalUrl` for the same reason as `isHealthCheck`.
+ * A route on this list has no tenant and no signed-in user, so its handler must check the signature first.
+ */
+export function isRazorpayWebhook(method: string, originalUrl: string): boolean {
+  return method === 'POST' && RAZORPAY_WEBHOOK_PATHS.includes(originalUrl.split('?')[0]);
 }

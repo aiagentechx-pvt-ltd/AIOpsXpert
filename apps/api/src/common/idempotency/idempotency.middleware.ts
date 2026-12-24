@@ -32,6 +32,7 @@
 import { Injectable, Logger, NestMiddleware } from '@nestjs/common';
 import type { Request, Response, NextFunction } from 'express';
 import { CacheService } from '@aiopsxpert/cache';
+import { isRazorpayWebhook } from '../../middleware/tenant.middleware';
 
 const IDEMPOTENCY_HEADER = 'x-idempotency-key';
 const IN_FLIGHT_TTL_SECONDS = 10;
@@ -56,6 +57,8 @@ export class IdempotencyMiddleware implements NestMiddleware {
 
   async use(req: Request, res: Response, next: NextFunction): Promise<void> {
     if (!APPLICABLE_METHODS.has(req.method)) return next();
+    // A stored answer would be sent before the handler checks the signature.
+    if (isRazorpayWebhook(req.method, req.originalUrl)) return next();
 
     const idempotencyKey = req.header(IDEMPOTENCY_HEADER);
     if (!idempotencyKey) return next(); // optional header
