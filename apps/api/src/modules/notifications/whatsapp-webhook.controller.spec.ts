@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { createHmac } from 'crypto';
 import { BadRequestException, ForbiddenException, Logger, UnauthorizedException } from '@nestjs/common';
+import { WoTaskStatus } from '@aiopsxpert/domain';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WhatsAppWebhookController } from './whatsapp-webhook.controller';
 
@@ -28,7 +29,7 @@ describe('WhatsAppWebhookController', () => {
       findByPhone: async () => ({ id: 'user-1', tenantId: 'tenant-1' }),
     });
     const tasks = Object.assign(Object.create(null), {
-      listTasksByAssignedUser: async () => [{ id: 'task-1', workOrderId: 'work-order-1', status: 'in_progress' }],
+      listTasksByAssignedUser: async () => [{ id: 'task-1', workOrderId: 'work-order-1', status: WoTaskStatus.InProgress }],
     });
     controller = new WhatsAppWebhookController(eventBus, workforce, tasks);
   });
