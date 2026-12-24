@@ -21,8 +21,13 @@ export function readSaveFailure(error: unknown): RequestFailure | 'nameTaken' {
   return readRequestFailure(error);
 }
 
-/** The list with a new or changed reason in it, ordered by name as the API's list is. */
+/** Loaded and saved lists are both ordered here, because the database orders capitals and accents differently. */
+export function sortReasonsByName(reasons: BreakdownReasonResponse[]): BreakdownReasonResponse[] {
+  return [...reasons].sort((first, second) => first.name.localeCompare(second.name));
+}
+
+/** The list with a new or changed reason in it, ordered by name. */
 export function withSavedReason(reasons: BreakdownReasonResponse[], saved: BreakdownReasonResponse): BreakdownReasonResponse[] {
   const others = reasons.filter((reason) => reason.id !== saved.id);
-  return [...others, saved].sort((first, second) => first.name.localeCompare(second.name));
+  return sortReasonsByName([...others, saved]);
 }

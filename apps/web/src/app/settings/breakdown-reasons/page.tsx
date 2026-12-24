@@ -9,7 +9,7 @@ import { BreakdownReasonList } from '@/components/settings/BreakdownReasonList';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
 import { breakdownReasonClient } from '@/lib/api';
-import { withSavedReason } from '@/lib/breakdown-reason-form';
+import { sortReasonsByName, withSavedReason } from '@/lib/breakdown-reason-form';
 import { readRequestFailure } from '@/lib/breakdown-sla-form';
 
 type LoadState = 'loading' | 'ready' | 'noAccess' | 'loadFailed';
@@ -18,6 +18,8 @@ type LoadState = 'loading' | 'ready' | 'noAccess' | 'loadFailed';
 interface OpenDialog {
   reasonId?: string;
 }
+
+const ADD_REASON: OpenDialog = {};
 
 const LOADING_ROW_COUNT = 4;
 
@@ -30,7 +32,7 @@ export default function BreakdownReasonsPage() {
   const [savedName, setSavedName] = useState<string | null>(null);
 
   const reloadReasons = useCallback(async () => {
-    const currentReasons = await breakdownReasonClient.listAll();
+    const currentReasons = sortReasonsByName(await breakdownReasonClient.listAll());
     setReasons(currentReasons);
     return currentReasons;
   }, []);
@@ -70,7 +72,7 @@ export default function BreakdownReasonsPage() {
           <p className="text-muted-foreground text-sm mt-1">{t('description')}</p>
         </div>
         {loadState === 'ready' && (
-          <Button className="min-h-11" onClick={() => openDialog({})}>
+          <Button className="min-h-11" onClick={() => openDialog(ADD_REASON)}>
             <Plus size={16} aria-hidden />
             {t('add')}
           </Button>

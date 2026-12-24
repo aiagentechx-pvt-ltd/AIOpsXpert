@@ -13,10 +13,11 @@ import fr from '../locales/fr.json';
 import hi from '../locales/hi.json';
 import si from '../locales/si.json';
 import te from '../locales/te.json';
-import { parseReasonName, REASON_NAME_MAX_LENGTH, readSaveFailure, withSavedReason } from './breakdown-reason-form';
+import { parseReasonName, REASON_NAME_MAX_LENGTH, readSaveFailure, sortReasonsByName, withSavedReason } from './breakdown-reason-form';
 
 const beltSnapped: BreakdownReasonResponse = { id: 'reason-belt', name: 'Belt snapped', isActive: true, version: 1 };
 const sensorFault: BreakdownReasonResponse = { id: 'reason-sensor', name: 'Sensor fault', isActive: true, version: 1 };
+const alignment: BreakdownReasonResponse = { id: 'reason-alignment', name: 'alignment lost', isActive: true, version: 1 };
 
 describe('Breakdown reason form', () => {
   it('#85 TC1 a reason name must be 1 to 100 characters', () => {
@@ -42,9 +43,11 @@ describe('Breakdown reason form', () => {
     expect(readSaveFailure(new TypeError('Failed to fetch'))).toBe('failed');
   });
 
-  it('#85 a new reason joins the list by name', () => {
-    const alignment: BreakdownReasonResponse = { id: 'reason-alignment', name: 'alignment lost', isActive: true, version: 1 };
+  it('#85 reasons are listed by name, whatever their capitals', () => {
+    expect(sortReasonsByName([sensorFault, beltSnapped, alignment])).toEqual([alignment, beltSnapped, sensorFault]);
+  });
 
+  it('#85 a new reason joins the list by name', () => {
     expect(withSavedReason([beltSnapped, sensorFault], alignment)).toEqual([alignment, beltSnapped, sensorFault]);
   });
 
