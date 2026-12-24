@@ -27,6 +27,9 @@ const SAMPLE_ASSET_CATEGORIES: Record<string, string[]> = {
   GENERAL: ['Air Compressor', 'Generator DG Set', 'Chiller Unit', 'Electrical Panel', 'Pump'],
 };
 
+/** The demo assets and the checklist for them share one category. */
+const DEMO_CATEGORY_ID = 'cat_general';
+
 @Injectable()
 export class TenantSampleDataService {
   private readonly logger = new Logger(TenantSampleDataService.name);
@@ -75,7 +78,7 @@ export class TenantSampleDataService {
         id,
         tenantId,
         name: assetNames[i],
-        categoryId: 'cat_general',
+        categoryId: DEMO_CATEGORY_ID,
         assetType: AssetType.Equipment,
         serialNumber: `${serialNumberPrefix}-${String(i + 1).padStart(4, '0')}`,
         siteId,
@@ -123,7 +126,7 @@ export class TenantSampleDataService {
       id: checklistTemplateId,
       tenantId,
       name: 'Demo inspection checklist',
-      categoryId: 'cat_general',
+      categoryId: DEMO_CATEGORY_ID,
       operationType: WorkOrderType.Maintenance,
     });
 
@@ -156,6 +159,7 @@ export class TenantSampleDataService {
         dualTriggerMode: 'time_only',
         requiresLoto: false,
         requiresPermit: false,
+        // A draft is listed but creates no work orders until someone activates it.
         status: PmScheduleStatus.Draft,
         isActive: true,
         nextDueDate: nextDue,
