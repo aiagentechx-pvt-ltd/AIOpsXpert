@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { HEALTHCARE_ASSET_CATEGORIES, HEALTHCARE_DESIGNATIONS, HEALTHCARE_SKILLS } from '@aiopsxpert/healthcare-compliance';
+import { INDIA_FACTORY_ACT_TEMPLATES } from '@aiopsxpert/preventive-maintenance';
 import { DEFAULT_WO_TYPE_POLICIES } from '@aiopsxpert/workflow';
 import { TenantOnboardingService } from './tenant-onboarding.service';
 
@@ -25,7 +26,7 @@ function saveAs(kind: string) {
   };
 }
 
-/** Holds only the members onboarding uses. Any other call fails the test, so nothing is saved unseen. */
+/** Holds only the members onboarding uses. Any other call fails the test, so nothing is saved unseen. It is left untyped. */
 function standIn(members: object) {
   return Object.assign(Object.create(null), members);
 }
@@ -75,15 +76,15 @@ describe('TenantOnboardingService', () => {
     { assetCategories: [], categories: 'no asset categories' },
     { assetCategories: [{ id: 'category-1', name: 'Pumps' }], categories: 'an asset category' },
   ])('with $categories', ({ assetCategories }) => {
-    it.each<{ industry: Industry; mayCreate: string[] }>([
-      { industry: 'PHARMA', mayCreate: [...STAFF_DEFAULTS, 'assignment rules'] },
-      { industry: 'AUTOMOTIVE', mayCreate: STAFF_DEFAULTS },
-      { industry: 'GENERAL', mayCreate: ['work-order type policies'] },
-      { industry: 'HOSPITAL', mayCreate: HOSPITAL_DEFAULTS },
-    ])('#244 TC1 onboarding saves no maintenance schedule: $industry', async ({ industry, mayCreate }) => {
+    it.each<{ industry: Industry; createdKinds: string[] }>([
+      { industry: 'PHARMA', createdKinds: [...STAFF_DEFAULTS, 'assignment rules'] },
+      { industry: 'AUTOMOTIVE', createdKinds: STAFF_DEFAULTS },
+      { industry: 'GENERAL', createdKinds: ['work-order type policies'] },
+      { industry: 'HOSPITAL', createdKinds: HOSPITAL_DEFAULTS },
+    ])('#244 TC1 onboarding saves no maintenance schedule: $industry', async ({ industry, createdKinds }) => {
       await createService({ country: 'US', assetCategories }).seedTenant(TENANT_ID, industry);
 
-      expect([...saved.keys()].sort()).toEqual([...mayCreate].sort());
+      expect([...saved.keys()].sort()).toEqual([...createdKinds].sort());
     });
   });
 
@@ -108,12 +109,18 @@ describe('TenantOnboardingService', () => {
   });
 
   it.each([
-    { country: 'IN', hasChecklists: true },
-    { country: 'US', hasChecklists: false },
-  ])('#244 TC2 only a tenant in India gets the regulatory checklists: $country', async ({ country, hasChecklists }) => {
-    await createService({ country, assetCategories: [] }).seedTenant(TENANT_ID, 'GENERAL');
+    { country: 'IN', checklists: INDIA_FACTORY_ACT_TEMPLATES.length },
+    { country: 'US', checklists: 0 },
+  ])('#244 TC2 only a tenant in India gets the regulatory checklists: $country', async ({ country, checklists }) => {
+    await createService({ country, assetCategories: [{ id: 'category-1', name: 'Pumps' }] }).seedTenant(TENANT_ID, 'GENERAL');
 
-    expect(saved.has('checklists')).toBe(hasChecklists);
-    expect(saved.has('checklist tasks')).toBe(hasChecklists);
+    expect(savedAs('checklists')).toHaveLength(checklists);
+    expect(saved.has('checklist tasks')).toBe(checklists > 0);
+  });
+
+  it('#244 TC1 onboarding saves no maintenance schedule: a tenant in India', async () => {
+    await createService({ country: 'IN', assetCategories: [{ id: 'category-1', name: 'Pumps' }] }).seedTenant(TENANT_ID, 'GENERAL');
+
+    expect([...saved.keys()].sort()).toEqual(['checklist tasks', 'checklists', 'work-order type policies']);
   });
 });
