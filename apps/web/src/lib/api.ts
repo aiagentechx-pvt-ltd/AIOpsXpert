@@ -8,6 +8,7 @@ import {
   ProcedureClient,
   OeeClient,
   DashboardClient,
+  BreakdownControlCenterClient,
   EscalationClient,
   InventoryClient,
   ProcurementClient,
@@ -46,6 +47,7 @@ export const automationClient = new AutomationClient(API_BASE_URL);
 export const procedureClient = new ProcedureClient(API_BASE_URL);
 export const oeeClient = new OeeClient(API_BASE_URL);
 export const dashboardClient = new DashboardClient(API_BASE_URL);
+export const breakdownControlCenterClient = new BreakdownControlCenterClient(API_BASE_URL);
 export const escalationClient = new EscalationClient(API_BASE_URL);
 export const inventoryClient = new InventoryClient(API_BASE_URL);
 export const procurementClient = new ProcurementClient(API_BASE_URL);
@@ -73,6 +75,7 @@ export const pmClient = new PmClient(API_BASE_URL);
 const ALL_CLIENTS = [
   assetClient, categoryClient, siteClient, woClient, workforceClient,
   automationClient, procedureClient, oeeClient, dashboardClient, escalationClient,
+  breakdownControlCenterClient,
   inventoryClient, procurementClient, invoiceClient, paymentClient, calibrationClient,
   auditClient, publicClient, billingClient, apiKeyClient, aiSettingsClient,
   reportClient, adminClient, workRequestClient, templateClient, fieldServiceClient,
