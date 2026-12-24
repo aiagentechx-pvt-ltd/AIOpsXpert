@@ -249,6 +249,47 @@ describe('Tenant Isolation Integration (Line clearance and regulated ledger)', (
     expect(await versionRepo.listByDefinition(TENANT_A, rowsOfB.definitionId)).toEqual([]);
   });
 
+  it('#31 TC2 a changed definition version is a new row and the frozen one stays as it was', async () => {
+    // Its own inactive definition, so the tenant tests see one active definition with one version, whatever order they run in.
+    const definition = await definitionRepo.save({
+      id: uuidv4(),
+      tenantId: TENANT_A,
+      code: 'LC-CHANGED',
+      name: 'Changed line clearance',
+      category: 'line_clearance',
+      isActive: false,
+      createdBy: OPERATOR_ID,
+      createdAt: RECORDED_AT,
+      updatedAt: RECORDED_AT,
+    });
+    const frozenVersion = {
+      id: uuidv4(),
+      tenantId: TENANT_A,
+      definitionId: definition.id,
+      versionNumber: 1,
+      displayName: 'Line clearance v1',
+      stages: [],
+      frozenAt: RECORDED_AT,
+      frozenBy: OPERATOR_ID,
+      createdBy: OPERATOR_ID,
+      createdAt: RECORDED_AT,
+    };
+    await versionRepo.save(frozenVersion);
+    const frozenBefore = await versionRepo.findById(TENANT_A, frozenVersion.id);
+
+    const changedVersion = await versionRepo.save({
+      ...frozenVersion,
+      id: uuidv4(),
+      versionNumber: 2,
+      displayName: 'Line clearance v2',
+    });
+
+    const versions = await versionRepo.listByDefinition(TENANT_A, definition.id);
+    expect(versions.map((version) => version.id)).toEqual([frozenVersion.id, changedVersion.id]);
+    expect(versions[0]).toEqual(frozenBefore);
+    expect(versions[1].displayName).toBe('Line clearance v2');
+  });
+
   it("#29 TC4 tenant A's instances and batch links exclude tenant B", async () => {
     const listedForA = await instanceRepo.listByTenant(TENANT_A);
     const onAssetForA = await instanceRepo.findByAsset(TENANT_A, SHARED_ASSET_ID);

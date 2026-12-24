@@ -13,62 +13,28 @@ ALTER TABLE "ai_suggestions" DROP COLUMN "decided_by"
 ALTER TABLE "ai_suggestions" DROP COLUMN "source_prompt_id"
 ALTER TABLE "ai_suggestions" DROP COLUMN "work_order_id"
 ALTER TABLE "asset_health_scores" ALTER COLUMN "components" DROP DEFAULT
-ALTER TABLE "batch_asset_links" ADD "linked_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "batch_asset_links" DROP COLUMN "linked_at"
-ALTER TABLE "batch_asset_links" DROP CONSTRAINT "batch_asset_links_batch_id_fkey"
-ALTER TABLE "batch_asset_links" DROP CONSTRAINT "batch_asset_links_tenant_id_batch_id_asset_id_key"
 ALTER TABLE "evidence_records" ADD "blob_sha256" character varying(64) NOT NULL
 ALTER TABLE "evidence_records" ADD "uploaded_at" TIMESTAMP NOT NULL DEFAULT now()
 ALTER TABLE "evidence_records" DROP COLUMN "blob_sha256"
 ALTER TABLE "evidence_records" DROP COLUMN "uploaded_at"
 ALTER TABLE "evidence_records" DROP CONSTRAINT "evidence_records_instance_id_fkey"
 ALTER TABLE "evidence_records" DROP CONSTRAINT "evidence_records_tenant_id_idempotency_key_key"
-ALTER TABLE "line_clearance_records" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "line_clearance_records" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "line_clearance_records" DROP COLUMN "created_at"
-ALTER TABLE "line_clearance_records" DROP COLUMN "updated_at"
-ALTER TABLE "line_clearance_records" DROP CONSTRAINT "line_clearance_records_batch_id_fkey"
-ALTER TABLE "line_clearance_records" DROP CONSTRAINT "line_clearance_records_process_workflow_instance_id_fkey"
-ALTER TABLE "process_workflow_instances" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "process_workflow_instances" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "process_workflow_instances" DROP COLUMN "created_at"
-ALTER TABLE "process_workflow_instances" DROP COLUMN "updated_at"
-ALTER TABLE "process_workflow_instances" DROP CONSTRAINT "process_workflow_instances_definition_version_id_fkey"
 ALTER TABLE "regulated_audit_ledger" ADD "prev_hash" character varying(64)
 ALTER TABLE "regulated_audit_ledger" ADD "row_hash" character varying(64) NOT NULL
 ALTER TABLE "regulated_audit_ledger" DROP COLUMN "prev_hash"
 ALTER TABLE "regulated_audit_ledger" DROP COLUMN "row_hash"
 ALTER TABLE "regulated_audit_ledger" DROP CONSTRAINT "regulated_audit_ledger_tenant_id_aggregate_type_aggregate_i_key"
-ALTER TABLE "workflow_definition_versions" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "workflow_definition_versions" DROP COLUMN "created_at"
-ALTER TABLE "workflow_definition_versions" DROP CONSTRAINT "workflow_definition_versions_definition_id_fkey"
-ALTER TABLE "workflow_definition_versions" DROP CONSTRAINT "workflow_definition_versions_tenant_id_definition_id_versio_key"
-ALTER TABLE "workflow_definitions" ADD "created_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "workflow_definitions" ADD "updated_at" TIMESTAMP NOT NULL DEFAULT now()
-ALTER TABLE "workflow_definitions" DROP COLUMN "created_at"
-ALTER TABLE "workflow_definitions" DROP COLUMN "updated_at"
-ALTER TABLE "workflow_definitions" DROP CONSTRAINT "workflow_definitions_tenant_id_code_key"
-CREATE INDEX "IDX_001ce9cab6df0f8b51487083be" ON "batch_asset_links" ("batch_id")
-CREATE INDEX "IDX_005b7545b5d6b9f6e46142d4c2" ON "process_workflow_instances" ("batch_id")
-CREATE INDEX "IDX_0819ee20a1cd555bc7492bcfa7" ON "batch_asset_links" ("asset_id")
 CREATE INDEX "IDX_10778247d886b5ac49caaf69b6" ON "evidence_records" ("instance_id")
-CREATE INDEX "IDX_194b1a5a4e35787ecf76dddd46" ON "batch_asset_links" ("tenant_id")
 CREATE INDEX "IDX_1a950622f49008915ac763a87b" ON "incidents" ("tenant_id")
-CREATE INDEX "IDX_1b101ed70113ae7fa2da7c9d02" ON "workflow_definition_versions" ("definition_id")
 CREATE INDEX "IDX_1d6136df7e4643f1a6382d9871" ON "evidence_records" ("idempotency_key")
 CREATE INDEX "IDX_23e6b11688170bb8820756b924" ON "material_variant" ("tenant_id")
-CREATE INDEX "IDX_42a60ab0e89b6eafa5db6b52be" ON "line_clearance_records" ("asset_id")
-CREATE INDEX "IDX_50087e01da4745291e97244cbf" ON "line_clearance_records" ("tenant_id")
-CREATE INDEX "IDX_62bad1658c553173f580e8b813" ON "workflow_definitions" ("tenant_id")
 CREATE INDEX "IDX_62e2bc6fc9511e448f5aecd5dd" ON "asset_health_scores" ("tenant_id")
 CREATE INDEX "IDX_76a4d2684bd6469973b46513ad" ON "warehouse_location" ("tenant_id")
 CREATE INDEX "IDX_77ced0a67afb889c096f575a9b" ON "job_safety_analyses" ("tenant_id")
-CREATE INDEX "IDX_78a363d7abe7e05a0f526568d9" ON "process_workflow_instances" ("asset_id")
 CREATE INDEX "IDX_7ac972102d68da1ed984359f90" ON "near_miss_reports" ("tenant_id")
 CREATE INDEX "IDX_7f424dcaaf5e34cb80a6e144e1" ON "evidence_records" ("tenant_id")
 CREATE INDEX "IDX_82a0cd885198bafc5067110fde" ON "asset_baseline_v2" ("tenant_id")
 CREATE INDEX "IDX_82c7a7d4404afd0a1403848144" ON "contract_credit_event" ("tenant_id")
-CREATE INDEX "IDX_8d10c53d1eeb49b6dd9a3c4a94" ON "process_workflow_instances" ("definition_version_id")
 CREATE INDEX "IDX_8e259f5213c7231faf8e0784a6" ON "detector_config_v2" ("tenant_id")
 CREATE INDEX "IDX_8ed90b2e16c0fbf2633541c51a" ON "ai_suggestions" ("tenant_id")
 CREATE INDEX "IDX_9a659f937cf05e32207b3b7253" ON "asset_operating_state_v2" ("tenant_id")
@@ -85,52 +51,31 @@ CREATE INDEX "IDX_d0fecbee137ef5029b21692055" ON "conflict_resolution_log" ("ten
 CREATE INDEX "IDX_d115e25fd5cdeb522280fdfa75" ON "medical_equipment_profile" ("tenant_id")
 CREATE INDEX "IDX_da59a2b169d83dbdf3a083aaac" ON "tenant_ai_credential" ("tenant_id")
 CREATE INDEX "IDX_dc56197f278fc716f2aa9eda0d" ON "manual_embedding" ("tenant_id")
-CREATE INDEX "IDX_dfd1ed71751f51e847325be65c" ON "workflow_definition_versions" ("tenant_id")
 CREATE INDEX "IDX_e19c1bcfec6fdd8f95090b067a" ON "asset_dependency" ("tenant_id")
 CREATE INDEX "IDX_e2e26cbee84e7ed2c066de2769" ON "stock_lot" ("tenant_id")
 CREATE INDEX "IDX_e5d2f0ea805a652aa910d8d5a0" ON "material_uom" ("tenant_id")
-CREATE INDEX "IDX_ef89945b069c4587f3fee30894" ON "line_clearance_records" ("process_workflow_instance_id")
 CREATE INDEX "IDX_f3b08403d6c68ddf6b9b271293" ON "ai_suggestion_policies" ("tenant_id")
 CREATE INDEX "IDX_f447877bce6e1006fbd8b43daf" ON "procedure_deviations" ("tenant_id")
 CREATE INDEX "IDX_f4cf7aaae8bae9500e2a131aa6" ON "regulated_audit_ledger" ("aggregate_id")
 CREATE INDEX "IDX_f7d259d7f870e67181c267abb3" ON "ehs_incident_reports" ("tenant_id")
 CREATE INDEX "IDX_fbc3fa612f9e7b773f841532cc" ON "safety_checklists" ("tenant_id")
-CREATE INDEX "IDX_fe1ead61896cb8b7ff18a788f9" ON "process_workflow_instances" ("tenant_id")
 DROP INDEX "public"."IDX_asset_notes_tenant_id"
 DROP INDEX "public"."IDX_contract_credit_event_tenant_id"
 DROP INDEX "public"."IDX_incidents_tenant_id"
 DROP INDEX "public"."IDX_procedure_deviations_tenant_id"
 DROP INDEX "public"."idx_asset_dep_tenant"
-DROP INDEX "public"."idx_bal_asset"
-DROP INDEX "public"."idx_bal_batch"
 DROP INDEX "public"."idx_ehs_incident_tenant"
 DROP INDEX "public"."idx_evr_idem"
 DROP INDEX "public"."idx_evr_instance"
 DROP INDEX "public"."idx_evr_stage"
 DROP INDEX "public"."idx_jsa_tenant"
-DROP INDEX "public"."idx_lc_asset"
-DROP INDEX "public"."idx_lc_batch"
-DROP INDEX "public"."idx_lc_instance"
-DROP INDEX "public"."idx_lc_status"
-DROP INDEX "public"."idx_lc_tenant"
-DROP INDEX "public"."idx_lc_topology"
 DROP INDEX "public"."idx_material_category_tenant"
 DROP INDEX "public"."idx_material_master_tenant"
 DROP INDEX "public"."idx_material_variant_tenant"
 DROP INDEX "public"."idx_near_miss_tenant"
-DROP INDEX "public"."idx_pwi_asset"
-DROP INDEX "public"."idx_pwi_batch"
-DROP INDEX "public"."idx_pwi_started"
-DROP INDEX "public"."idx_pwi_status"
-DROP INDEX "public"."idx_pwi_tenant"
-DROP INDEX "public"."idx_pwi_topology"
 DROP INDEX "public"."idx_ral_aggregate"
 DROP INDEX "public"."idx_ral_event"
 DROP INDEX "public"."idx_ral_tenant_time"
 DROP INDEX "public"."idx_safety_checklist_tenant"
 DROP INDEX "public"."idx_tenant_ai_credential_tenant"
 DROP INDEX "public"."idx_topology_node_tenant"
-DROP INDEX "public"."idx_wfdef_active"
-DROP INDEX "public"."idx_wfdef_tenant"
-DROP INDEX "public"."idx_wfdefver_active"
-DROP INDEX "public"."idx_wfdefver_definition"
