@@ -20,7 +20,7 @@ This document defines infrastructure requirements, environment configuration, da
 | Redis | 7+ | Distributed locks (Redlock), caching, sessions | 3-node cluster |
 | Apache Kafka | 3.5+ | Event bus | 3-broker cluster |
 | Node.js | 20 LTS | API runtime | 2+ instances behind load balancer |
-| Next.js | 14+ | Web dashboard | 2+ instances or edge deployment |
+| Next.js | 15.5+ | Web dashboard | 2+ instances or edge deployment |
 
 ## Optional Services
 

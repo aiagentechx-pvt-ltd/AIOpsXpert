@@ -60,7 +60,7 @@ You MUST read and follow ALL of the following specification files before writing
 ```
 apps/
   api/          → NestJS backend (feature-aligned modules)
-  web/          → Next.js 14 dashboard (App Router)
+  web/          → Next.js 15 dashboard (App Router)
                   (the React Native app lives in the separate aiopsxpert-mobile repo)
 
 libs/
