@@ -5,6 +5,11 @@ import { UpdateWoTypePolicyDto } from '@aiopsxpert/api-contracts';
 import { RequirePermissions } from '../../common/guards/auth.guard';
 import { CurrentUser } from '../../common/decorators/user.decorator';
 
+/**
+ * Any signed-in user of the tenant may read the capabilities (the web menu is built from them) and
+ * the work order type policies. Every other route needs `settings:manage`. The rule is set per
+ * route, so a new route that changes settings must carry it too.
+ */
 @Controller('settings')
 export class SettingsController {
   constructor(private readonly settingsService: SettingsService) {}
