@@ -131,6 +131,8 @@ import {
   TypeOrmWoTypePolicyRepository,
   BreakdownReasonEntity,
   TypeOrmBreakdownReasonRepository,
+  BreakdownSlaTargetEntity,
+  TypeOrmBreakdownSlaTargetRepository,
   CalibrationScheduleEntity,
   CalibrationRecordEntity,
   CalibrationCertificateEntity,
@@ -217,6 +219,7 @@ import {
   PAYMENT_REPOSITORY,
   WO_TYPE_POLICY_REPOSITORY,
   BREAKDOWN_REASON_REPOSITORY,
+  BREAKDOWN_SLA_TARGET_REPOSITORY,
   TRAVEL_LOG_REPOSITORY,
   AUDIT_LOG_REPOSITORY,
   ELECTRONIC_SIGNATURE_REPOSITORY,
@@ -280,6 +283,8 @@ import {
   BreakdownReasonSettingsController
 } from './modules/breakdown-reason/breakdown-reason.controller';
 import { BreakdownReasonService } from './modules/breakdown-reason/breakdown-reason.service';
+import { BreakdownSlaController } from './modules/breakdown-sla/breakdown-sla.controller';
+import { BreakdownSlaService } from './modules/breakdown-sla/breakdown-sla.service';
 import { PmController } from './modules/preventive-maintenance/pm.controller';
 import { PmService } from './modules/preventive-maintenance/pm.service';
 import { PmScheduleEngine, RecurrenceEngine, PmGenerationOrchestrator, PmLifecycleEngine, PmNumberingEngine, PmRecoveryEngine, PmOnboardingEngine } from '@aiopsxpert/preventive-maintenance';
@@ -430,6 +435,7 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
     SettingsController,
     BreakdownReasonPickerController,
     BreakdownReasonSettingsController,
+    BreakdownSlaController,
     PmController,
     AdminController,
     EscalationController,
@@ -512,6 +518,7 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
     OeeCronService,
     SettingsService,
     BreakdownReasonService,
+    BreakdownSlaService,
     PmService,
     PmCronService,
     AdminService,
@@ -792,6 +799,10 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
     {
       provide: BREAKDOWN_REASON_REPOSITORY,
       useFactory: () => new TypeOrmBreakdownReasonRepository(AppDataSource.getRepository(BreakdownReasonEntity))
+    },
+    {
+      provide: BREAKDOWN_SLA_TARGET_REPOSITORY,
+      useFactory: () => new TypeOrmBreakdownSlaTargetRepository(AppDataSource.getRepository(BreakdownSlaTargetEntity))
     },
     {
       provide: CALIBRATION_SCHEDULE_REPOSITORY,

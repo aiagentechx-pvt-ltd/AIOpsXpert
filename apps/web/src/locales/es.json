@@ -87,5 +87,38 @@
     "notifications": "Notificaciones",
     "account": "Cuenta",
     "selectLanguage": "Seleccionar idioma"
+  },
+  "breakdownSla": {
+    "title": "Objetivos de SLA para averías",
+    "description": "En cuánto tiempo debe empezar el trabajo en una avería y en cuánto debe repararse, para cada prioridad.",
+    "priority": "Prioridad",
+    "response": "Respuesta",
+    "repair": "Reparación",
+    "actions": "Acciones",
+    "minutes": "{count, plural, one {# minuto} other {# minutos}}",
+    "notSet": "Sin definir",
+    "neverPastSla": "Las averías de esta prioridad nunca superan el SLA.",
+    "edit": "Editar",
+    "editTargets": "Editar los objetivos de prioridad {priority}",
+    "dialogTitle": "Objetivos de prioridad {priority}",
+    "responseHelp": "Desde el aviso hasta que empieza el trabajo.",
+    "repairHelp": "Desde que empieza el trabajo hasta que se resuelve la avería.",
+    "responseMinutes": "Tiempo de respuesta (minutos)",
+    "repairMinutes": "Tiempo de reparación (minutos)",
+    "invalidMinutes": "Introduzca un número entero de 1 a {max}.",
+    "saving": "Guardando…",
+    "retry": "Reintentar",
+    "saved": "Objetivos de prioridad {priority} guardados.",
+    "loadFailed": "No se pudieron cargar los objetivos de SLA.",
+    "noAccess": "No tiene acceso a los objetivos de SLA. Consulte a un administrador.",
+    "saveFailed": "No se pudo confirmar que los objetivos se guardaron. Inténtelo de nuevo.",
+    "conflict": "Otra persona cambió los objetivos. Ahora se muestran los actuales; introduzca su cambio de nuevo.",
+    "reloadFailed": "Otra persona cambió los objetivos y no se pudieron cargar los actuales. Reintente antes de guardar.",
+    "priorities": {
+      "critical": "Crítica",
+      "high": "Alta",
+      "medium": "Media",
+      "low": "Baja"
+    }
   }
 }

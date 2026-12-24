@@ -7,6 +7,7 @@ export * from './topology';
 export * from './asset-dependency';
 export * from './asset-category.repository';
 export * from './work-order.repository';
+export * from './breakdown-analytics';
 export * from './asset.repository';
 export * from './asset-decision.repository';
 export * from './site.repository';
