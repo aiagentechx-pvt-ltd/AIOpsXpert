@@ -347,6 +347,8 @@ export * from './dto/workforce.dto';
 export * from './dto/designation.dto';
 export * from './dto/skill.dto';
 export * from './dto/breakdown-reason.dto';
+export * from './dto/breakdown-control-center.dto';
+export * from './dto/breakdown-sla-target.dto';
 export * from './dto/work-request.dto';
 export * from './dto/spare-part.dto';
 export * from './dto/spare-part-usage.dto';

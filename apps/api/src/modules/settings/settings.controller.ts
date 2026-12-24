@@ -1,9 +1,15 @@
-import { Body, Controller, Get, Param, Patch, Post, Delete } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Delete, HttpCode, HttpStatus } from '@nestjs/common';
 import { SettingsService } from './settings.service';
 import { WorkOrderType, WorkOrderTypePolicy } from '@aiopsxpert/domain';
 import { UpdateWoTypePolicyDto } from '@aiopsxpert/api-contracts';
+import { RequirePermissions } from '../../common/guards/auth.guard';
 import { CurrentUser } from '../../common/decorators/user.decorator';
 
+/**
+ * Any signed-in user of the tenant may read the capabilities (the web menu is built from them) and
+ * the work order type policies. Every other route needs `settings:manage`. The rule is set per
+ * route, so a new route that changes settings must carry it too.
+ */
 @Controller('settings')
 export class SettingsController {
   constructor(private readonly settingsService: SettingsService) {}
@@ -19,6 +25,8 @@ export class SettingsController {
   }
 
   @Post('wo-type-policies/reset')
+  @RequirePermissions('settings:manage')
+  @HttpCode(HttpStatus.OK)
   async resetPolicies() {
     await this.settingsService.resetWoTypePolicies();
     return { success: true };
@@ -30,6 +38,7 @@ export class SettingsController {
   }
 
   @Patch('wo-type-policies/:type')
+  @RequirePermissions('settings:manage')
   async updatePolicy(
     @Param('type') type: WorkOrderType,
     @Body() updates: UpdateWoTypePolicyDto
@@ -38,16 +47,19 @@ export class SettingsController {
   }
 
   @Post('wo-type-policies')
+  @RequirePermissions('settings:manage')
   async savePolicy(@Body() policy: Partial<WorkOrderTypePolicy>) {
     return this.settingsService.savePolicy(policy);
   }
 
   @Get('api-keys')
+  @RequirePermissions('settings:manage')
   async listApiKeys() {
     return this.settingsService.listApiKeys();
   }
 
   @Post('api-keys')
+  @RequirePermissions('settings:manage')
   async createApiKey(
     @Body() body: { name: string; scope: string },
     @CurrentUser() userId: string,
@@ -56,6 +68,7 @@ export class SettingsController {
   }
 
   @Delete('api-keys/:id')
+  @RequirePermissions('settings:manage')
   async revokeApiKey(@Param('id') id: string) {
     await this.settingsService.revokeApiKey(id);
     return { success: true };

@@ -109,12 +109,14 @@ export class MachineProfileEntity extends BaseTenantEntity {
 }
 
 @Entity({ name: 'medical_equipment_profile' })
-@Index(['tenantId', 'assetId'])
+// The database has both: the unique index covers only rows that are not deleted, so the plain one is not a duplicate.
+@Index('idx_medical_profile_tenant_asset', ['tenantId', 'assetId'])
+@Index('uq_medical_profile_tenant_asset', ['tenantId', 'assetId'], { unique: true, where: '"is_deleted" = false' })
 @Index('idx_medical_profile_rfid', ['tenantId', 'rfidTag'], { where: '"rfid_tag" IS NOT NULL AND "is_deleted" = false' })
 @Index('idx_medical_profile_nfc', ['tenantId', 'nfcTag'], { where: '"nfc_tag" IS NOT NULL AND "is_deleted" = false' })
 export class MedicalEquipmentProfileEntity extends BaseTenantTimestamptzEntity {
 
-  @Column({ name: 'asset_id' })
+  @Column({ name: 'asset_id', type: 'uuid' })
   assetId!: string;
 
   @Column()
