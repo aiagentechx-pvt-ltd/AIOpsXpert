@@ -285,6 +285,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [ ] Breakdown Control Center (epic #70, story #77): breakdown KPIs and filters, limited to the user's sites
     - [x] `resolveSiteScope` in `libs/auth/src/site-scope.ts` (#96): the sites a request may see, never more than the user's own; unit-tested
     - [x] read model, site scope and `BreakdownAnalyticsRepository` interface in `libs/domain/src/breakdown-analytics.ts` (#94); type-checked, no implementation yet (#101)
+    - [x] KPIs in `libs/workflow/src/breakdown-metrics.ts` (#99): counts, downtime, mean time to respond and to repair, past SLA; exact minutes, open breakdowns measured to server time; unit-tested
     - [x] `resolveBreakdownPeriod` in `libs/workflow/src/breakdown-period.ts` (#97): presets and custom dates by the tenant's calendar, at most 92 days; unit-tested
     - [x] query, summary and filter-option DTOs in `libs/api-contracts/src/dto/breakdown-control-center.dto.ts` (#95); unit-tested
     - [x] classification, technician and filters in `libs/workflow/src/breakdown-filters.ts` (#98): draft and cancelled left out, technician is the latest assignee; unit-tested
