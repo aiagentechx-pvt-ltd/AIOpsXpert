@@ -182,6 +182,8 @@ Create a new work order.
 }
 ```
 
+The creator is the signed-in user, taken from the token: `createdBy` on the work order and the user on its history and audit rows. A `createdBy` in the body is ignored.
+
 `breakdownReasonId` is optional and applies only to breakdowns. It must be an active reason of the caller's tenant (see Breakdown Reason Endpoints). When given, the work order keeps it, a `BreakdownReasonRecorded` history row and a `BREAKDOWN_REASON_RECORDED` audit row are written, and the new work order is returned at version 2, because recording the reason is a second change to it.
 
 **Errors for the reason** (nothing is saved):
