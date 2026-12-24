@@ -88,6 +88,11 @@
     "account": "Compte",
     "selectLanguage": "Choisir la langue"
   },
+  "workOrderDetail": {
+    "breakdownReason": "Motif de la panne",
+    "unspecified": "Non précisé",
+    "notes": "Notes"
+  },
   "breakdownSla": {
     "title": "Objectifs SLA des pannes",
     "description": "Délai pour commencer à traiter une panne et délai pour la réparer, pour chaque priorité.",
