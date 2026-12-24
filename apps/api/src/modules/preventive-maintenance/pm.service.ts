@@ -40,6 +40,7 @@ import {
   PmNumberingEngine,
   applyAemRiskAdjustment,
 } from '@aiopsxpert/preventive-maintenance';
+// Ids are plain uuids, never createId('<prefix>'): the tables written here store id as uuid.
 import { createId } from '@aiopsxpert/utils';
 import dayjs from 'dayjs';
 
@@ -85,7 +86,7 @@ export class PmService {
       schedule.code = seq;
     }
     schedule.tenantId = this.tenantId;
-    schedule.id = schedule.id || createId('pm');
+    schedule.id = schedule.id || createId();
     schedule.status = schedule.status || ('draft' as any);
     schedule.dualTriggerMode = schedule.dualTriggerMode || 'time_only';
     schedule.requiresLoto = schedule.requiresLoto ?? false;
@@ -178,7 +179,7 @@ export class PmService {
     // Use the correct WorkOrderRepository interface method
     const workOrderToSave: WorkOrder = {
       ...woData,
-      id: woData.id ?? createId('wo'),
+      id: woData.id ?? createId(),
       tenantId,
       status: 'created' as WorkOrderStatus,
       reassignmentCount: 0,
@@ -250,7 +251,7 @@ export class PmService {
   async recordMeterReading(assetId: string, value: number, meterType: IntervalType, userId: string): Promise<MeterReading> {
     const tenantId = this.tenantId;
     const reading: MeterReading = {
-      id: createId('mr'),
+      id: createId(),
       tenantId,
       assetId,
       readingDate: new Date(),
@@ -360,7 +361,7 @@ export class PmService {
   async createShutdownWindow(data: any): Promise<any> {
     return this.shutdownRepo.save({
       ...data,
-      id: data.id || createId('sw'),
+      id: data.id || createId(),
       tenantId: this.tenantId
     });
   }
