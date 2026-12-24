@@ -717,6 +717,19 @@ export interface BreakdownReason extends TenantScoped, Versioned {
   isActive: boolean;
 }
 
+/**
+ * How fast a tenant expects breakdowns of one priority to be started and repaired.
+ * A priority without a target is never past SLA.
+ */
+export interface BreakdownSlaTarget extends TenantScoped, Versioned {
+  id: string;
+  priority: WorkOrderPriority;
+  /** Whole minutes from the work order's `createdAt` to its `startedAt`; greater than 0. */
+  responseMinutes: number;
+  /** Whole minutes from the work order's `startedAt` to its `completedAt`; greater than 0. */
+  repairMinutes: number;
+}
+
 export interface BusinessCalendar extends TenantScoped {
   id: string;
   name: string;
