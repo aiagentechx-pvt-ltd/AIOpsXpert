@@ -3029,10 +3029,10 @@
   },
   "libs/database/src/entities/task.entity.ts": {
     "@typescript-eslint/no-unused-vars": {
-      "count": 2
+      "count": 1
     },
     "sonarjs/unused-import": {
-      "count": 2
+      "count": 1
     }
   },
   "libs/database/src/entities/work-order.entity.ts": {
