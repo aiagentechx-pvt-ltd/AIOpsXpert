@@ -5,9 +5,8 @@
  * - only breakdown work orders carry a reason, and only an active reason of the same tenant can be recorded;
  * - every recording writes a work-order history row with the previous and the new reason.
  */
-import { BreakdownReason, ValidationError, WorkOrder, WorkOrderHistory, WorkOrderType } from '@aiopsxpert/domain';
+import { BreakdownReason, ValidationError, VersionConflictError, WorkOrder, WorkOrderHistory, WorkOrderType } from '@aiopsxpert/domain';
 import { createId, systemClock } from '@aiopsxpert/utils';
-import { VersionConflictError } from './version-conflict.error';
 
 const FIRST_VERSION = 1;
 
@@ -90,6 +89,7 @@ export function recordBreakdownReason(
   };
 }
 
+/** `TypeOrmBreakdownReasonRepository.nameTakenError` repeats this message for a name taken during the request; keep the two alike. */
 function assertNameUnused(name: string, others: BreakdownReason[]): void {
   const clash = others.find((other) => other.name.toLowerCase() === name.toLowerCase());
   if (clash) {
