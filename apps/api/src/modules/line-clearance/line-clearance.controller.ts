@@ -15,8 +15,13 @@ import {
   RejectGateDto,
   RecordEvidenceDto,
 } from '@aiopsxpert/api-contracts';
+import { RequirePermissions } from '../../common/guards/auth.guard';
 import { LineClearanceService } from './line-clearance.service';
 
+/**
+ * Signing and rejecting a gate are decisions in a regulated record, so they need
+ * `line-clearance:sign`. The rule is set per route: a new route that decides a gate must carry it too.
+ */
 @ApiTags('Line Clearance')
 @ApiBearerAuth('JWT')
 @Controller('api/v1/line-clearance')
@@ -51,6 +56,7 @@ export class LineClearanceController {
   @Post(':id/gate/sign')
   @ApiOperation({ summary: 'Sign (approve) a gate after identity verification' })
   @ApiHeader({ name: 'X-Idempotency-Key', required: false })
+  @RequirePermissions('line-clearance:sign')
   signGate(@Param('id') id: string, @Body() dto: SignGateDto) {
     return this.lcService.signGate(id, dto);
   }
@@ -58,6 +64,7 @@ export class LineClearanceController {
   @Post(':id/gate/reject')
   @ApiOperation({ summary: 'Reject a gate with a documented reason' })
   @ApiHeader({ name: 'X-Idempotency-Key', required: false })
+  @RequirePermissions('line-clearance:sign')
   rejectGate(@Param('id') id: string, @Body() dto: RejectGateDto) {
     return this.lcService.rejectGate(id, dto);
   }

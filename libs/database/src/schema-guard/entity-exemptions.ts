@@ -10,12 +10,4 @@
  * when its task registers the class. The test cannot stop a new entry from
  * being added: add one only for a class whose registering task already exists.
  */
-export const entitiesPendingRegistration: Readonly<Record<string, string>> = {
-  BatchAssetLinkEntity: '#29',
-  EvidenceRecordEntity: '#29',
-  LineClearanceRecordEntity: '#29',
-  ProcessWorkflowInstanceEntity: '#29',
-  RegulatedAuditLedgerEntity: '#29',
-  WorkflowDefinitionEntity: '#29',
-  WorkflowDefinitionVersionEntity: '#29',
-};
+export const entitiesPendingRegistration: Readonly<Record<string, string>> = {};
