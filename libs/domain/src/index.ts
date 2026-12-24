@@ -1,5 +1,6 @@
 export * from './context';
 export * from './errors';
+export * from './version-conflict.error';
 export * from './interfaces';
 export * from './capabilities';
 export * from './topology';
@@ -53,6 +54,7 @@ export * from './pm-execution-log.repository';
 export * from './parts-indent.repository';
 export * from './wo-type-policy.repository';
 export * from './breakdown-reason.repository';
+export * from './breakdown-sla-target.repository';
 export * from './calibration.interfaces';
 export * from './calibration.repository';
 export * from './travel-log.repository';
