@@ -23,12 +23,17 @@ export class TypeOrmTaskRepository implements TaskRepository {
   /**
    * Atomically claim a task for the given user.
    *
-   * Implementation: wraps the entire claim in a `SERIALIZABLE`-equivalent flow by
-   *   1. opening a transaction,
-   *   2. selecting the task row `FOR UPDATE` so concurrent claimers serialize on it,
+   * Implementation: claims the task by
+   *   1. opening a `READ COMMITTED` transaction,
+   *   2. selecting the task row `FOR UPDATE` so concurrent claimers wait in line for it,
    *   3. checking for any *active* assignment (assigned/in_progress/paused) and refusing
    *      the claim if one already exists,
    *   4. inserting a new assignment row + bumping the task's optimistic version.
+   *
+   * Why not `SERIALIZABLE`: once the lock is free, a waiting claimer must see what the winner
+   * committed, to report who holds the task. `READ COMMITTED` reads that afresh in every query;
+   * `SERIALIZABLE` ends the claimer with a database error instead. A stale `expectedVersion` is
+   * refused before that check, so its error does not name the holder.
    *
    * `SELECT FOR UPDATE` is the standard pattern. The Redis distributed lock in the
    * codebase is for cross-process coordination; this is the database-level guarantee
@@ -36,7 +41,7 @@ export class TypeOrmTaskRepository implements TaskRepository {
    */
   async claimTask(input: ClaimTaskInput): Promise<WoTaskAssignment> {
     const ds: DataSource = this.taskRepo.manager.connection;
-    return ds.transaction('SERIALIZABLE', async (manager) => {
+    return ds.transaction('READ COMMITTED', async (manager) => {
       const taskRepoTx = manager.getRepository(WoTaskEntity);
       const assignRepoTx = manager.getRepository(WoTaskAssignmentEntity);
 
