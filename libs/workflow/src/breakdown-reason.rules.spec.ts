@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BreakdownReason, ValidationError, WorkOrder, WorkOrderPriority, WorkOrderStatus, WorkOrderType } from '@aiopsxpert/domain';
+import { BreakdownReason, ValidationError, VersionConflictError, WorkOrder, WorkOrderPriority, WorkOrderStatus, WorkOrderType } from '@aiopsxpert/domain';
 import { BREAKDOWN_REASON_RECORDED, createBreakdownReason, recordBreakdownReason, reviseBreakdownReason } from './breakdown-reason.rules';
-import { VersionConflictError } from './version-conflict.error';
 
 const TENANT = 'tenant_a';
 
