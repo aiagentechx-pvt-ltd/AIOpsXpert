@@ -1,5 +1,5 @@
 import { Column, Entity, Index } from 'typeorm';
-import { BaseTenantEntity } from './base.entity';
+import { BaseTenantTimestamptzEntity } from './base.entity';
 
 /**
  * Append-only log of how each sync conflict (server vs local) was resolved.
@@ -10,7 +10,7 @@ import { BaseTenantEntity } from './base.entity';
  */
 @Entity({ name: 'conflict_resolution_log' })
 @Index('idx_conflict_log_entity', ['tenantId', 'entityType', 'entityId'])
-export class ConflictResolutionLogEntity extends BaseTenantEntity {
+export class ConflictResolutionLogEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'entity_type', type: 'varchar', length: 64 })
   entityType!: string;
 

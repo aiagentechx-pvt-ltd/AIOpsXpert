@@ -1,5 +1,5 @@
 import { Column, Entity, Index } from 'typeorm';
-import { BaseTenantEntity } from './base.entity';
+import { BaseTenantTimestamptzEntity } from './base.entity';
 
 /**
  * Embedded chunk of an asset's uploaded maintenance manual.
@@ -12,7 +12,7 @@ import { BaseTenantEntity } from './base.entity';
  */
 @Entity({ name: 'manual_embedding' })
 @Index('idx_manual_embedding_asset', ['tenantId', 'assetId'])
-export class ManualEmbeddingEntity extends BaseTenantEntity {
+export class ManualEmbeddingEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'asset_id', type: 'uuid' })
   assetId!: string;
 

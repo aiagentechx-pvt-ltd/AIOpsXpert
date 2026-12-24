@@ -1,3 +1,5 @@
+import { readApiRequestError } from './api-request.error';
+
 export interface RequestOptions {
   headers?: Record<string, string>;
   params?: Record<string, string>;
@@ -57,8 +59,7 @@ export class BaseApiClient {
     });
 
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || `Request failed with status ${response.status}`);
+      throw await readApiRequestError(response);
     }
 
     return response.json();
@@ -94,8 +95,7 @@ export class BaseApiClient {
     });
 
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || `Request failed with status ${response.status}`);
+      throw await readApiRequestError(response);
     }
 
     return response.blob();

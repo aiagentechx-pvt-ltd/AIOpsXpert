@@ -23,6 +23,8 @@ These rules are mandatory for every agent, engineer, and future implementation t
 4. Pass the diff, `git diff origin/main` (committed and uncommitted changes), to the `code-reviewer` and `readability-reviewer` agents. They cannot run commands, so whoever runs the task gives them the diff. Fix what they find.
 5. After the owner approves the commit and push, open the pull request with the template filled in, including the local gate results.
 
+**Shared session settings.** `.claude/settings.json` applies to every Claude Code session that opens this repository, on a developer's machine or in the cloud. It switches on two plugins: superpowers (plan, test first, verify before claiming done) and andrej-karpathy-skills (its karpathy-guidelines skill: small, surgical changes), which comes from the marketplace declared in the same file. It sets high effort, and opus as the advisor model, so a session can have its plan checked before it writes code. It also turns off the commit trailer, the pull request footer and the session link, because commits and pull requests here carry no attribution lines. Personal settings go in `.claude/settings.local.json`, which git ignores.
+
 **Keep it small.**
 
 - Make the smallest change that fully solves the task. No features, options, abstractions, settings or error paths that nothing needs yet.
