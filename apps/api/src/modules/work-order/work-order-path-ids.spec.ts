@@ -7,6 +7,7 @@ import {
   TASK_REPOSITORY,
   TENANT_CONFIG_REPOSITORY,
   TaskRepository,
+  TenantConfig,
   TenantConfigRepository,
   TenantContext,
   WORK_ORDER_REPOSITORY,
@@ -29,8 +30,9 @@ const findTask = vi.fn();
 // Partial<> keeps the methods type-checked; the routes under test never reach the ones left out.
 const workOrders: Partial<WorkOrderRepository> = { findById: findWorkOrder };
 const tasks: Partial<TaskRepository> = { findTaskById: findTask };
+const geofenceOn: Partial<TenantConfig> = { enforceGpsGeofence: true };
 const tenantConfigs: Partial<TenantConfigRepository> = {
-  findByTenantId: async () => Object.assign(Object.create(null), { enforceGpsGeofence: true }),
+  findByTenantId: async () => geofenceOn as TenantConfig,
 };
 
 function createService(): WorkOrderService {
