@@ -1,20 +1,8 @@
 import { BaseApiClient } from './base.client';
 
-export type AiProviderName =
-  | 'claude'
-  | 'openai'
-  | 'gemini'
-  | 'qwen'
-  | 'mistral'
-  | 'azure-openai'
-  | 'self-hosted';
+export type AiProviderName = 'claude' | 'openai' | 'gemini' | 'qwen' | 'mistral' | 'azure-openai' | 'self-hosted';
 
-export type AiFeatureKey =
-  | 'wo_drafting'
-  | 'parts_recommendation'
-  | 'summary'
-  | 'anomaly_explanation'
-  | 'embedding';
+export type AiFeatureKey = 'wo_drafting' | 'parts_recommendation' | 'summary' | 'anomaly_explanation' | 'embedding';
 
 export type AiUsageStatus = 'success' | 'rate_limited' | 'cost_capped' | 'error';
 
@@ -135,15 +123,23 @@ export class AiSettingsClient extends BaseApiClient {
   }
 
   rotateCredential(id: string, apiKey: string): Promise<{ rotated: boolean }> {
-    return this.put(`/${AiSettingsClient.BASE_PATH}/${AiSettingsClient.ROUTES.CREDENTIAL_ROTATE.replace(':id', encodeURIComponent(id))}`, { apiKey });
+    return this.put(
+      `/${AiSettingsClient.BASE_PATH}/${AiSettingsClient.ROUTES.CREDENTIAL_ROTATE.replace(':id', encodeURIComponent(id))}`,
+      { apiKey },
+    );
   }
 
   deleteCredential(id: string): Promise<{ deleted: boolean }> {
-    return this.delete(`/${AiSettingsClient.BASE_PATH}/${AiSettingsClient.ROUTES.CREDENTIAL_DELETE.replace(':id', encodeURIComponent(id))}`);
+    return this.delete(
+      `/${AiSettingsClient.BASE_PATH}/${AiSettingsClient.ROUTES.CREDENTIAL_DELETE.replace(':id', encodeURIComponent(id))}`,
+    );
   }
 
   testCredential(id: string, modelId: string): Promise<TestCredentialResult> {
-    return this.post(`/${AiSettingsClient.BASE_PATH}/${AiSettingsClient.ROUTES.CREDENTIAL_TEST.replace(':id', encodeURIComponent(id))}`, { modelId });
+    return this.post(
+      `/${AiSettingsClient.BASE_PATH}/${AiSettingsClient.ROUTES.CREDENTIAL_TEST.replace(':id', encodeURIComponent(id))}`,
+      { modelId },
+    );
   }
 
   // ── routing ─────────────────────────────────────────────────────────────
@@ -161,7 +157,10 @@ export class AiSettingsClient extends BaseApiClient {
       temperature?: number;
     }>,
   ): Promise<{ ok: boolean }> {
-    return this.put(`/${AiSettingsClient.BASE_PATH}/${AiSettingsClient.ROUTES.ROUTING_FEATURE.replace(':featureKey', encodeURIComponent(featureKey))}`, { chain });
+    return this.put(
+      `/${AiSettingsClient.BASE_PATH}/${AiSettingsClient.ROUTES.ROUTING_FEATURE.replace(':featureKey', encodeURIComponent(featureKey))}`,
+      { chain },
+    );
   }
 
   // ── usage ───────────────────────────────────────────────────────────────
@@ -175,7 +174,9 @@ export class AiSettingsClient extends BaseApiClient {
   }
 
   listModelsForProvider(providerId: AiProviderName): Promise<ModelMasterEntry[]> {
-    return this.get(`/${AiSettingsClient.BASE_PATH}/${AiSettingsClient.ROUTES.MODELS_PROVIDER.replace(':providerId', encodeURIComponent(providerId))}`);
+    return this.get(
+      `/${AiSettingsClient.BASE_PATH}/${AiSettingsClient.ROUTES.MODELS_PROVIDER.replace(':providerId', encodeURIComponent(providerId))}`,
+    );
   }
 
   listAllModels(): Promise<ModelMasterEntry[]> {
@@ -183,6 +184,8 @@ export class AiSettingsClient extends BaseApiClient {
   }
 
   listRecommendedModels(featureKey: AiFeatureKey): Promise<ModelMasterEntry[]> {
-    return this.get(`/${AiSettingsClient.BASE_PATH}/${AiSettingsClient.ROUTES.MODELS_RECOMMENDED.replace(':featureKey', encodeURIComponent(featureKey))}`);
+    return this.get(
+      `/${AiSettingsClient.BASE_PATH}/${AiSettingsClient.ROUTES.MODELS_RECOMMENDED.replace(':featureKey', encodeURIComponent(featureKey))}`,
+    );
   }
 }

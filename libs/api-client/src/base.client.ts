@@ -22,15 +22,10 @@ export class BaseApiClient {
     this.authToken = token;
   }
 
-  protected async request<T>(
-    path: string,
-    method: string = 'GET',
-    body?: any,
-    options?: RequestOptions
-  ): Promise<T> {
+  protected async request<T>(path: string, method: string = 'GET', body?: any, options?: RequestOptions): Promise<T> {
     const fullPath = `${this.baseUrl}${path.startsWith('/') ? path : `/${path}`}`;
     const url = new URL(fullPath, 'http://dummybase');
-    
+
     if (options?.params) {
       Object.entries(options.params).forEach(([key, value]) => {
         url.searchParams.append(key, value);
@@ -68,7 +63,7 @@ export class BaseApiClient {
   async getBlob(path: string, options?: RequestOptions): Promise<Blob> {
     const fullPath = `${this.baseUrl}${path.startsWith('/') ? path : `/${path}`}`;
     const url = new URL(fullPath, 'http://dummybase');
-    
+
     if (options?.params) {
       Object.entries(options.params).forEach(([key, value]) => {
         url.searchParams.append(key, value);
