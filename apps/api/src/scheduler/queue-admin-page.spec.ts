@@ -24,7 +24,7 @@ class OtherController {}
 })
 class ApiWithQueuesModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(TenantMiddleware).forRoutes('*');
+    consumer.apply(TenantMiddleware).forRoutes('{*splat}');
   }
 }
 

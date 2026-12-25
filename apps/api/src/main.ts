@@ -5,11 +5,13 @@ setupTracing();
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { AppDataSource } from '@aiopsxpert/database';
 import { TransformInterceptor } from './interceptors/transform.interceptor';
 import { GlobalExceptionFilter } from './filters/global-exception.filter';
+import { keepExpress4RequestDefaults } from './common/http/express-4-request-defaults';
 import { baseLogger } from './common/logger/structured-logger.service';
 import { mountQueueAdminPage } from './scheduler/queue-admin-page';
 import pinoHttp from 'pino-http';
@@ -78,11 +80,13 @@ async function bootstrap() {
     baseLogger.warn('DATABASE_URL not set — running without DB-backed persistence');
   }
 
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     // Silence NestJS built-in logger; structured logging handled by pino-http + StructuredLogger
     bufferLogs: true,
     logger: ['error', 'warn'],
   });
+
+  keepExpress4RequestDefaults(app);
 
   // ─── Pino HTTP request logging ─────────────────────────────────────────────
   // Attaches a child pino logger to every request with requestId + tenantId.
@@ -179,6 +183,8 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config, {
     operationIdFactory: (controllerKey, methodKey) => `${controllerKey}_${methodKey}`,
     deepScanRoutes: true,
+    // Swagger 11 tags untagged controllers by default; the published document stays as it was.
+    autoTagControllers: false,
   });
   SwaggerModule.setup('docs', app, document, {
     swaggerOptions: {

@@ -132,4 +132,37 @@ describe('TypeOrmTaskRepository.claimTask — concurrency', () => {
       repo.claimTask({ tenantId: TENANT, taskId, userId: 'user_third', role: 'mechanic' }),
     ).rejects.toBeInstanceOf(TaskAlreadyClaimedError);
   });
+
+  it('#251 TC1 every claimer that loses the race is told who holds the task', async () => {
+    const taskId = await seedTask();
+    const claimers = Array.from({ length: 50 }, (_, i) => `user_${i}`);
+
+    const results = await Promise.allSettled(
+      claimers.map((userId) => repo.claimTask({ tenantId: TENANT, taskId, userId, role: 'mechanic' })),
+    );
+
+    const winners = results.flatMap((result) => (result.status === 'fulfilled' ? [result.value.userId] : []));
+    const errors = results.flatMap((result) => (result.status === 'rejected' ? [result.reason] : []));
+    expect(winners).toHaveLength(1);
+    // Whole messages are compared: "user_3" is also the start of "user_30".
+    expect(errors).toEqual(Array.from({ length: claimers.length - 1 }, () => new TaskAlreadyClaimedError(taskId, winners[0])));
+  });
+
+  it('#251 TC2 claimers with the same expected version lose with the claim error', async () => {
+    const taskId = await seedTask();
+    const claimers = Array.from({ length: 50 }, (_, i) => `user_${i}`);
+
+    const results = await Promise.allSettled(
+      claimers.map((userId) =>
+        repo.claimTask({ tenantId: TENANT, taskId, userId, role: 'mechanic', expectedVersion: 1 }),
+      ),
+    );
+
+    const errors = results.flatMap((result) => (result.status === 'rejected' ? [result.reason] : []));
+    expect(errors).toHaveLength(claimers.length - 1);
+    for (const error of errors) {
+      expect(error).toBeInstanceOf(TaskAlreadyClaimedError);
+    }
+    expect(await repo.listAssignmentsByTask(TENANT, taskId)).toHaveLength(1);
+  });
 });

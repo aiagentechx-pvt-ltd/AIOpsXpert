@@ -1010,13 +1010,14 @@ export class AppModule implements NestModule, OnModuleInit {
   }
 
   configure(consumer: MiddlewareConsumer) {
+    // Express 5 wildcards need a name; the braces make it optional, so '/' matches too.
     consumer
       .apply(TenantMiddleware)
-      .forRoutes('*');
+      .forRoutes('{*splat}');
     // Idempotency runs AFTER tenant middleware so we can scope the cache key by
     // tenantId. Applies to all write methods; the middleware itself skips GET/HEAD.
     consumer
       .apply(IdempotencyMiddleware)
-      .forRoutes('*');
+      .forRoutes('{*splat}');
   }
 }

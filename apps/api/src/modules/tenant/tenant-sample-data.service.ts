@@ -11,6 +11,7 @@ import {
   SiteType,
   MaintenanceSchedule,
 } from '@aiopsxpert/domain';
+// Ids are plain uuids, never createId('<prefix>'): the site, asset, work_order and maintenance_schedules tables store id as uuid.
 import { createId } from '@aiopsxpert/utils';
 
 /** Thin interface for what seed needs from the WO repo (no full type required) */
@@ -48,7 +49,7 @@ export class TenantSampleDataService {
     this.logger.log(`Seeding sample data for tenant ${tenantId} industry=${industry}`);
 
     // 1. Create one demo site
-    const siteId = createId('site');
+    const siteId = createId();
     await this.siteRepo.save({
       id: siteId,
       tenantId,
@@ -65,7 +66,7 @@ export class TenantSampleDataService {
     const assetNames = SAMPLE_ASSET_CATEGORIES[industry] ?? SAMPLE_ASSET_CATEGORIES.GENERAL;
     const assetIds: string[] = [];
     for (let i = 0; i < assetNames.length; i++) {
-      const id = createId('ast');
+      const id = createId();
       await this.assetRepo.save({
         id,
         tenantId,
@@ -92,7 +93,7 @@ export class TenantSampleDataService {
 
     const workOrderIds: string[] = [];
     for (let i = 0; i < woConfigs.length; i++) {
-      const id = createId('wo');
+      const id = createId();
       await this.woRepo.save({
         id,
         tenantId,
@@ -120,7 +121,7 @@ export class TenantSampleDataService {
 
     const pmScheduleIds: string[] = [];
     for (const pm of pmConfigs) {
-      const id = createId('pm');
+      const id = createId();
       const now = new Date();
       const nextDue = new Date(now);
       nextDue.setDate(nextDue.getDate() + pm.intervalValue);

@@ -22,6 +22,7 @@ import {
   TenantConfig
 } from '@aiopsxpert/domain';
 import { RecurrenceEngine } from './recurrence.engine';
+// Ids are plain uuids, never createId('<prefix>'): the work_order and pm_execution_log tables store id as uuid.
 import { createId } from '@aiopsxpert/utils';
 import dayjs from 'dayjs';
 
@@ -37,7 +38,7 @@ export class PmScheduleEngine {
 
   createWorkOrderFromSchedule(schedule: MaintenanceSchedule, tenantId: string, userId: string): Partial<WorkOrder> {
     return {
-      id: createId('wo'),
+      id: createId(),
       tenantId,
       title: `PM: ${schedule.name}`,
       description: schedule.description || `Generated from PM Schedule ${schedule.code}`,
@@ -103,7 +104,7 @@ export class PmScheduleEngine {
     }
 
     const log: PmExecutionLog = {
-      id: createId('pel'),
+      id: createId(),
       tenantId: schedule.tenantId,
       scheduleId: schedule.id,
       executionDate: now,
@@ -119,7 +120,7 @@ export class PmScheduleEngine {
 
     if (schedule.autoCreateWorkOrder) {
       workOrder = {
-        id: createId('wo'),
+        id: createId(),
         tenantId: schedule.tenantId,
         type: WorkOrderType.Maintenance,
         priority: schedule.priorityOverride || 'medium' as any,
