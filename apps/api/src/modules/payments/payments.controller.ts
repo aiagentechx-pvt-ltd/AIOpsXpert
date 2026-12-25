@@ -1,7 +1,8 @@
-import { Controller, Get, Post, Body, Param, Req, Headers, BadRequestException, RawBodyRequest } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Req, Headers, RawBodyRequest } from '@nestjs/common';
 import type { Request } from 'express';
 import { PaymentsService } from './payments.service';
 import { ProcessPaymentRequest } from '@aiopsxpert/api-contracts';
+import { Public } from '../../common/guards/auth.guard';
 
 @Controller('payments')
 export class PaymentsController {
@@ -36,9 +37,14 @@ export class PaymentsController {
     return this.paymentsService.handleWebhook('stripe', rawBody, signature);
   }
 
+  /** Public because Razorpay cannot sign in. The service checks the signature before it reads the event. */
+  @Public()
   @Post('webhook/razorpay')
-  async handleRazorpayWebhook(@Req() req: any, @Headers('x-razorpay-signature') signature: string) {
-    if (!signature) throw new BadRequestException('Missing razorpay signature');
-    return this.paymentsService.handleWebhook('razorpay', req.body, signature);
+  async handleRazorpayWebhook(
+    @Req() req: RawBodyRequest<Request>,
+    @Headers('x-razorpay-signature') signature: string | undefined,
+  ) {
+    const rawBody = (req.rawBody ?? Buffer.alloc(0)).toString('utf-8');
+    return this.paymentsService.handleWebhook('razorpay', rawBody, signature);
   }
 }
