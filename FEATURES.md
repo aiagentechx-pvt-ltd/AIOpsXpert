@@ -384,7 +384,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
 
 - [x] `EdgeEvent` model and offline sync flow in mobile app
 - [x] **Offline sync hardening** — `apps/mobile/src/offline/` — production-grade queue with three AsyncStorage buckets (pending/conflict/DLQ), UUID v4 idempotency keys on every mutation, `X-Idempotency-Key` header sent to server, three-way conflict resolution UI (keep_local/keep_server/merged), visible DLQ badge, `getQueueStats()` for app-shell indicator. Validated: `offline-store.spec.ts` (conflict/DLQ/resolve tests), `sync-engine.spec.ts` (409→markConflict not markSynced, permanent 4xx→DLQ, MAX_RETRIES→DLQ).
-- [x] **Server-side idempotency middleware** — `apps/api/src/common/idempotency/idempotency.middleware.ts` — Redis-backed, 24h TTL for 2xx + deterministic 4xx, in-flight marker prevents concurrent replay, wired in `app.module.ts`.
+- [x] **Server-side idempotency middleware** — `apps/api/src/common/idempotency/idempotency.middleware.ts` — Redis-backed, 24h TTL for 2xx + deterministic 4xx, in-flight marker prevents concurrent replay, wired in `app.module.ts`; requests with and without a signed-in user never share a stored response; validated by `auth.guard.spec.ts`.
 - [x] **Mobile API error model** — `apps/mobile/src/api/work-order.ts` — `ApiError` class with `status` + `body`, `apiFetch` throws on non-2xx so sync engine correctly routes 409→conflict, 4xx→DLQ, 5xx→retry.
 
 ## API Contracts & Response Standards
@@ -405,6 +405,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
 - [x] Role-permission mapping
 - [x] IAM token verification — `IamTokenVerifier` (RS256/JWKS) in `libs/iam-client`
 - [x] Auth guards on endpoints — `IamAuthGuard` applied globally via `APP_GUARD`
+- [x] Signed-in user required — `TenantGuard` answers 401 without one on every route that is not `@Public()`; validated by `auth.guard.spec.ts`
 - [x] Tenant isolation enforcement — `TenantMiddleware` populates `TenantContext` from verified JWT; all repo queries filter by `tenantId`
 - [ ] IAM JWKS endpoint configuration — set `IAM_JWKS_URI` env var pointing to IAM service
 
