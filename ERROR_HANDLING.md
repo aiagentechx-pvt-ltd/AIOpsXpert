@@ -61,7 +61,7 @@ All error responses use the `BaseResponse` envelope:
 
 ---
 
-## Business Domain Errors (from `libs/workflow`, `libs/assignment`, `libs/audit`)
+## Business Domain Errors (from `libs/domain`, `libs/workflow`, `libs/assignment`, `libs/audit`)
 
 | Domain Error Class | HTTP Status | Error Code | intlCode |
 |---|---|---|---|
@@ -84,6 +84,7 @@ All error responses use the `BaseResponse` envelope:
 | Error | HTTP Status | Error Code | intlCode |
 |---|---|---|---|
 | Missing/invalid JWT | `401 Unauthorized` | `UNAUTHORIZED` | `ERROR_UNAUTHORIZED` |
+| Expired sign-in. Message: `Your sign-in has expired. Please sign in again.` | `401 Unauthorized` | `UNAUTHORIZED` | `ERROR_UNAUTHORIZED` |
 | Insufficient permissions | `403 Forbidden` | `FORBIDDEN` | `ERROR_FORBIDDEN` |
 | Tenant mismatch | `403 Forbidden` | `TENANT_MISMATCH` | `ERROR_TENANT_MISMATCH` |
 | Rate limit exceeded | `429 Too Many Requests` | `RATE_LIMITED` | `ERROR_RATE_LIMITED` |
@@ -126,12 +127,14 @@ All error responses use the `BaseResponse` envelope:
 
 ---
 
-## Domain Errors (in `libs/workflow`, `libs/assignment`)
+## Domain Errors (in `libs/domain`, `libs/workflow`, `libs/assignment`)
 
 Domain errors are plain TypeScript classes extending `Error`. They contain NO framework imports.
 
+An error that `libs/database` also throws lives in `libs/domain`, because `libs/database` may not import the engines.
+
 ```typescript
-// libs/workflow/src/errors.ts
+// libs/domain/src/version-conflict.error.ts
 export class VersionConflictError extends Error {
   constructor(entity: string, id: string, expected: number, actual: number) {
     super(`${entity} ${id} expected version ${expected}, received ${actual}`);
@@ -191,6 +194,14 @@ Every response (success and error) includes an `intlCode`. The client uses this 
 ```typescript
 // Client-side example
 const message = intl.formatMessage({ id: response.intlCode });
+```
+
+In the web app, every client in `libs/api-client` throws an `ApiRequestError` for a failed request. It carries the HTTP `status`, the `intlCode` and the API's `error.message`; a list of validation messages is joined with `; `:
+
+```typescript
+if (error instanceof ApiRequestError && error.intlCode === 'ERROR_VERSION_CONFLICT') {
+  // Someone else changed the record first: say so and reload it.
+}
 ```
 
 ## Standard intlCode Naming Convention

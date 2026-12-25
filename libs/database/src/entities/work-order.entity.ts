@@ -3,6 +3,7 @@ import { WorkOrderPriority, WorkOrderStatus, WorkOrderType, PmRequiredPart } fro
 import { BaseTenantEntity } from './base.entity';
 
 @Entity({ name: 'work_order' })
+@Index('IDX_work_order_tenant_type_created', ['tenantId', 'type', 'createdAt'])
 export class WorkOrderEntity extends BaseTenantEntity {
 
   @Column({ nullable: true })
@@ -78,6 +79,7 @@ export class WorkOrderEntity extends BaseTenantEntity {
 }
 
 @Entity({ name: 'work_order_asset' })
+@Index('IDX_work_order_asset_tenant_work_order', ['tenantId', 'workOrderId'])
 export class WorkOrderAssetEntity extends BaseTenantEntity {
 
 

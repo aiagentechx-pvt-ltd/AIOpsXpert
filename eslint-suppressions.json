@@ -101,9 +101,6 @@
     "@typescript-eslint/no-explicit-any": {
       "count": 3
     },
-    "@typescript-eslint/no-require-imports": {
-      "count": 3
-    },
     "security/detect-object-injection": {
       "count": 1
     }
@@ -656,22 +653,11 @@
       "count": 1
     }
   },
-  "apps/api/src/modules/payments/payments.controller.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    }
-  },
   "apps/api/src/modules/payments/payments.service.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    },
-    "@typescript-eslint/no-require-imports": {
       "count": 1
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "sonarjs/cognitive-complexity": {
       "count": 1
     },
     "sonarjs/unused-import": {
@@ -706,12 +692,6 @@
   "apps/api/src/modules/preventive-maintenance/pm.service.integration.spec.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 15
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "sonarjs/unused-import": {
-      "count": 1
     }
   },
   "apps/api/src/modules/preventive-maintenance/pm.service.ts": {
@@ -790,18 +770,15 @@
   },
   "apps/api/src/modules/tenant/tenant-onboarding.service.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 9
+      "count": 5
     },
     "@typescript-eslint/no-non-null-assertion": {
       "count": 1
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    },
-    "sonarjs/cognitive-complexity": {
       "count": 1
     },
-    "sonarjs/unused-import": {
+    "sonarjs/cognitive-complexity": {
       "count": 1
     }
   },
@@ -2714,7 +2691,7 @@
   },
   "libs/api-client/src/work-order.client.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 39
+      "count": 37
     },
     "sonarjs/no-nested-template-literals": {
       "count": 1
@@ -3029,10 +3006,10 @@
   },
   "libs/database/src/entities/task.entity.ts": {
     "@typescript-eslint/no-unused-vars": {
-      "count": 2
+      "count": 1
     },
     "sonarjs/unused-import": {
-      "count": 2
+      "count": 1
     }
   },
   "libs/database/src/entities/work-order.entity.ts": {
@@ -3053,7 +3030,7 @@
   },
   "libs/database/src/repositories/ai-suggestion.repository.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 2
+      "count": 1
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
@@ -3592,11 +3569,6 @@
       "count": 1
     }
   },
-  "libs/healthcare-compliance/src/nabh-templates.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 4
-    }
-  },
   "libs/incident-command/src/incident.engine.ts": {
     "no-restricted-syntax": {
       "count": 2
@@ -3847,11 +3819,6 @@
       "count": 2
     },
     "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "libs/preventive-maintenance/src/india-factory-act-templates.ts": {
-    "@typescript-eslint/no-explicit-any": {
       "count": 2
     }
   },

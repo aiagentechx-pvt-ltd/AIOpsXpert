@@ -5,12 +5,15 @@ setupTracing();
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { AppDataSource } from '@aiopsxpert/database';
 import { TransformInterceptor } from './interceptors/transform.interceptor';
 import { GlobalExceptionFilter } from './filters/global-exception.filter';
+import { keepExpress4RequestDefaults } from './common/http/express-4-request-defaults';
 import { baseLogger } from './common/logger/structured-logger.service';
+import { mountQueueAdminPage } from './scheduler/queue-admin-page';
 import pinoHttp from 'pino-http';
 import { randomUUID } from 'crypto';
 
@@ -77,11 +80,13 @@ async function bootstrap() {
     baseLogger.warn('DATABASE_URL not set — running without DB-backed persistence');
   }
 
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     // Silence NestJS built-in logger; structured logging handled by pino-http + StructuredLogger
     bufferLogs: true,
     logger: ['error', 'warn'],
   });
+
+  keepExpress4RequestDefaults(app);
 
   // ─── Pino HTTP request logging ─────────────────────────────────────────────
   // Attaches a child pino logger to every request with requestId + tenantId.
@@ -178,6 +183,8 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config, {
     operationIdFactory: (controllerKey, methodKey) => `${controllerKey}_${methodKey}`,
     deepScanRoutes: true,
+    // Swagger 11 tags untagged controllers by default; the published document stays as it was.
+    autoTagControllers: false,
   });
   SwaggerModule.setup('docs', app, document, {
     swaggerOptions: {
@@ -189,44 +196,13 @@ async function bootstrap() {
     customSiteTitle: 'AIOpsXpert — API Reference',
   });
 
-  await mountBullBoard(app);
+  // No guard runs for this page and it has no sign-in of its own: QUEUE_ADMIN_ENABLED
+  // is switched on only on a host the internet cannot reach.
+  await mountQueueAdminPage(app);
 
   const port = Number(process.env.PORT ?? 3333);
   await app.listen(port);
   baseLogger.info({ port, docs: `http://localhost:${port}/docs` }, 'AIOpsXpert API listening');
-}
-
-/**
- * Mount Bull Board under /admin/queues. Behind the normal auth chain — same
- * guard set as everything else; tenant admin permission required.
- *
- * Dynamic-imported because the package may be absent in extreme stripped
- * builds; failing soft here lets the API boot even if Bull Board isn't
- * installed.
- */
-async function mountBullBoard(app: import('@nestjs/common').INestApplication): Promise<void> {
-  try {
-    const { createBullBoard } = require('@bull-board/api');
-    const { BullMQAdapter } = require('@bull-board/api/bullMQAdapter');
-    const { ExpressAdapter } = require('@bull-board/express');
-    const { getQueueToken } = await import('@nestjs/bullmq');
-    const { QUEUE_MAINTENANCE, QUEUE_SYSTEM } = await import('./scheduler/scheduler.constants');
-
-    const maintenanceQueue = app.get(getQueueToken(QUEUE_MAINTENANCE));
-    const systemQueue = app.get(getQueueToken(QUEUE_SYSTEM));
-
-    const serverAdapter = new ExpressAdapter();
-    serverAdapter.setBasePath('/admin/queues');
-    createBullBoard({
-      queues: [new BullMQAdapter(maintenanceQueue), new BullMQAdapter(systemQueue)],
-      serverAdapter,
-    });
-    app.getHttpAdapter().getInstance().use('/admin/queues', serverAdapter.getRouter());
-  } catch (err) {
-    // Bull Board is non-critical; log and continue.
-    // eslint-disable-next-line no-console
-    console.warn('Bull Board not mounted:', (err as Error).message);
-  }
 }
 
 void bootstrap();

@@ -118,6 +118,8 @@ export interface WorkOrderRepository {
    - `BaseTenantTimestamptzEntity` for tables whose migrations store `timestamptz` timestamps and a `version` default of 1.
 
    Pick the one that matches the table as its migration created it; the schema drift test fails if the entity and the table disagree.
+
+   `AuditJobRunEntity` extends neither: scheduler-level jobs belong to no tenant, so its `tenant_id` is nullable and unindexed, and TypeORM ignores a subclass's override of an inherited column. It declares the standard columns itself.
 3. **Column naming:** Use `snake_case` for database columns (TypeORM `namingStrategy` or explicit `@Column({ name: 'column_name' })`).
 4. **Table naming:** Use `snake_case` plural — `work_orders`, `spare_parts`, `automation_rules`.
 5. **`tenant_id` column:** Every table MUST have a `tenant_id` column. It is always indexed.
@@ -153,6 +155,15 @@ export interface WorkOrderRepository {
 3. **Never return raw entity objects** from repository methods — always map to domain models.
 4. **Keep mappers pure** — no side effects, no async operations, no database calls.
 5. **Test mappers** — ensure roundtrip consistency (`toDomain(toEntity(domain))` equals original).
+
+---
+
+# 🔁 Transactions
+
+1. **Work that must be stored together runs inside `UnitOfWork.runInTransaction`.** Only repositories that make every read and write through `inUnitOfWork` (`libs/database/src/typeorm-unit-of-work.ts`) take part. The others save on their own connection and are not rolled back.
+2. **Inside a repository method, a write and the read that explains its failure go in one `inUnitOfWork` call**, because calls after a failed one are refused. Use only the repository it hands over. Never nest calls: they would wait for each other forever.
+3. **A failed call fails the whole unit of work**, even when the error is caught. This includes calls made by event listeners that the work sets off.
+4. **Await every call inside the work.** A call that is not awaited and first waits for something else can be stored after the commit, on its own.
 
 ---
 

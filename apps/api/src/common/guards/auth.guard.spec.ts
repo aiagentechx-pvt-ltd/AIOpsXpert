@@ -45,7 +45,7 @@ class IndentController {
 class GuardedModule implements NestModule {
   // The same middleware, in the same order, as AppModule.
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(TenantMiddleware, IdempotencyMiddleware).forRoutes('*');
+    consumer.apply(TenantMiddleware, IdempotencyMiddleware).forRoutes('{*splat}');
   }
 }
 

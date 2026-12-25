@@ -13,6 +13,7 @@ export interface VendorIntelligenceReport {
   amcCompliancePct: number | null;
   activeAmcContracts: number;
   totalAmcContracts: number;
+  /** Percentage of all closed work orders on the vendor's covered assets followed by another closed one raised on the same asset no later than 30 days after the closing. The latest on each asset counts in the total, although nothing follows it yet. */
   failureAttributionRate: number | null;
   failureAttributedWoCount: number;
   totalClosedWoCount: number;

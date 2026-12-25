@@ -234,6 +234,7 @@ export interface CalibrationTemplateSeed {
   notes: string;
 }
 
+/** Onboarding does not save these: a calibration schedule needs an asset, and a new hospital has none. */
 export const HEALTHCARE_CALIBRATION_TEMPLATES: CalibrationTemplateSeed[] = [
   {
     assetCategoryName: 'Ventilator',

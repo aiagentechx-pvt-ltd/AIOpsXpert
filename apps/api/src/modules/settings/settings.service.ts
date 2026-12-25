@@ -15,8 +15,8 @@ import {
   IndustryType
 } from '@aiopsxpert/domain';
 import { getDefaultPolicy } from '@aiopsxpert/workflow';
-import { createId } from '@aiopsxpert/utils';
 import * as crypto from 'crypto';
+import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
 export class SettingsService {
@@ -94,7 +94,7 @@ export class SettingsService {
       ...getDefaultPolicy(policy.workOrderType || WorkOrderType.Maintenance),
       ...existing,
       ...policy,
-      id: existing?.id || createId('wopol'),
+      id: existing?.id || uuidv4(),
       tenantId: this.tenantId,
       isActive: true
     } as WorkOrderTypePolicy;
@@ -104,37 +104,35 @@ export class SettingsService {
 
   async updateWoTypePolicy(type: WorkOrderType, updates: Partial<WorkOrderTypePolicy>): Promise<WorkOrderTypePolicy> {
     const existing = await this.getPolicyByType(type);
-    
+    // Fields left out of the request arrive as undefined and would erase the values already in force.
+    const sentEntries = Object.entries(updates).filter(([, setting]) => setting !== undefined);
+    const sentUpdates: Partial<WorkOrderTypePolicy> = Object.fromEntries(sentEntries);
+
     const toSave: WorkOrderTypePolicy = {
       ...existing,
-      ...updates,
+      ...sentUpdates,
       workOrderType: type,
       tenantId: this.tenantId,
-      id: existing.id === 'default' ? createId('wopol') : existing.id,
+      id: existing.id === 'default' ? uuidv4() : existing.id,
       isActive: true
     } as WorkOrderTypePolicy;
 
     return this.policyRepo.upsert(toSave);
   }
 
+  /**
+   * Overwrites the stored rows instead of replacing them: the table allows one row per tenant and type,
+   * and a soft-deleted row still counts. A type with no stored row already uses its default policy.
+   */
   async resetWoTypePolicies(): Promise<void> {
-    const dbPolicies = await this.policyRepo.findAllByTenant(this.tenantId);
-    
-    // Delete existing ones
-    for (const policy of dbPolicies) {
-      await this.policyRepo.delete(this.tenantId, policy.id);
-    }
-    
-    // Create new ones from defaults
-    const types = [WorkOrderType.Breakdown, WorkOrderType.Maintenance, WorkOrderType.Qco];
-    for (const type of types) {
-      const defaultPolicy = getDefaultPolicy(type);
+    const storedPolicies = await this.policyRepo.findAllByTenant(this.tenantId);
+
+    for (const policy of storedPolicies) {
       await this.policyRepo.upsert({
-        ...defaultPolicy,
-        id: createId('wopol'),
-        tenantId: this.tenantId,
+        ...policy,
+        ...getDefaultPolicy(policy.workOrderType),
         isActive: true
-      } as WorkOrderTypePolicy);
+      });
     }
   }
 
@@ -148,7 +146,7 @@ export class SettingsService {
     const prefix = rawKey.substring(0, 8);
 
     const apiKey: ApiKey = {
-      id: createId('apikey'),
+      id: uuidv4(),
       tenantId: this.tenantId,
       name,
       keyHash,

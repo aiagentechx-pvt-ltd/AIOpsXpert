@@ -8,12 +8,14 @@ import {
   ProcedureClient,
   OeeClient,
   DashboardClient,
+  BreakdownControlCenterClient,
   EscalationClient,
   InventoryClient,
   ProcurementClient,
   InvoiceClient,
   PaymentClient,
   CalibrationClient,
+  BreakdownSlaClient,
   AuditClient,
   PublicClient,
   BillingClient,
@@ -31,6 +33,7 @@ import {
   CalendarClient,
   FinancialClient,
   PmClient,
+  BreakdownReasonClient,
 } from '@aiopsxpert/api-client';
 
 import { PUBLIC_CONFIG } from './public-config';
@@ -46,12 +49,14 @@ export const automationClient = new AutomationClient(API_BASE_URL);
 export const procedureClient = new ProcedureClient(API_BASE_URL);
 export const oeeClient = new OeeClient(API_BASE_URL);
 export const dashboardClient = new DashboardClient(API_BASE_URL);
+export const breakdownControlCenterClient = new BreakdownControlCenterClient(API_BASE_URL);
 export const escalationClient = new EscalationClient(API_BASE_URL);
 export const inventoryClient = new InventoryClient(API_BASE_URL);
 export const procurementClient = new ProcurementClient(API_BASE_URL);
 export const invoiceClient = new InvoiceClient(API_BASE_URL);
 export const paymentClient = new PaymentClient(API_BASE_URL);
 export const calibrationClient = new CalibrationClient(API_BASE_URL);
+export const breakdownSlaClient = new BreakdownSlaClient(API_BASE_URL);
 export const auditClient = new AuditClient(API_BASE_URL);
 export const publicClient = new PublicClient(API_BASE_URL);
 export const billingClient = new BillingClient(API_BASE_URL);
@@ -69,15 +74,18 @@ export const warehouseClient = new WarehouseClient(API_BASE_URL);
 export const calendarClient = new CalendarClient(API_BASE_URL);
 export const financialClient = new FinancialClient(API_BASE_URL);
 export const pmClient = new PmClient(API_BASE_URL);
+export const breakdownReasonClient = new BreakdownReasonClient(API_BASE_URL);
 
 const ALL_CLIENTS = [
   assetClient, categoryClient, siteClient, woClient, workforceClient,
   automationClient, procedureClient, oeeClient, dashboardClient, escalationClient,
+  breakdownControlCenterClient,
   inventoryClient, procurementClient, invoiceClient, paymentClient, calibrationClient,
+  breakdownSlaClient,
   auditClient, publicClient, billingClient, apiKeyClient, aiSettingsClient,
   reportClient, adminClient, workRequestClient, templateClient, fieldServiceClient,
   iotClient, tenantClient, contractCreditClient, warehouseClient,
-  calendarClient, financialClient, pmClient,
+  calendarClient, financialClient, pmClient, breakdownReasonClient,
 ];
 
 /** Call once after IAM login to inject auth into all shared clients. */

@@ -4,7 +4,7 @@ import { AiSuggestionStatus, AiSuggestionType } from '@aiopsxpert/domain';
 
 @Entity({ name: 'ai_suggestions' })
 @Index('IDX_ai_suggestions_tenant_status', ['tenantId', 'status'])
-@Index(['tenantId', 'assetId'])
+@Index('IDX_ai_suggestions_tenant_asset', ['tenantId', 'assetId'])
 @Index('IDX_ai_suggestions_tenant_proposed', ['tenantId', 'proposedAt'])
 @Index('IDX_ai_suggestions_expires', ['expiresAt'], { where: '"status" = \'proposed\'' })
 export class AiSuggestionEntity extends BaseTenantTimestamptzEntity {
@@ -32,7 +32,7 @@ export class AiSuggestionEntity extends BaseTenantTimestamptzEntity {
   @Column({ name: 'rollback_policy', nullable: true, type: 'text' })
   rollbackPolicy?: string;
 
-  @Column({ name: 'asset_id', nullable: true })
+  @Column({ name: 'asset_id', type: 'uuid', nullable: true })
   assetId?: string;
 
   @Column({ name: 'work_order_id', nullable: true })

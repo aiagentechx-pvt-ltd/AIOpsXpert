@@ -87,5 +87,93 @@
     "notifications": "Notifications",
     "account": "Compte",
     "selectLanguage": "Choisir la langue"
+  },
+  "workOrderDetail": {
+    "breakdownReason": "Motif de la panne",
+    "unspecified": "Non précisé",
+    "notes": "Notes"
+  },
+  "breakdownSla": {
+    "title": "Objectifs SLA des pannes",
+    "description": "Délai pour commencer à traiter une panne et délai pour la réparer, pour chaque priorité.",
+    "priority": "Priorité",
+    "response": "Intervention",
+    "repair": "Réparation",
+    "actions": "Actions",
+    "minutes": "{count, plural, one {# minute} other {# minutes}}",
+    "notSet": "Non défini",
+    "neverPastSla": "Les pannes de cette priorité ne dépassent jamais le SLA.",
+    "edit": "Modifier",
+    "editTargets": "Modifier les objectifs de priorité {priority}",
+    "dialogTitle": "Objectifs de priorité {priority}",
+    "responseHelp": "Du signalement au début du travail.",
+    "repairHelp": "Du début du travail à la résolution de la panne.",
+    "responseMinutes": "Délai d’intervention (minutes)",
+    "repairMinutes": "Délai de réparation (minutes)",
+    "invalidMinutes": "Saisissez un nombre entier de 1 à {max}.",
+    "saving": "Enregistrement…",
+    "retry": "Réessayer",
+    "saved": "Objectifs de priorité {priority} enregistrés.",
+    "loadFailed": "Les objectifs SLA n’ont pas pu être chargés.",
+    "noAccess": "Vous n’avez pas accès aux objectifs SLA. Adressez-vous à un administrateur.",
+    "saveFailed": "L’enregistrement n’a pas pu être confirmé. Réessayez.",
+    "conflict": "Quelqu’un d’autre a modifié les objectifs. Les valeurs actuelles sont affichées ; saisissez à nouveau votre modification.",
+    "reloadFailed": "Quelqu’un d’autre a modifié les objectifs et les valeurs actuelles n’ont pas pu être chargées. Réessayez avant d’enregistrer.",
+    "priorities": {
+      "critical": "Critique",
+      "high": "Haute",
+      "medium": "Moyenne",
+      "low": "Basse"
+    }
+  },
+  "breakdownControlCenter": {
+    "filters": {
+      "title": "Filtres des pannes",
+      "period": "Période",
+      "fromDate": "Du",
+      "toDate": "Au",
+      "site": "Site",
+      "asset": "Équipement",
+      "assetCategory": "Catégorie d’équipement",
+      "reason": "Motif de la panne",
+      "technician": "Technicien",
+      "priority": "Priorité",
+      "status": "Statut",
+      "clear": "Effacer les filtres",
+      "retry": "Réessayer",
+      "loadFailed": "Impossible de charger les filtres.",
+      "nothingToChoose": "Rien à choisir pour le moment.",
+      "limitReached": "Vous pouvez choisir jusqu’à {max} valeurs.",
+      "unavailable": "Choix qui ne sont plus disponibles : {count}. Effacez les filtres pour les retirer.",
+      "chosenCount": "{label} ({count})",
+      "preset": {
+        "today": "Aujourd’hui",
+        "yesterday": "Hier",
+        "last_7_days": "7 derniers jours",
+        "this_month": "Ce mois-ci",
+        "custom": "Dates personnalisées"
+      },
+      "rangeProblem": {
+        "incomplete": "Choisissez le premier et le dernier jour.",
+        "reversed": "Le premier jour ne peut pas être après le dernier.",
+        "inFuture": "Le dernier jour ne peut pas être dans le futur.",
+        "tooLong": "Choisissez au maximum {max} jours."
+      },
+      "priorityName": {
+        "low": "Basse",
+        "medium": "Moyenne",
+        "high": "Haute",
+        "critical": "Critique"
+      },
+      "statusName": {
+        "created": "Créée",
+        "assigned": "Affectée",
+        "in_progress": "En cours",
+        "paused": "En pause",
+        "reopened": "Rouverte",
+        "completed": "Terminée",
+        "approved": "Approuvée"
+      }
+    }
   }
 }

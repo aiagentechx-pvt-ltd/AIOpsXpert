@@ -3,6 +3,7 @@ import { IamPrincipal } from './principal';
 
 export * from './principal';
 export * from './verifier';
+export * from './site-scope';
 
 export function hasPermission(principal: IamPrincipal, permission: string): boolean {
   return principal.permissions.includes(permission);

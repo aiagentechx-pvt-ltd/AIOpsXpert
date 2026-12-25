@@ -4,10 +4,11 @@ import { LayoutProvider } from "@/components/LayoutProvider";
 import { IntlWrapper } from "@/components/IntlWrapper";
 import { ThemeProvider } from "next-themes";
 import { AppLayout } from "@/components/AppLayout";
+import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/context/AuthContext";
 
 // All routes in this app are authenticated and user-specific; static pre-rendering
-// is harmful here because Next.js 14's static generation uses a different React
+// is harmful here because Next.js's static generation uses a different React
 // dispatcher than the dev renderer, causing useContext calls to fail.
 export const dynamic = 'force-dynamic';
 
@@ -29,6 +30,7 @@ export default function RootLayout({
             <LayoutProvider>
               <IntlWrapper>
                 <AppLayout>{children}</AppLayout>
+                <Toaster />
               </IntlWrapper>
             </LayoutProvider>
           </AuthProvider>

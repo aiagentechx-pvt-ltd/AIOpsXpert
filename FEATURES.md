@@ -209,7 +209,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] 6 new `StandardEventType` entries — `ContractCreditEarned`, `ContractCreditRecomputed`, `ContractCreditClaimed`, `ContractCreditApplied`, `ContractCreditDisputed`, `ContractCreditVoid`
   - [x] **Infrastructure layer** (`libs/database`)
     - [x] `ServiceContractEntity` extended with 4 credit-policy columns (`credit_model`, `credit_unit_amount`, `credit_cap_per_month`, `grace_period_minutes`)
-    - [x] `ContractCreditEventEntity` — new TypeORM entity with full ledger schema, 4 composite indexes, 1 unique partial index for WO-level idempotency
+    - [x] `ContractCreditEventEntity` — new TypeORM entity with full ledger schema, 3 composite indexes, 1 unique partial index for WO-level idempotency
     - [x] Migration `1780000000000-AddContractCreditEvent` — `ALTER TABLE service_contract`, `CREATE TABLE contract_credit_event`, all indexes
     - [x] `TypeOrmContractCreditEventRepository` — full implementation including `sumEarnedInWindow` via QueryBuilder + `COALESCE SUM`
     - [x] `CONTRACT_CREDIT_EVENT_REPOSITORY_PROVIDER` DI binding
@@ -268,10 +268,32 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] `BreakdownReason` domain model, repository interface and `WorkOrder.breakdownReasonId` in `libs/domain` (#78)
     - [x] request and response DTOs in `libs/api-contracts` (#79)
     - [x] `breakdown_reason` table, `work_order.breakdown_reason_id` and TypeORM repository in `libs/database` (#80); tenant isolation integration-tested
+    - [x] two users changing the list at the same moment (#154): the one who loses gets a validation error (name taken) or a version conflict instead of a 500; integration-tested
     - [x] rules in `libs/workflow/src/breakdown-reason.rules.ts` (#81): unique names per tenant ignoring case, stale edits refused, only active reasons on breakdowns, history row per recording; completion accepts a picked reason or the old free text; unit-tested
     - [x] list API in `apps/api/src/modules/breakdown-reason` (#82): `GET /breakdown-reasons` for pickers; `GET`, `POST` and `PATCH /settings/breakdown-reasons` behind `settings:manage`; one audit row per change; unit-tested
     - [x] recording a reason on raise and on completion in `WorkOrderService` (#83): validated through `recordBreakdownReason`, with a history row and an audit row; the work-order detail returns `breakdownReasonName`; unit-tested
-    - [ ] API client, settings screen and work-order page display pending (#84–#86)
+    - [x] `BreakdownReasonClient` and `breakdownReasonName` on `WorkOrderDetail` in `libs/api-client` (#84); unit-tested
+    - [ ] settings screen pending (#85)
+    - [x] work-order page shows the picked reason or "Unspecified", and the old free text as notes (#86); checked by hand in a browser
+  - [ ] SLA targets for breakdowns (epic #70, story #76): each tenant sets a response and a repair target in minutes per work-order priority
+    - [x] `BreakdownSlaTarget` domain model, repository interface and token in `libs/domain` (#87); type-checked
+    - [x] request and response DTOs in `libs/api-contracts` (#88): whole minutes up to 30 days, one target per priority; unit-tested
+    - [x] `breakdown_sla_target` table and TypeORM repository in `libs/database` (#89): one target per tenant and priority, all-or-nothing saves, stale edits refused; tenant isolation integration-tested
+    - [x] two users saving the first target of a priority at the same moment (#215): the one who loses gets a version conflict instead of a 500; integration-tested
+    - [x] rules in `libs/workflow/src/breakdown-sla.rules.ts` (#90): past SLA when the response or the repair target is exceeded, never without a target; stale edits refused; unit-tested
+    - [x] API in `apps/api/src/modules/breakdown-sla` (#91): `GET` and `PUT /settings/breakdown-sla-targets` behind `settings:manage`; one audit row per saved target; unit-tested
+    - [x] the targets and their audit rows are saved together or not at all (#217); unit-tested
+    - [x] `BreakdownSlaClient` in `libs/api-client` (#92): lists and saves the tenant's breakdown SLA targets; unit-tested
+    - [x] settings screen at `/settings/breakdown-sla` (#93): edits one priority at a time, reloads the targets when someone else changed them; form rules unit-tested, screen checked by hand in a browser
+  - [ ] Breakdown Control Center (epic #70, story #77): breakdown KPIs and filters, limited to the user's sites
+    - [x] `resolveSiteScope` in `libs/auth/src/site-scope.ts` (#96): the sites a request may see, never more than the user's own; unit-tested
+    - [x] read model, site scope and `BreakdownAnalyticsRepository` interface in `libs/domain/src/breakdown-analytics.ts` (#94); type-checked, no implementation yet (#101)
+    - [x] KPIs in `libs/workflow/src/breakdown-metrics.ts` (#99): counts, downtime, mean time to respond and to repair, past SLA; exact minutes, open breakdowns measured to server time; unit-tested
+    - [x] `resolveBreakdownPeriod` in `libs/workflow/src/breakdown-period.ts` (#97): presets and custom dates by the tenant's calendar, at most 92 days; unit-tested
+    - [x] query, summary and filter-option DTOs in `libs/api-contracts/src/dto/breakdown-control-center.dto.ts` (#95); unit-tested
+    - [x] classification, technician and filters in `libs/workflow/src/breakdown-filters.ts` (#98): draft and cancelled left out, technician is the latest assignee; unit-tested
+    - [x] `BreakdownControlCenterClient` in `libs/api-client` (#103): summary and filter options; unit-tested. The API routes it calls are pending (#102)
+    - [x] filter bar in `apps/web/src/components/breakdown-control-center` (#104): period and seven filters kept in the address bar, custom dates checked before any request; address-bar and date rules unit-tested. The page that shows it is pending (#105)
 - [ ] Template layer (design time)
   - [x] `ChecklistTemplate`, `TaskTemplate`, `TaskTemplateDependency` domain models defined
   - [x] task generation and sorting logic implemented in `libs/workflow`
@@ -284,7 +306,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [x] UI/mobile task execution flows
 - [x] Preventive Maintenance
   - [x] `MaintenanceSchedule` domain model defined
-  - [x] Auto-create logic with edge case rules — `libs/preventive-maintenance` (recurrence, recovery, lifecycle, numbering, onboarding engines) + PM service + cron + web pages (list/new/calendar)
+  - [x] Auto-create logic with edge case rules — `libs/preventive-maintenance` (recurrence, recovery, lifecycle, numbering engines) + PM service + cron + web pages (list/new/calendar)
 - [x] User & workforce
   - [x] `User`, `Pool`, `WorkerSession` domain models defined
   - [x] API contract/endpoints completed
@@ -649,6 +671,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [ ] Text prompt → structured `CreateWorkOrderDto` via LLM
   - [ ] Technician voice closeout notes → AI generates clean summary logged to work order history
   - [x] Implementation: `libs/ai` library shipped — `LlmRouter` with 7 provider adapters (Claude, OpenAI, Gemini, Qwen, Mistral, Azure OpenAI, self-hosted OpenAI-compatible), envelope encryption (AES-256-GCM, per-tenant DEK), PII redaction (8 rule types including Aadhaar/PAN/GSTIN), fallback chain with cost-cap enforcement, DB-authoritative pricing via `model_master`, all 5 AGENTS.md trace fields in usage log. SSRF allow-list validation for tenant-configurable `endpointUrl`. Pure domain errors (`AiCredentialNotFoundError`, `AiRoutingNotConfiguredError`, `AiAllProvidersExhaustedError`, `SsrfBlockedError`) — mapped in global exception filter.
+  - [x] Wrapped data encryption key per tenant (#294): `tenant_dek_registry` table and `TenantDekRepository` (one key per tenant, a stored key is never overwritten; integration tests cover the race, tenant isolation and a byte-for-byte read on a new connection). The credential service does not use it yet.
 - [ ] AI procedure generation — generate SOPs from historical work order data and asset manuals (MaintainX CoPilot feature)
   - [ ] Analyze completed work orders for an asset category → suggest procedure steps
   - [ ] Import asset manuals (PDF) → extract procedure steps via LLM
@@ -891,6 +914,7 @@ These capabilities are prioritized to win deals against MaintainX, Facilio, Oxma
   - [x] UPI Autopay — natively supported by Razorpay Subscriptions (eNACH/UPI mandate); no extra code required
   - [x] Net banking + debit/credit card — handled by Razorpay Checkout (standard integration)
   - [x] `BillingService` in `apps/api/src/modules/billing/billing.service.ts` — plan management, free-tier auto-provisioning, upgrade/downgrade
+  - [x] starting and cancelling a subscription need `settings:manage`, in `apps/api/src/modules/billing/billing.controller.ts` (#224); unit-tested
   - [x] `apps/web/src/app/settings/billing/page.tsx` — billing UI with plan cards (INR pricing), usage meters, upgrade modal, subscription status
   - [ ] Invoice generation with 18% GST on SaaS services — not yet wired
 
@@ -1068,7 +1092,7 @@ Resolved since May 10:
 - ~~Dashboard metrics stubbed with zeros~~ — ✅ FIXED: `DashboardService` uses real repo queries.
 - ~~Tenant hard-coded to `tenant_demo`~~ — ✅ FIXED: `TenantContext` injected via request scope; zero `tenant_demo` references remain.
 - ~~Integration stack has only MES connector~~ — ✅ Razorpay, Tally, Stripe connectors added.
-- ~~PM auto-creation pending~~ — ✅ FIXED: `libs/preventive-maintenance` ships recurrence + recovery + lifecycle + onboarding engines; PM service + cron + web pages all wired.
+- ~~PM auto-creation pending~~ — ✅ FIXED: `libs/preventive-maintenance` ships recurrence + recovery + lifecycle engines; PM service + cron + web pages all wired.
 - ~~Reporting not implemented~~ — ✅ Backend done: `libs/reporting` engine, API + web pages (list/detail/builder/pm-analytics). Custom builder + AI queries still pending.
 
 Remaining critical gaps:
