@@ -1,26 +1,39 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 import { LineClearanceStatus } from '@aiopsxpert/domain';
+import { BatchEntity } from './batch.entity';
+import { ProcessWorkflowInstanceEntity } from './process-workflow-instance.entity';
 
 @Entity('line_clearance_records')
+@Index('idx_lc_tenant', ['tenantId'])
+@Index('idx_lc_instance', ['tenantId', 'processWorkflowInstanceId'])
+@Index('idx_lc_batch', ['tenantId', 'batchId'])
+@Index('idx_lc_asset', ['tenantId', 'assetId'])
+@Index('idx_lc_topology', ['tenantId', 'topologyNodeId'])
+@Index('idx_lc_status', ['tenantId', 'status'])
 export class LineClearanceRecordEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Index()
   @Column({ name: 'tenant_id', type: 'uuid' })
   tenantId!: string;
 
-  @Index()
   @Column({ name: 'process_workflow_instance_id', type: 'uuid' })
   processWorkflowInstanceId!: string;
+
+  @ManyToOne(() => ProcessWorkflowInstanceEntity)
+  @JoinColumn({ name: 'process_workflow_instance_id', foreignKeyConstraintName: 'line_clearance_records_process_workflow_instance_id_fkey' })
+  processWorkflowInstance?: ProcessWorkflowInstanceEntity;
 
   @Column({ name: 'batch_id', nullable: true, type: 'uuid' })
   batchId?: string;
 
+  @ManyToOne(() => BatchEntity)
+  @JoinColumn({ name: 'batch_id', foreignKeyConstraintName: 'line_clearance_records_batch_id_fkey' })
+  batch?: BatchEntity;
+
   @Column({ name: 'topology_node_id', nullable: true, type: 'uuid' })
   topologyNodeId?: string;
 
-  @Index()
   @Column({ name: 'asset_id', nullable: true, type: 'uuid' })
   assetId?: string;
 
@@ -47,9 +60,9 @@ export class LineClearanceRecordEntity {
   @Column({ name: 'qa_remarks', nullable: true, type: 'text' })
   qaRemarks?: string;
 
-  @CreateDateColumn({ name: 'created_at' })
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;
 
-  @UpdateDateColumn({ name: 'updated_at' })
+  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
   updatedAt!: Date;
 }
