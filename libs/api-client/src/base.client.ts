@@ -5,6 +5,11 @@ export interface RequestOptions {
   params?: Record<string, string>;
 }
 
+/** An answer without content, such as a 204, has no JSON to read: it gives `undefined`, so type such a call as `void`. */
+function parseAnswer(text: string) {
+  return text ? JSON.parse(text) : undefined;
+}
+
 export class BaseApiClient {
   private baseUrl: string;
   private tenantId: string = '';
@@ -22,15 +27,10 @@ export class BaseApiClient {
     this.authToken = token;
   }
 
-  protected async request<T>(
-    path: string,
-    method: string = 'GET',
-    body?: any,
-    options?: RequestOptions
-  ): Promise<T> {
+  protected async request<T>(path: string, method: string = 'GET', body?: any, options?: RequestOptions): Promise<T> {
     const fullPath = `${this.baseUrl}${path.startsWith('/') ? path : `/${path}`}`;
     const url = new URL(fullPath, 'http://dummybase');
-    
+
     if (options?.params) {
       Object.entries(options.params).forEach(([key, value]) => {
         url.searchParams.append(key, value);
@@ -62,13 +62,13 @@ export class BaseApiClient {
       throw await readApiRequestError(response);
     }
 
-    return response.json();
+    return parseAnswer(await response.text());
   }
 
   async getBlob(path: string, options?: RequestOptions): Promise<Blob> {
     const fullPath = `${this.baseUrl}${path.startsWith('/') ? path : `/${path}`}`;
     const url = new URL(fullPath, 'http://dummybase');
-    
+
     if (options?.params) {
       Object.entries(options.params).forEach(([key, value]) => {
         url.searchParams.append(key, value);
