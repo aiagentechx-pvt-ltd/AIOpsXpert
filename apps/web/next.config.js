@@ -13,6 +13,7 @@ const nextConfig = {
   // packages. Note this changes the standalone LAYOUT -- output is nested as
   // standalone/apps/web/server.js with node_modules at standalone/ -- so
   // Dockerfile.web copies and invokes it accordingly.
+  outputFileTracingRoot: path.join(__dirname, '../../'),
   reactStrictMode: true,
   transpilePackages: [
     '@aiopsxpert/api-client',
@@ -21,9 +22,10 @@ const nextConfig = {
     '@aiopsxpert/ui',
     'lucide-react'
   ],
+  // `npm run lint` checks these files with the repository's suppressions, which the build does not read.
+  eslint: { ignoreDuringBuilds: true },
   experimental: {
-    externalDir: true,
-    outputFileTracingRoot: path.join(__dirname, '../../')
+    externalDir: true
   },
 };
 
