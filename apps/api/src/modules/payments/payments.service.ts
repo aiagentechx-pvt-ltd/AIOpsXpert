@@ -145,6 +145,7 @@ export class PaymentsService {
       paymentMethod: request.paymentMethod as PaymentMethod,
       referenceNumber: gatewayResponse.referenceId,
       gatewayResponse: gatewayResponse.rawResponse,
+      // An accepted payment is processed only once the provider confirms it.
       processedAt: gatewayResponse.success ? undefined : new Date(),
       processedBy: this.tenantContext.userId
     });
