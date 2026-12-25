@@ -273,7 +273,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] list API in `apps/api/src/modules/breakdown-reason` (#82): `GET /breakdown-reasons` for pickers; `GET`, `POST` and `PATCH /settings/breakdown-reasons` behind `settings:manage`; one audit row per change; unit-tested
     - [x] recording a reason on raise and on completion in `WorkOrderService` (#83): validated through `recordBreakdownReason`, with a history row and an audit row; the work-order detail returns `breakdownReasonName`; unit-tested
     - [x] `BreakdownReasonClient` and `breakdownReasonName` on `WorkOrderDetail` in `libs/api-client` (#84); unit-tested
-    - [ ] settings screen pending (#85)
+    - [x] settings screen at `/settings/breakdown-reasons` (#85): add, rename, deactivate and reactivate; reloads a reason that someone else changed; form rules unit-tested, screen checked by hand in a browser
     - [x] work-order page shows the picked reason or "Unspecified", and the old free text as notes (#86); checked by hand in a browser
   - [ ] SLA targets for breakdowns (epic #70, story #76): each tenant sets a response and a repair target in minutes per work-order priority
     - [x] `BreakdownSlaTarget` domain model, repository interface and token in `libs/domain` (#87); type-checked
@@ -287,7 +287,8 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] settings screen at `/settings/breakdown-sla` (#93): edits one priority at a time, reloads the targets when someone else changed them; form rules unit-tested, screen checked by hand in a browser
   - [ ] Breakdown Control Center (epic #70, story #77): breakdown KPIs and filters, limited to the user's sites
     - [x] `resolveSiteScope` in `libs/auth/src/site-scope.ts` (#96): the sites a request may see, never more than the user's own; unit-tested
-    - [x] read model, site scope and `BreakdownAnalyticsRepository` interface in `libs/domain/src/breakdown-analytics.ts` (#94); type-checked, no implementation yet (#101)
+    - [x] read model, site scope and `BreakdownAnalyticsRepository` interface in `libs/domain/src/breakdown-analytics.ts` (#94); type-checked
+    - [x] `TypeOrmBreakdownAnalyticsRepository` in `libs/database` (#101): loads breakdowns with their assets and assignments in three queries, and the filter options, limited to the tenant and the user's sites; covered by database integration tests; not registered in the API yet (#102)
     - [x] KPIs in `libs/workflow/src/breakdown-metrics.ts` (#99): counts, downtime, mean time to respond and to repair, past SLA; exact minutes, open breakdowns measured to server time; unit-tested
     - [x] `resolveBreakdownPeriod` in `libs/workflow/src/breakdown-period.ts` (#97): presets and custom dates by the tenant's calendar, at most 92 days; unit-tested
     - [x] query, summary and filter-option DTOs in `libs/api-contracts/src/dto/breakdown-control-center.dto.ts` (#95); unit-tested
