@@ -24,7 +24,8 @@ describe('AiSuggestionService rows it saves', () => {
     payload: { siteId: 'site-1', title: 'Replace the bearing on loom 4', assetId: 'asset-7' },
     status: 'proposed',
     explanation: 'Vibration is rising',
-    proposedAt: new Date()
+    proposedAt: new Date(),
+    version: 1
   };
 
   // A test double implements only the methods the path under test calls; the parameter it is passed to gives T.
@@ -89,12 +90,12 @@ describe('AiSuggestionService rows it saves', () => {
     const service = serviceWith({
       suggestionRepo: {
         findById: vi.fn().mockResolvedValue(workOrderSuggestion),
-        update: vi.fn().mockResolvedValue({ ...workOrderSuggestion, status: 'approved' })
+        update: vi.fn().mockResolvedValue({ ...workOrderSuggestion, status: 'approved', version: 2 })
       },
       workOrderRepo: { saveWorkOrder: vi.fn(async (workOrder: WorkOrder) => workOrder), saveWorkOrderAsset }
     });
 
-    await service.approve('suggestion-1', 'user-1');
+    await service.approve('suggestion-1', { decidedBy: 'user-1', expectedVersion: 1 });
 
     expect(isUuid(saveWorkOrderAsset.mock.calls[0][0].id)).toBe(true);
   });
