@@ -6,8 +6,13 @@ const NARRATION_MAX_LENGTH = 30;
 const NARRATION_FALLBACK = 'Vendor bill';
 /** Client error statuses after which the payout may still exist: timeout, conflict, too many requests. */
 const UNCERTAIN_STATUSES = [408, 409, 429];
+/** Five digits or more, also with spaces or dashes between them: it may be an account number. */
+const LONG_NUMBER = /\d[\d -]{3,}\d/g;
 
-/** The provider has refused the call for certain, so nothing was created and no money moves. */
+/**
+ * The provider has refused this call for certain, so this call created nothing. It says nothing about an
+ * earlier call for the same payout: when that one had an unknown outcome, look the payout up.
+ */
 export class PayoutRefusedError extends Error {
   readonly name = 'PayoutRefusedError';
 }
@@ -20,8 +25,6 @@ export class PayoutOutcomeUnknownError extends Error {
 export interface VendorContactInput {
   vendorId: string;
   name: string;
-  email?: string;
-  phone?: string;
 }
 
 export interface BankFundAccountInput {
@@ -89,25 +92,21 @@ export class RazorpayPayoutClient {
 
   /** Returns the provider's id of the contact. */
   async createVendorContact(input: VendorContactInput): Promise<string> {
+    const action = `create a contact for vendor ${input.vendorId}`;
     const answer = await this.request({
-      action: 'create a contact',
+      action,
       method: 'POST',
       path: '/contacts',
-      body: {
-        name: input.name,
-        type: 'vendor',
-        reference_id: input.vendorId,
-        email: input.email,
-        contact: input.phone,
-      },
+      body: { name: input.name, type: 'vendor', reference_id: input.vendorId },
     });
-    return readId(answer, 'create a contact');
+    return readId(answer, action);
   }
 
   /** Returns the provider's id of the bank account. */
   async createBankFundAccount(input: BankFundAccountInput): Promise<string> {
+    const action = `create a bank account for contact ${input.contactId}`;
     const answer = await this.request({
-      action: 'create a bank account',
+      action,
       method: 'POST',
       path: '/fund_accounts',
       body: {
@@ -117,12 +116,17 @@ export class RazorpayPayoutClient {
       },
       vendorAccountNumber: input.accountNumber,
     });
-    return readId(answer, 'create a bank account');
+    return readId(answer, action);
   }
 
+  /**
+   * Asks the provider to send the money. After a `PayoutOutcomeUnknownError` the money may be on its way:
+   * look the payout up, and never send the same bill under another payout id before that is settled.
+   */
   async createPayout(input: PayoutInput): Promise<ProviderPayout> {
+    const action = `create payout ${input.payoutId}`;
     const answer = await this.request({
-      action: 'create a payout',
+      action,
       method: 'POST',
       path: '/payouts',
       headers: { 'X-Payout-Idempotency': input.payoutId },
@@ -131,8 +135,10 @@ export class RazorpayPayoutClient {
         fund_account_id: input.fundAccountId,
         amount: input.amountPaise,
         currency: 'INR',
+        // One mode for every amount: RTGS is for large payouts only, and IMPS and UPI are for smaller ones.
         mode: 'NEFT',
         purpose: 'vendor bill',
+        // A payout that waits for money could leave days later, so it fails at once instead.
         queue_if_low_balance: false,
         reference_id: input.payoutId,
         narration: toNarration(input.narration),
@@ -140,33 +146,31 @@ export class RazorpayPayoutClient {
     });
 
     const payout = this.readPayout(answer);
-    if (payout?.referenceId !== input.payoutId || payout.amountPaise !== input.amountPaise) {
-      throw new PayoutOutcomeUnknownError('Could not create a payout: the answer does not describe the payout that was sent');
+    if (!payout || payout.referenceId !== input.payoutId || payout.amountPaise !== input.amountPaise) {
+      throw new PayoutOutcomeUnknownError(`Could not ${action}: the answer does not describe the payout that was sent`);
     }
     return payout;
   }
 
   /**
-   * Null only when the provider has answered that it has no such payout. Every other failure is a
+   * Null only when the provider has answered that it has no such payout. Shortly after an unknown outcome
+   * that is not final, because the provider may still be working on the call. Every failure is a
    * `PayoutOutcomeUnknownError`, also a refusal: a question that was refused says nothing about the payout.
    */
   async findPayoutByReference(payoutId: string): Promise<ProviderPayout | null> {
-    const list = await this.request({
-      action: 'look up a payout',
-      method: 'GET',
-      path: this.payoutListPath({ reference_id: payoutId }),
-    }).catch((error: unknown) => {
-      throw error instanceof PayoutRefusedError ? new PayoutOutcomeUnknownError(error.message) : error;
+    const action = `look up payout ${payoutId}`;
+    const path = this.payoutListPath({ reference_id: payoutId });
+    const { entity, count, items } = await this.request({ action, method: 'GET', path }).catch((error: unknown) => {
+      if (error instanceof PayoutRefusedError) throw new PayoutOutcomeUnknownError(error.message);
+      throw error;
     });
 
-    const items = list.entity === 'collection' && Array.isArray(list.items) ? list.items : null;
-    if (items?.length === 0 && list.count === 0) return null;
-
-    const payout = items?.length === 1 ? this.readPayout(items[0]) : null;
-    if (payout?.referenceId !== payoutId) {
-      throw new PayoutOutcomeUnknownError('Could not look up a payout: the answer is not a list with this payout only');
+    if (entity === 'collection' && Array.isArray(items)) {
+      if (items.length === 0 && count === 0) return null;
+      const payout = this.readPayout(items[0]);
+      if (items.length === 1 && payout?.referenceId === payoutId) return payout;
     }
-    return payout;
+    throw new PayoutOutcomeUnknownError(`Could not ${action}: the answer is not a list with this payout only`);
   }
 
   private payoutListPath(filter: Record<string, string>): string {
@@ -184,6 +188,7 @@ export class RazorpayPayoutClient {
   }
 
   private async send(call: ProviderCall): Promise<ProviderAnswer> {
+    let statusText = '';
     try {
       const response = await fetch(`${RAZORPAY_API}${call.path}`, {
         method: call.method,
@@ -193,10 +198,11 @@ export class RazorpayPayoutClient {
         redirect: 'manual',
         signal: AbortSignal.timeout(TIME_LIMIT_MS),
       });
+      statusText = ` (status ${response.status})`;
       return { status: response.status, body: await response.json() };
     } catch {
       // The original error is left out on purpose: it can hold the address, and so the account number.
-      throw new PayoutOutcomeUnknownError(`Could not ${call.action}: no readable answer from the provider`);
+      throw new PayoutOutcomeUnknownError(`Could not ${call.action}${statusText}: no readable answer from the provider`);
     }
   }
 
@@ -214,14 +220,14 @@ export class RazorpayPayoutClient {
     return { id, referenceId, status, amountPaise, statusReason: reason && this.withoutSecrets(reason) };
   }
 
-  /** Hides the keys, and leaves the last four characters of account numbers and of every longer number. */
+  /** Hides the keys, and leaves the last four characters of account numbers and of long numbers. */
   private withoutSecrets(text: string, vendorAccountNumber?: string): string {
     let safeText = text;
     for (const key of [this.basicToken(), this.#keySecret, this.#keyId]) safeText = safeText.replaceAll(key, '[hidden]');
     for (const account of [this.#accountNumber, vendorAccountNumber]) {
       if (account) safeText = safeText.replaceAll(account, lastFour(account));
     }
-    return safeText.replace(/\d[\d -]{3,}\d/g, lastFour);
+    return safeText.replace(LONG_NUMBER, lastFour);
   }
 }
 

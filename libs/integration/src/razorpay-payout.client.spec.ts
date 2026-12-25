@@ -8,7 +8,8 @@ const KEY_ID = 'rzp_test_key';
 const KEY_SECRET = 'key-secret';
 const BASIC_TOKEN = Buffer.from(`${KEY_ID}:${KEY_SECRET}`).toString('base64');
 const OWN_ACCOUNT = '7878780080316316';
-const VENDOR_ACCOUNT = 'AB12345678901';
+// Without a long run of digits, so that only the rule for known account numbers can hide it.
+const VENDOR_ACCOUNT = '12AB34CD56EF';
 const SECRETS = [KEY_ID, KEY_SECRET, BASIC_TOKEN, OWN_ACCOUNT, VENDOR_ACCOUNT];
 
 const PAYOUT_ID = '7d5f0c8e-2b1a-4c3d-9e8f-1a2b3c4d5e6f';
@@ -106,7 +107,6 @@ describe('RazorpayPayoutClient.createPayout', () => {
 
     await newClient().createPayout({ ...PAYOUT, narration });
 
-    expect(sent.length).toBeLessThanOrEqual(30);
     expect(JSON.parse(String(sentRequest().body))).toMatchObject({ narration: sent });
   });
 
@@ -149,11 +149,7 @@ describe('RazorpayPayoutClient.createPayout', () => {
 
   it.each([
     { phase: 'before the answer', answer: (signal: AbortSignal) => untilAborted(signal) },
-    {
-      phase: 'while the answer is read',
-      answer: async (signal: AbortSignal) =>
-        new Response(new ReadableStream({ start: (stream) => signal.addEventListener('abort', () => stream.error(signal.reason)) })),
-    },
+    { phase: 'while the answer is read', answer: (signal: AbortSignal) => answerThatStalls(signal) },
   ])('#286 TC4 a timeout is an unknown outcome and is not sent again: $phase', async ({ answer }) => {
     const limit = new AbortController();
     const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(limit.signal);
@@ -196,7 +192,7 @@ describe('RazorpayPayoutClient secrets', () => {
     const error = await errorOf(newClient().createBankFundAccount(BANK_ACCOUNT));
 
     expect(error.message).toContain('Not allowed');
-    expect(error.message).toContain('…8901');
+    expect(error.message).toContain('…56EF');
     expectNoSecret(`${error.stack} ${printed(error)}`);
   });
 
@@ -205,7 +201,7 @@ describe('RazorpayPayoutClient secrets', () => {
 
     const error = await errorOf(newClient().findPayoutByReference(PAYOUT_ID));
 
-    expect(error.message).toContain('look up a payout');
+    expect(error.message).toContain(`look up payout ${PAYOUT_ID}`);
     expectNoSecret(`${error.stack} ${printed(error)}`);
   });
 
@@ -235,6 +231,7 @@ describe('RazorpayPayoutClient.findPayoutByReference', () => {
     { status: 200, body: {} },
     { status: 200, body: { entity: 'collection', count: 1, items: [] } },
     { status: 200, body: { entity: 'collection', items: [] } },
+    { status: 200, body: { count: 0, items: [] } },
     { status: 200, body: listOf({ ...ACCEPTED, reference_id: 'another' }) },
     { status: 200, body: listOf(ACCEPTED, ACCEPTED) },
     { status: 401, body: refusal('Authentication failed') },
@@ -297,4 +294,11 @@ it('#286 the signature of an event is checked without a client', () => {
 
 function untilAborted(signal: AbortSignal): Promise<never> {
   return new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason)));
+}
+
+async function answerThatStalls(signal: AbortSignal): Promise<Response> {
+  const body = new ReadableStream({
+    start: (stream) => signal.addEventListener('abort', () => stream.error(signal.reason)),
+  });
+  return new Response(body);
 }

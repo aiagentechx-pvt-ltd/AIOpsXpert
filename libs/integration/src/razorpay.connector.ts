@@ -71,10 +71,10 @@ export function verifyRazorpayWebhookSignature(rawBody: string, signature: strin
     .createHmac('sha256', webhookSecret)
     .update(rawBody)
     .digest('hex');
-  // constant-time compare
   try {
     return crypto.timingSafeEqual(Buffer.from(expected, 'hex'), Buffer.from(signature, 'hex'));
   } catch {
+    // timingSafeEqual throws when the lengths differ, so the signature is wrong.
     return false;
   }
 }
