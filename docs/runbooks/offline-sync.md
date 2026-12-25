@@ -53,7 +53,7 @@ When a mutation returns 409, the sync engine stores the server-canonical state o
 - **Keep mine** — the event is re-tried on the next sync pass.
 - **Force overwrite** — requires a written reason; recorded in `conflict_resolution_log`.
 
-Every decision posts to `POST /sync/conflicts/:id/resolve`. The server rejects force without a reason via `BadRequestException` (400).
+Every decision posts to `POST /sync/conflicts/:id/resolve`. The server rejects force without a reason via `BadRequestException` (400). The stored decision names the signed-in user from the token; a request without a signed-in user gets a 401 and nothing is stored.
 
 ## Background sync
 
