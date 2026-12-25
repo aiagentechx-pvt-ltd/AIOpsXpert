@@ -287,7 +287,7 @@ import { BreakdownSlaController } from './modules/breakdown-sla/breakdown-sla.co
 import { BreakdownSlaService } from './modules/breakdown-sla/breakdown-sla.service';
 import { PmController } from './modules/preventive-maintenance/pm.controller';
 import { PmService } from './modules/preventive-maintenance/pm.service';
-import { PmScheduleEngine, RecurrenceEngine, PmGenerationOrchestrator, PmLifecycleEngine, PmNumberingEngine, PmRecoveryEngine, PmOnboardingEngine } from '@aiopsxpert/preventive-maintenance';
+import { PmScheduleEngine, RecurrenceEngine, PmGenerationOrchestrator, PmLifecycleEngine, PmNumberingEngine, PmRecoveryEngine } from '@aiopsxpert/preventive-maintenance';
 import { ScheduleModule } from '@nestjs/schedule';
 import { PmCronService } from './modules/preventive-maintenance/pm-cron.service';
 import { TenantMiddleware, IAM_TOKEN_VERIFIER } from './middleware/tenant.middleware';
@@ -854,7 +854,6 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
     AuditEngine,
     EscalationEngine,
     AssetTransferEngine,
-    PmOnboardingEngine,
     {
       provide: PmGenerationOrchestrator,
       useFactory: (
