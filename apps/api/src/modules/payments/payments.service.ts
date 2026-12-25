@@ -11,10 +11,10 @@ import {
   PaymentGateway,
   EntityNotFoundError,
   InvalidStatusError,
-  ValidationError,
-  GatewayError
+  ValidationError
 } from '@aiopsxpert/domain';
 import { ProcessPaymentRequest } from '@aiopsxpert/api-contracts';
+import { RazorpayConnector } from '@aiopsxpert/integration';
 import { v4 as uuidv4 } from 'uuid';
 import { StructuredLogger } from '../../common/logger/structured-logger.service';
 import { verifyStripeSignature } from './stripe-webhook-signature';
@@ -24,6 +24,18 @@ interface StripeEvent {
   type?: string;
   data?: { object?: { id?: string; metadata?: { orderId?: string } } };
 }
+
+/** The fields this service reads from a Razorpay event. */
+interface RazorpayEvent {
+  event?: string;
+  payload?: {
+    payment?: { entity?: { order_id?: string } };
+    order?: { entity?: { id?: string } };
+  };
+}
+
+// Only checks signatures here, which needs no API key.
+const razorpay = new RazorpayConnector('', '');
 
 @Injectable()
 export class PaymentsService {
@@ -140,44 +152,48 @@ export class PaymentsService {
     return payment;
   }
 
-  /**
-   * For Stripe the payload is the raw request body, because Stripe signs that exact text.
-   * For Razorpay it is the parsed body.
-   */
-  async handleWebhook(provider: string, payload: any, signature: string | undefined) {
+  /** Takes the raw request body, because the providers sign that exact text. */
+  async handleWebhook(provider: string, rawBody: string, signature: string | undefined) {
     this.logger.log(`Received webhook from ${provider}`);
-    const crypto = require('crypto');
 
-    if (provider === 'razorpay') {
-      const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
-      if (!secret) throw new ValidationError('RAZORPAY_WEBHOOK_SECRET is not configured');
-      // Express might have parsed it to object. We need string for crypto
-      const payloadString = typeof payload === 'string' ? payload : JSON.stringify(payload);
-      
-      const expectedSignature = crypto.createHmac('sha256', secret).update(payloadString).digest('hex');
-      
-      if (expectedSignature !== signature) {
-        this.logger.error('Invalid Razorpay signature', undefined, PaymentsService.name);
-        throw new GatewayError('Invalid webhook signature');
-      }
-
-      if (payload.event === 'payment.captured' || payload.event === 'order.paid') {
-        const orderId = payload.payload?.payment?.entity?.order_id || payload.payload?.order?.entity?.id;
-        if (orderId) {
-          const payment = await this.paymentRepository.findByReference(orderId);
-          if (payment) {
-            await this.paymentRepository.updateStatus(payment.tenantId, payment.id, PaymentStatus.COMPLETED, new Date(), payload);
-            await this.invoiceRepository.updateStatus(payment.tenantId, payment.invoiceId, InvoiceStatus.Paid, 'Payment processed via Razorpay webhook');
-          }
-        }
-      }
-      return { success: true };
-
-    } else if (provider === 'stripe') {
-      return this.handleStripeWebhook(payload, signature);
-    }
+    if (provider === 'razorpay') return this.handleRazorpayWebhook(rawBody, signature);
+    if (provider === 'stripe') return this.handleStripeWebhook(rawBody, signature);
 
     throw new ValidationError(`Unsupported webhook provider: ${provider}`);
+  }
+
+  private async handleRazorpayWebhook(rawBody: string, signature: string | undefined) {
+    this.assertSignedByRazorpay(rawBody, signature);
+
+    const event: RazorpayEvent = JSON.parse(rawBody);
+    if (event.event !== 'payment.captured' && event.event !== 'order.paid') return { success: true };
+
+    const orderId = event.payload?.payment?.entity?.order_id || event.payload?.order?.entity?.id;
+    if (!orderId) return { success: true };
+
+    await this.completePayment(orderId, event, 'Payment processed via Razorpay webhook');
+    return { success: true };
+  }
+
+  /** An event for an order without a stored payment changes nothing. The tenant comes from the stored payment. */
+  private async completePayment(orderId: string, event: RazorpayEvent | StripeEvent, reason: string): Promise<void> {
+    const payment = await this.paymentRepository.findByReference(orderId);
+    if (!payment) return;
+
+    await this.paymentRepository.updateStatus(payment.tenantId, payment.id, PaymentStatus.COMPLETED, new Date(), event);
+    await this.invoiceRepository.updateStatus(payment.tenantId, payment.invoiceId, InvoiceStatus.Paid, reason);
+  }
+
+  /** Rejects the request with 401 unless its signature was made with RAZORPAY_WEBHOOK_SECRET. */
+  private assertSignedByRazorpay(rawBody: string, signature: string | undefined): void {
+    const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
+    if (!secret) {
+      this.logger.error('RAZORPAY_WEBHOOK_SECRET is not set: every Razorpay webhook request is rejected', undefined, PaymentsService.name);
+      throw new UnauthorizedException('Webhook is not configured');
+    }
+    if (!signature || !razorpay.verifyWebhookSignature(rawBody, signature, secret)) {
+      throw new UnauthorizedException('Invalid signature');
+    }
   }
 
   private async handleStripeWebhook(rawBody: string, signature: string | undefined) {
@@ -189,11 +205,7 @@ export class PaymentsService {
     const orderId = event.data?.object?.metadata?.orderId || event.data?.object?.id;
     if (!orderId) return { success: true };
 
-    const payment = await this.paymentRepository.findByReference(orderId);
-    if (!payment) return { success: true };
-
-    await this.paymentRepository.updateStatus(payment.tenantId, payment.id, PaymentStatus.COMPLETED, new Date(), event);
-    await this.invoiceRepository.updateStatus(payment.tenantId, payment.invoiceId, InvoiceStatus.Paid, 'Payment processed via Stripe webhook');
+    await this.completePayment(orderId, event, 'Payment processed via Stripe webhook');
     return { success: true };
   }
 

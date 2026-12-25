@@ -653,22 +653,11 @@
       "count": 1
     }
   },
-  "apps/api/src/modules/payments/payments.controller.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
   "apps/api/src/modules/payments/payments.service.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    },
-    "@typescript-eslint/no-require-imports": {
       "count": 1
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "sonarjs/cognitive-complexity": {
       "count": 1
     },
     "sonarjs/unused-import": {
@@ -3044,7 +3033,7 @@
   },
   "libs/database/src/repositories/ai-suggestion.repository.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 2
+      "count": 1
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
