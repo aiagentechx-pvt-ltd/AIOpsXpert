@@ -1,4 +1,4 @@
-import { ChecklistTemplate, TaskTemplate } from '@aiopsxpert/domain';
+import { ChecklistTemplate, TaskTemplate, UserRole, WorkOrderType } from '@aiopsxpert/domain';
 
 /**
  * Pre-built checklist templates for Indian regulatory inspections.
@@ -22,29 +22,39 @@ import { ChecklistTemplate, TaskTemplate } from '@aiopsxpert/domain';
  * them to customise rather than editing in place.
  */
 
-type SeedTemplate = Omit<ChecklistTemplate, 'tenantId' | 'createdAt' | 'updatedAt'> & {
-  tasks: Array<Omit<TaskTemplate, 'tenantId' | 'checklistTemplateId' | 'createdAt' | 'updatedAt'>>;
+/** A task before it has a place in a checklist: `instantiateIndiaTemplates` numbers it. */
+type SeedTask = Omit<TaskTemplate, 'tenantId' | 'checklistTemplateId' | 'sequenceOrder'>;
+
+type SeedTemplate = Omit<ChecklistTemplate, 'tenantId'> & {
+  tasks: SeedTask[];
   description?: string;
 };
 
-const baseTemplate = (overrides: Partial<SeedTemplate> & { description?: string }): SeedTemplate => ({
+const baseTemplate = (overrides: Partial<SeedTemplate>): SeedTemplate => ({
   id: '',
   name: 'Untitled',
   description: '',
   tasks: [],
   categoryId: '',
+  operationType: WorkOrderType.Maintenance,
   ...overrides,
-} as unknown as SeedTemplate);
+});
 
-const baseTask = (overrides: Partial<TaskTemplate>): Omit<TaskTemplate, 'tenantId' | 'checklistTemplateId' | 'createdAt' | 'updatedAt'> => ({
+/**
+ * Tasks go to a mechanic, the role that does the hands-on work.
+ * All tasks of a checklist are in one group, so `sequenceOrder` alone sets their order.
+ */
+const baseTask = (overrides: Partial<SeedTask>): SeedTask => ({
   id: '',
   name: 'Untitled',
   description: '',
   slaMinutes: 60,
-  assignedRole: 'executor',
+  assignedRole: UserRole.Mechanic,
   estimatedDurationMinutes: 15,
+  isMandatory: true,
+  groupId: 1,
   ...overrides,
-} as any);
+});
 
 export const INDIA_FACTORY_ACT_TEMPLATES: SeedTemplate[] = [
   baseTemplate({
@@ -229,17 +239,16 @@ export function instantiateIndiaTemplates(
       ...seed,
       id: checklistId,
       tenantId,
-      isActive: true,
-    } as ChecklistTemplate);
+    });
 
-    seed.tasks.forEach((t, index) => {
+    seed.tasks.forEach((seedTask, index) => {
       tasks.push({
-        ...(t as any),
+        ...seedTask,
         id: newId(),
         tenantId,
         checklistTemplateId: checklistId,
-        ordering: index + 1,
-      } as TaskTemplate);
+        sequenceOrder: index + 1,
+      });
     });
   }
 

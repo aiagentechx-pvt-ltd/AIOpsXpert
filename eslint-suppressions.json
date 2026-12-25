@@ -3827,11 +3827,6 @@
       "count": 2
     }
   },
-  "libs/preventive-maintenance/src/india-factory-act-templates.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    }
-  },
   "libs/preventive-maintenance/src/pm-generation.orchestrator.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 4
