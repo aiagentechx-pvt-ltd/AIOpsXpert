@@ -1,6 +1,9 @@
 import { Repository, IsNull, LessThan } from 'typeorm';
+import { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
+import { EntityNotFoundError, VersionConflictError } from '@aiopsxpert/domain';
 import type {
   AiSuggestion,
+  AiSuggestionChange,
   AiSuggestionRepository,
   AiSuggestionStatus,
   AiSuggestionType,
@@ -8,6 +11,9 @@ import type {
   AiSuggestionPolicyRepository,
 } from '@aiopsxpert/domain';
 import { AiSuggestionEntity, AiSuggestionPolicyEntity } from '../entities/ai-suggestion.entity';
+
+// TypeORM leaves a column set to undefined unchanged, so clearing one needs an explicit NULL.
+const SQL_NULL = () => 'NULL';
 
 export class TypeOrmAiSuggestionRepository implements AiSuggestionRepository {
   constructor(private readonly repo: Repository<AiSuggestionEntity>) {}
@@ -35,10 +41,32 @@ export class TypeOrmAiSuggestionRepository implements AiSuggestionRepository {
     return entities.map((e) => this.toDomain(e));
   }
 
-  async update(tenantId: string, id: string, updates: Partial<AiSuggestion>): Promise<AiSuggestion> {
-    await this.repo.update({ tenantId, id }, updates as any);
-    const updated = await this.repo.findOneOrFail({ where: { tenantId, id } });
-    return this.toDomain(updated);
+  async update(tenantId: string, id: string, { expectedVersion, updates }: AiSuggestionChange): Promise<AiSuggestion> {
+    return this.writeAtVersion({ tenantId, id, version: expectedVersion }, updates);
+  }
+
+  async reopen(tenantId: string, id: string, expectedVersion: number): Promise<AiSuggestion> {
+    return this.writeAtVersion(
+      { tenantId, id, version: expectedVersion },
+      { status: 'proposed', workOrderId: SQL_NULL, decidedBy: SQL_NULL, decidedAt: SQL_NULL, decisionReason: SQL_NULL },
+    );
+  }
+
+  /**
+   * The version is part of the condition, so of two writes that saw the same version only one lands.
+   * `@VersionColumn` makes TypeORM raise the version on every update, so it is not set here.
+   */
+  private async writeAtVersion(
+    seen: Pick<AiSuggestionEntity, 'tenantId' | 'id' | 'version'>,
+    columns: QueryDeepPartialEntity<AiSuggestionEntity>,
+  ): Promise<AiSuggestion> {
+    const result = await this.repo.update({ ...seen }, columns);
+    const stored = await this.findById(seen.tenantId, seen.id);
+    if (!stored) throw new EntityNotFoundError('AiSuggestion', seen.id);
+    if (result.affected !== 1) {
+      throw new VersionConflictError('AiSuggestion', seen.id, seen.version, stored.version);
+    }
+    return stored;
   }
 
   async expireStale(tenantId: string, now: Date): Promise<number> {
@@ -68,6 +96,7 @@ export class TypeOrmAiSuggestionRepository implements AiSuggestionRepository {
       decidedBy: e.decidedBy,
       decidedAt: e.decidedAt,
       decisionReason: e.decisionReason,
+      version: e.version,
     };
   }
 
