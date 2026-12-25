@@ -3569,11 +3569,6 @@
       "count": 1
     }
   },
-  "libs/healthcare-compliance/src/nabh-templates.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 4
-    }
-  },
   "libs/incident-command/src/incident.engine.ts": {
     "no-restricted-syntax": {
       "count": 2
