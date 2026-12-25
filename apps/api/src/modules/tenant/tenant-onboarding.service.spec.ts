@@ -1,12 +1,36 @@
 import 'reflect-metadata';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { HEALTHCARE_ASSET_CATEGORIES, HEALTHCARE_DESIGNATIONS, HEALTHCARE_SKILLS } from '@aiopsxpert/healthcare-compliance';
+import {
+  HEALTHCARE_ASSET_CATEGORIES,
+  HEALTHCARE_ASSIGNMENT_RULES,
+  HEALTHCARE_CALIBRATION_TEMPLATES,
+  HEALTHCARE_DESIGNATIONS,
+  HEALTHCARE_SKILLS,
+  NABH_TEMPLATES,
+} from '@aiopsxpert/healthcare-compliance';
 import { INDIA_FACTORY_ACT_TEMPLATES } from '@aiopsxpert/preventive-maintenance';
 import { DEFAULT_WO_TYPE_POLICIES } from '@aiopsxpert/workflow';
 import { TenantOnboardingService } from './tenant-onboarding.service';
 
 const TENANT_ID = 'tenant-1';
 const POLICY_COUNT = Object.keys(DEFAULT_WO_TYPE_POLICIES).length;
+
+const NABH_TASK_COUNT = NABH_TEMPLATES.flatMap((template) => template.tasks).length;
+const INDIA_TASK_COUNT = INDIA_FACTORY_ACT_TEMPLATES.flatMap((template) => template.tasks).length;
+
+const MANDATORY_SKILL_COUNT = HEALTHCARE_ASSET_CATEGORIES.filter((category) => category.mandatorySkillCode).length;
+const OPTIONAL_SKILL_COUNT = HEALTHCARE_ASSET_CATEGORIES.flatMap((category) => category.optionalSkillCodes).length;
+
+const HOSPITAL_DEFAULT_COUNTS = {
+  designations: HEALTHCARE_DESIGNATIONS.length,
+  skills: HEALTHCARE_SKILLS.length,
+  'asset categories': HEALTHCARE_ASSET_CATEGORIES.length,
+  'skill requirements': MANDATORY_SKILL_COUNT + OPTIONAL_SKILL_COUNT,
+  'assignment rules': HEALTHCARE_ASSIGNMENT_RULES.length,
+  checklists: NABH_TEMPLATES.length,
+  'checklist tasks': NABH_TASK_COUNT,
+  'work-order type policies': POLICY_COUNT,
+};
 
 type Industry = Parameters<TenantOnboardingService['seedTenant']>[1];
 type SavedRecord = { id: string; tenantId: string };
@@ -47,7 +71,6 @@ function createService(tenant: { country: string; assetCategories: object[] }): 
       save: saveAs('asset categories'),
     }),
     standIn({ upsert: saveAs('work-order type policies') }),
-    standIn({ save: saveAs('calibration schedules') }),
     standIn({
       findAllChecklistTemplates: async () => savedAs('checklists'),
       saveChecklistTemplate: saveAs('checklists'),
@@ -62,15 +85,7 @@ describe('TenantOnboardingService', () => {
   });
 
   const STAFF_DEFAULTS = ['designations', 'skills', 'work-order type policies'];
-  const HOSPITAL_DEFAULTS = [
-    ...STAFF_DEFAULTS,
-    'asset categories',
-    'assignment rules',
-    'calibration schedules',
-    'checklist tasks',
-    'checklists',
-    'skill requirements',
-  ];
+  const HOSPITAL_DEFAULTS = Object.keys(HOSPITAL_DEFAULT_COUNTS);
 
   describe.each([
     { assetCategories: [], categories: 'no asset categories' },
@@ -123,4 +138,48 @@ describe('TenantOnboardingService', () => {
 
     expect([...saved.keys()].sort()).toEqual(['checklist tasks', 'checklists', 'work-order type policies']);
   });
+
+  it.each([
+    { assetCategories: [], categories: 'no asset categories' },
+    {
+      assetCategories: [{ id: 'category-1', name: HEALTHCARE_CALIBRATION_TEMPLATES[0].assetCategoryName }],
+      categories: 'an asset category that needs calibration',
+    },
+  ])('#278 TC1 onboarding a hospital saves no calibration schedule: $categories', async ({ assetCategories }) => {
+    await createService({ country: 'US', assetCategories }).seedTenant(TENANT_ID, 'HOSPITAL');
+
+    expect([...saved.keys()].sort()).toEqual([...HOSPITAL_DEFAULTS].sort());
+  });
+
+  it.each<{ industry: Industry; country: string; savedCounts: Record<string, number> }>([
+    {
+      industry: 'PHARMA',
+      country: 'US',
+      savedCounts: { designations: 4, skills: 3, 'assignment rules': 1, 'work-order type policies': POLICY_COUNT },
+    },
+    {
+      industry: 'AUTOMOTIVE',
+      country: 'US',
+      savedCounts: { designations: 3, skills: 3, 'work-order type policies': POLICY_COUNT },
+    },
+    { industry: 'GENERAL', country: 'US', savedCounts: { 'work-order type policies': POLICY_COUNT } },
+    { industry: 'HOSPITAL', country: 'US', savedCounts: HOSPITAL_DEFAULT_COUNTS },
+    {
+      industry: 'HOSPITAL',
+      country: 'IN',
+      savedCounts: {
+        ...HOSPITAL_DEFAULT_COUNTS,
+        checklists: NABH_TEMPLATES.length + INDIA_FACTORY_ACT_TEMPLATES.length,
+        'checklist tasks': NABH_TASK_COUNT + INDIA_TASK_COUNT,
+      },
+    },
+  ])(
+    '#278 TC2 onboarding still creates the other defaults: $industry in $country',
+    async ({ industry, country, savedCounts }) => {
+      await createService({ country, assetCategories: [] }).seedTenant(TENANT_ID, industry);
+
+      const countsByKind = Object.fromEntries([...saved].map(([kind, records]) => [kind, records.length]));
+      expect(countsByKind).toEqual(savedCounts);
+    },
+  );
 });

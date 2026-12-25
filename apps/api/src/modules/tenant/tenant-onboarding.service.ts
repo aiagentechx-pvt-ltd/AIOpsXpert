@@ -17,10 +17,6 @@ import {
   WO_TYPE_POLICY_REPOSITORY,
   WoTypePolicyRepository,
   WorkOrderType,
-  CALIBRATION_SCHEDULE_REPOSITORY,
-  CalibrationScheduleRepository,
-  CalibrationIntervalType,
-  CalibrationSchedule,
   TEMPLATE_REPOSITORY,
   TemplateRepository,
   IndustryType,
@@ -33,7 +29,6 @@ import {
   HEALTHCARE_SKILLS,
   HEALTHCARE_ASSET_CATEGORIES,
   HEALTHCARE_ASSIGNMENT_RULES,
-  HEALTHCARE_CALIBRATION_TEMPLATES,
   instantiateNabhTemplates,
 } from '@aiopsxpert/healthcare-compliance';
 
@@ -54,8 +49,6 @@ export class TenantOnboardingService {
     private readonly assetCategoryRepo: AssetCategoryRepository,
     @Inject(WO_TYPE_POLICY_REPOSITORY)
     private readonly policyRepo: WoTypePolicyRepository,
-    @Inject(CALIBRATION_SCHEDULE_REPOSITORY)
-    private readonly calibrationRepo: CalibrationScheduleRepository,
     @Inject(TEMPLATE_REPOSITORY)
     private readonly templateRepo: TemplateRepository,
   ) {}
@@ -366,49 +359,7 @@ export class TenantOnboardingService {
     // 5. NABH checklist templates (idempotent: checks by name)
     await this.seedNabhTemplates(tenantId);
 
-    // 6. Calibration schedule templates per medical asset category
-    await this.seedHealthcareCalibrationTemplates(tenantId, categoryNameToId, skillCodeToId);
-
     this.logger.log(`Healthcare seeding complete for tenant ${tenantId}`);
-  }
-
-  private async seedHealthcareCalibrationTemplates(
-    tenantId: string,
-    categoryNameToId: Map<string, string>,
-    skillCodeToId: Map<string, string>,
-  ): Promise<void> {
-    let seededCount = 0;
-
-    for (const tmpl of HEALTHCARE_CALIBRATION_TEMPLATES) {
-      const assetCategoryId = categoryNameToId.get(tmpl.assetCategoryName);
-      if (!assetCategoryId) continue;
-
-      // Idempotent: skip if a schedule with same (assetCategoryId, calibrationType) exists
-      const existing = await (this.calibrationRepo as any).findByAssetCategoryId?.(tenantId, assetCategoryId) ?? [];
-      const alreadyExists = (existing as any[]).some((s: any) => s.calibrationType === tmpl.calibrationType);
-      if (alreadyExists) continue;
-
-      const assignedSkillId = tmpl.requiredSkillCode ? skillCodeToId.get(tmpl.requiredSkillCode) : undefined;
-
-      const schedule: CalibrationSchedule = {
-        id: uuidv4(),
-        tenantId,
-        assetCategoryId,
-        calibrationType: tmpl.calibrationType,
-        intervalValue: tmpl.intervalMonths,
-        intervalType: 'months' as CalibrationIntervalType,
-        standard: tmpl.standard,
-        notes: tmpl.notes,
-        assignedSkillId,
-        isActive: true,
-        createdAt: new Date(),
-      } as any;
-
-      await this.calibrationRepo.save(schedule);
-      seededCount++;
-    }
-
-    this.logger.log(`Seeded ${seededCount} healthcare calibration schedule templates for tenant ${tenantId}`);
   }
 
   private async seedNabhTemplates(tenantId: string): Promise<void> {
