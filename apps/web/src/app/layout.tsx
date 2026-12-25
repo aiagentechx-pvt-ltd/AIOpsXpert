@@ -4,6 +4,7 @@ import { LayoutProvider } from "@/components/LayoutProvider";
 import { IntlWrapper } from "@/components/IntlWrapper";
 import { ThemeProvider } from "next-themes";
 import { AppLayout } from "@/components/AppLayout";
+import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/context/AuthContext";
 
 // All routes in this app are authenticated and user-specific; static pre-rendering
@@ -29,6 +30,7 @@ export default function RootLayout({
             <LayoutProvider>
               <IntlWrapper>
                 <AppLayout>{children}</AppLayout>
+                <Toaster />
               </IntlWrapper>
             </LayoutProvider>
           </AuthProvider>
