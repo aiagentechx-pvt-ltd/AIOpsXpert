@@ -263,6 +263,7 @@ export class MesConnector implements Connector {
 export * from './payment-gateways';
 export * from './tally.connector';
 export * from './razorpay.connector';
+export * from './razorpay-payout.client';
 export * from './console-email-transport';
 export * from './iot-connectors';
 export * from './connector-reliability';

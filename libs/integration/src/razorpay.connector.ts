@@ -57,6 +57,28 @@ export interface RazorpayWebhookEvent {
 
 const RAZORPAY_API = 'https://api.razorpay.com/v1';
 
+/**
+ * Verify the `x-razorpay-signature` header sent with every Razorpay webhook.
+ * Uses constant-time comparison to prevent timing attacks.
+ *
+ * @param rawBody  Raw request body string (before JSON.parse)
+ * @param signature  Value of the `x-razorpay-signature` header
+ * @param webhookSecret  The Razorpay webhook secret (from the dashboard)
+ */
+export function verifyRazorpayWebhookSignature(rawBody: string, signature: string, webhookSecret: string): boolean {
+  if (!webhookSecret || !signature) return false;
+  const expected = crypto
+    .createHmac('sha256', webhookSecret)
+    .update(rawBody)
+    .digest('hex');
+  // constant-time compare
+  try {
+    return crypto.timingSafeEqual(Buffer.from(expected, 'hex'), Buffer.from(signature, 'hex'));
+  } catch {
+    return false;
+  }
+}
+
 export class RazorpayConnector implements Connector {
   constructor(
     private readonly apiKey: string,
@@ -152,26 +174,9 @@ export class RazorpayConnector implements Connector {
 
   // ─── Webhook HMAC verification ─────────────────────────────────────────────
 
-  /**
-   * Verify the `x-razorpay-signature` header sent with every Razorpay webhook.
-   * Uses constant-time comparison to prevent timing attacks.
-   *
-   * @param rawBody  Raw request body string (before JSON.parse)
-   * @param signature  Value of the `x-razorpay-signature` header
-   * @param webhookSecret  The Razorpay webhook secret (from the dashboard)
-   */
+  /** See {@link verifyRazorpayWebhookSignature}. */
   verifyWebhookSignature(rawBody: string, signature: string, webhookSecret: string): boolean {
-    if (!webhookSecret || !signature) return false;
-    const expected = crypto
-      .createHmac('sha256', webhookSecret)
-      .update(rawBody)
-      .digest('hex');
-    // constant-time compare
-    try {
-      return crypto.timingSafeEqual(Buffer.from(expected, 'hex'), Buffer.from(signature, 'hex'));
-    } catch {
-      return false;
-    }
+    return verifyRazorpayWebhookSignature(rawBody, signature, webhookSecret);
   }
 
   // ─── Connector interface ───────────────────────────────────────────────────

@@ -377,6 +377,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
 - [x] Retry engine for integration operations
 - [x] MES connector implementation
 - [x] Razorpay, Tally, Stripe connectors implemented in `libs/integration`
+- [x] `RazorpayPayoutClient` in `libs/integration` (#286): contacts, bank accounts and payouts of RazorpayX, with a definite refusal kept apart from an unknown outcome; unit-tested, not yet tried with a RazorpayX test account
 - [ ] Full enterprise connector implementations (SAP, HRIS, WMS)
 - [ ] Integrations marketplace UI + Zapier/webhook connector
 
