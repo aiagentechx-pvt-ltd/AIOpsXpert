@@ -33,6 +33,7 @@ import {
   CalendarClient,
   FinancialClient,
   PmClient,
+  BreakdownReasonClient,
 } from '@aiopsxpert/api-client';
 
 import { PUBLIC_CONFIG } from './public-config';
@@ -73,6 +74,7 @@ export const warehouseClient = new WarehouseClient(API_BASE_URL);
 export const calendarClient = new CalendarClient(API_BASE_URL);
 export const financialClient = new FinancialClient(API_BASE_URL);
 export const pmClient = new PmClient(API_BASE_URL);
+export const breakdownReasonClient = new BreakdownReasonClient(API_BASE_URL);
 
 const ALL_CLIENTS = [
   assetClient, categoryClient, siteClient, woClient, workforceClient,
@@ -83,7 +85,7 @@ const ALL_CLIENTS = [
   auditClient, publicClient, billingClient, apiKeyClient, aiSettingsClient,
   reportClient, adminClient, workRequestClient, templateClient, fieldServiceClient,
   iotClient, tenantClient, contractCreditClient, warehouseClient,
-  calendarClient, financialClient, pmClient,
+  calendarClient, financialClient, pmClient, breakdownReasonClient,
 ];
 
 /** Call once after IAM login to inject auth into all shared clients. */

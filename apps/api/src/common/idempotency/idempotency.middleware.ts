@@ -24,7 +24,7 @@
  *
  * Scope: idempotency-key is OPTIONAL. Endpoints that don't receive the header
  * pass through unchanged. This keeps backwards compatibility with web requests
- * that don't yet send the header.
+ * that don't yet send the header. The Razorpay webhooks always pass through.
  *
  * Required for SOC 2 CC8.1 (change control via idempotent writes) and is the
  * server side of [[feedback-offline-sync-hardening]].
@@ -34,6 +34,7 @@ import { Injectable, Logger, NestMiddleware } from '@nestjs/common';
 import type { Request, Response, NextFunction } from 'express';
 import { CacheService } from '@aiopsxpert/cache';
 import { TenantContext } from '@aiopsxpert/domain';
+import { isRazorpayWebhook } from '../../middleware/tenant.middleware';
 
 const IDEMPOTENCY_HEADER = 'x-idempotency-key';
 const IN_FLIGHT_TTL_SECONDS = 10;
@@ -58,6 +59,8 @@ export class IdempotencyMiddleware implements NestMiddleware {
 
   async use(req: Request & { tenantContext?: TenantContext }, res: Response, next: NextFunction): Promise<void> {
     if (!APPLICABLE_METHODS.has(req.method)) return next();
+    // A stored answer would be sent before the handler checks the signature.
+    if (isRazorpayWebhook(req.method, req.originalUrl)) return next();
 
     const idempotencyKey = req.header(IDEMPOTENCY_HEADER);
     if (!idempotencyKey) return next(); // optional header

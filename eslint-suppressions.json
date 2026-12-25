@@ -653,22 +653,11 @@
       "count": 1
     }
   },
-  "apps/api/src/modules/payments/payments.controller.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
   "apps/api/src/modules/payments/payments.service.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    },
-    "@typescript-eslint/no-require-imports": {
       "count": 1
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "sonarjs/cognitive-complexity": {
       "count": 1
     },
     "sonarjs/unused-import": {
@@ -703,12 +692,6 @@
   "apps/api/src/modules/preventive-maintenance/pm.service.integration.spec.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 15
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "sonarjs/unused-import": {
-      "count": 1
     }
   },
   "apps/api/src/modules/preventive-maintenance/pm.service.ts": {
@@ -2711,7 +2694,7 @@
   },
   "libs/api-client/src/work-order.client.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 39
+      "count": 37
     },
     "sonarjs/no-nested-template-literals": {
       "count": 1
