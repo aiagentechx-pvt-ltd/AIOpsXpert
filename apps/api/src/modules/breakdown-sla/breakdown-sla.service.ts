@@ -5,7 +5,9 @@ import {
   BreakdownSlaTargetRepository,
   JsonObject,
   TenantContext,
-  UnauthorizedError
+  UNIT_OF_WORK,
+  UnauthorizedError,
+  UnitOfWork,
 } from '@aiopsxpert/domain';
 import { BreakdownSlaTargetResponse, SaveBreakdownSlaTargetsRequest } from '@aiopsxpert/api-contracts';
 import { reviseBreakdownSlaTargets } from '@aiopsxpert/workflow';
@@ -33,7 +35,9 @@ export class BreakdownSlaService {
     @Inject(BREAKDOWN_SLA_TARGET_REPOSITORY)
     private readonly targetRepo: BreakdownSlaTargetRepository,
     private readonly auditService: AppAuditService,
-    private readonly tenantContext: TenantContext
+    private readonly tenantContext: TenantContext,
+    @Inject(UNIT_OF_WORK)
+    private readonly unitOfWork: UnitOfWork,
   ) {}
 
   /** The signed-in tenant's targets, in no fixed order. A priority without a target is left out. */
@@ -43,13 +47,18 @@ export class BreakdownSlaService {
   }
 
   /**
-   * Saves the targets in the request, all or none, and returns all the tenant's targets.
+   * Saves the targets in the request with their audit rows, all or none, and returns all the tenant's targets.
    * A stale `expectedVersion` is a version conflict.
    */
   async saveAll(request: SaveBreakdownSlaTargetsRequest): Promise<BreakdownSlaTargetResponse[]> {
-    const tenantId = this.tenantContext.tenantId;
     const byUserId = this.signedInUserId();
+    // Only repositories that use `inUnitOfWork` (libs/database) are rolled back. Both repositories used here do.
+    await this.unitOfWork.runInTransaction(() => this.saveTargetsWithAuditRows(request, byUserId));
+    return this.list();
+  }
 
+  private async saveTargetsWithAuditRows(request: SaveBreakdownSlaTargetsRequest, byUserId: string): Promise<void> {
+    const tenantId = this.tenantContext.tenantId;
     const existing = await this.targetRepo.listByTenant(tenantId);
     const revised = reviseBreakdownSlaTargets(tenantId, existing, request.targets);
     await this.targetRepo.saveAll(revised);
@@ -57,7 +66,6 @@ export class BreakdownSlaService {
     for (const after of revised) {
       await this.audit({ byUserId, before: existing.find((target) => target.id === after.id), after });
     }
-    return this.list();
   }
 
   private signedInUserId(): string {
@@ -80,8 +88,8 @@ export class BreakdownSlaService {
         performedBy: change.byUserId,
         requestId: this.tenantContext.requestId,
         correlationId: this.tenantContext.correlationId,
-        traceId: this.tenantContext.traceId
-      }
+        traceId: this.tenantContext.traceId,
+      },
     });
   }
 }
@@ -91,7 +99,7 @@ function toResponse(target: BreakdownSlaTarget): BreakdownSlaTargetResponse {
     priority: target.priority,
     responseMinutes: target.responseMinutes,
     repairMinutes: target.repairMinutes,
-    version: target.version
+    version: target.version,
   };
 }
 
