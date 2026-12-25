@@ -69,3 +69,22 @@ describe('BaseApiClient failures', () => {
     expect(failure).toMatchObject({ status: 403, intlCode: 'ERROR_FORBIDDEN', message: 'Missing permission' });
   });
 });
+
+describe('BaseApiClient answers', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each([
+    ['204', new Response(null, { status: 204 })],
+    ['an empty 200', new Response('')],
+  ])('#308 TC2 a successful answer without a body is not an error: %s', async (_answerKind, answer) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(answer));
+
+    await expect(new BaseApiClient('/api').delete('/settings/ai/credentials/1')).resolves.toBeUndefined();
+  });
+
+  it('#308 a successful answer that is not JSON still fails', async () => {
+    const client = clientWhoseApiAnswers(200, '<html>Sign in to the network</html>');
+
+    await expect(client.get('/assets')).rejects.toBeInstanceOf(SyntaxError);
+  });
+});
