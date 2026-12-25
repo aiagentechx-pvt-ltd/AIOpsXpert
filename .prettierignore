@@ -1,0 +1,9 @@
+# Generated files: the tool that writes them sets their format.
+package-lock.json
+eslint-suppressions.json
+
+# Merged migrations are never edited.
+libs/database/src/migrations/
+
+# Prettier realigns whole tables, which would bury a one-line change to a document.
+*.md
