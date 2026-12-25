@@ -36,6 +36,15 @@
     "apps/web/src/components/audit/AuditTimeline.tsx": {
       "types": 1
     },
+    "apps/web/src/components/breakdown-control-center/BreakdownFilterBar.tsx": {
+      "files": 1
+    },
+    "apps/web/src/components/breakdown-control-center/BreakdownPeriodPicker.tsx": {
+      "files": 1
+    },
+    "apps/web/src/components/breakdown-control-center/FilterMultiSelect.tsx": {
+      "files": 1
+    },
     "apps/web/src/components/calibration/RecordCalibrationForm.tsx": {
       "files": 1
     },
@@ -78,6 +87,9 @@
       "files": 1
     },
     "apps/web/src/lib/api.ts": {
+      "exports": 2
+    },
+    "apps/web/src/lib/breakdown-filters.ts": {
       "exports": 2
     },
     "apps/web/src/lib/useCapabilities.ts": {
