@@ -88,6 +88,11 @@
     "account": "Cuenta",
     "selectLanguage": "Seleccionar idioma"
   },
+  "workOrderDetail": {
+    "breakdownReason": "Motivo de la avería",
+    "unspecified": "Sin especificar",
+    "notes": "Notas"
+  },
   "breakdownSla": {
     "title": "Objetivos de SLA para averías",
     "description": "En cuánto tiempo debe empezar el trabajo en una avería y en cuánto debe repararse, para cada prioridad.",

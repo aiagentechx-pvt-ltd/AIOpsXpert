@@ -130,6 +130,11 @@
     "logProduction": "Log Production Run",
     "logDowntime": "Log Downtime"
   },
+  "workOrderDetail": {
+    "breakdownReason": "Breakdown reason",
+    "unspecified": "Unspecified",
+    "notes": "Notes"
+  },
   "breakdownSla": {
     "title": "Breakdown SLA Targets",
     "description": "How soon work on a breakdown must start and how soon it must be repaired, for each priority.",
