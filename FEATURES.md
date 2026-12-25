@@ -274,7 +274,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] recording a reason on raise and on completion in `WorkOrderService` (#83): validated through `recordBreakdownReason`, with a history row and an audit row; the work-order detail returns `breakdownReasonName`; unit-tested
     - [x] `BreakdownReasonClient` and `breakdownReasonName` on `WorkOrderDetail` in `libs/api-client` (#84); unit-tested
     - [x] settings screen at `/settings/breakdown-reasons` (#85): add, rename, deactivate and reactivate; reloads a reason that someone else changed; form rules unit-tested, screen checked by hand in a browser
-    - [ ] work-order page display pending (#86)
+    - [x] work-order page shows the picked reason or "Unspecified", and the old free text as notes (#86); checked by hand in a browser
   - [ ] SLA targets for breakdowns (epic #70, story #76): each tenant sets a response and a repair target in minutes per work-order priority
     - [x] `BreakdownSlaTarget` domain model, repository interface and token in `libs/domain` (#87); type-checked
     - [x] request and response DTOs in `libs/api-contracts` (#88): whole minutes up to 30 days, one target per priority; unit-tested

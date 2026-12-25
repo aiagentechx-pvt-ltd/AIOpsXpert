@@ -88,6 +88,11 @@
     "account": "ගිණුම",
     "selectLanguage": "භාෂාව තෝරන්න"
   },
+  "workOrderDetail": {
+    "breakdownReason": "බිඳවැටීමේ හේතුව",
+    "unspecified": "සඳහන් කර නැත",
+    "notes": "සටහන්"
+  },
   "breakdownSla": {
     "title": "බිඳවැටීම් SLA ඉලක්ක",
     "description": "එක් එක් ප්‍රමුඛතාව සඳහා බිඳවැටීමක වැඩ ආරම්භ විය යුතු කාලය සහ අලුත්වැඩියාව අවසන් විය යුතු කාලය.",

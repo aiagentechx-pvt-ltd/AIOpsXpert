@@ -29,6 +29,11 @@ Cloud sessions (sessions in an Anthropic-hosted environment) read less of it. A 
 
 On a developer's machine, the marketplace is pinned with `ref` to a commit that was reviewed, so a change upstream reaches no local session until someone reviews it. The pin does not reach a plugin installed on a claude.ai account, and the superpowers plugin comes unpinned from the official marketplace. To move to a newer version, review its commits and set `ref` to the new full commit SHA. A SHA in `ref` needs Claude Code 2.1.324 or later (check with `claude --version`). The mobile repository, `aiopsxpert-mobile`, has the same `.claude/settings.json`: keep the two the same, and change both together.
 
+Switching andrej-karpathy-skills on in the settings file does not install it on a developer's machine. In each clone:
+
+- **Install it once:** open a session and trust the folder, which fetches the marketplace. Then run `claude plugin install andrej-karpathy-skills@karpathy-skills --scope local` in a terminal. The local scope leaves the shared settings file unchanged.
+- **After you pull a moved `ref`:** open a session, which moves the marketplace to the new `ref`. Then run `claude plugin uninstall andrej-karpathy-skills@karpathy-skills --scope local` in a terminal and install it again. `claude plugin update` is not enough: it can record the new commit but keep the old files.
+
 **Keep it small.**
 
 - Make the smallest change that fully solves the task. No features, options, abstractions, settings or error paths that nothing needs yet.
