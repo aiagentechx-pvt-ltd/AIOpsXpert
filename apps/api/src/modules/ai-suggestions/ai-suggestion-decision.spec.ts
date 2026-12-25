@@ -191,7 +191,7 @@ describe('Deciding on an AI suggestion', () => {
     { bodySays: 'another user', body: { decidedBy: 'user-2', reason: 'Checked on site', expectedVersion: 1 } },
     { bodySays: 'nobody', body: { reason: 'Checked on site', expectedVersion: 1 } },
   ])('#274 TC1 a decision names the signed-in user, whatever the body says: $bodySays', ({ body }) => {
-    it('approve', async () => {
+    it('an approval', async () => {
       await controller.approve(SUGGESTION_ID, await validated(ApproveAiSuggestionRequest, body));
 
       expect(suggestions.stored).toMatchObject({ status: 'approved', decidedBy: 'user-1' });
@@ -200,7 +200,7 @@ describe('Deciding on an AI suggestion', () => {
       ]);
     });
 
-    it('reject', async () => {
+    it('a rejection', async () => {
       await controller.reject(SUGGESTION_ID, await validated(RejectAiSuggestionRequest, body));
 
       expect(suggestions.stored).toMatchObject({ status: 'rejected', decidedBy: 'user-1' });
