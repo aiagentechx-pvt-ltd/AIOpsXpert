@@ -94,6 +94,7 @@ export * from './repositories/typeorm-meter-reading.repository';
 export * from './repositories/typeorm-wo-type-policy.repository';
 export * from './repositories/typeorm-breakdown-reason.repository';
 export * from './repositories/typeorm-breakdown-sla-target.repository';
+export * from './repositories/typeorm-breakdown-analytics.repository';
 export * from './repositories/typeorm-tenant-dek.repository';
 export * from './repositories/typeorm-production-run.repository';
 export * from './entities/invoice.entity';
