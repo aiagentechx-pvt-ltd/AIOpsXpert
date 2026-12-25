@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { v4 as uuidv4 } from 'uuid';
-import { AiSuggestion, AiSuggestionPolicy, AiSuggestionType } from '@aiopsxpert/domain';
+import { AiSuggestion, AiSuggestionPolicy, AiSuggestionType, EntityNotFoundError, VersionConflictError } from '@aiopsxpert/domain';
 import { AppDataSource } from '../data-source';
 import { TypeOrmAiSuggestionPolicyRepository, TypeOrmAiSuggestionRepository } from './ai-suggestion.repository';
 import { AiSuggestionEntity, AiSuggestionPolicyEntity } from '../entities/ai-suggestion.entity';
@@ -26,6 +26,7 @@ describe('Tenant Isolation Integration (AI suggestions and policies)', () => {
       status: 'proposed',
       explanation: 'Runtime hours are ahead of the PM interval.',
       proposedAt: new Date('2026-12-20T08:00:00Z'),
+      version: 1,
     };
   }
 
@@ -77,5 +78,61 @@ describe('Tenant Isolation Integration (AI suggestions and policies)', () => {
     expect(suggestionOfBAsSeenByA).toBeNull();
     expect(policyForA?.tenantId).toBe(TENANT_A);
     expect(policyForB?.tenantId).toBe(TENANT_B);
+  });
+
+  it('#123 TC1 a stale suggestion update is rejected', async () => {
+    const seen = await suggestionRepo.save(proposedSuggestionFor(TENANT_B));
+
+    const approved = await suggestionRepo.update(TENANT_B, seen.id, {
+      expectedVersion: seen.version,
+      updates: { status: 'approved', decidedBy: 'user-1' },
+    });
+    const staleRejection = suggestionRepo.update(TENANT_B, seen.id, {
+      expectedVersion: seen.version,
+      updates: { status: 'rejected', decidedBy: 'user-2' },
+    });
+
+    await expect(staleRejection).rejects.toThrow(new VersionConflictError('AiSuggestion', seen.id, 1, 2));
+    expect(approved.version).toBe(2);
+    expect(await suggestionRepo.findById(TENANT_B, seen.id)).toEqual(approved);
+  });
+
+  it('#123 TC2 an update with the current version succeeds', async () => {
+    const seen = await suggestionRepo.save(proposedSuggestionFor(TENANT_B));
+
+    const rejected = await suggestionRepo.update(TENANT_B, seen.id, {
+      expectedVersion: seen.version,
+      updates: { status: 'rejected', decidedBy: 'user-1', decisionReason: 'Already planned' },
+    });
+
+    expect(rejected).toEqual({
+      ...seen,
+      status: 'rejected',
+      decidedBy: 'user-1',
+      decisionReason: 'Already planned',
+      version: 2,
+    });
+  });
+
+  it('#123 a reopened suggestion is proposed again without its decision', async () => {
+    const seen = await suggestionRepo.save(proposedSuggestionFor(TENANT_B));
+    const approved = await suggestionRepo.update(TENANT_B, seen.id, {
+      expectedVersion: seen.version,
+      updates: { status: 'approved', decidedBy: 'user-1', decidedAt: new Date(), workOrderId: uuidv4() },
+    });
+
+    const reopened = await suggestionRepo.reopen(TENANT_B, seen.id, approved.version);
+
+    expect(reopened).toEqual({ ...seen, version: 3 });
+  });
+
+  it('#123 a suggestion of another tenant cannot be updated', async () => {
+    const update = suggestionRepo.update(TENANT_A, suggestionOfB.id, {
+      expectedVersion: suggestionOfB.version,
+      updates: { status: 'rejected' },
+    });
+
+    await expect(update).rejects.toBeInstanceOf(EntityNotFoundError);
+    expect(await suggestionRepo.findById(TENANT_B, suggestionOfB.id)).toEqual(suggestionOfB);
   });
 });

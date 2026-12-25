@@ -182,6 +182,8 @@ Create a new work order.
 }
 ```
 
+The creator is the signed-in user, taken from the token: `createdBy` on the work order and the user on its history and audit rows. A `createdBy` in the body is ignored.
+
 `breakdownReasonId` is optional and applies only to breakdowns. It must be an active reason of the caller's tenant (see Breakdown Reason Endpoints). When given, the work order keeps it, a `BreakdownReasonRecorded` history row and a `BREAKDOWN_REASON_RECORDED` audit row are written, and the new work order is returned at version 2, because recording the reason is a second change to it.
 
 **Errors for the reason** (nothing is saved):
@@ -518,6 +520,43 @@ Set the targets of one or more priorities. Either all of them are saved or none.
 - `409` with `intlCode: "ERROR_VERSION_CONFLICT"`: an `expectedVersion` is not the stored version, or is missing for a priority that already has a target; someone else changed the targets first. This includes two requests that save the first target of the same priority at the same moment: the second one is refused and nothing of it is saved.
 
 Each saved target writes one audit row with entity type `BREAKDOWN_SLA_TARGET`, the old and new values, and the user.
+
+---
+
+# AI Suggestion Decision Endpoints
+
+**Auth:** any signed-in user of a tenant with the AI governance capability. Other tenants get `404` with `intlCode: "ERROR_CAPABILITY_DISABLED"`.
+
+---
+
+## POST /ai/suggestions/:id/approve
+
+Approve a proposed suggestion. A `create_work_order` suggestion also creates its work order. When that fails, the suggestion goes back to `proposed`; load it again before deciding, because its version has changed.
+
+**Request Body:**
+
+```json
+{ "decidedBy": "user-1", "reason": "Vibration confirmed on site", "expectedVersion": 1 }
+```
+
+- `expectedVersion`: required, 1 or more. The version the user last saw.
+- `decidedBy`: required.
+- `reason`: optional.
+
+**Response:** `201 Created` with the suggestion; `version` is one higher.
+
+**Errors:**
+
+- `400` with `intlCode: "ERROR_VALIDATION"`: a required field is missing or not valid.
+- `404` with `intlCode: "ERROR_NOT_FOUND"`: the tenant has no suggestion with this uuid.
+- `409` with `intlCode: "ERROR_VERSION_CONFLICT"`: `expectedVersion` is not the stored version; the suggestion changed first. Nothing is saved.
+- `500` with `intlCode: "ERROR_INTERNAL"`: `expectedVersion` is current, but the suggestion is already decided or has expired. These two cases have no error code of their own yet.
+
+---
+
+## POST /ai/suggestions/:id/reject
+
+Reject a proposed suggestion. The request body, response and errors are those of approve, except that `reason` is required.
 
 ---
 

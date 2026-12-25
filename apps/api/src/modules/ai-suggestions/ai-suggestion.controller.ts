@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { RequiresCapability } from '../../common/decorators/requires-capability.decorator';
+import { ApproveAiSuggestionRequest, RejectAiSuggestionRequest } from '@aiopsxpert/api-contracts';
 import { CAPABILITY } from '@aiopsxpert/domain';
 import { AiSuggestionService } from './ai-suggestion.service';
 import { AiSuggestionStatus, AiSuggestionType } from '@aiopsxpert/domain';
@@ -44,9 +45,9 @@ export class AiSuggestionController {
   @ApiOperation({ summary: 'Approve an AI suggestion — creates the underlying action' })
   async approve(
     @Param('id') id: string,
-    @Body() body: { decidedBy: string; reason?: string },
+    @Body() body: ApproveAiSuggestionRequest,
   ) {
-    const data = await this.service.approve(id, body.decidedBy, body.reason);
+    const data = await this.service.approve(id, body);
     return { success: true, data };
   }
 
@@ -54,9 +55,9 @@ export class AiSuggestionController {
   @ApiOperation({ summary: 'Reject an AI suggestion' })
   async reject(
     @Param('id') id: string,
-    @Body() body: { decidedBy: string; reason: string },
+    @Body() body: RejectAiSuggestionRequest,
   ) {
-    const data = await this.service.reject(id, body.decidedBy, body.reason);
+    const data = await this.service.reject(id, body);
     return { success: true, data };
   }
 
