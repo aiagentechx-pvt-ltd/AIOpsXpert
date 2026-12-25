@@ -303,7 +303,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [x] UI/mobile task execution flows
 - [x] Preventive Maintenance
   - [x] `MaintenanceSchedule` domain model defined
-  - [x] Auto-create logic with edge case rules — `libs/preventive-maintenance` (recurrence, recovery, lifecycle, numbering, onboarding engines) + PM service + cron + web pages (list/new/calendar)
+  - [x] Auto-create logic with edge case rules — `libs/preventive-maintenance` (recurrence, recovery, lifecycle, numbering engines) + PM service + cron + web pages (list/new/calendar)
 - [x] User & workforce
   - [x] `User`, `Pool`, `WorkerSession` domain models defined
   - [x] API contract/endpoints completed
@@ -1088,7 +1088,7 @@ Resolved since May 10:
 - ~~Dashboard metrics stubbed with zeros~~ — ✅ FIXED: `DashboardService` uses real repo queries.
 - ~~Tenant hard-coded to `tenant_demo`~~ — ✅ FIXED: `TenantContext` injected via request scope; zero `tenant_demo` references remain.
 - ~~Integration stack has only MES connector~~ — ✅ Razorpay, Tally, Stripe connectors added.
-- ~~PM auto-creation pending~~ — ✅ FIXED: `libs/preventive-maintenance` ships recurrence + recovery + lifecycle + onboarding engines; PM service + cron + web pages all wired.
+- ~~PM auto-creation pending~~ — ✅ FIXED: `libs/preventive-maintenance` ships recurrence + recovery + lifecycle engines; PM service + cron + web pages all wired.
 - ~~Reporting not implemented~~ — ✅ Backend done: `libs/reporting` engine, API + web pages (list/detail/builder/pm-analytics). Custom builder + AI queries still pending.
 
 Remaining critical gaps:

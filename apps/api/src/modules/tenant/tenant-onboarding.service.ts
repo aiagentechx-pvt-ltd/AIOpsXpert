@@ -14,10 +14,6 @@ import {
   TenantConfigRepository,
   ASSET_CATEGORY_REPOSITORY,
   AssetCategoryRepository,
-  PM_SCHEDULE_REPOSITORY,
-  PmScheduleRepository,
-  PM_CATEGORY_CONFIG_REPOSITORY,
-  MaintenanceSchedule,
   WO_TYPE_POLICY_REPOSITORY,
   WoTypePolicyRepository,
   WorkOrderType,
@@ -30,7 +26,7 @@ import {
   IndustryType,
 } from '@aiopsxpert/domain';
 import { v4 as uuidv4 } from 'uuid';
-import { PmOnboardingEngine, instantiateIndiaTemplates } from '@aiopsxpert/preventive-maintenance';
+import { instantiateIndiaTemplates } from '@aiopsxpert/preventive-maintenance';
 import { DEFAULT_WO_TYPE_POLICIES } from '@aiopsxpert/workflow';
 import {
   HEALTHCARE_DESIGNATIONS,
@@ -56,15 +52,12 @@ export class TenantOnboardingService {
     private readonly tenantConfigRepo: TenantConfigRepository,
     @Inject(ASSET_CATEGORY_REPOSITORY)
     private readonly assetCategoryRepo: AssetCategoryRepository,
-    @Inject(PM_SCHEDULE_REPOSITORY)
-    private readonly pmRepo: PmScheduleRepository,
     @Inject(WO_TYPE_POLICY_REPOSITORY)
     private readonly policyRepo: WoTypePolicyRepository,
     @Inject(CALIBRATION_SCHEDULE_REPOSITORY)
     private readonly calibrationRepo: CalibrationScheduleRepository,
     @Inject(TEMPLATE_REPOSITORY)
     private readonly templateRepo: TemplateRepository,
-    private readonly onboardingEngine: PmOnboardingEngine
   ) {}
 
   async seedTenant(tenantId: string, industry: 'PHARMA' | 'AUTOMOTIVE' | 'GENERAL' | 'HOSPITAL') {
@@ -76,15 +69,7 @@ export class TenantOnboardingService {
       await this.seedHealthcare(tenantId);
     }
 
-    // Seed PM templates
     const tenantConfig = await this.tenantConfigRepo.findByTenantId(tenantId);
-    if (tenantConfig) {
-      const categories = await this.assetCategoryRepo.findAll(tenantId);
-      const seedSchedules = this.onboardingEngine.generateSeedSchedules(tenantConfig, categories);
-      for (const s of seedSchedules) {
-        await this.pmRepo.save(s as MaintenanceSchedule);
-      }
-    }
 
     // Seed Work Order Type Policies
     for (const [type, defaults] of Object.entries(DEFAULT_WO_TYPE_POLICIES)) {
