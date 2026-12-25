@@ -45,7 +45,7 @@ describe('AiSuggestionService rows it saves', () => {
       stub(), // noteRepo
       stub({ publish: vi.fn() }), // eventBus
       new WorkflowEngine(),
-      new TenantContext('tenant-a')
+      TenantContext.create({ tenantId: 'tenant-a', userId: 'user-1' })
     );
   }
 
@@ -95,7 +95,7 @@ describe('AiSuggestionService rows it saves', () => {
       workOrderRepo: { saveWorkOrder: vi.fn(async (workOrder: WorkOrder) => workOrder), saveWorkOrderAsset }
     });
 
-    await service.approve('suggestion-1', { decidedBy: 'user-1', expectedVersion: 1 });
+    await service.approve('suggestion-1', { expectedVersion: 1 });
 
     expect(isUuid(saveWorkOrderAsset.mock.calls[0][0].id)).toBe(true);
   });
