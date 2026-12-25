@@ -23,7 +23,8 @@
     "migration:show": "npm run typeorm -- migration:show",
     "depcruise": "depcruise --config .dependency-cruiser.cjs libs apps",
     "depcruise:validate": "depcruise --config .dependency-cruiser.cjs --validate libs apps",
-    "lint:hardcoded": "node scripts/check-hardcoded-identities.mjs"
+    "lint:hardcoded": "node scripts/check-hardcoded-identities.mjs",
+    "quality:knip": "node tools/quality/check-knip.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1045.0",
@@ -109,6 +110,7 @@
     "eslint-plugin-security": "4.2.1",
     "eslint-plugin-sonarjs": "4.2.3",
     "jest": "^30.4.2",
+    "knip": "6.56.2",
     "lucide-react": "^0.454.0",
     "next-themes": "^0.4.6",
     "nx": "^22.7.12",

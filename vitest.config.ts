@@ -22,7 +22,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     globals: true,
-    include: ['libs/**/*.spec.ts', 'apps/**/*.spec.ts']
+    include: ['libs/**/*.spec.ts', 'apps/**/*.spec.ts', 'tools/**/*.spec.mjs']
   },
   resolve: {
     alias: workspaceAliases
