@@ -1,5 +1,9 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { v4 as uuidv4 } from 'uuid';
+// Only the integration tests here may import these libraries: libs/database itself depends on libs/domain alone.
+// They check the stored hashes with the functions that own them.
+import { verifyRegulatedChain } from '@aiopsxpert/audit';
+import { computeBlobSha256 } from '@aiopsxpert/evidence';
 import { AppDataSource } from '../data-source';
 import { TypeOrmBatchRepository } from './typeorm-batch.repository';
 import { TypeOrmEvidenceRecordRepository } from './typeorm-evidence-record.repository';
@@ -26,6 +30,13 @@ interface TenantRows {
   instanceId: string;
   clearanceId: string;
   evidenceId: string;
+}
+
+interface LedgerEntryInput {
+  tenantId: string;
+  aggregateId: string;
+  sequence: number;
+  prevHash?: string;
 }
 
 describe('Tenant Isolation Integration (Line clearance and regulated ledger)', () => {
@@ -176,8 +187,8 @@ describe('Tenant Isolation Integration (Line clearance and regulated ledger)', (
     };
   }
 
-  // These tests do not check the hash chain, so every entry is stored without a previous hash.
-  function appendLedgerEntry(tenantId: string, aggregateId: string, sequence: number) {
+  // Only the hash chain test links its entries. The others leave out the previous hash.
+  function appendLedgerEntry({ tenantId, aggregateId, sequence, prevHash }: LedgerEntryInput) {
     return ledgerRepo.append({
       tenantId,
       aggregateType: AGGREGATE_TYPE,
@@ -187,7 +198,7 @@ describe('Tenant Isolation Integration (Line clearance and regulated ledger)', (
       eventId: uuidv4(),
       actorId: OPERATOR_ID,
       actionDetail: { step: 'started' },
-      prevHash: null,
+      prevHash: prevHash ?? null,
       trustedOccurredAt: RECORDED_AT,
     });
   }
@@ -195,7 +206,7 @@ describe('Tenant Isolation Integration (Line clearance and regulated ledger)', (
   it('#29 TC3 a regulated ledger entry cannot be altered or removed', async () => {
     const ledgerTable = AppDataSource.getRepository(RegulatedAuditLedgerEntity);
     const aggregateId = uuidv4();
-    const { id } = await appendLedgerEntry(TENANT_A, aggregateId, 1);
+    const { id } = await appendLedgerEntry({ tenantId: TENANT_A, aggregateId, sequence: 1 });
     const original = await ledgerRepo.listByAggregate(TENANT_A, AGGREGATE_TYPE, aggregateId);
     expect(original.map((entry) => entry.id)).toEqual([id]);
 
@@ -207,10 +218,41 @@ describe('Tenant Isolation Integration (Line clearance and regulated ledger)', (
     expect(await ledgerRepo.listByAggregate(TENANT_A, AGGREGATE_TYPE, aggregateId)).toEqual(original);
   });
 
+  it('#30 TC2 the regulated ledger hash chain verifies after re-read', async () => {
+    const aggregateId = uuidv4();
+    const appendedFirst = await appendLedgerEntry({ tenantId: TENANT_A, aggregateId, sequence: 1 });
+    await appendLedgerEntry({ tenantId: TENANT_A, aggregateId, sequence: 2, prevHash: appendedFirst.rowHash });
+
+    const entries = await ledgerRepo.listByAggregate(TENANT_A, AGGREGATE_TYPE, aggregateId);
+
+    expect(verifyRegulatedChain(entries)).toEqual({ valid: true, recordsChecked: 2 });
+  });
+
+  it('#30 TC3 an evidence record keeps its content hash through a round trip', async () => {
+    const contentHash = computeBlobSha256(Buffer.from('photo of the cleared line'));
+    const { id } = await evidenceRepo.save({
+      id: uuidv4(),
+      tenantId: TENANT_A,
+      instanceId: rowsOfA.instanceId,
+      stageDefinitionId: 'stage-2',
+      blobKey: `tenants/${TENANT_A}/evidence/cleared-line.jpg`,
+      blobSha256: contentHash,
+      mimeType: 'image/jpeg',
+      sizeBytes: 2048,
+      uploadedBy: OPERATOR_ID,
+      uploadedAt: RECORDED_AT,
+      idempotencyKey: 'upload-2',
+    });
+
+    const stored = await evidenceRepo.findById(TENANT_A, id);
+
+    expect(stored?.blobSha256).toBe(contentHash);
+  });
+
   it("#29 TC4 tenant A's regulated ledger excludes tenant B", async () => {
-    const entryOfA = await appendLedgerEntry(TENANT_A, SHARED_AGGREGATE_ID, 1);
+    const entryOfA = await appendLedgerEntry({ tenantId: TENANT_A, aggregateId: SHARED_AGGREGATE_ID, sequence: 1 });
     // B's sequence is the higher one, so without the tenant filter it would be A's last entry.
-    const entryOfB = await appendLedgerEntry(TENANT_B, SHARED_AGGREGATE_ID, 2);
+    const entryOfB = await appendLedgerEntry({ tenantId: TENANT_B, aggregateId: SHARED_AGGREGATE_ID, sequence: 2 });
 
     const listedForA = await ledgerRepo.listByAggregate(TENANT_A, AGGREGATE_TYPE, SHARED_AGGREGATE_ID);
     const lastForA = await ledgerRepo.getLastRow(TENANT_A, AGGREGATE_TYPE, SHARED_AGGREGATE_ID);
