@@ -273,7 +273,8 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] list API in `apps/api/src/modules/breakdown-reason` (#82): `GET /breakdown-reasons` for pickers; `GET`, `POST` and `PATCH /settings/breakdown-reasons` behind `settings:manage`; one audit row per change; unit-tested
     - [x] recording a reason on raise and on completion in `WorkOrderService` (#83): validated through `recordBreakdownReason`, with a history row and an audit row; the work-order detail returns `breakdownReasonName`; unit-tested
     - [x] `BreakdownReasonClient` and `breakdownReasonName` on `WorkOrderDetail` in `libs/api-client` (#84); unit-tested
-    - [ ] settings screen and work-order page display pending (#85, #86)
+    - [ ] settings screen pending (#85)
+    - [x] work-order page shows the picked reason or "Unspecified", and the old free text as notes (#86); checked by hand in a browser
   - [ ] SLA targets for breakdowns (epic #70, story #76): each tenant sets a response and a repair target in minutes per work-order priority
     - [x] `BreakdownSlaTarget` domain model, repository interface and token in `libs/domain` (#87); type-checked
     - [x] request and response DTOs in `libs/api-contracts` (#88): whole minutes up to 30 days, one target per priority; unit-tested
@@ -281,6 +282,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] two users saving the first target of a priority at the same moment (#215): the one who loses gets a version conflict instead of a 500; integration-tested
     - [x] rules in `libs/workflow/src/breakdown-sla.rules.ts` (#90): past SLA when the response or the repair target is exceeded, never without a target; stale edits refused; unit-tested
     - [x] API in `apps/api/src/modules/breakdown-sla` (#91): `GET` and `PUT /settings/breakdown-sla-targets` behind `settings:manage`; one audit row per saved target; unit-tested
+    - [x] the targets and their audit rows are saved together or not at all (#217); unit-tested
     - [x] `BreakdownSlaClient` in `libs/api-client` (#92): lists and saves the tenant's breakdown SLA targets; unit-tested
     - [x] settings screen at `/settings/breakdown-sla` (#93): edits one priority at a time, reloads the targets when someone else changed them; form rules unit-tested, screen checked by hand in a browser
   - [ ] Breakdown Control Center (epic #70, story #77): breakdown KPIs and filters, limited to the user's sites
@@ -291,6 +293,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] query, summary and filter-option DTOs in `libs/api-contracts/src/dto/breakdown-control-center.dto.ts` (#95); unit-tested
     - [x] classification, technician and filters in `libs/workflow/src/breakdown-filters.ts` (#98): draft and cancelled left out, technician is the latest assignee; unit-tested
     - [x] `BreakdownControlCenterClient` in `libs/api-client` (#103): summary and filter options; unit-tested. The API routes it calls are pending (#102)
+    - [x] filter bar in `apps/web/src/components/breakdown-control-center` (#104): period and seven filters kept in the address bar, custom dates checked before any request; address-bar and date rules unit-tested. The page that shows it is pending (#105)
 - [ ] Template layer (design time)
   - [x] `ChecklistTemplate`, `TaskTemplate`, `TaskTemplateDependency` domain models defined
   - [x] task generation and sorting logic implemented in `libs/workflow`
@@ -303,7 +306,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [x] UI/mobile task execution flows
 - [x] Preventive Maintenance
   - [x] `MaintenanceSchedule` domain model defined
-  - [x] Auto-create logic with edge case rules — `libs/preventive-maintenance` (recurrence, recovery, lifecycle, numbering, onboarding engines) + PM service + cron + web pages (list/new/calendar)
+  - [x] Auto-create logic with edge case rules — `libs/preventive-maintenance` (recurrence, recovery, lifecycle, numbering engines) + PM service + cron + web pages (list/new/calendar)
 - [x] User & workforce
   - [x] `User`, `Pool`, `WorkerSession` domain models defined
   - [x] API contract/endpoints completed
@@ -667,6 +670,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [ ] Text prompt → structured `CreateWorkOrderDto` via LLM
   - [ ] Technician voice closeout notes → AI generates clean summary logged to work order history
   - [x] Implementation: `libs/ai` library shipped — `LlmRouter` with 7 provider adapters (Claude, OpenAI, Gemini, Qwen, Mistral, Azure OpenAI, self-hosted OpenAI-compatible), envelope encryption (AES-256-GCM, per-tenant DEK), PII redaction (8 rule types including Aadhaar/PAN/GSTIN), fallback chain with cost-cap enforcement, DB-authoritative pricing via `model_master`, all 5 AGENTS.md trace fields in usage log. SSRF allow-list validation for tenant-configurable `endpointUrl`. Pure domain errors (`AiCredentialNotFoundError`, `AiRoutingNotConfiguredError`, `AiAllProvidersExhaustedError`, `SsrfBlockedError`) — mapped in global exception filter.
+  - [x] Wrapped data encryption key per tenant (#294): `tenant_dek_registry` table and `TenantDekRepository` (one key per tenant, a stored key is never overwritten; integration tests cover the race, tenant isolation and a byte-for-byte read on a new connection). The credential service does not use it yet.
 - [ ] AI procedure generation — generate SOPs from historical work order data and asset manuals (MaintainX CoPilot feature)
   - [ ] Analyze completed work orders for an asset category → suggest procedure steps
   - [ ] Import asset manuals (PDF) → extract procedure steps via LLM
@@ -1087,7 +1091,7 @@ Resolved since May 10:
 - ~~Dashboard metrics stubbed with zeros~~ — ✅ FIXED: `DashboardService` uses real repo queries.
 - ~~Tenant hard-coded to `tenant_demo`~~ — ✅ FIXED: `TenantContext` injected via request scope; zero `tenant_demo` references remain.
 - ~~Integration stack has only MES connector~~ — ✅ Razorpay, Tally, Stripe connectors added.
-- ~~PM auto-creation pending~~ — ✅ FIXED: `libs/preventive-maintenance` ships recurrence + recovery + lifecycle + onboarding engines; PM service + cron + web pages all wired.
+- ~~PM auto-creation pending~~ — ✅ FIXED: `libs/preventive-maintenance` ships recurrence + recovery + lifecycle engines; PM service + cron + web pages all wired.
 - ~~Reporting not implemented~~ — ✅ Backend done: `libs/reporting` engine, API + web pages (list/detail/builder/pm-analytics). Custom builder + AI queries still pending.
 
 Remaining critical gaps:

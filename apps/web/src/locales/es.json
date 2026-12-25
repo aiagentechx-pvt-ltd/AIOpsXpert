@@ -88,6 +88,11 @@
     "account": "Cuenta",
     "selectLanguage": "Seleccionar idioma"
   },
+  "workOrderDetail": {
+    "breakdownReason": "Motivo de la avería",
+    "unspecified": "Sin especificar",
+    "notes": "Notas"
+  },
   "breakdownSla": {
     "title": "Objetivos de SLA para averías",
     "description": "En cuánto tiempo debe empezar el trabajo en una avería y en cuánto debe repararse, para cada prioridad.",
@@ -119,6 +124,56 @@
       "high": "Alta",
       "medium": "Media",
       "low": "Baja"
+    }
+  },
+  "breakdownControlCenter": {
+    "filters": {
+      "title": "Filtros de averías",
+      "period": "Período",
+      "fromDate": "Desde",
+      "toDate": "Hasta",
+      "site": "Sitio",
+      "asset": "Activo",
+      "assetCategory": "Categoría de activo",
+      "reason": "Motivo de la avería",
+      "technician": "Técnico",
+      "priority": "Prioridad",
+      "status": "Estado",
+      "clear": "Borrar filtros",
+      "retry": "Reintentar",
+      "loadFailed": "No se pudieron cargar los filtros.",
+      "nothingToChoose": "Todavía no hay nada que elegir.",
+      "limitReached": "Puede elegir hasta {max} valores.",
+      "unavailable": "Elegidos que ya no están disponibles: {count}. Borre los filtros para quitarlos.",
+      "chosenCount": "{label} ({count})",
+      "preset": {
+        "today": "Hoy",
+        "yesterday": "Ayer",
+        "last_7_days": "Últimos 7 días",
+        "this_month": "Este mes",
+        "custom": "Fechas personalizadas"
+      },
+      "rangeProblem": {
+        "incomplete": "Elija el primer y el último día.",
+        "reversed": "El primer día no puede ser posterior al último.",
+        "inFuture": "El último día no puede estar en el futuro.",
+        "tooLong": "Elija como máximo {max} días."
+      },
+      "priorityName": {
+        "low": "Baja",
+        "medium": "Media",
+        "high": "Alta",
+        "critical": "Crítica"
+      },
+      "statusName": {
+        "created": "Creada",
+        "assigned": "Asignada",
+        "in_progress": "En curso",
+        "paused": "En pausa",
+        "reopened": "Reabierta",
+        "completed": "Completada",
+        "approved": "Aprobada"
+      }
     }
   }
 }

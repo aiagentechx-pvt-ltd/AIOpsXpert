@@ -287,7 +287,7 @@ import { BreakdownSlaController } from './modules/breakdown-sla/breakdown-sla.co
 import { BreakdownSlaService } from './modules/breakdown-sla/breakdown-sla.service';
 import { PmController } from './modules/preventive-maintenance/pm.controller';
 import { PmService } from './modules/preventive-maintenance/pm.service';
-import { PmScheduleEngine, RecurrenceEngine, PmGenerationOrchestrator, PmLifecycleEngine, PmNumberingEngine, PmRecoveryEngine, PmOnboardingEngine } from '@aiopsxpert/preventive-maintenance';
+import { PmScheduleEngine, RecurrenceEngine, PmGenerationOrchestrator, PmLifecycleEngine, PmNumberingEngine, PmRecoveryEngine } from '@aiopsxpert/preventive-maintenance';
 import { ScheduleModule } from '@nestjs/schedule';
 import { PmCronService } from './modules/preventive-maintenance/pm-cron.service';
 import { TenantMiddleware, IAM_TOKEN_VERIFIER } from './middleware/tenant.middleware';
@@ -854,7 +854,6 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
     AuditEngine,
     EscalationEngine,
     AssetTransferEngine,
-    PmOnboardingEngine,
     {
       provide: PmGenerationOrchestrator,
       useFactory: (
@@ -1010,13 +1009,14 @@ export class AppModule implements NestModule, OnModuleInit {
   }
 
   configure(consumer: MiddlewareConsumer) {
+    // Express 5 wildcards need a name; the braces make it optional, so '/' matches too.
     consumer
       .apply(TenantMiddleware)
-      .forRoutes('*');
+      .forRoutes('{*splat}');
     // Idempotency runs AFTER tenant middleware so we can scope the cache key by
     // tenantId. Applies to all write methods; the middleware itself skips GET/HEAD.
     consumer
       .apply(IdempotencyMiddleware)
-      .forRoutes('*');
+      .forRoutes('{*splat}');
   }
 }

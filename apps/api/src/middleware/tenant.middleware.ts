@@ -15,6 +15,8 @@ export const IAM_TOKEN_VERIFIER = 'IAM_TOKEN_VERIFIER';
  * The legacy X-Tenant-Id header is still accepted as a fallback when no Authorization header
  * is present — used by the public work-request portal and the mobile demo flow. Routes that
  * require a real principal should not accept this header (gated by @Public or RBAC).
+ *
+ * Health checks and Razorpay webhooks pass through without a tenant context.
  */
 @Injectable()
 export class TenantMiddleware implements NestMiddleware {
@@ -31,6 +33,12 @@ export class TenantMiddleware implements NestMiddleware {
       return next();
     }
 
+    // The signature proves the sender, and the signed event names the tenant or the payment. A tenant
+    // or a token that the caller sends with it must not count, so no header is read.
+    if (isRazorpayWebhook(req.method, req.originalUrl)) {
+      return next();
+    }
+
     const authHeader = req.headers['authorization'] as string;
     const requestId = (req.headers['x-request-id'] as string) || uuidv4();
     const correlationId = req.headers['x-correlation-id'] as string;
@@ -44,10 +52,7 @@ export class TenantMiddleware implements NestMiddleware {
         principal = await this.verifier.verify(token);
       } catch (error) {
         if (error instanceof IamTokenError) {
-          throw new UnauthorizedException({
-            intlCode: error.code === 'EXPIRED' ? 'error.auth.token_expired' : 'error.auth.token_invalid',
-            message: error.message,
-          });
+          throw toUnauthorized(error);
         }
         throw new UnauthorizedException({
           intlCode: 'error.auth.token_invalid',
@@ -91,12 +96,36 @@ export class TenantMiddleware implements NestMiddleware {
 }
 
 /**
+ * Screens show this message to the user as it is, so an expired sign-in says what to do.
+ * The caller gets only the message: GlobalExceptionFilter sets `intlCode` to ERROR_UNAUTHORIZED.
+ */
+function toUnauthorized(error: IamTokenError): UnauthorizedException {
+  if (error.code === 'EXPIRED') {
+    return new UnauthorizedException({
+      intlCode: 'error.auth.token_expired',
+      message: 'Your sign-in has expired. Please sign in again.',
+    });
+  }
+  return new UnauthorizedException({ intlCode: 'error.auth.token_invalid', message: error.message });
+}
+
+/**
  * Takes `req.originalUrl`, NOT `req.path`. The middleware is mounted with
- * `forRoutes('*')`, and Express strips the matched mount path, so inside it
+ * `forRoutes('{*splat}')`, and Express strips the matched mount path, so inside it
  * `req.path` is always `/` — the exemption never matched, every probe got a 400,
  * and Docker marked the container unhealthy while it was serving fine.
  */
 export function isHealthCheck(originalUrl: string): boolean {
   const path = originalUrl.split('?')[0];
   return path === '/health' || path === '/readiness' || path === '/health/ready';
+}
+
+const RAZORPAY_WEBHOOK_PATHS = ['/billing/webhook/razorpay', '/payments/webhook/razorpay'];
+
+/**
+ * True for the requests that Razorpay sends to the API. Takes `req.originalUrl` for the same reason as `isHealthCheck`.
+ * A route on this list has no tenant and no signed-in user, so its handler must check the signature first.
+ */
+export function isRazorpayWebhook(method: string, originalUrl: string): boolean {
+  return method === 'POST' && RAZORPAY_WEBHOOK_PATHS.includes(originalUrl.split('?')[0]);
 }

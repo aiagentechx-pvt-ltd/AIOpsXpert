@@ -88,6 +88,11 @@
     "account": "অ্যাকাউন্ট",
     "selectLanguage": "ভাষা নির্বাচন করুন"
   },
+  "workOrderDetail": {
+    "breakdownReason": "ব্রেকডাউনের কারণ",
+    "unspecified": "অনির্দিষ্ট",
+    "notes": "মন্তব্য"
+  },
   "breakdownSla": {
     "title": "ব্রেকডাউন SLA লক্ষ্য",
     "description": "প্রতিটি অগ্রাধিকারের জন্য ব্রেকডাউনের কাজ কত দ্রুত শুরু হতে হবে এবং কত দ্রুত মেরামত শেষ হতে হবে।",
@@ -119,6 +124,56 @@
       "high": "উচ্চ",
       "medium": "মাঝারি",
       "low": "নিম্ন"
+    }
+  },
+  "breakdownControlCenter": {
+    "filters": {
+      "title": "ব্রেকডাউন ফিল্টার",
+      "period": "সময়কাল",
+      "fromDate": "থেকে",
+      "toDate": "পর্যন্ত",
+      "site": "সাইট",
+      "asset": "সম্পদ",
+      "assetCategory": "সম্পদের শ্রেণি",
+      "reason": "ব্রেকডাউনের কারণ",
+      "technician": "টেকনিশিয়ান",
+      "priority": "অগ্রাধিকার",
+      "status": "অবস্থা",
+      "clear": "ফিল্টার মুছুন",
+      "retry": "আবার চেষ্টা করুন",
+      "loadFailed": "ফিল্টার লোড করা যায়নি।",
+      "nothingToChoose": "এখনও বেছে নেওয়ার কিছু নেই।",
+      "limitReached": "সর্বোচ্চ {max}টি মান বেছে নিতে পারেন।",
+      "unavailable": "বেছে নেওয়া কিন্তু আর পাওয়া যায় না: {count}। সরাতে ফিল্টার মুছুন।",
+      "chosenCount": "{label} ({count})",
+      "preset": {
+        "today": "আজ",
+        "yesterday": "গতকাল",
+        "last_7_days": "গত ৭ দিন",
+        "this_month": "এই মাস",
+        "custom": "নিজের তারিখ"
+      },
+      "rangeProblem": {
+        "incomplete": "প্রথম ও শেষ দিন দুটিই বেছে নিন।",
+        "reversed": "প্রথম দিন শেষ দিনের পরে হতে পারে না।",
+        "inFuture": "শেষ দিন ভবিষ্যতে হতে পারে না।",
+        "tooLong": "সর্বোচ্চ {max} দিন বেছে নিন।"
+      },
+      "priorityName": {
+        "low": "নিম্ন",
+        "medium": "মাঝারি",
+        "high": "উচ্চ",
+        "critical": "সংকটজনক"
+      },
+      "statusName": {
+        "created": "তৈরি হয়েছে",
+        "assigned": "বরাদ্দ হয়েছে",
+        "in_progress": "চলমান",
+        "paused": "স্থগিত",
+        "reopened": "পুনরায় খোলা",
+        "completed": "সম্পন্ন",
+        "approved": "অনুমোদিত"
+      }
     }
   }
 }

@@ -11,8 +11,9 @@
  * Algorithm:
  *
  *   1. Apply only to non-idempotent HTTP methods (POST/PATCH/PUT/DELETE).
- *   2. Compute the cache key as `idem:${tenantId}:${idempotencyKey}` so two
- *      tenants can't collide and a leaked key can't be replayed across tenants.
+ *   2. Compute the cache key from the tenant, the user and the idempotency key, so a
+ *      stored answer goes back only to the user who sent the request. Requests without
+ *      a signed-in user have `null` as the user, which no user id can be.
  *   3. Check the cache:
  *        - HIT  → respond immediately with the cached body + status.
  *        - MISS → mark the key as "in-flight" with a short TTL (10 s) to lock
@@ -23,7 +24,7 @@
  *
  * Scope: idempotency-key is OPTIONAL. Endpoints that don't receive the header
  * pass through unchanged. This keeps backwards compatibility with web requests
- * that don't yet send the header.
+ * that don't yet send the header. The Razorpay webhooks always pass through.
  *
  * Required for SOC 2 CC8.1 (change control via idempotent writes) and is the
  * server side of [[feedback-offline-sync-hardening]].
@@ -32,6 +33,8 @@
 import { Injectable, Logger, NestMiddleware } from '@nestjs/common';
 import type { Request, Response, NextFunction } from 'express';
 import { CacheService } from '@aiopsxpert/cache';
+import { TenantContext } from '@aiopsxpert/domain';
+import { isRazorpayWebhook } from '../../middleware/tenant.middleware';
 
 const IDEMPOTENCY_HEADER = 'x-idempotency-key';
 const IN_FLIGHT_TTL_SECONDS = 10;
@@ -54,14 +57,18 @@ export class IdempotencyMiddleware implements NestMiddleware {
     this.cache = CacheService.create();
   }
 
-  async use(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async use(req: Request & { tenantContext?: TenantContext }, res: Response, next: NextFunction): Promise<void> {
     if (!APPLICABLE_METHODS.has(req.method)) return next();
+    // A stored answer would be sent before the handler checks the signature.
+    if (isRazorpayWebhook(req.method, req.originalUrl)) return next();
 
     const idempotencyKey = req.header(IDEMPOTENCY_HEADER);
     if (!idempotencyKey) return next(); // optional header
 
-    const tenantId = (req as any).tenantContext?.tenantId ?? req.header('x-tenant-id') ?? 'unknown';
-    const cacheKey = `idem:${tenantId}:${idempotencyKey}`;
+    const tenantId = req.tenantContext?.tenantId ?? req.header('x-tenant-id') ?? null;
+    const userId = req.tenantContext?.userId ?? null;
+    // JSON quotes and escapes each part, so two different combinations never give the same key.
+    const cacheKey = `idem:${JSON.stringify([tenantId, userId, idempotencyKey])}`;
 
     // ── Replay path ─────────────────────────────────────────────────────────
     const existing = await this.cache.get<CachedResponse | string>(cacheKey);

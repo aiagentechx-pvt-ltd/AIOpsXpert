@@ -14,6 +14,8 @@ import {
   AssetNoteRepository,
   TenantContext,
   EntityNotFoundError,
+  VersionConflictError,
+  WorkOrder,
   WORK_ORDER_REPOSITORY,
   WorkOrderRepository,
   WorkOrderType,
@@ -23,8 +25,10 @@ import {
   EventBus,
   WORKFLOW_ENGINE,
 } from '@aiopsxpert/domain';
+import { ApproveAiSuggestionRequest, RejectAiSuggestionRequest } from '@aiopsxpert/api-contracts';
 import { evaluatePolicy, isTerminalStatus, isExpired } from '@aiopsxpert/ai';
 import { WorkflowEngine } from '@aiopsxpert/workflow';
+// Ids are plain uuids, never createId('<prefix>'): the tables written here store id as uuid.
 import { createId } from '@aiopsxpert/utils';
 
 @Injectable()
@@ -82,7 +86,7 @@ export class AiSuggestionService {
     }
 
     const suggestion: AiSuggestion = {
-      id: createId('aisugg'),
+      id: createId(),
       tenantId,
       suggestionType: input.suggestionType,
       sourceModelKey: input.sourceModelKey,
@@ -95,13 +99,15 @@ export class AiSuggestionService {
       assetId: input.assetId,
       proposedAt: now,
       expiresAt: new Date(now.getTime() + expiryMinutes * 60 * 1000),
+      version: 1,
     };
 
     const decision = evaluatePolicy({ suggestion, policy });
 
     if (decision === 'auto_execute') {
-      const executed = await this.executeAction(tenantId, suggestion);
-      return this.repo.save({ ...suggestion, ...executed, status: 'auto_executed' } as AiSuggestion);
+      const workOrder = this.draftWorkOrder(suggestion);
+      if (workOrder) await this.saveWorkOrder(suggestion, workOrder);
+      return this.repo.save({ ...suggestion, workOrderId: workOrder?.id, status: 'auto_executed' });
     }
 
     const saved = await this.repo.save(suggestion);
@@ -123,36 +129,44 @@ export class AiSuggestionService {
     return suggestion;
   }
 
-  async approve(id: string, decidedBy: string, reason?: string): Promise<AiSuggestion> {
+  /**
+   * Records the approval before saving its work order, so that of two people approving at the
+   * same moment the second fails without creating a second work order.
+   */
+  async approve(id: string, request: ApproveAiSuggestionRequest): Promise<AiSuggestion> {
+    const { decidedBy, reason, expectedVersion } = request;
     const suggestion = await this.getById(id);
-    this.assertDecidable(suggestion);
+    this.assertDecidable(suggestion, expectedVersion);
 
-    const executed = await this.executeAction(this.tenantId, suggestion);
-    const updated = await this.repo.update(this.tenantId, id, {
-      ...executed,
-      status: 'approved',
-      decidedBy,
-      decidedAt: new Date(),
-      decisionReason: reason,
+    const workOrder = this.draftWorkOrder(suggestion);
+    const approved = await this.repo.update(this.tenantId, id, {
+      expectedVersion,
+      updates: {
+        status: 'approved',
+        workOrderId: workOrder?.id,
+        decidedBy,
+        decidedAt: new Date(),
+        decisionReason: reason,
+      },
     });
+    if (workOrder) await this.saveWorkOrderOrReopen(approved, workOrder);
 
     await this.eventBus.publish({
       eventType: 'ai.suggestion.approved',
       tenantId: this.tenantId,
-      payload: { suggestionId: id, decidedBy, workOrderId: updated.workOrderId },
+      payload: { suggestionId: id, decidedBy, workOrderId: approved.workOrderId },
     } as any);
-    return updated;
+    return approved;
   }
 
-  async reject(id: string, decidedBy: string, reason: string): Promise<AiSuggestion> {
+  async reject(id: string, request: RejectAiSuggestionRequest): Promise<AiSuggestion> {
+    const { decidedBy, reason, expectedVersion } = request;
     const suggestion = await this.getById(id);
-    this.assertDecidable(suggestion);
+    this.assertDecidable(suggestion, expectedVersion);
 
     const updated = await this.repo.update(this.tenantId, id, {
-      status: 'rejected',
-      decidedBy,
-      decidedAt: new Date(),
-      decisionReason: reason,
+      expectedVersion,
+      updates: { status: 'rejected', decidedBy, decidedAt: new Date(), decisionReason: reason },
     });
 
     await this.eventBus.publish({
@@ -177,11 +191,17 @@ export class AiSuggestionService {
     const existing = await this.policyRepo.findByType(this.tenantId, policy.suggestionType);
     return this.policyRepo.save({
       ...policy,
-      id: existing?.id ?? createId('aipol'),
+      // The policy comes from the request body, so its tenantId is never trusted.
+      tenantId: this.tenantId,
+      id: existing?.id ?? createId(),
     } as AiSuggestionPolicy);
   }
 
-  private assertDecidable(suggestion: AiSuggestion): void {
+  private assertDecidable(suggestion: AiSuggestion, expectedVersion: number): void {
+    // First, so that a user who saw an older version learns that someone else changed the suggestion.
+    if (suggestion.version !== expectedVersion) {
+      throw new VersionConflictError('AiSuggestion', suggestion.id, expectedVersion, suggestion.version);
+    }
     if (isTerminalStatus(suggestion.status)) {
       throw new AiSuggestionAlreadyDecidedError(suggestion.id, suggestion.status);
     }
@@ -191,34 +211,47 @@ export class AiSuggestionService {
   }
 
   /**
-   * Materialises the payload of an approved/auto-executed suggestion.
-   * Currently handles 'create_work_order'; other types are extensible here.
+   * The work order an approved or auto-executed suggestion asks for, not saved yet.
+   * Only 'create_work_order' suggestions ask for one.
    */
-  private async executeAction(tenantId: string, suggestion: AiSuggestion): Promise<Partial<AiSuggestion>> {
-    if (suggestion.suggestionType === 'create_work_order') {
-      const p = suggestion.payload as any;
-      const wo = this.workflow.createWorkOrder({
-        tenantId,
-        siteId: p.siteId ?? 'default',
-        title: p.title,
-        description: p.description,
-        type: (p.type as WorkOrderType) ?? WorkOrderType.Predictive,
-        priority: (p.priority as WorkOrderPriority) ?? WorkOrderPriority.High,
-        createdBy: 'system:ai-suggestion',
-        startAsDraft: true,
+  private draftWorkOrder(suggestion: AiSuggestion): WorkOrder | undefined {
+    if (suggestion.suggestionType !== AiSuggestionType.CreateWorkOrder) return undefined;
+
+    const p = suggestion.payload as any;
+    return this.workflow.createWorkOrder({
+      tenantId: suggestion.tenantId,
+      siteId: p.siteId ?? 'default',
+      title: p.title,
+      description: p.description,
+      type: (p.type as WorkOrderType) ?? WorkOrderType.Predictive,
+      priority: (p.priority as WorkOrderPriority) ?? WorkOrderPriority.High,
+      createdBy: 'system:ai-suggestion',
+      startAsDraft: true,
+    }).workOrder;
+  }
+
+  private async saveWorkOrder(suggestion: AiSuggestion, workOrder: WorkOrder): Promise<void> {
+    await this.woRepo.saveWorkOrder(workOrder);
+    const { assetId } = suggestion.payload;
+    if (assetId && typeof assetId === 'string') {
+      await this.woRepo.saveWorkOrderAsset({
+        id: createId(),
+        tenantId: suggestion.tenantId,
+        workOrderId: workOrder.id,
+        assetId,
       });
-      const saved = await this.woRepo.saveWorkOrder(wo.workOrder);
-      if (p.assetId) {
-        await this.woRepo.saveWorkOrderAsset({
-          id: createId('woasset'),
-          tenantId,
-          workOrderId: saved.id,
-          assetId: p.assetId,
-        });
-      }
-      this.logger.log(`AI suggestion ${suggestion.id} materialised as WO ${saved.id}`);
-      return { workOrderId: saved.id };
     }
-    return {};
+    this.logger.log(`AI suggestion ${suggestion.id} materialised as WO ${workOrder.id}`);
+  }
+
+  private async saveWorkOrderOrReopen(approved: AiSuggestion, workOrder: WorkOrder): Promise<void> {
+    try {
+      await this.saveWorkOrder(approved, workOrder);
+    } catch (error) {
+      // An approval without its work order would hide the suggestion for good, so it goes back to the inbox.
+      this.logger.error(`AI suggestion ${approved.id} is reopened: work order ${workOrder.id} was not saved completely`, error);
+      await this.repo.reopen(approved.tenantId, approved.id, approved.version);
+      throw error;
+    }
   }
 }

@@ -1,27 +1,35 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 import { ProcessWorkflowStatus, StageInstance } from '@aiopsxpert/domain';
+import { WorkflowDefinitionVersionEntity } from './workflow-definition-version.entity';
 
 @Entity('process_workflow_instances')
+@Index('idx_pwi_tenant', ['tenantId'])
+@Index('idx_pwi_status', ['tenantId', 'status'])
+@Index('idx_pwi_asset', ['tenantId', 'assetId'])
+@Index('idx_pwi_batch', ['tenantId', 'batchId'])
+@Index('idx_pwi_topology', ['tenantId', 'topologyNodeId'])
+// The migration owns idx_pwi_started on (tenant_id, started_at DESC): @Index cannot express a descending column.
+@Index('idx_pwi_started', { synchronize: false })
 export class ProcessWorkflowInstanceEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Index()
   @Column({ name: 'tenant_id', type: 'uuid' })
   tenantId!: string;
 
-  @Index()
   @Column({ name: 'definition_version_id', type: 'uuid' })
   definitionVersionId!: string;
+
+  @ManyToOne(() => WorkflowDefinitionVersionEntity)
+  @JoinColumn({ name: 'definition_version_id', foreignKeyConstraintName: 'process_workflow_instances_definition_version_id_fkey' })
+  definitionVersion?: WorkflowDefinitionVersionEntity;
 
   @Column({ name: 'topology_node_id', nullable: true, type: 'uuid' })
   topologyNodeId?: string;
 
-  @Index()
   @Column({ name: 'asset_id', nullable: true, type: 'uuid' })
   assetId?: string;
 
-  @Index()
   @Column({ name: 'batch_id', nullable: true, type: 'uuid' })
   batchId?: string;
 
@@ -51,9 +59,9 @@ export class ProcessWorkflowInstanceEntity {
   @Column({ name: 'operator_notes', nullable: true, type: 'text' })
   operatorNotes?: string;
 
-  @CreateDateColumn({ name: 'created_at' })
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;
 
-  @UpdateDateColumn({ name: 'updated_at' })
+  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
   updatedAt!: Date;
 }
