@@ -2,20 +2,24 @@ import { NextRequest, NextResponse } from 'next/server';
 
 const MMS_BACKEND_URL = process.env.MMS_BACKEND_URL || 'http://localhost:3333/api/v1';
 
-export async function POST(req: NextRequest, { params }: { params: { path: string[] } }) {
-  return handleProxy(req, params.path);
+interface ProxyRouteContext {
+  params: Promise<{ path: string[] }>;
 }
 
-export async function GET(req: NextRequest, { params }: { params: { path: string[] } }) {
-  return handleProxy(req, params.path);
+export async function POST(req: NextRequest, { params }: ProxyRouteContext) {
+  return handleProxy(req, (await params).path);
 }
 
-export async function PUT(req: NextRequest, { params }: { params: { path: string[] } }) {
-  return handleProxy(req, params.path);
+export async function GET(req: NextRequest, { params }: ProxyRouteContext) {
+  return handleProxy(req, (await params).path);
 }
 
-export async function DELETE(req: NextRequest, { params }: { params: { path: string[] } }) {
-  return handleProxy(req, params.path);
+export async function PUT(req: NextRequest, { params }: ProxyRouteContext) {
+  return handleProxy(req, (await params).path);
+}
+
+export async function DELETE(req: NextRequest, { params }: ProxyRouteContext) {
+  return handleProxy(req, (await params).path);
 }
 
 async function handleProxy(req: NextRequest, pathArray: string[]) {

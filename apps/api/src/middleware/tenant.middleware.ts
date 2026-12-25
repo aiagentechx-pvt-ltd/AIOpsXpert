@@ -52,10 +52,7 @@ export class TenantMiddleware implements NestMiddleware {
         principal = await this.verifier.verify(token);
       } catch (error) {
         if (error instanceof IamTokenError) {
-          throw new UnauthorizedException({
-            intlCode: error.code === 'EXPIRED' ? 'error.auth.token_expired' : 'error.auth.token_invalid',
-            message: error.message,
-          });
+          throw toUnauthorized(error);
         }
         throw new UnauthorizedException({
           intlCode: 'error.auth.token_invalid',
@@ -96,6 +93,20 @@ export class TenantMiddleware implements NestMiddleware {
 
     next();
   }
+}
+
+/**
+ * Screens show this message to the user as it is, so an expired sign-in says what to do.
+ * The caller gets only the message: GlobalExceptionFilter sets `intlCode` to ERROR_UNAUTHORIZED.
+ */
+function toUnauthorized(error: IamTokenError): UnauthorizedException {
+  if (error.code === 'EXPIRED') {
+    return new UnauthorizedException({
+      intlCode: 'error.auth.token_expired',
+      message: 'Your sign-in has expired. Please sign in again.',
+    });
+  }
+  return new UnauthorizedException({ intlCode: 'error.auth.token_invalid', message: error.message });
 }
 
 /**

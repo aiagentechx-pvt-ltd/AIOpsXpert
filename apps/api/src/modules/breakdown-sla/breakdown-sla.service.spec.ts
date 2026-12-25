@@ -4,12 +4,14 @@ import { ValidationPipe } from '@nestjs/common';
 import { AuditEngine } from '@aiopsxpert/audit';
 import { SaveBreakdownSlaTargetsRequest } from '@aiopsxpert/api-contracts';
 import {
+  AuditLog,
   BreakdownSlaTarget,
   BreakdownSlaTargetRepository,
   TenantContext,
   UnauthorizedError,
+  UnitOfWork,
   VersionConflictError,
-  WorkOrderPriority
+  WorkOrderPriority,
 } from '@aiopsxpert/domain';
 import { AppAuditService } from '../audit/app-audit.service';
 import { InMemoryAuditLogRepository, NoSignatures } from '../audit/in-memory-audit.test';
@@ -25,14 +27,14 @@ const HIGH_A: BreakdownSlaTarget = {
   priority: WorkOrderPriority.High,
   responseMinutes: 15,
   repairMinutes: 60,
-  version: 2
+  version: 2,
 };
 const MEDIUM_A: BreakdownSlaTarget = {
   ...HIGH_A,
   id: 'target-a-medium',
   priority: WorkOrderPriority.Medium,
   responseMinutes: 60,
-  repairMinutes: 240
+  repairMinutes: 240,
 };
 const HIGH_B: BreakdownSlaTarget = { ...HIGH_A, id: 'target-b-high', tenantId: TENANT_B };
 
@@ -58,11 +60,42 @@ class InMemoryBreakdownSlaTargetRepository implements BreakdownSlaTargetReposito
   }
 }
 
+/** Refuses the audit rows of one target, until `refusedEntityId` is cleared. */
+class RefusingAuditLogRepository extends InMemoryAuditLogRepository {
+  refusedEntityId?: string;
+
+  async save(log: AuditLog): Promise<AuditLog> {
+    if (log.entityId === this.refusedEntityId) throw new Error(`Audit row for ${log.entityId} refused`);
+    return super.save(log);
+  }
+}
+
+/** Puts the targets and the audit rows back when the work fails, as a rolled back transaction does. */
+class InMemoryUnitOfWork implements UnitOfWork {
+  constructor(
+    private readonly targetRepo: InMemoryBreakdownSlaTargetRepository,
+    private readonly auditLogRepo: InMemoryAuditLogRepository,
+  ) {}
+
+  async runInTransaction<T>(work: () => Promise<T>): Promise<T> {
+    const targetsBefore = this.targetRepo.stored;
+    const auditRowCountBefore = this.auditLogRepo.saved.length;
+    try {
+      return await work();
+    } catch (error) {
+      this.targetRepo.stored = targetsBefore;
+      this.auditLogRepo.saved.splice(auditRowCountBefore);
+      throw error;
+    }
+  }
+}
+
 function setUp(signedIn: { tenantId: string; userId?: string } = { tenantId: TENANT_A, userId: ADMIN_USER_ID }) {
   const targetRepo = new InMemoryBreakdownSlaTargetRepository([HIGH_A, MEDIUM_A, HIGH_B]);
-  const auditLogRepo = new InMemoryAuditLogRepository();
+  const auditLogRepo = new RefusingAuditLogRepository();
   const auditService = new AppAuditService(auditLogRepo, new NoSignatures(), new AuditEngine());
-  const service = new BreakdownSlaService(targetRepo, auditService, TenantContext.create(signedIn));
+  const unitOfWork = new InMemoryUnitOfWork(targetRepo, auditLogRepo);
+  const service = new BreakdownSlaService(targetRepo, auditService, TenantContext.create(signedIn), unitOfWork);
   return { service, targetRepo, auditLogRepo };
 }
 
@@ -83,9 +116,9 @@ describe('BreakdownSlaService', () => {
         userId: ADMIN_USER_ID,
         changes: {
           old: { priority: 'high', responseMinutes: 15, repairMinutes: 60, version: 2 },
-          new: { priority: 'high', responseMinutes: 10, repairMinutes: 45, version: 3 }
-        }
-      })
+          new: { priority: 'high', responseMinutes: 10, repairMinutes: 45, version: 3 },
+        },
+      }),
     );
     expect(auditLogRepo.saved).toContainEqual(
       expect.objectContaining({
@@ -94,8 +127,8 @@ describe('BreakdownSlaService', () => {
         entityId: storedLow?.id,
         action: 'CREATE',
         userId: ADMIN_USER_ID,
-        changes: { old: undefined, new: { priority: 'low', responseMinutes: 240, repairMinutes: 1440, version: 1 } }
-      })
+        changes: { old: undefined, new: { priority: 'low', responseMinutes: 240, repairMinutes: 1440, version: 1 } },
+      }),
     );
   });
 
@@ -115,7 +148,7 @@ describe('BreakdownSlaService', () => {
     // The same pipe options as in main.ts, so the service gets what a real request would give it.
     const request: SaveBreakdownSlaTargetsRequest = await new ValidationPipe({ transform: true, whitelist: true }).transform(
       bodyNamingTenantB,
-      { type: 'body', metatype: SaveBreakdownSlaTargetsRequest }
+      { type: 'body', metatype: SaveBreakdownSlaTargetsRequest },
     );
 
     await service.saveAll(request);
@@ -143,5 +176,31 @@ describe('BreakdownSlaService', () => {
 
     expect(targetRepo.stored).toContainEqual(HIGH_A);
     expect(auditLogRepo.saved).toHaveLength(0);
+  });
+
+  it('#217 TC1 the targets and their audit rows are saved in one unit of work: a refused row undoes the change, and the same request then works', async () => {
+    const { service, targetRepo, auditLogRepo } = setUp();
+    auditLogRepo.refusedEntityId = HIGH_A.id;
+
+    await expect(service.saveAll({ targets: [HIGH_EDIT] })).rejects.toThrow('refused');
+
+    expect(targetRepo.stored).toEqual([HIGH_A, MEDIUM_A, HIGH_B]);
+
+    auditLogRepo.refusedEntityId = undefined;
+    const targets = await service.saveAll({ targets: [HIGH_EDIT] });
+
+    expect(targets).toContainEqual({ priority: 'high', responseMinutes: 10, repairMinutes: 45, version: 3 });
+    expect(auditLogRepo.saved).toHaveLength(1);
+  });
+
+  it('#217 TC1 the targets and their audit rows are saved in one unit of work: a refused second row undoes both', async () => {
+    const { service, targetRepo, auditLogRepo } = setUp();
+    const mediumEdit = { ...HIGH_EDIT, priority: WorkOrderPriority.Medium };
+    auditLogRepo.refusedEntityId = MEDIUM_A.id;
+
+    await expect(service.saveAll({ targets: [HIGH_EDIT, mediumEdit] })).rejects.toThrow('refused');
+
+    expect(targetRepo.stored).toEqual([HIGH_A, MEDIUM_A, HIGH_B]);
+    expect(auditLogRepo.saved).toEqual([]);
   });
 });

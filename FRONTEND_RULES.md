@@ -34,7 +34,7 @@ Also read: `AGENTS.md`, `UI_RULES.md`, `AIOPSXPERT_FRONTEND_MANIFESTO.md`, `API_
 
 | Platform | Framework | Styling | State | i18n | Router |
 |---|---|---|---|---|---|
-| **Web** (`apps/web`) | Next.js 14 (App Router, React 18) | Tailwind CSS 4 + Radix UI | React Server Components + `useState`/`useReducer` for client | `next-intl` | App Router file-based |
+| **Web** (`apps/web`) | Next.js 15 (App Router, React 19) | Tailwind CSS 4 + Radix UI | React Server Components + `useState`/`useReducer` for client | `next-intl` | App Router file-based |
 | **Mobile** (`aiopsxpert-mobile` repo) | React Native 0.76 | React Native StyleSheet + platform-specific | React Context + `useReducer` | `react-i18next` | React Navigation |
 | **Shared UI** (`libs/ui`) | React components (web-only currently) | Tailwind via `class-variance-authority` | Props-only, no internal state | n/a | n/a |
 

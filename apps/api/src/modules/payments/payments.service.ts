@@ -91,6 +91,10 @@ export class PaymentsService {
     return payment;
   }
 
+  /**
+   * Starts the payment of an approved invoice. A payment the provider accepts stays pending, and its invoice unpaid,
+   * until the provider's signed event arrives (see `completePayment`).
+   */
   async processPayment(request: ProcessPaymentRequest) {
     const tenantId = this.tenantContext.tenantId;
     this.logger.log(`Initiating payment for invoice ${request.invoiceId} using ${request.paymentMethod}`);
@@ -124,15 +128,15 @@ export class PaymentsService {
       customerName: `Tenant ${tenantId}`, // In production, get user details
     });
 
-    const paymentStatus = gatewayResponse.success ? PaymentStatus.COMPLETED : PaymentStatus.FAILED;
+    const paymentStatus = gatewayResponse.success ? PaymentStatus.PENDING : PaymentStatus.FAILED;
     
     if (gatewayResponse.success) {
-      this.logger.log(`Payment successful. Reference: ${gatewayResponse.referenceId}`);
+      this.logger.log(`Payment accepted, waiting for the provider's confirmation. Reference: ${gatewayResponse.referenceId}`);
     } else {
       this.logger.error(`Payment failed. Gateway error: ${gatewayResponse.error}`, undefined, PaymentsService.name);
     }
 
-    const payment = await this.paymentRepository.create({
+    return this.paymentRepository.create({
       tenantId,
       invoiceId: request.invoiceId,
       amount: request.amount,
@@ -141,15 +145,10 @@ export class PaymentsService {
       paymentMethod: request.paymentMethod as PaymentMethod,
       referenceNumber: gatewayResponse.referenceId,
       gatewayResponse: gatewayResponse.rawResponse,
-      processedAt: new Date(),
+      // An accepted payment is processed only once the provider confirms it.
+      processedAt: gatewayResponse.success ? undefined : new Date(),
       processedBy: this.tenantContext.userId
     });
-
-    if (paymentStatus === PaymentStatus.COMPLETED) {
-      await this.invoiceRepository.updateStatus(tenantId, invoice.id, InvoiceStatus.Paid, 'Payment processed successfully');
-    }
-
-    return payment;
   }
 
   /** Takes the raw request body, because the providers sign that exact text. */
