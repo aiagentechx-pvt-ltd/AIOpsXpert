@@ -12,10 +12,7 @@ export function summariseFindings(report) {
   ]);
   return {
     unusedCode: unusedCode.filter(({ unusedNames }) => unusedNames.length > 0),
-    unusedDependencies: report.issues.flatMap((issue) => [
-      ...namesOf(issue.dependencies),
-      ...namesOf(issue.devDependencies),
-    ]),
+    unusedDependencies: report.issues.flatMap((issue) => [...namesOf(issue.dependencies), ...namesOf(issue.devDependencies)]),
   };
 }
 

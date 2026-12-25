@@ -34,7 +34,10 @@ describe('compareWithBaseline', () => {
   });
 
   it('#39 TC2 names a file that nothing imports and that is not in the baseline', () => {
-    const { newFindings } = compareWithBaseline(findings, { ...matchingBaseline, unusedCodeByFile: { [EXPORTS_FILE]: { exports: 2 } } });
+    const { newFindings } = compareWithBaseline(findings, {
+      ...matchingBaseline,
+      unusedCodeByFile: { [EXPORTS_FILE]: { exports: 2 } },
+    });
 
     expect(newFindings).toEqual([`${UNUSED_FILE}: nothing imports this file`]);
   });
