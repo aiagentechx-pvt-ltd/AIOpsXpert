@@ -273,7 +273,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] list API in `apps/api/src/modules/breakdown-reason` (#82): `GET /breakdown-reasons` for pickers; `GET`, `POST` and `PATCH /settings/breakdown-reasons` behind `settings:manage`; one audit row per change; unit-tested
     - [x] recording a reason on raise and on completion in `WorkOrderService` (#83): validated through `recordBreakdownReason`, with a history row and an audit row; the work-order detail returns `breakdownReasonName`; unit-tested
     - [x] `BreakdownReasonClient` and `breakdownReasonName` on `WorkOrderDetail` in `libs/api-client` (#84); unit-tested
-    - [ ] settings screen pending (#85)
+    - [x] settings screen at `/settings/breakdown-reasons` (#85): add, rename, deactivate and reactivate; reloads a reason that someone else changed; form rules unit-tested, screen checked by hand in a browser
     - [x] work-order page shows the picked reason or "Unspecified", and the old free text as notes (#86); checked by hand in a browser
   - [ ] SLA targets for breakdowns (epic #70, story #76): each tenant sets a response and a repair target in minutes per work-order priority
     - [x] `BreakdownSlaTarget` domain model, repository interface and token in `libs/domain` (#87); type-checked

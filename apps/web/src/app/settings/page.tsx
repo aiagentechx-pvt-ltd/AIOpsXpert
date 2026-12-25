@@ -14,7 +14,8 @@ import {
   ChevronRight,
   CreditCard,
   Sparkles,
-  Timer
+  Timer,
+  ListChecks
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -22,6 +23,7 @@ import { useTranslations } from 'next-intl';
 
 export default function SettingsPage() {
   const tBreakdownSla = useTranslations('breakdownSla');
+  const tBreakdownReasons = useTranslations('breakdownReasons');
   const settingSections = [
     {
       title: 'Profile Settings',
@@ -128,23 +130,18 @@ export default function SettingsPage() {
             </CardContent>
           </Card>
         ))}
-        {/* A real link, so that the keyboard can reach it; the cards above only react to a click. */}
-        <Link href="/settings/breakdown-sla" className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <Card className="glass border-border hover:border-primary/50 transition-all group">
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="p-3 rounded-xl bg-background border border-border text-amber-600 dark:text-amber-400">
-                  <Timer size={24} />
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-lg font-bold text-foreground font-heading">{tBreakdownSla('title')}</h3>
-                  <p className="text-xs text-muted-foreground mt-0.5">{tBreakdownSla('description')}</p>
-                </div>
-                <ChevronRight className="text-muted-foreground group-hover:text-primary transition-colors" size={20} />
-              </div>
-            </CardContent>
-          </Card>
-        </Link>
+        <SettingsLinkCard
+          href="/settings/breakdown-sla"
+          icon={<Timer size={24} />}
+          title={tBreakdownSla('title')}
+          description={tBreakdownSla('description')}
+        />
+        <SettingsLinkCard
+          href="/settings/breakdown-reasons"
+          icon={<ListChecks size={24} />}
+          title={tBreakdownReasons('title')}
+          description={tBreakdownReasons('description')}
+        />
       </div>
 
       <div className="pt-6 flex justify-end gap-3">
@@ -152,5 +149,32 @@ export default function SettingsPage() {
         <Button className="btn-premium px-8">Save Preferences</Button>
       </div>
     </div>
+  );
+}
+
+interface SettingsLinkCardProps {
+  href: string;
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+}
+
+/** A real link, so that the keyboard can reach it; the other cards on this page only react to a click. */
+function SettingsLinkCard({ href, icon, title, description }: SettingsLinkCardProps) {
+  return (
+    <Link href={href} className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <Card className="glass border-border hover:border-primary/50 transition-all group">
+        <CardContent className="p-6">
+          <div className="flex items-center gap-4">
+            <div className="p-3 rounded-xl bg-background border border-border text-amber-600 dark:text-amber-400">{icon}</div>
+            <div className="flex-1">
+              <h3 className="text-lg font-bold text-foreground font-heading">{title}</h3>
+              <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
+            </div>
+            <ChevronRight className="text-muted-foreground group-hover:text-primary transition-colors" size={20} />
+          </div>
+        </CardContent>
+      </Card>
+    </Link>
   );
 }

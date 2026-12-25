@@ -126,6 +126,35 @@
       "low": "Baja"
     }
   },
+  "breakdownReasons": {
+    "title": "Motivos de avería",
+    "description": "Los motivos que se pueden elegir al notificar o cerrar una avería.",
+    "add": "Añadir motivo",
+    "name": "Nombre",
+    "status": "Estado",
+    "actions": "Acciones",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "edit": "Editar",
+    "editReason": "Editar {name}",
+    "addTitle": "Añadir un motivo de avería",
+    "editTitle": "Editar el motivo de avería",
+    "nameLabel": "Nombre del motivo",
+    "invalidName": "Introduzca un nombre de 1 a {max} caracteres.",
+    "activeLabel": "Activo",
+    "activeHelp": "Solo se pueden elegir los motivos activos. Un motivo inactivo se conserva en las averías que ya lo tienen.",
+    "saving": "Guardando…",
+    "retry": "Reintentar",
+    "saved": "{name}: guardado.",
+    "empty": "Todavía no hay motivos de avería.",
+    "emptyHelp": "Añada el primero para poder elegirlo en una avería.",
+    "loadFailed": "No se pudieron cargar los motivos de avería.",
+    "noAccess": "No tiene acceso a los motivos de avería. Consulte a un administrador.",
+    "nameTaken": "Este nombre ya está en uso. Introduzca otro.",
+    "saveFailed": "No se pudo confirmar que se guardara. Inténtelo de nuevo.",
+    "conflict": "Otra persona cambió este motivo. Ahora se muestran los valores actuales; introduzca su cambio de nuevo.",
+    "reloadFailed": "Otra persona cambió este motivo y no se pudieron cargar los valores actuales. Reintente antes de guardar."
+  },
   "breakdownControlCenter": {
     "filters": {
       "title": "Filtros de averías",
