@@ -1,6 +1,7 @@
 import { Repository } from 'typeorm';
 import { AuditLog, AuditLogRepository } from '@aiopsxpert/domain';
 import { AuditLogEntity } from '../entities/compliance.entity';
+import { inUnitOfWork } from '../typeorm-unit-of-work';
 
 export class TypeOrmAuditLogRepository implements AuditLogRepository {
   constructor(private readonly repository: Repository<AuditLogEntity>) {}
@@ -44,61 +45,69 @@ export class TypeOrmAuditLogRepository implements AuditLogRepository {
   }
 
   async findLatestForChain(tenantId: string, entityType: string, entityId: string): Promise<AuditLog | null> {
-    const entity = await this.repository.findOne({
-      where: { tenantId, entityType, entityId },
-      order: { timestamp: 'DESC' },
-    });
+    const entity = await inUnitOfWork(this.repository, (repository) =>
+      repository.findOne({
+        where: { tenantId, entityType, entityId },
+        order: { timestamp: 'DESC' },
+      })
+    );
     return entity ? this.mapToDomain(entity) : null;
   }
 
   async save(log: AuditLog): Promise<AuditLog> {
     const entity = this.mapToEntity(log);
-    const saved = await this.repository.save(entity);
+    const saved = await inUnitOfWork(this.repository, (repository) => repository.save(entity));
     return this.mapToDomain(saved);
   }
 
   async findByEntity(tenantId: string, entityType: string, entityId: string): Promise<AuditLog[]> {
-    const entities = await this.repository.find({
-      where: { tenantId, entityType, entityId },
-      order: { timestamp: 'DESC' },
-    });
+    const entities = await inUnitOfWork(this.repository, (repository) =>
+      repository.find({
+        where: { tenantId, entityType, entityId },
+        order: { timestamp: 'DESC' },
+      })
+    );
     return entities.map(this.mapToDomain);
   }
 
   async findByUser(tenantId: string, userId: string, from?: Date, to?: Date): Promise<AuditLog[]> {
-    const query = this.repository.createQueryBuilder('log')
-      .where('log.tenantId = :tenantId', { tenantId })
-      .andWhere('log.userId = :userId', { userId });
+    const entities = await inUnitOfWork(this.repository, (repository) => {
+      const query = repository.createQueryBuilder('log')
+        .where('log.tenantId = :tenantId', { tenantId })
+        .andWhere('log.userId = :userId', { userId });
 
-    if (from) {
-      query.andWhere('log.timestamp >= :from', { from });
-    }
-    if (to) {
-      query.andWhere('log.timestamp <= :to', { to });
-    }
+      if (from) {
+        query.andWhere('log.timestamp >= :from', { from });
+      }
+      if (to) {
+        query.andWhere('log.timestamp <= :to', { to });
+      }
 
-    query.orderBy('log.timestamp', 'DESC');
+      query.orderBy('log.timestamp', 'DESC');
 
-    const entities = await query.getMany();
+      return query.getMany();
+    });
     return entities.map(this.mapToDomain);
   }
 
   async findByTenantPaginated(tenantId: string, skip: number, take: number, filters?: any): Promise<{ items: AuditLog[], total: number }> {
-    const query = this.repository.createQueryBuilder('log')
-      .where('log.tenantId = :tenantId', { tenantId });
+    const [entities, total] = await inUnitOfWork(this.repository, (repository) => {
+      const query = repository.createQueryBuilder('log')
+        .where('log.tenantId = :tenantId', { tenantId });
 
-    if (filters?.entityType) {
-      query.andWhere('log.entityType = :entityType', { entityType: filters.entityType });
-    }
-    if (filters?.userId) {
-      query.andWhere('log.userId = :userId', { userId: filters.userId });
-    }
+      if (filters?.entityType) {
+        query.andWhere('log.entityType = :entityType', { entityType: filters.entityType });
+      }
+      if (filters?.userId) {
+        query.andWhere('log.userId = :userId', { userId: filters.userId });
+      }
 
-    query.orderBy('log.timestamp', 'DESC')
-      .skip(skip)
-      .take(take);
+      query.orderBy('log.timestamp', 'DESC')
+        .skip(skip)
+        .take(take);
 
-    const [entities, total] = await query.getManyAndCount();
+      return query.getManyAndCount();
+    });
     return {
       items: entities.map(this.mapToDomain),
       total
