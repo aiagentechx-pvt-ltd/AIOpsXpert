@@ -57,6 +57,8 @@ export * from './wo-type-policy.repository';
 export * from './breakdown-reason.repository';
 export * from './breakdown-sla-target.repository';
 export * from './tenant-dek.repository';
+export * from './vendor-payout';
+export * from './vendor-payout.repository';
 export * from './calibration.interfaces';
 export * from './calibration.repository';
 export * from './travel-log.repository';
