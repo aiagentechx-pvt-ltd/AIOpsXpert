@@ -7,7 +7,7 @@
  *
  *   - The KMS holds a Key-Encryption-Key (KEK). The KEK NEVER leaves the KMS.
  *   - Each tenant has a Data-Encryption-Key (DEK). The DEK is wrapped by the KEK and
- *     stored on `tenant_config.dek_ciphertext`.
+ *     stored in `tenant_dek_registry`.
  *   - API keys are encrypted with the DEK using AES-256-GCM.
  *
  * Rotation: rotate the DEK by issuing a new one from KMS, then re-encrypting every
@@ -73,7 +73,7 @@ export interface KmsClient {
   /**
    * Generate a fresh 256-bit DEK and return both:
    *   - `plaintextDek` — used immediately for one encryption operation, then discarded.
-   *   - `wrappedDek`   — persisted on `tenant_config.dek_ciphertext`.
+   *   - `wrappedDek`   — persisted in `tenant_dek_registry`.
    */
   generateDek(): Promise<{ plaintextDek: Buffer; wrappedDek: Buffer }>;
 
@@ -137,7 +137,7 @@ export class EnvelopeCipher {
 
 /**
  * Convenience helper: open an `EnvelopeCipher` for a tenant in one call. The caller
- * is responsible for fetching `wrappedDek` from `tenant_config` — that lookup is
+ * is responsible for fetching `wrappedDek` from `tenant_dek_registry` — that lookup is
  * tenant-scoped at the repository layer.
  */
 export async function openCipher(kms: KmsClient, wrappedDek: Buffer): Promise<EnvelopeCipher> {
