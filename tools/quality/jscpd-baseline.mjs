@@ -9,7 +9,8 @@
  */
 
 // Counted here and not taken from jscpd: it counts per clone, so lines in two clones would count twice.
-// The count is never below jscpd's, which takes a string or `=>` as one token.
+// The count is never below jscpd's, which takes a string or `=>` as one token,
+// so a new clone of `minTokens` always reaches the limit in `compareWithBaseline`.
 const WORD_OR_SYMBOL = /\w+|[^\s\w]/g;
 
 /**

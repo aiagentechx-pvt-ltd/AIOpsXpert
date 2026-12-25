@@ -1,7 +1,8 @@
 /**
  * Fails when the code has copied blocks (R10) that quality/jscpd-baseline.json does not
  * record, or when the baseline records copied code that is gone. The baseline holds what
- * was copied when this check was added; it may only shrink.
+ * was copied when this check was added; it may only shrink. A `jscpd:ignore` comment fails
+ * too, because it would hide copied code.
  *
  * .jscpd.json says what is compared. The reasons for its less obvious settings:
  * - `minTokens` is 85: at 75, blocks that hold only DTO fields count as copies; at 85 none
