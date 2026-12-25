@@ -67,10 +67,7 @@ const RAZORPAY_API = 'https://api.razorpay.com/v1';
  */
 export function verifyRazorpayWebhookSignature(rawBody: string, signature: string, webhookSecret: string): boolean {
   if (!webhookSecret || !signature) return false;
-  const expected = crypto
-    .createHmac('sha256', webhookSecret)
-    .update(rawBody)
-    .digest('hex');
+  const expected = crypto.createHmac('sha256', webhookSecret).update(rawBody).digest('hex');
   try {
     return crypto.timingSafeEqual(Buffer.from(expected, 'hex'), Buffer.from(signature, 'hex'));
   } catch {
@@ -101,7 +98,7 @@ export class RazorpayConnector implements Connector {
       body: body ? JSON.stringify(body) : undefined,
     });
 
-    const json = await res.json() as any;
+    const json = (await res.json()) as any;
     if (!res.ok) {
       throw new Error(`Razorpay ${method} ${path} failed (${res.status}): ${json?.error?.description ?? res.statusText}`);
     }
