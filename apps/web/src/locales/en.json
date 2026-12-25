@@ -168,6 +168,35 @@
       "low": "Low"
     }
   },
+  "breakdownReasons": {
+    "title": "Breakdown Reasons",
+    "description": "The reasons people can pick when they report or complete a breakdown.",
+    "add": "Add reason",
+    "name": "Name",
+    "status": "Status",
+    "actions": "Actions",
+    "active": "Active",
+    "inactive": "Inactive",
+    "edit": "Edit",
+    "editReason": "Edit {name}",
+    "addTitle": "Add a breakdown reason",
+    "editTitle": "Edit breakdown reason",
+    "nameLabel": "Reason name",
+    "invalidName": "Enter a name of 1 to {max} characters.",
+    "activeLabel": "Active",
+    "activeHelp": "Only active reasons can be picked. An inactive reason stays on the breakdowns that already have it.",
+    "saving": "Saving…",
+    "retry": "Retry",
+    "saved": "{name} saved.",
+    "empty": "No breakdown reasons yet.",
+    "emptyHelp": "Add the first one so that people can pick it on a breakdown.",
+    "loadFailed": "The breakdown reasons could not be loaded.",
+    "noAccess": "You do not have access to the breakdown reasons. Ask an administrator.",
+    "nameTaken": "This name is already used. Enter another one.",
+    "saveFailed": "The save could not be confirmed. Try again.",
+    "conflict": "Someone else changed this reason. The current values are shown now; enter your change again.",
+    "reloadFailed": "Someone else changed this reason, and the current values could not be loaded. Retry before you save."
+  },
   "breakdownControlCenter": {
     "filters": {
       "title": "Breakdown filters",
