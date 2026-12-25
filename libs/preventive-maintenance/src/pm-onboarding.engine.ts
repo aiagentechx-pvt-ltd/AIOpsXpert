@@ -1,6 +1,7 @@
 import { AssetCategory, IndustryType, MaintenanceSchedule, IntervalType, PmCategory, PmScheduleStatus } from '@aiopsxpert/domain';
 import { TenantConfig } from '@aiopsxpert/domain';
 import { INDUSTRY_PM_TEMPLATES, PmTemplateSeed } from './pm-templates.constants';
+// Ids are plain uuids, never createId('<prefix>'): the maintenance_schedules table stores id as uuid.
 import { createId } from '@aiopsxpert/utils';
 
 export class PmOnboardingEngine {
@@ -22,7 +23,7 @@ export class PmOnboardingEngine {
       if (!category) continue; // Skip if no categories exist
 
       schedules.push({
-        id: createId('pm'),
+        id: createId(),
         tenantId: tenantConfig.tenantId,
         code: `PM-SEED-${createId().substring(0, 4).toUpperCase()}`,
         name: template.name,

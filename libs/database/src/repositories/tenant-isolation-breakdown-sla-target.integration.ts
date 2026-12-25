@@ -66,9 +66,10 @@ describe('Tenant Isolation Integration (Breakdown SLA targets)', () => {
     await targetRepo.saveAll([highForA]);
     await targetRepo.saveAll([highForB]);
 
-    await expect(targetRepo.saveAll([targetFor(TENANT_A, WorkOrderPriority.High)])).rejects.toThrow(
-      /UQ_breakdown_sla_target_tenant_priority/,
-    );
+    await expect(targetRepo.saveAll([targetFor(TENANT_A, WorkOrderPriority.High)])).rejects.toMatchObject({
+      name: 'VersionConflictError',
+      message: 'BreakdownSlaTarget high expected version 0, received 1',
+    });
     expect(await targetRepo.listByTenant(TENANT_A)).toEqual([highForA]);
     expect(await targetRepo.listByTenant(TENANT_B)).toEqual([highForB]);
   });

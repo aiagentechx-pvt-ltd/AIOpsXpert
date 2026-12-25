@@ -44,8 +44,8 @@ export class WorkOrderController {
   }
 
   @Post('work-orders')
-  async createWorkOrder(@Body() body: CreateWorkOrderRequest): Promise<any> {
-    return this.workOrderService.createWorkOrder(body);
+  async createWorkOrder(@Body() body: CreateWorkOrderRequest, @CurrentUser() userId: string): Promise<any> {
+    return this.workOrderService.createWorkOrder({ ...body, createdBy: userId });
   }
 
   @Get('work-orders/:id/tasks')

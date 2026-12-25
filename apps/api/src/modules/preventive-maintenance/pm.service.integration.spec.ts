@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { validate as isUuid } from 'uuid';
 import { PmService } from './pm.service';
 import { 
+  MaintenanceSchedule,
   WorkOrderType, 
   WorkOrderStatus,
   IntervalType 
@@ -49,9 +51,12 @@ describe('PmService (Integration)', () => {
     prepareGeneration: vi.fn()
   };
   const recurrenceEngine = {
-    forecast: vi.fn()
+    forecast: vi.fn(),
+    calculateNextDueDate: vi.fn()
   };
-  const meterRepo = {};
+  const meterRepo = {
+    save: vi.fn()
+  };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -122,6 +127,32 @@ describe('PmService (Integration)', () => {
       expect(pmRepo.save).toHaveBeenCalledWith(expect.objectContaining({
         nextDueDate: expect.any(Date)
       }));
+    });
+  });
+
+  describe('#141 TC2 PM rows stored in uuid columns get uuid ids', () => {
+    it('a new schedule', async () => {
+      await service.createSchedule({ code: 'PM-0001', name: 'Lubricate conveyor bearings' } as MaintenanceSchedule);
+
+      const [savedSchedule] = pmRepo.save.mock.calls[0];
+      expect(isUuid(savedSchedule.id)).toBe(true);
+    });
+
+    it('a meter reading', async () => {
+      pmRepo.findAllActive.mockResolvedValue([]);
+      engine.evaluateMeterDue.mockReturnValue([]);
+
+      await service.recordMeterReading('asset_1', 1200, IntervalType.RuntimeHours, 'user_1');
+
+      const [savedReading] = meterRepo.save.mock.calls[0];
+      expect(isUuid(savedReading.id)).toBe(true);
+    });
+
+    it('a shutdown window', async () => {
+      await service.createShutdownWindow({ siteId: 'site_1', name: 'Annual shutdown' });
+
+      const [savedWindow] = shutdownRepo.save.mock.calls[0];
+      expect(isUuid(savedWindow.id)).toBe(true);
     });
   });
 });
