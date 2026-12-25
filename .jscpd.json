@@ -1,0 +1,8 @@
+{
+  "path": ["."],
+  "pattern": "{apps,libs}/**/*.{ts,tsx}",
+  "ignore": ["**/dist/**", "**/.next/**", "**/migrations/**", "**/*.spec.ts"],
+  "crossFormats": ["typescript,tsx"],
+  "minTokens": 85,
+  "minLines": 5
+}

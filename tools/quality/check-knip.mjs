@@ -15,6 +15,7 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { compareWithBaseline, summariseFindings } from './knip-baseline.mjs';
+import { printList } from './print-list.mjs';
 
 const BASELINE_PATH = 'quality/knip-baseline.json';
 const KNIP_PATH = 'node_modules/knip/bin/knip.js';
@@ -31,11 +32,6 @@ function runKnip() {
   if (error) throw error;
   if (!KNIP_EXIT_CODES_WITH_REPORT.includes(status)) throw new Error(`knip could not check the code: exit code ${status}`);
   return JSON.parse(stdout);
-}
-
-function printList(title, lines) {
-  if (lines.length === 0) return;
-  process.stdout.write([title, ...lines].join('\n  ') + '\n');
 }
 
 function main() {

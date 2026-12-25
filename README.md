@@ -96,6 +96,17 @@ npm run quality:knip        # find unused files, exports and dependencies
 
 The baseline records what was unused when the check was added: a count of files, exports and types for each file, and the dependencies by name. It may only shrink, so never add to it. `knip.json` says what counts as used. Everything a library exports from its `index.ts` does, so an unused export there is not reported.
 
+### Copied code
+
+```bash
+npm run quality:jscpd       # find blocks copied from one place to another
+```
+
+- New copied code fails the check, which names both places: use the original, or move the block to a place that both can import.
+- An entry of `quality/jscpd-baseline.json` that is no longer copied also fails: the message says which entry to remove or which count to lower.
+
+The baseline records what was copied when the check was added. For each file, `copiedTokens` counts the words and symbols in its copied lines, and `copies` says where they were at that time. Only `copiedTokens` is compared, so `copies` needs no update when lines move. The baseline may only shrink, so never add to it. Spec files and migrations are not checked. `tools/quality/check-jscpd.mjs` gives the reason for the settings in `.jscpd.json`.
+
 ### Lint
 
 ```bash
