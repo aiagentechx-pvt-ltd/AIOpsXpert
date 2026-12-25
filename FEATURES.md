@@ -288,12 +288,13 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [ ] Breakdown Control Center (epic #70, story #77): breakdown KPIs and filters, limited to the user's sites
     - [x] `resolveSiteScope` in `libs/auth/src/site-scope.ts` (#96): the sites a request may see, never more than the user's own; unit-tested
     - [x] read model, site scope and `BreakdownAnalyticsRepository` interface in `libs/domain/src/breakdown-analytics.ts` (#94); type-checked
-    - [x] `TypeOrmBreakdownAnalyticsRepository` in `libs/database` (#101): loads breakdowns with their assets and assignments in three queries, and the filter options, limited to the tenant and the user's sites; covered by database integration tests; not registered in the API yet (#102)
+    - [x] `TypeOrmBreakdownAnalyticsRepository` in `libs/database` (#101): loads breakdowns with their assets and assignments in three queries, and the filter options, limited to the tenant and the user's sites; covered by database integration tests
     - [x] KPIs in `libs/workflow/src/breakdown-metrics.ts` (#99): counts, downtime, mean time to respond and to repair, past SLA; exact minutes, open breakdowns measured to server time; unit-tested
     - [x] `resolveBreakdownPeriod` in `libs/workflow/src/breakdown-period.ts` (#97): presets and custom dates by the tenant's calendar, at most 92 days; unit-tested
     - [x] query, summary and filter-option DTOs in `libs/api-contracts/src/dto/breakdown-control-center.dto.ts` (#95); unit-tested
     - [x] classification, technician and filters in `libs/workflow/src/breakdown-filters.ts` (#98): draft and cancelled left out, technician is the latest assignee; unit-tested
-    - [x] `BreakdownControlCenterClient` in `libs/api-client` (#103): summary and filter options; unit-tested. The API routes it calls are pending (#102)
+    - [x] `BreakdownControlCenterClient` in `libs/api-client` (#103): summary and filter options; unit-tested
+    - [x] `GET /breakdown-control-center/summary` and `/filter-options` (#102): behind `breakdown-control-center:read`, limited to the tenant and the user's sites; UTC when the tenant has no valid time zone; unit-tested. Usable once the sign-in system issues the permission
     - [x] filter bar in `apps/web/src/components/breakdown-control-center` (#104): period and seven filters kept in the address bar, custom dates checked before any request; address-bar and date rules unit-tested. The page that shows it is pending (#105)
 - [ ] Template layer (design time)
   - [x] `ChecklistTemplate`, `TaskTemplate`, `TaskTemplateDependency` domain models defined
