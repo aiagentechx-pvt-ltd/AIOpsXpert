@@ -519,7 +519,7 @@ Set the targets of one or more priorities. Either all of them are saved or none.
 - `403` with `intlCode: "ERROR_FORBIDDEN"`: the user lacks `settings:manage`.
 - `409` with `intlCode: "ERROR_VERSION_CONFLICT"`: an `expectedVersion` is not the stored version, or is missing for a priority that already has a target; someone else changed the targets first. This includes two requests that save the first target of the same priority at the same moment: the second one is refused and nothing of it is saved.
 
-Each saved target writes one audit row with entity type `BREAKDOWN_SLA_TARGET`, the old and new values, and the user.
+Each saved target writes one audit row with entity type `BREAKDOWN_SLA_TARGET`, the old and new values, and the user. The targets and their audit rows are saved together: if an audit row cannot be written, no target changes.
 
 ---
 
