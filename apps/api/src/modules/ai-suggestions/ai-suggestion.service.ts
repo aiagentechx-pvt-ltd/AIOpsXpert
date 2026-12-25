@@ -14,6 +14,7 @@ import {
   AssetNoteRepository,
   TenantContext,
   EntityNotFoundError,
+  UnauthorizedError,
   VersionConflictError,
   WorkOrder,
   WORK_ORDER_REPOSITORY,
@@ -134,7 +135,8 @@ export class AiSuggestionService {
    * same moment the second fails without creating a second work order.
    */
   async approve(id: string, request: ApproveAiSuggestionRequest): Promise<AiSuggestion> {
-    const { decidedBy, reason, expectedVersion } = request;
+    const { reason, expectedVersion } = request;
+    const decidedBy = this.signedInUserId();
     const suggestion = await this.getById(id);
     this.assertDecidable(suggestion, expectedVersion);
 
@@ -160,7 +162,8 @@ export class AiSuggestionService {
   }
 
   async reject(id: string, request: RejectAiSuggestionRequest): Promise<AiSuggestion> {
-    const { decidedBy, reason, expectedVersion } = request;
+    const { reason, expectedVersion } = request;
+    const decidedBy = this.signedInUserId();
     const suggestion = await this.getById(id);
     this.assertDecidable(suggestion, expectedVersion);
 
@@ -195,6 +198,15 @@ export class AiSuggestionService {
       tenantId: this.tenantId,
       id: existing?.id ?? createId(),
     } as AiSuggestionPolicy);
+  }
+
+  /** Who decides always comes from the token, never from the request. */
+  private signedInUserId(): string {
+    const userId = this.tenantContext.userId;
+    if (!userId) {
+      throw new UnauthorizedError('Deciding on an AI suggestion needs a signed-in user: the token carries no user id');
+    }
+    return userId;
   }
 
   private assertDecidable(suggestion: AiSuggestion, expectedVersion: number): void {
