@@ -1,4 +1,4 @@
-import { ChecklistTemplate, TaskTemplate } from '@aiopsxpert/domain';
+import { ChecklistTemplate, TaskTemplate, UserRole, WorkOrderType } from '@aiopsxpert/domain';
 
 /**
  * Pre-built NABH (National Accreditation Board for Hospitals & Healthcare Providers)
@@ -29,26 +29,26 @@ type SeedTemplate = Omit<ChecklistTemplate, 'tenantId' | 'createdAt' | 'updatedA
   tasks: Array<Omit<TaskTemplate, 'tenantId' | 'checklistTemplateId' | 'createdAt' | 'updatedAt'>>;
 };
 
+/** Tasks go to a mechanic, the role that does the hands-on work. */
 const baseTask = (
   overrides: Partial<Omit<TaskTemplate, 'tenantId' | 'checklistTemplateId' | 'createdAt' | 'updatedAt'>>,
-): Omit<TaskTemplate, 'tenantId' | 'checklistTemplateId' | 'createdAt' | 'updatedAt'> =>
-  ({
-    id: '',
-    name: 'Untitled',
-    description: '',
-    slaMinutes: 60,
-    assignedRole: 'executor' as any,
-    estimatedDurationMinutes: 15,
-    isMandatory: true,
-    groupId: 1,
-    sequenceOrder: 1,
-    ...overrides,
-  } as any);
+): Omit<TaskTemplate, 'tenantId' | 'checklistTemplateId' | 'createdAt' | 'updatedAt'> => ({
+  id: '',
+  name: 'Untitled',
+  description: '',
+  slaMinutes: 60,
+  assignedRole: UserRole.Mechanic,
+  estimatedDurationMinutes: 15,
+  isMandatory: true,
+  groupId: 1,
+  sequenceOrder: 1,
+  ...overrides,
+});
 
 const tpl = (overrides: Partial<SeedTemplate> & Pick<SeedTemplate, 'name' | 'tasks'>): SeedTemplate => ({
   id: '',
   categoryId: '',
-  operationType: 'maintenance' as any,
+  operationType: WorkOrderType.Maintenance,
   description: '',
   version: 1,
   isActive: true,
@@ -479,17 +479,15 @@ export function instantiateNabhTemplates(
       ...seed,
       id: checklistId,
       tenantId,
-      isActive: true,
-    } as ChecklistTemplate);
+    });
 
-    seed.tasks.forEach((t, index) => {
+    seed.tasks.forEach((seedTask) => {
       tasks.push({
-        ...(t as any),
+        ...seedTask,
         id: newId(),
         tenantId,
         checklistTemplateId: checklistId,
-        ordering: index + 1,
-      } as TaskTemplate);
+      });
     });
   }
 

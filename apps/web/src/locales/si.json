@@ -120,5 +120,55 @@
       "medium": "මධ්‍යම",
       "low": "පහළ"
     }
+  },
+  "breakdownControlCenter": {
+    "filters": {
+      "title": "බිඳවැටීම් පෙරහන්",
+      "period": "කාලය",
+      "fromDate": "සිට",
+      "toDate": "දක්වා",
+      "site": "ස්ථානය",
+      "asset": "වත්කම",
+      "assetCategory": "වත්කම් වර්ගය",
+      "reason": "බිඳවැටීමේ හේතුව",
+      "technician": "කාර්මික ශිල්පියා",
+      "priority": "ප්‍රමුඛතාව",
+      "status": "තත්ත්වය",
+      "clear": "පෙරහන් ඉවත් කරන්න",
+      "retry": "නැවත උත්සාහ කරන්න",
+      "loadFailed": "පෙරහන් පූරණය කළ නොහැකි විය.",
+      "nothingToChoose": "තෝරා ගැනීමට තවම කිසිවක් නැත.",
+      "limitReached": "ඔබට අගයන් {max}ක් දක්වා තෝරා ගත හැකිය.",
+      "unavailable": "තෝරා ඇති නමුත් තවදුරටත් නොමැති ගණන: {count}. ඒවා ඉවත් කිරීමට පෙරහන් ඉවත් කරන්න.",
+      "chosenCount": "{label} ({count})",
+      "preset": {
+        "today": "අද",
+        "yesterday": "ඊයේ",
+        "last_7_days": "පසුගිය දින 7",
+        "this_month": "මෙම මාසය",
+        "custom": "ඔබේ දින"
+      },
+      "rangeProblem": {
+        "incomplete": "පළමු දිනය සහ අවසාන දිනය යන දෙකම තෝරන්න.",
+        "reversed": "පළමු දිනය අවසාන දිනයට පසුව විය නොහැක.",
+        "inFuture": "අවසාන දිනය අනාගතයේ විය නොහැක.",
+        "tooLong": "උපරිම වශයෙන් දින {max}ක් තෝරන්න."
+      },
+      "priorityName": {
+        "low": "පහළ",
+        "medium": "මධ්‍යම",
+        "high": "ඉහළ",
+        "critical": "අතිතීරණාත්මක"
+      },
+      "statusName": {
+        "created": "සාදන ලදී",
+        "assigned": "පවරන ලදී",
+        "in_progress": "සිදු වෙමින් පවතී",
+        "paused": "නවතා ඇත",
+        "reopened": "නැවත විවෘත කළා",
+        "completed": "සම්පූර්ණයි",
+        "approved": "අනුමතයි"
+      }
+    }
   }
 }

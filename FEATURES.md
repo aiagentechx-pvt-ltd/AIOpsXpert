@@ -291,6 +291,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] query, summary and filter-option DTOs in `libs/api-contracts/src/dto/breakdown-control-center.dto.ts` (#95); unit-tested
     - [x] classification, technician and filters in `libs/workflow/src/breakdown-filters.ts` (#98): draft and cancelled left out, technician is the latest assignee; unit-tested
     - [x] `BreakdownControlCenterClient` in `libs/api-client` (#103): summary and filter options; unit-tested. The API routes it calls are pending (#102)
+    - [x] filter bar in `apps/web/src/components/breakdown-control-center` (#104): period and seven filters kept in the address bar, custom dates checked before any request; address-bar and date rules unit-tested. The page that shows it is pending (#105)
 - [ ] Template layer (design time)
   - [x] `ChecklistTemplate`, `TaskTemplate`, `TaskTemplateDependency` domain models defined
   - [x] task generation and sorting logic implemented in `libs/workflow`
@@ -303,7 +304,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [x] UI/mobile task execution flows
 - [x] Preventive Maintenance
   - [x] `MaintenanceSchedule` domain model defined
-  - [x] Auto-create logic with edge case rules — `libs/preventive-maintenance` (recurrence, recovery, lifecycle, numbering, onboarding engines) + PM service + cron + web pages (list/new/calendar)
+  - [x] Auto-create logic with edge case rules — `libs/preventive-maintenance` (recurrence, recovery, lifecycle, numbering engines) + PM service + cron + web pages (list/new/calendar)
 - [x] User & workforce
   - [x] `User`, `Pool`, `WorkerSession` domain models defined
   - [x] API contract/endpoints completed
@@ -1087,7 +1088,7 @@ Resolved since May 10:
 - ~~Dashboard metrics stubbed with zeros~~ — ✅ FIXED: `DashboardService` uses real repo queries.
 - ~~Tenant hard-coded to `tenant_demo`~~ — ✅ FIXED: `TenantContext` injected via request scope; zero `tenant_demo` references remain.
 - ~~Integration stack has only MES connector~~ — ✅ Razorpay, Tally, Stripe connectors added.
-- ~~PM auto-creation pending~~ — ✅ FIXED: `libs/preventive-maintenance` ships recurrence + recovery + lifecycle + onboarding engines; PM service + cron + web pages all wired.
+- ~~PM auto-creation pending~~ — ✅ FIXED: `libs/preventive-maintenance` ships recurrence + recovery + lifecycle engines; PM service + cron + web pages all wired.
 - ~~Reporting not implemented~~ — ✅ Backend done: `libs/reporting` engine, API + web pages (list/detail/builder/pm-analytics). Custom builder + AI queries still pending.
 
 Remaining critical gaps:

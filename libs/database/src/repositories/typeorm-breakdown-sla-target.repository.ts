@@ -1,6 +1,7 @@
 import { QueryFailedError, Repository } from 'typeorm';
 import { BreakdownSlaTarget, BreakdownSlaTargetRepository, VersionConflictError } from '@aiopsxpert/domain';
 import { BreakdownSlaTargetEntity } from '../entities/breakdown-sla-target.entity';
+import { inUnitOfWork } from '../typeorm-unit-of-work';
 
 const FIRST_VERSION = 1;
 /** The version a user has seen of a target that did not exist yet. */
@@ -14,9 +15,9 @@ export class TypeOrmBreakdownSlaTargetRepository implements BreakdownSlaTargetRe
   ) {}
 
   async listByTenant(tenantId: string): Promise<BreakdownSlaTarget[]> {
-    const entities = await this.repository.find({
-      where: { tenantId, isDeleted: false }
-    });
+    const entities = await inUnitOfWork(this.repository, (repository) =>
+      repository.find({ where: { tenantId, isDeleted: false } })
+    );
     return entities.map(entity => this.mapToDomain(entity));
   }
 
@@ -33,18 +34,30 @@ export class TypeOrmBreakdownSlaTargetRepository implements BreakdownSlaTargetRe
     // One fixed order for every caller: two saves that lock the same rows in opposite orders would deadlock.
     const inPriorityOrder = [...targets].sort((a, b) => a.priority.localeCompare(b.priority));
 
-    try {
-      await this.writeInTransaction(inPriorityOrder);
-    } catch (error) {
-      if (!isPriorityTaken(error)) throw error;
-      const conflict = await this.priorityTakenError(inPriorityOrder);
-      throw conflict ?? error;
-    }
+    // One call, so that inside a unit of work the read that names a conflict sees that transaction too.
+    await inUnitOfWork(this.repository, (repository) => this.writeOrNameConflict(inPriorityOrder, repository));
     return targets;
   }
 
-  private async writeInTransaction(targets: BreakdownSlaTarget[]): Promise<void> {
-    await this.repository.manager.transaction(async (manager) => {
+  private async writeOrNameConflict(
+    targets: BreakdownSlaTarget[],
+    repository: Repository<BreakdownSlaTargetEntity>
+  ): Promise<void> {
+    try {
+      await this.writeInTransaction(targets, repository);
+    } catch (error) {
+      if (!isPriorityTaken(error)) throw error;
+      const conflict = await this.priorityTakenError(targets, repository);
+      throw conflict ?? error;
+    }
+  }
+
+  /** Inside a unit of work this is a savepoint in its transaction. */
+  private async writeInTransaction(
+    targets: BreakdownSlaTarget[],
+    repository: Repository<BreakdownSlaTargetEntity>
+  ): Promise<void> {
+    await repository.manager.transaction(async (manager) => {
       const transactionRepository = manager.getRepository(BreakdownSlaTargetEntity);
       // One write per target is fine here: a tenant has at most one target for each of the four priorities.
       for (const target of targets) {
@@ -89,9 +102,12 @@ export class TypeOrmBreakdownSlaTargetRepository implements BreakdownSlaTargetRe
    * When several new targets clash, it names one of them. Returns null when none is stored any more, so there is no
    * version to name.
    */
-  private async priorityTakenError(targets: BreakdownSlaTarget[]): Promise<VersionConflictError | null> {
+  private async priorityTakenError(
+    targets: BreakdownSlaTarget[],
+    repository: Repository<BreakdownSlaTargetEntity>
+  ): Promise<VersionConflictError | null> {
     const newTargets = targets.filter((target) => target.version === FIRST_VERSION);
-    const holder = await this.repository.findOne({
+    const holder = await repository.findOne({
       where: newTargets.map(({ tenantId, priority }) => ({ tenantId, priority, isDeleted: false }))
     });
     if (!holder) return null;

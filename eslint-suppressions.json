@@ -776,12 +776,9 @@
       "count": 1
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    },
-    "sonarjs/cognitive-complexity": {
       "count": 1
     },
-    "sonarjs/unused-import": {
+    "sonarjs/cognitive-complexity": {
       "count": 1
     }
   },
@@ -3572,11 +3569,6 @@
       "count": 1
     }
   },
-  "libs/healthcare-compliance/src/nabh-templates.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 4
-    }
-  },
   "libs/incident-command/src/incident.engine.ts": {
     "no-restricted-syntax": {
       "count": 2
@@ -3827,11 +3819,6 @@
       "count": 2
     },
     "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "libs/preventive-maintenance/src/india-factory-act-templates.ts": {
-    "@typescript-eslint/no-explicit-any": {
       "count": 2
     }
   },
