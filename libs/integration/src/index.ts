@@ -5,7 +5,7 @@ import {
   IntegrationStatus,
   JsonObject,
   JsonValue,
-  StandardEventType
+  StandardEventType,
 } from '@aiopsxpert/domain';
 import { EventBus, PublishEventInput } from '@aiopsxpert/event-bus';
 import { Clock, createId, isRecord, systemClock } from '@aiopsxpert/utils';
@@ -164,7 +164,7 @@ export class IntegrationOrchestrator {
     private readonly eventBus: EventBus,
     private readonly mappingEngine = new MappingEngine(),
     private readonly retryEngine = new RetryEngine(),
-    private readonly clock: Clock = systemClock
+    private readonly clock: Clock = systemClock,
   ) {}
 
   async handleInbound(input: HandleInboundInput): Promise<IntegrationLog> {
@@ -192,15 +192,15 @@ export class IntegrationOrchestrator {
                   eventType: input.eventType,
                   sourceSystem: input.integration.systemName,
                   payload: mappedPayload,
-                  correlationId: input.correlationId
-                }
+                  correlationId: input.correlationId,
+                },
               ];
 
           for (const event of events) {
             await this.eventBus.publish({
               ...event,
               tenantId: event.tenantId ?? input.integration.tenantId,
-              correlationId: event.correlationId ?? input.correlationId
+              correlationId: event.correlationId ?? input.correlationId,
             });
           }
         },
@@ -208,7 +208,7 @@ export class IntegrationOrchestrator {
           log.retryCount = attempt;
           log.status = IntegrationStatus.Retrying;
           log.errorMessage = error.message;
-        }
+        },
       );
 
       log.status = IntegrationStatus.Success;
@@ -231,7 +231,7 @@ export class IntegrationOrchestrator {
     integration: Integration,
     eventType: StandardEventType | string,
     payload: JsonObject,
-    status: IntegrationStatus
+    status: IntegrationStatus,
   ): IntegrationLog {
     return {
       id: createId('intlog'),
@@ -241,7 +241,7 @@ export class IntegrationOrchestrator {
       payload,
       status,
       retryCount: 0,
-      timestamp: this.clock()
+      timestamp: this.clock(),
     };
   }
 }
@@ -252,7 +252,7 @@ export class MesConnector implements Connector {
       tenantId: String(event.tenantId ?? 'default'),
       eventType: StandardEventType.DowntimeDetected,
       sourceSystem: 'MES',
-      payload: event
+      payload: event,
     };
   }
 
@@ -263,6 +263,7 @@ export class MesConnector implements Connector {
 export * from './payment-gateways';
 export * from './tally.connector';
 export * from './razorpay.connector';
+export * from './razorpay-payout.client';
 export * from './console-email-transport';
 export * from './iot-connectors';
 export * from './connector-reliability';
