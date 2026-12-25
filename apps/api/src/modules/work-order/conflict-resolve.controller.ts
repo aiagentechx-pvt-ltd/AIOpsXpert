@@ -6,6 +6,7 @@ import {
   ConflictResolutionLog,
   ConflictResolutionLogRepository,
   TenantContext,
+  UnauthorizedError,
 } from '@aiopsxpert/domain';
 // Ids are plain uuids, never createId('<prefix>'): the tables written here store id as uuid.
 import { createId } from '@aiopsxpert/utils';
@@ -42,6 +43,7 @@ export class ConflictResolveController {
 
   @Post('conflicts/:id/resolve')
   async resolve(@Param('id') eventId: string, @Body() dto: ResolveDto): Promise<ConflictResolutionLog> {
+    const decidedBy = this.signedInUserId();
     if (dto.decision === 'force' && (!dto.reason || dto.reason.trim().length === 0)) {
       throw new BadRequestException('A reason is required when force-overwriting.');
     }
@@ -56,10 +58,19 @@ export class ConflictResolveController {
       entityId: dto.entityId ?? eventId,
       decision: dto.decision,
       reason: dto.reason,
-      decidedBy: 'unknown',
+      decidedBy,
       decidedAt: new Date(),
       serverStateJson: dto.serverState ?? {},
       localStateJson: dto.localState ?? {},
     });
+  }
+
+  /** Who decides always comes from the token, never from the request. */
+  private signedInUserId(): string {
+    const userId = this.tenantContext.userId;
+    if (!userId) {
+      throw new UnauthorizedError('Resolving a sync conflict needs a signed-in user: the token carries no user id');
+    }
+    return userId;
   }
 }
