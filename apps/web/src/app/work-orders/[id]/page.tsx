@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import type { WorkOrderDetail } from '@aiopsxpert/api-client';
 import { 
   woClient,
   workforceClient,
@@ -12,7 +14,8 @@ import { TravelLogPanel } from '@/components/field-service/TravelLogPanel';
 import { 
   WorkOrderStatus, 
   WoTaskStatus,
-  WorkOrderPriority
+  WorkOrderPriority,
+  WorkOrderType
 } from '@aiopsxpert/domain';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -42,6 +45,7 @@ import { ReassignModal } from '@/components/reassign/ReassignModal';
 export default function WorkOrderDetailPage() {
   const { id } = useParams()!;
   const router = useRouter();
+  const tDetail = useTranslations('workOrderDetail');
   
   const [workOrder, setWorkOrder] = useState<any>(null);
   const [tasks, setTasks] = useState<any[]>([]);
@@ -192,6 +196,8 @@ export default function WorkOrderDetailPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
+          <BreakdownReasonCard workOrder={workOrder} />
+
           {/* Completion Evidence Section */}
           {(workOrder.completionRemarks || workOrder.actualBreakdownReason || workOrder.completionPhotoUrls?.length > 0) && (
             <Card className="glass border-emerald-500/20 bg-emerald-500/5 overflow-hidden">
@@ -202,10 +208,11 @@ export default function WorkOrderDetailPage() {
                 </div>
               </CardHeader>
               <CardContent className="p-6 space-y-4">
+                {/* Free text, still accepted until the mobile app has the reason picker; shown as notes, so that it is not mistaken for the picked reason. */}
                 {workOrder.actualBreakdownReason && (
                   <div className="p-4 bg-background rounded-xl border border-border">
-                    <p className="text-[10px] uppercase text-muted-foreground mb-1">Actual Breakdown Reason</p>
-                    <p className="text-amber-400 font-bold text-lg">{workOrder.actualBreakdownReason}</p>
+                    <p className="text-[10px] uppercase text-muted-foreground mb-1">{tDetail('notes')}</p>
+                    <p className="text-foreground text-sm leading-relaxed">{workOrder.actualBreakdownReason}</p>
                   </div>
                 )}
                 {workOrder.completionRemarks && (
@@ -487,5 +494,20 @@ export default function WorkOrderDetailPage() {
         />
       )}
     </div>
+  );
+}
+
+/** The reason picked from the tenant's list; it can be there before the work is completed. Only breakdowns have one. */
+function BreakdownReasonCard({ workOrder }: { workOrder: WorkOrderDetail }) {
+  const t = useTranslations('workOrderDetail');
+  if (workOrder.type !== WorkOrderType.Breakdown) return null;
+
+  return (
+    <Card className="glass border-border">
+      <CardContent className="p-6">
+        <h2 className="text-sm text-muted-foreground mb-1">{t('breakdownReason')}</h2>
+        <p className="text-foreground font-bold text-lg [overflow-wrap:anywhere]">{workOrder.breakdownReasonName ?? t('unspecified')}</p>
+      </CardContent>
+    </Card>
   );
 }

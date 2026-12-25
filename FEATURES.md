@@ -273,7 +273,8 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] list API in `apps/api/src/modules/breakdown-reason` (#82): `GET /breakdown-reasons` for pickers; `GET`, `POST` and `PATCH /settings/breakdown-reasons` behind `settings:manage`; one audit row per change; unit-tested
     - [x] recording a reason on raise and on completion in `WorkOrderService` (#83): validated through `recordBreakdownReason`, with a history row and an audit row; the work-order detail returns `breakdownReasonName`; unit-tested
     - [x] `BreakdownReasonClient` and `breakdownReasonName` on `WorkOrderDetail` in `libs/api-client` (#84); unit-tested
-    - [ ] settings screen and work-order page display pending (#85, #86)
+    - [ ] settings screen pending (#85)
+    - [x] work-order page shows the picked reason or "Unspecified", and the old free text as notes (#86); checked by hand in a browser
   - [ ] SLA targets for breakdowns (epic #70, story #76): each tenant sets a response and a repair target in minutes per work-order priority
     - [x] `BreakdownSlaTarget` domain model, repository interface and token in `libs/domain` (#87); type-checked
     - [x] request and response DTOs in `libs/api-contracts` (#88): whole minutes up to 30 days, one target per priority; unit-tested
@@ -281,6 +282,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] two users saving the first target of a priority at the same moment (#215): the one who loses gets a version conflict instead of a 500; integration-tested
     - [x] rules in `libs/workflow/src/breakdown-sla.rules.ts` (#90): past SLA when the response or the repair target is exceeded, never without a target; stale edits refused; unit-tested
     - [x] API in `apps/api/src/modules/breakdown-sla` (#91): `GET` and `PUT /settings/breakdown-sla-targets` behind `settings:manage`; one audit row per saved target; unit-tested
+    - [x] the targets and their audit rows are saved together or not at all (#217); unit-tested
     - [x] `BreakdownSlaClient` in `libs/api-client` (#92): lists and saves the tenant's breakdown SLA targets; unit-tested
     - [x] settings screen at `/settings/breakdown-sla` (#93): edits one priority at a time, reloads the targets when someone else changed them; form rules unit-tested, screen checked by hand in a browser
   - [ ] Breakdown Control Center (epic #70, story #77): breakdown KPIs and filters, limited to the user's sites
@@ -669,6 +671,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [ ] Text prompt → structured `CreateWorkOrderDto` via LLM
   - [ ] Technician voice closeout notes → AI generates clean summary logged to work order history
   - [x] Implementation: `libs/ai` library shipped — `LlmRouter` with 7 provider adapters (Claude, OpenAI, Gemini, Qwen, Mistral, Azure OpenAI, self-hosted OpenAI-compatible), envelope encryption (AES-256-GCM, per-tenant DEK), PII redaction (8 rule types including Aadhaar/PAN/GSTIN), fallback chain with cost-cap enforcement, DB-authoritative pricing via `model_master`, all 5 AGENTS.md trace fields in usage log. SSRF allow-list validation for tenant-configurable `endpointUrl`. Pure domain errors (`AiCredentialNotFoundError`, `AiRoutingNotConfiguredError`, `AiAllProvidersExhaustedError`, `SsrfBlockedError`) — mapped in global exception filter.
+  - [x] Wrapped data encryption key per tenant (#294): `tenant_dek_registry` table and `TenantDekRepository` (one key per tenant, a stored key is never overwritten; integration tests cover the race, tenant isolation and a byte-for-byte read on a new connection). The credential service does not use it yet.
 - [ ] AI procedure generation — generate SOPs from historical work order data and asset manuals (MaintainX CoPilot feature)
   - [ ] Analyze completed work orders for an asset category → suggest procedure steps
   - [ ] Import asset manuals (PDF) → extract procedure steps via LLM

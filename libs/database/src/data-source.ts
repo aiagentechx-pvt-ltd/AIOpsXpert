@@ -83,6 +83,7 @@ import { StockLotEntity, StockMovementEntity, WarehouseLocationEntity } from './
 import { WoTypePolicyEntity } from './entities/wo-type-policy.entity';
 import { BreakdownReasonEntity } from './entities/breakdown-reason.entity';
 import { BreakdownSlaTargetEntity } from './entities/breakdown-sla-target.entity';
+import { TenantDekEntity } from './entities/tenant-dek.entity';
 import { PricingPlanEntity, SubscriptionEntity } from './entities/pricing.entity';
 import { ContractCreditEventEntity, ServiceContractEntity, VendorEntity } from './entities/contract.entity';
 import { PartsIndentEntity } from './entities/parts-indent.entity';
@@ -208,6 +209,7 @@ export const entities = [
   WoTypePolicyEntity,
   BreakdownReasonEntity,
   BreakdownSlaTargetEntity,
+  TenantDekEntity,
   PricingPlanEntity,
   SubscriptionEntity,
   VendorEntity,

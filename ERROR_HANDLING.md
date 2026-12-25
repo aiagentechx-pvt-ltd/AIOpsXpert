@@ -84,6 +84,7 @@ All error responses use the `BaseResponse` envelope:
 | Error | HTTP Status | Error Code | intlCode |
 |---|---|---|---|
 | Missing/invalid JWT | `401 Unauthorized` | `UNAUTHORIZED` | `ERROR_UNAUTHORIZED` |
+| Expired sign-in. Message: `Your sign-in has expired. Please sign in again.` | `401 Unauthorized` | `UNAUTHORIZED` | `ERROR_UNAUTHORIZED` |
 | Insufficient permissions | `403 Forbidden` | `FORBIDDEN` | `ERROR_FORBIDDEN` |
 | Tenant mismatch | `403 Forbidden` | `TENANT_MISMATCH` | `ERROR_TENANT_MISMATCH` |
 | Rate limit exceeded | `429 Too Many Requests` | `RATE_LIMITED` | `ERROR_RATE_LIMITED` |

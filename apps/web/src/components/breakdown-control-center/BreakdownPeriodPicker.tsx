@@ -22,7 +22,7 @@ export function BreakdownPeriodPicker({ period, today, onChange }: BreakdownPeri
   const t = useTranslations('breakdownControlCenter.filters');
   // What the user is entering. It differs from `period` while a custom range still has a problem.
   const [draft, setDraft] = useState<PeriodChoice>(period);
-  const lastSentPeriod = useRef<PeriodChoice>();
+  const lastSentPeriod = useRef<PeriodChoice | undefined>(undefined);
   const problem = findRangeProblem(draft, today);
   const { preset, fromDate, toDate } = period;
 

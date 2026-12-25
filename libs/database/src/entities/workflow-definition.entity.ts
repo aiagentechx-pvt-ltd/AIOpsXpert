@@ -1,11 +1,13 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, Unique, UpdateDateColumn } from 'typeorm';
 
 @Entity('workflow_definitions')
+@Unique('workflow_definitions_tenant_id_code_key', ['tenantId', 'code'])
+@Index('idx_wfdef_tenant', ['tenantId'])
+@Index('idx_wfdef_active', ['tenantId', 'isActive'])
 export class WorkflowDefinitionEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Index()
   @Column({ name: 'tenant_id', type: 'uuid' })
   tenantId!: string;
 
@@ -27,9 +29,9 @@ export class WorkflowDefinitionEntity {
   @Column({ name: 'created_by' })
   createdBy!: string;
 
-  @CreateDateColumn({ name: 'created_at' })
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;
 
-  @UpdateDateColumn({ name: 'updated_at' })
+  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
   updatedAt!: Date;
 }

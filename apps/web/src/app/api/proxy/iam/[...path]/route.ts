@@ -3,20 +3,24 @@ import { NextRequest, NextResponse } from 'next/server';
 // Define the IAM Base URL directly or get from env (not the proxy one)
 const IAM_BACKEND_URL = process.env.IAM_BACKEND_URL || 'http://localhost:8001';
 
-export async function POST(req: NextRequest, { params }: { params: { path: string[] } }) {
-  return handleProxy(req, params.path);
+interface ProxyRouteContext {
+  params: Promise<{ path: string[] }>;
 }
 
-export async function GET(req: NextRequest, { params }: { params: { path: string[] } }) {
-  return handleProxy(req, params.path);
+export async function POST(req: NextRequest, { params }: ProxyRouteContext) {
+  return handleProxy(req, (await params).path);
 }
 
-export async function PUT(req: NextRequest, { params }: { params: { path: string[] } }) {
-  return handleProxy(req, params.path);
+export async function GET(req: NextRequest, { params }: ProxyRouteContext) {
+  return handleProxy(req, (await params).path);
 }
 
-export async function DELETE(req: NextRequest, { params }: { params: { path: string[] } }) {
-  return handleProxy(req, params.path);
+export async function PUT(req: NextRequest, { params }: ProxyRouteContext) {
+  return handleProxy(req, (await params).path);
+}
+
+export async function DELETE(req: NextRequest, { params }: ProxyRouteContext) {
+  return handleProxy(req, (await params).path);
 }
 
 async function handleProxy(req: NextRequest, pathArray: string[]) {

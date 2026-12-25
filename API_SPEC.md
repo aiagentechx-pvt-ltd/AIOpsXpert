@@ -233,7 +233,7 @@ One work order of the caller's tenant with its tasks and history.
 
 **Response:** `200 OK`. The work order's fields plus `tasks`, `history` and, when a breakdown reason is recorded, `breakdownReasonName`. The name is shown even if the reason has since been deactivated. With no reason recorded, `breakdownReasonName` is absent.
 
-**Errors:** `404 ERROR_NOT_FOUND` when the work order does not exist in the tenant.
+**Errors:** `404 ERROR_NOT_FOUND` when the work order does not exist in the tenant. `400 ERROR_VALIDATION` when `id` is not a uuid; the same holds for `id`, `taskId` and `assetId` in the paths of the `/work-orders`, `/tasks` and `/qr/assets` routes in this document.
 
 ---
 
@@ -519,7 +519,7 @@ Set the targets of one or more priorities. Either all of them are saved or none.
 - `403` with `intlCode: "ERROR_FORBIDDEN"`: the user lacks `settings:manage`.
 - `409` with `intlCode: "ERROR_VERSION_CONFLICT"`: an `expectedVersion` is not the stored version, or is missing for a priority that already has a target; someone else changed the targets first. This includes two requests that save the first target of the same priority at the same moment: the second one is refused and nothing of it is saved.
 
-Each saved target writes one audit row with entity type `BREAKDOWN_SLA_TARGET`, the old and new values, and the user.
+Each saved target writes one audit row with entity type `BREAKDOWN_SLA_TARGET`, the old and new values, and the user. The targets and their audit rows are saved together: if an audit row cannot be written, no target changes.
 
 ---
 
