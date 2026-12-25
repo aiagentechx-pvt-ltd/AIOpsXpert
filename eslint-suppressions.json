@@ -770,7 +770,7 @@
   },
   "apps/api/src/modules/tenant/tenant-onboarding.service.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 9
+      "count": 5
     },
     "@typescript-eslint/no-non-null-assertion": {
       "count": 1
