@@ -45,8 +45,8 @@ class OrderController {
 })
 class OrderApiModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(TenantMiddleware).forRoutes('*');
-    consumer.apply(IdempotencyMiddleware).forRoutes('*');
+    consumer.apply(TenantMiddleware).forRoutes('{*splat}');
+    consumer.apply(IdempotencyMiddleware).forRoutes('{*splat}');
   }
 }
 
