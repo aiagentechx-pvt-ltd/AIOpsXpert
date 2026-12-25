@@ -14,11 +14,11 @@ vi.mock('kafkajs', () => {
     run: vi.fn().mockResolvedValue(undefined),
     stop: vi.fn().mockResolvedValue(undefined),
   };
-  const mockKafka = {
-    producer: vi.fn().mockReturnValue(mockProducer),
-    consumer: vi.fn().mockReturnValue(mockConsumer),
-  };
-  return { Kafka: vi.fn().mockReturnValue(mockKafka) };
+  class MockKafka {
+    producer = () => mockProducer;
+    consumer = () => mockConsumer;
+  }
+  return { Kafka: MockKafka };
 });
 
 describe('KafkaEventBus', () => {

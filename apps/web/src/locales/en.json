@@ -191,5 +191,55 @@
     "saveFailed": "The save could not be confirmed. Try again.",
     "conflict": "Someone else changed this reason. The current values are shown now; enter your change again.",
     "reloadFailed": "Someone else changed this reason, and the current values could not be loaded. Retry before you save."
+  },
+  "breakdownControlCenter": {
+    "filters": {
+      "title": "Breakdown filters",
+      "period": "Period",
+      "fromDate": "From",
+      "toDate": "To",
+      "site": "Site",
+      "asset": "Asset",
+      "assetCategory": "Asset category",
+      "reason": "Breakdown reason",
+      "technician": "Technician",
+      "priority": "Priority",
+      "status": "Status",
+      "clear": "Clear filters",
+      "retry": "Retry",
+      "loadFailed": "The filters could not be loaded.",
+      "nothingToChoose": "Nothing to choose here yet.",
+      "limitReached": "You can choose up to {max} values.",
+      "unavailable": "Chosen but no longer available: {count}. Clear the filters to remove them.",
+      "chosenCount": "{label} ({count})",
+      "preset": {
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "last_7_days": "Last 7 days",
+        "this_month": "This month",
+        "custom": "Custom dates"
+      },
+      "rangeProblem": {
+        "incomplete": "Choose both a first and a last day.",
+        "reversed": "The first day must not be after the last day.",
+        "inFuture": "The last day must not be in the future.",
+        "tooLong": "Choose at most {max} days."
+      },
+      "priorityName": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "critical": "Critical"
+      },
+      "statusName": {
+        "created": "Created",
+        "assigned": "Assigned",
+        "in_progress": "In progress",
+        "paused": "Paused",
+        "reopened": "Reopened",
+        "completed": "Completed",
+        "approved": "Approved"
+      }
+    }
   }
 }

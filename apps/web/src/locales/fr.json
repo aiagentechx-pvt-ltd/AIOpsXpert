@@ -149,5 +149,55 @@
     "saveFailed": "L’enregistrement n’a pas pu être confirmé. Réessayez.",
     "conflict": "Quelqu’un d’autre a modifié ce motif. Les valeurs actuelles sont maintenant affichées ; saisissez à nouveau votre modification.",
     "reloadFailed": "Quelqu’un d’autre a modifié ce motif et les valeurs actuelles n’ont pas pu être chargées. Réessayez avant d’enregistrer."
+  },
+  "breakdownControlCenter": {
+    "filters": {
+      "title": "Filtres des pannes",
+      "period": "Période",
+      "fromDate": "Du",
+      "toDate": "Au",
+      "site": "Site",
+      "asset": "Équipement",
+      "assetCategory": "Catégorie d’équipement",
+      "reason": "Motif de la panne",
+      "technician": "Technicien",
+      "priority": "Priorité",
+      "status": "Statut",
+      "clear": "Effacer les filtres",
+      "retry": "Réessayer",
+      "loadFailed": "Impossible de charger les filtres.",
+      "nothingToChoose": "Rien à choisir pour le moment.",
+      "limitReached": "Vous pouvez choisir jusqu’à {max} valeurs.",
+      "unavailable": "Choix qui ne sont plus disponibles : {count}. Effacez les filtres pour les retirer.",
+      "chosenCount": "{label} ({count})",
+      "preset": {
+        "today": "Aujourd’hui",
+        "yesterday": "Hier",
+        "last_7_days": "7 derniers jours",
+        "this_month": "Ce mois-ci",
+        "custom": "Dates personnalisées"
+      },
+      "rangeProblem": {
+        "incomplete": "Choisissez le premier et le dernier jour.",
+        "reversed": "Le premier jour ne peut pas être après le dernier.",
+        "inFuture": "Le dernier jour ne peut pas être dans le futur.",
+        "tooLong": "Choisissez au maximum {max} jours."
+      },
+      "priorityName": {
+        "low": "Basse",
+        "medium": "Moyenne",
+        "high": "Haute",
+        "critical": "Critique"
+      },
+      "statusName": {
+        "created": "Créée",
+        "assigned": "Affectée",
+        "in_progress": "En cours",
+        "paused": "En pause",
+        "reopened": "Rouverte",
+        "completed": "Terminée",
+        "approved": "Approuvée"
+      }
+    }
   }
 }

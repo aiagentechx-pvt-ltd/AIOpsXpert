@@ -36,6 +36,14 @@ export interface AiSuggestion extends TenantScoped {
   decidedBy?: string;
   decidedAt?: Date;
   decisionReason?: string;
+  /** Goes up by one with every stored change; a decision names the version the user saw. */
+  version: number;
+}
+
+/** What a decision may change, and the version it was made on. */
+export interface AiSuggestionChange {
+  expectedVersion: number;
+  updates: Partial<Pick<AiSuggestion, 'status' | 'workOrderId' | 'decidedBy' | 'decidedAt' | 'decisionReason'>>;
 }
 
 export interface AiSuggestionPolicy extends TenantScoped {
@@ -72,7 +80,10 @@ export interface AiSuggestionRepository {
     tenantId: string,
     filters?: { status?: AiSuggestionStatus; assetId?: string; type?: AiSuggestionType },
   ): Promise<AiSuggestion[]>;
-  update(tenantId: string, id: string, updates: Partial<AiSuggestion>): Promise<AiSuggestion>;
+  /** Throws VersionConflictError, changing nothing, when the stored version is not the expected one. */
+  update(tenantId: string, id: string, change: AiSuggestionChange): Promise<AiSuggestion>;
+  /** Puts a decided suggestion back to proposed and clears the decision. Checks the version as `update` does. */
+  reopen(tenantId: string, id: string, expectedVersion: number): Promise<AiSuggestion>;
   expireStale(tenantId: string, now: Date): Promise<number>;
 }
 

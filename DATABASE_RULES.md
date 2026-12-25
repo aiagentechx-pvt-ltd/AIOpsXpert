@@ -158,6 +158,15 @@ export interface WorkOrderRepository {
 
 ---
 
+# 🔁 Transactions
+
+1. **Work that must be stored together runs inside `UnitOfWork.runInTransaction`.** Only repositories that make every read and write through `inUnitOfWork` (`libs/database/src/typeorm-unit-of-work.ts`) take part. The others save on their own connection and are not rolled back.
+2. **Inside a repository method, a write and the read that explains its failure go in one `inUnitOfWork` call**, because calls after a failed one are refused. Use only the repository it hands over. Never nest calls: they would wait for each other forever.
+3. **A failed call fails the whole unit of work**, even when the error is caught. This includes calls made by event listeners that the work sets off.
+4. **Await every call inside the work.** A call that is not awaited and first waits for something else can be stored after the commit, on its own.
+
+---
+
 # 🏢 Tenant Isolation (Database Level)
 
 ## Mandatory Rules
