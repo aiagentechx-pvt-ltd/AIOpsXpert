@@ -3,7 +3,7 @@ import { compareWithBaseline, summariseCopiedCode } from './jscpd-baseline.mjs';
 
 const SERVICE = 'apps/api/src/modules/work-order/work-order.service.ts';
 const DIALOG = 'apps/web/src/components/work-orders/CreateWorkOrderDialog.tsx';
-const SMALLEST_CLONE = 85;
+const MIN_TOKENS = 85;
 
 const TEN_TOKEN_LINE = 'total = first + second + third + 4;';
 const readLines = () => Array(200).fill(TEN_TOKEN_LINE);
@@ -35,13 +35,13 @@ describe('summariseCopiedCode', () => {
 
 describe('compareWithBaseline', () => {
   it('#40 TC1 passes when the copied code equals the baseline', () => {
-    expect(compareWithBaseline(recordedCopies, baseline, SMALLEST_CLONE)).toEqual({ newFindings: [], staleEntries: [] });
+    expect(compareWithBaseline(recordedCopies, baseline, MIN_TOKENS)).toEqual({ newFindings: [], staleEntries: [] });
   });
 
   it('#40 TC1 passes when an edit higher up moved the copied lines', () => {
     const moved = reportOf(cloneBetween({ name: SERVICE, start: 60, end: 79 }, { name: DIALOG, start: 40, end: 59 }));
 
-    expect(compareWithBaseline(moved, baseline, SMALLEST_CLONE)).toEqual({ newFindings: [], staleEntries: [] });
+    expect(compareWithBaseline(moved, baseline, MIN_TOKENS)).toEqual({ newFindings: [], staleEntries: [] });
   });
 
   it.each([12, 28])(
@@ -51,12 +51,12 @@ describe('compareWithBaseline', () => {
         cloneBetween({ name: SERVICE, start: 1, end: lineCount }, { name: DIALOG, start: 1, end: lineCount }),
       );
 
-      expect(compareWithBaseline(resized, baseline, SMALLEST_CLONE)).toEqual({ newFindings: [], staleEntries: [] });
+      expect(compareWithBaseline(resized, baseline, MIN_TOKENS)).toEqual({ newFindings: [], staleEntries: [] });
     },
   );
 
   it('#40 TC2 names both places when a block is copied into a new file', () => {
-    const { newFindings } = compareWithBaseline(recordedCopies, {}, SMALLEST_CLONE);
+    const { newFindings } = compareWithBaseline(recordedCopies, {}, MIN_TOKENS);
 
     expect(newFindings).toEqual([
       `${SERVICE}: 200 copied tokens, the baseline allows 0 (10-29 as in ${DIALOG}:40-59)`,
@@ -70,13 +70,13 @@ describe('compareWithBaseline', () => {
       cloneBetween({ name: SERVICE, start: 101, end: 109 }, { name: SERVICE, start: 121, end: 129 }),
     );
 
-    const { newFindings } = compareWithBaseline(withAnotherClone, baseline, SMALLEST_CLONE);
+    const { newFindings } = compareWithBaseline(withAnotherClone, baseline, MIN_TOKENS);
 
     expect(newFindings).toEqual([expect.stringContaining(`${SERVICE}: 380 copied tokens, the baseline allows 200`)]);
   });
 
   it('#40 TC3 asks for an entry to be removed when its copied code is gone', () => {
-    expect(compareWithBaseline(new Map(), baseline, SMALLEST_CLONE)).toEqual({
+    expect(compareWithBaseline(new Map(), baseline, MIN_TOKENS)).toEqual({
       newFindings: [],
       staleEntries: [`remove "${SERVICE}"`, `remove "${DIALOG}"`],
     });
@@ -85,7 +85,7 @@ describe('compareWithBaseline', () => {
   it('#40 TC3 asks for a lower count when a whole clone is gone', () => {
     const smaller = reportOf(cloneBetween({ name: SERVICE, start: 10, end: 19 }, { name: DIALOG, start: 40, end: 49 }));
 
-    expect(compareWithBaseline(smaller, baseline, SMALLEST_CLONE).staleEntries).toEqual([
+    expect(compareWithBaseline(smaller, baseline, MIN_TOKENS).staleEntries).toEqual([
       `${SERVICE}: lower "copiedTokens" from 200 to 100`,
       `${DIALOG}: lower "copiedTokens" from 200 to 100`,
     ]);

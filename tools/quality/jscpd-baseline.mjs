@@ -8,6 +8,8 @@
  *   cleaning up that one makes a pair of the other two appear.
  */
 
+// Counted here and not taken from jscpd: it counts per clone, so lines in two clones would count twice.
+// The count is never below jscpd's, which takes a string or `=>` as one token.
 const WORD_OR_SYMBOL = /\w+|[^\s\w]/g;
 
 /**
@@ -16,8 +18,10 @@ const WORD_OR_SYMBOL = /\w+|[^\s\w]/g;
  */
 export function summariseCopiedCode({ duplicates }, readLines) {
   const clonesByFile = new Map();
-  for (const [place, otherPlace] of duplicates.flatMap(bothDirections)) {
-    clonesByFile.set(place.name, [...(clonesByFile.get(place.name) ?? []), { place, otherPlace }]);
+  for (const clone of duplicates.flatMap(seenFromBothPlaces)) {
+    const file = clone.place.name;
+    const earlierClones = clonesByFile.get(file) ?? [];
+    clonesByFile.set(file, [...earlierClones, clone]);
   }
 
   return new Map(
@@ -28,16 +32,19 @@ export function summariseCopiedCode({ duplicates }, readLines) {
   );
 }
 
-function bothDirections({ firstFile, secondFile }) {
+function seenFromBothPlaces({ firstFile, secondFile }) {
   return [
-    [firstFile, secondFile],
-    [secondFile, firstFile],
+    { place: firstFile, otherPlace: secondFile },
+    { place: secondFile, otherPlace: firstFile },
   ];
 }
 
 /** Counts a line once, also when several clones cover it. */
 function countCopiedTokens(lines, clones) {
-  const copiedLines = lines.filter((_, index) => clones.some(({ place }) => place.start <= index + 1 && index + 1 <= place.end));
+  const copiedLines = lines.filter((_, index) => {
+    const lineNumber = index + 1;
+    return clones.some(({ place }) => place.start <= lineNumber && lineNumber <= place.end);
+  });
   return copiedLines.join('\n').match(WORD_OR_SYMBOL)?.length ?? 0;
 }
 
@@ -47,21 +54,21 @@ function describeCopy({ place, otherPlace }) {
 
 /**
  * Lists the copied code the baseline does not allow, and the baseline entries that are out
- * of date. A difference smaller than `smallestClone` tokens passes: it cannot be a whole
- * clone, and reformatting the same code changes the count a little.
+ * of date. A difference smaller than `minTokens`, the smallest clone jscpd reports, passes:
+ * reformatting the same code changes the count a little.
  */
-export function compareWithBaseline(copiedCode, baseline, smallestClone) {
+export function compareWithBaseline(copiedCode, baseline, minTokens) {
   const baselineByFile = new Map(Object.entries(baseline));
   const newFindings = [...copiedCode].flatMap(([file, { copiedTokens, copies }]) => {
     const allowedTokens = baselineByFile.get(file)?.copiedTokens ?? 0;
-    if (copiedTokens - allowedTokens < smallestClone) return [];
+    if (copiedTokens - allowedTokens < minTokens) return [];
     // A count cannot tell which copy is new, so all of them are named.
     return [`${file}: ${copiedTokens} copied tokens, the baseline allows ${allowedTokens} (${copies.join('; ')})`];
   });
   const staleEntries = [...baselineByFile].flatMap(([file, { copiedTokens: allowedTokens }]) => {
     const copiedTokens = copiedCode.get(file)?.copiedTokens ?? 0;
     if (copiedTokens === 0) return [`remove "${file}"`];
-    if (allowedTokens - copiedTokens < smallestClone) return [];
+    if (allowedTokens - copiedTokens < minTokens) return [];
     return [`${file}: lower "copiedTokens" from ${allowedTokens} to ${copiedTokens}`];
   });
 

@@ -10,6 +10,7 @@
  *
  * Usage: npm run quality:jscpd
  */
+import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -19,6 +20,8 @@ import { printList } from './print-list.mjs';
 
 const BASELINE_PATH = 'quality/jscpd-baseline.json';
 const CONFIG_PATH = '.jscpd.json';
+const IGNORE_MARKER = 'jscpd:ignore';
+const GIT_GREP_NO_MATCH = 1;
 
 function findCopies() {
   const reportFolder = mkdtempSync(join(tmpdir(), 'jscpd-'));
@@ -36,6 +39,17 @@ function findCopies() {
   }
 }
 
+/** Finds the files that hide code from jscpd with a comment, which no option of jscpd turns off. */
+function findFilesWithIgnoreMarker() {
+  const args = ['grep', '--untracked', '--files-with-matches', IGNORE_MARKER, '--', 'apps', 'libs'];
+  // eslint-disable-next-line sonarjs/no-os-command-from-path -- a developer tool that uses the developer's own git
+  const { status, stdout, error } = spawnSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+  if (error) throw error;
+  if (status === GIT_GREP_NO_MATCH) return [];
+  if (status !== 0) throw new Error(`git could not search the code: exit code ${status}`);
+  return stdout.trimEnd().split('\n');
+}
+
 function readJson(path) {
   return JSON.parse(readText(path));
 }
@@ -50,12 +64,19 @@ function readText(path) {
 }
 
 function main() {
+  const filesWithIgnoreMarker = findFilesWithIgnoreMarker();
+  if (filesWithIgnoreMarker.length > 0) {
+    printList(`Remove the "${IGNORE_MARKER}" comments, which hide copied code from this check:`, filesWithIgnoreMarker);
+    process.exitCode = 1;
+    return;
+  }
+
   const copiedCode = summariseCopiedCode(findCopies(), readLines);
   const { minTokens } = readJson(CONFIG_PATH);
   const { newFindings, staleEntries } = compareWithBaseline(copiedCode, readJson(BASELINE_PATH), minTokens);
 
   if (newFindings.length > 0) {
-    // Stale entries are not listed yet: a new copy can hide a recorded one until it is removed.
+    // Stale entries are not listed yet: while a new copy exists, jscpd may leave out a recorded one, which then looks stale.
     printList('New copied code. Reuse the original; never add to the baseline (README.md, Copied code):', newFindings);
     process.exitCode = 1;
     return;

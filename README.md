@@ -102,10 +102,10 @@ The baseline records what was unused when the check was added: a count of files,
 npm run quality:jscpd       # find blocks copied from one place to another
 ```
 
-- New copied code fails the check, which names both places: use the original, or move the block to a place that both can import.
-- An entry of `quality/jscpd-baseline.json` that is no longer copied also fails: the message says which entry to remove or which count to lower.
+- New copied code fails the check, which names both places: use the original, or move the block to a place that both can import. A `jscpd:ignore` comment fails too.
+- An entry of `quality/jscpd-baseline.json` that is no longer copied also fails: the message says which entry to remove or which count to lower. When you lower a count, also delete the `copies` lines of what you removed.
 
-The baseline records what was copied when the check was added. For each file, `copiedTokens` counts the words and symbols in its copied lines, and `copies` says where they were at that time. Only `copiedTokens` is compared, so `copies` needs no update when lines move. The baseline may only shrink, so never add to it. Spec files and migrations are not checked. `tools/quality/check-jscpd.mjs` gives the reason for the settings in `.jscpd.json`.
+The baseline records what was copied when the check was added. For each file, `copiedTokens` counts the words and symbols in its copied lines, and `copies` says where they were at that time. Only `copiedTokens` is compared, so `copies` needs no update when lines move. A difference below `minTokens` in `.jscpd.json` passes, because reformatting the same code changes the count a little. The baseline may only shrink, so never add to it. `*.spec.ts` files and migrations are not checked. `tools/quality/check-jscpd.mjs` gives the reason for the settings in `.jscpd.json`.
 
 ### Lint
 
