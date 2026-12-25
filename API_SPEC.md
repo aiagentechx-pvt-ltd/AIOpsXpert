@@ -233,7 +233,7 @@ One work order of the caller's tenant with its tasks and history.
 
 **Response:** `200 OK`. The work order's fields plus `tasks`, `history` and, when a breakdown reason is recorded, `breakdownReasonName`. The name is shown even if the reason has since been deactivated. With no reason recorded, `breakdownReasonName` is absent.
 
-**Errors:** `404 ERROR_NOT_FOUND` when the work order does not exist in the tenant.
+**Errors:** `404 ERROR_NOT_FOUND` when the work order does not exist in the tenant. `400 ERROR_VALIDATION` when `id` is not a uuid; the same holds for `id`, `taskId` and `assetId` in the paths of the `/work-orders`, `/tasks` and `/qr/assets` routes in this document.
 
 ---
 
