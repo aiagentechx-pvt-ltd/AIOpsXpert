@@ -87,7 +87,8 @@ describe('ProcessWorkflowEngine — tenant isolation', () => {
       ctx,
     });
 
-    const replayed = engine.replayAggregate(events, defVersionFor(TENANT_A));
+    const plainEvents = events.map((event) => ({ ...event, payload: { ...event.payload } }));
+    const replayed = engine.replayAggregate(plainEvents, defVersionFor(TENANT_A));
     expect(replayed.tenantId).toBe(TENANT_A);
   });
 });

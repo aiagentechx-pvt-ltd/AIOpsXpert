@@ -390,7 +390,13 @@ describe('WorkOrderService rows it saves', () => {
   // A completion photo is required on breakdowns, so every completion carries one; the spare part shows
   // whether stock was taken.
   const completeTask = (service: WorkOrderService, breakdownReasonId?: string) =>
-    service.completeTask('t-1', { byUserId: 'user-1', photoUrls: ['photo-1'], partsConsumed: [{ partId: 'part-belt', quantity: 1 }], breakdownReasonId });
+    service.completeTask('t-1', {
+      byUserId: 'user-1',
+      expectedVersion: taskInProgress.version,
+      photoUrls: ['photo-1'],
+      partsConsumed: [{ partId: 'part-belt', quantity: 1 }],
+      breakdownReasonId
+    });
 
   it('#83 TC1 a breakdown raised with a reason keeps it', async () => {
     const { service, saveWorkOrder, reasonHistory, reasonAuditRows } = serviceWithBreakdownReasons();

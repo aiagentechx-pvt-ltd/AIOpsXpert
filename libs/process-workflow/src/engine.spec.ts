@@ -182,7 +182,7 @@ describe('ProcessWorkflowEngine — happy path', () => {
       ctx: gateCtx,
     });
 
-    const allEvents: DomainEvent[] = [...startEvents, ...gateEvents];
+    const allEvents: DomainEvent[] = [...startEvents, ...gateEvents].map((event) => ({ ...event, payload: { ...event.payload } }));
 
     // Replay produces identical aggregate state
     const replayed = engine.replayAggregate(allEvents, definitionVersion);

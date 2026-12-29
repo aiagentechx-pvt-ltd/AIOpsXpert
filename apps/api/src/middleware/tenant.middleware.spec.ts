@@ -180,7 +180,7 @@ describe('TenantMiddleware Razorpay webhook exemption', () => {
     await app?.close();
   });
 
-  it.each([
+  it.each<{ case: string; path: string; headers: Record<string, string> }>([
     { case: 'billing', path: '/billing/webhook/razorpay', headers: {} },
     { case: 'payments', path: '/payments/webhook/razorpay', headers: {} },
     { case: 'with a query string', path: '/payments/webhook/razorpay?attempt=2', headers: {} },
