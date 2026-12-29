@@ -32,12 +32,35 @@ const tooManyParamsSelectors = [
 // node_modules out of its graph, so its package rules never fire (tracked
 // separately); keep both lists in step when one changes.
 const BUSINESS_LIBRARY_FILES = [
-  'domain', 'workflow', 'assignment', 'audit', 'preventive-maintenance', 'calibration', 'reporting',
-  'inventory', 'notification', 'feature-flags', 'predictive', 'gps', 'iot', 'migration', 'integration',
-  'cache', 'billing', 'process-workflow', 'event-bus', 'utils',
+  'domain',
+  'workflow',
+  'assignment',
+  'audit',
+  'preventive-maintenance',
+  'calibration',
+  'reporting',
+  'inventory',
+  'notification',
+  'feature-flags',
+  'predictive',
+  'gps',
+  'iot',
+  'migration',
+  'integration',
+  'cache',
+  'billing',
+  'process-workflow',
+  'event-bus',
+  'utils',
 ].map((library) => `libs/${library}/src/**/*.ts`);
 const FRAMEWORK_AND_INFRASTRUCTURE_PACKAGES = [
-  '@nestjs/*', 'typeorm', 'express', 'kafkajs', 'ioredis', 'pg', '@aiopsxpert/database',
+  '@nestjs/*',
+  'typeorm',
+  'express',
+  'kafkajs',
+  'ioredis',
+  'pg',
+  '@aiopsxpert/database',
 ];
 
 // The security plugin ships every rule as a warning, and warnings are neither

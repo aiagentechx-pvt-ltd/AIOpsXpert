@@ -75,8 +75,7 @@ module.exports = {
       comment:
         'Pure business engines (workflow, assignment, audit, preventive-maintenance, calibration, reporting, inventory, notification, feature-flags, predictive, gps) must not import NestJS, TypeORM, HTTP server, message brokers, Redis, or libs/database. They depend only on libs/domain and pure utility libraries.',
       from: {
-        path:
-          '^libs/(workflow|assignment|audit|preventive-maintenance|calibration|reporting|inventory|notification|feature-flags|predictive|gps|iot|migration|integration|cache|billing)/',
+        path: '^libs/(workflow|assignment|audit|preventive-maintenance|calibration|reporting|inventory|notification|feature-flags|predictive|gps|iot|migration|integration|cache|billing)/',
       },
       to: {
         path: [
@@ -93,16 +92,10 @@ module.exports = {
     {
       name: 'auth-no-framework',
       severity: 'error',
-      comment:
-        'libs/auth is a pure JWT/permissions library. It must not import NestJS or other server framework code.',
+      comment: 'libs/auth is a pure JWT/permissions library. It must not import NestJS or other server framework code.',
       from: { path: '^libs/auth/' },
       to: {
-        path: [
-          '^node_modules/@nestjs/',
-          '^node_modules/typeorm',
-          '^node_modules/express',
-          '^libs/database/',
-        ],
+        path: ['^node_modules/@nestjs/', '^node_modules/typeorm', '^node_modules/express', '^libs/database/'],
       },
     },
     {
@@ -130,8 +123,7 @@ module.exports = {
     {
       name: 'apps-not-importing-each-other',
       severity: 'error',
-      comment:
-        'apps must not depend on each other. Shared code belongs in libs.',
+      comment: 'apps must not depend on each other. Shared code belongs in libs.',
       from: { path: '^apps/(api|web)/' },
       to: {
         path: ['^apps/api/', '^apps/web/'],
@@ -149,12 +141,7 @@ module.exports = {
         'The Next.js web app must not bundle server-only libraries (NestJS, TypeORM, database adapters). Use libs/api-client for backend calls.',
       from: { path: '^apps/web/' },
       to: {
-        path: [
-          '^node_modules/@nestjs/',
-          '^node_modules/typeorm',
-          '^node_modules/kafkajs',
-          '^libs/database/',
-        ],
+        path: ['^node_modules/@nestjs/', '^node_modules/typeorm', '^node_modules/kafkajs', '^libs/database/'],
       },
     },
     // The React Native app lives in its own repository (aiopsxpert-mobile) and
@@ -169,15 +156,7 @@ module.exports = {
   options: {
     doNotFollow: { path: ['node_modules', 'dist', '\\.next', 'coverage'] },
     exclude: {
-      path: [
-        'node_modules',
-        'dist',
-        '\\.next',
-        'coverage',
-        '\\.spec\\.ts$',
-        '\\.test\\.ts$',
-        '\\.integration\\.ts$',
-      ],
+      path: ['node_modules', 'dist', '\\.next', 'coverage', '\\.spec\\.ts$', '\\.test\\.ts$', '\\.integration\\.ts$'],
     },
     includeOnly: {
       path: ['^libs/', '^apps/'],
