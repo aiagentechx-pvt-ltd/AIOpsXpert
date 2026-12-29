@@ -107,6 +107,14 @@ npm run quality:jscpd       # find blocks copied from one place to another
 
 The baseline records what was copied when the check was added. For each file, `copiedTokens` counts the words and symbols in its copied lines, and `copies` says where they were at that time. Only `copiedTokens` is compared, so `copies` needs no update when lines move. A difference below `minTokens` in `.jscpd.json` passes, because reformatting the same code changes the count a little. The baseline may only shrink, so never add to it. `*.spec.ts` files and migrations are not checked. `tools/quality/check-jscpd.mjs` gives the reason for the settings in `.jscpd.json`.
 
+### Quality baselines
+
+```bash
+npm run quality:baselines   # check that no baseline of the lint, unused code and copied code checks grew
+```
+
+[tools/quality/README.md](tools/quality/README.md) says how to shrink a baseline and what to do when you rename a file.
+
 ### Lint
 
 ```bash
