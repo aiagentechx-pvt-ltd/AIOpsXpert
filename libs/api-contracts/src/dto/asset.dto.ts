@@ -126,6 +126,7 @@ export class CreateAssetDto extends BaseRequest {
   machineProfile?: CreateMachineProfileDto;
 }
 
+/** Sets how the tenant holds an asset, and its contract. The answer carries the contract as `ownershipContractRef`. */
 export class LinkAssetContractRequest {
   @IsEnum(AssetOwnership)
   ownership!: AssetOwnership;

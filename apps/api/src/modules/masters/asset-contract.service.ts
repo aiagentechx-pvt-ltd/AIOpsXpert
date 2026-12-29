@@ -11,10 +11,9 @@ import {
   UNIT_OF_WORK,
   UnauthorizedError,
   UnitOfWork,
-  ValidationError,
 } from '@aiopsxpert/domain';
 import { AssetResponseDto, LinkAssetContractRequest } from '@aiopsxpert/api-contracts';
-import { CONTRACT_OWNERSHIPS } from '@aiopsxpert/billing';
+import { assertOwnershipAllowsContract } from '@aiopsxpert/billing';
 import { AppAuditService } from '../audit/app-audit.service';
 import { AssetService } from './asset.service';
 
@@ -39,22 +38,25 @@ export class AssetContractService {
     private readonly unitOfWork: UnitOfWork,
   ) {}
 
-  /** Saves the ownership and the contract with one audit row, both or neither, and returns the asset. */
+  /** Saves the ownership and the contract with one audit row, both or neither. Saves nothing when both stay as they are. */
   async link(assetId: string, request: LinkAssetContractRequest): Promise<AssetResponseDto> {
     const byUserId = this.signedInUserId();
-    // Before the transaction, because this repository does not take part in it and would wait for a second connection.
-    await this.checkContract(request);
-    await this.unitOfWork.runInTransaction(() => this.saveWithAuditRow(assetId, request, byUserId));
+    // Before the transaction: the procurement repository does not take part in a unit of work,
+    // so inside it this read would wait for a second connection.
+    const contractId = await this.findContractId(request);
+    await this.unitOfWork.runInTransaction(() =>
+      this.saveWithAuditRow(assetId, { ownership: request.ownership, contractId }, byUserId),
+    );
     return this.assetService.getAsset(assetId);
   }
 
-  private async checkContract({ ownership, contractId }: LinkAssetContractRequest): Promise<void> {
-    if (contractId === null) return;
-    if (!CONTRACT_OWNERSHIPS.has(ownership)) {
-      throw new ValidationError(`An asset with the ownership "${ownership}" cannot have a contract`);
-    }
+  /** The id as it is stored, because credits compare it as text and a request may write it in capitals. */
+  private async findContractId({ ownership, contractId }: LinkAssetContractRequest): Promise<string | null> {
+    if (contractId === null) return null;
+    assertOwnershipAllowsContract(ownership);
     const contract = await this.procurementRepo.findContractById(this.tenantContext.tenantId, contractId);
     if (!contract) throw new EntityNotFoundError('ServiceContract', contractId);
+    return contract.id;
   }
 
   private async saveWithAuditRow(
@@ -63,14 +65,17 @@ export class AssetContractService {
     byUserId: string,
   ): Promise<void> {
     const tenantId = this.tenantContext.tenantId;
-    const before = await this.assetRepo.findById(tenantId, assetId);
+    // Locked, so that two changes at once run one after the other and each records the true old values.
+    const before = await this.assetRepo.findByIdForUpdate(tenantId, assetId);
     if (!before) throw new EntityNotFoundError('Asset', assetId);
 
     const after: Asset = { ...before, ownership, ownershipContractRef: contractId ?? undefined };
+    if (before.ownership === after.ownership && before.ownershipContractRef === after.ownershipContractRef) return;
+
     await this.assetRepo.save(after);
     await this.auditService.record({
       entityType: AUDIT_ENTITY_TYPE,
-      entityId: assetId,
+      entityId: before.id,
       action: AUDIT_ACTION_UPDATE,
       oldValue: toAuditValue(before),
       newValue: toAuditValue(after),

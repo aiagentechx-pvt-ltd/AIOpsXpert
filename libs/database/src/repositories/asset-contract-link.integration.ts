@@ -1,3 +1,4 @@
+import { setTimeout as delay } from 'node:timers/promises';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Asset } from '@aiopsxpert/domain';
 import { AssetOwnership, AssetStatus, AssetType } from '@aiopsxpert/domain';
@@ -9,21 +10,13 @@ import { TypeOrmAssetRepository } from './typeorm-asset.repository';
 
 describe('The contract of an asset', () => {
   const TENANT_ID = uuidv4();
+  const assetRepo = new TypeOrmAssetRepository(AppDataSource.getRepository(AssetEntity));
 
-  let assetRepo: TypeOrmAssetRepository;
-
-  beforeAll(async () => {
-    if (!AppDataSource.isInitialized) {
-      await AppDataSource.initialize();
-    }
-    assetRepo = new TypeOrmAssetRepository(AppDataSource.getRepository(AssetEntity));
-  });
+  beforeAll(() => AppDataSource.initialize());
 
   afterAll(async () => {
     await AppDataSource.getRepository(AssetEntity).delete({ tenantId: TENANT_ID });
-    if (AppDataSource.isInitialized) {
-      await AppDataSource.destroy();
-    }
+    await AppDataSource.destroy();
   });
 
   /** Stores a leased press with a contract and returns it as it is read again. */
@@ -78,5 +71,26 @@ describe('The contract of an asset', () => {
 
     await expect(failedWork).rejects.toThrow('The audit row was refused');
     expect((await readPress(press.id)).ownershipContractRef).toBe(press.ownershipContractRef);
+  });
+
+  it('#395 a second change waits for the first and reads what it stored', async () => {
+    const press = await storeLeasedPress();
+    const unitOfWork = new TypeOrmUnitOfWork(AppDataSource);
+    const firstContractId = uuidv4();
+    let reportFirstRead = () => {};
+    const firstHasRead = new Promise<void>((resolve) => (reportFirstRead = resolve));
+
+    const firstChange = unitOfWork.runInTransaction(async () => {
+      await assetRepo.findByIdForUpdate(TENANT_ID, press.id);
+      reportFirstRead();
+      // Time for the second change to read the old contract, which it does when nothing makes it wait.
+      await delay(300);
+      await assetRepo.save({ ...press, ownershipContractRef: firstContractId });
+    });
+    await firstHasRead;
+    const readBySecondChange = await unitOfWork.runInTransaction(() => assetRepo.findByIdForUpdate(TENANT_ID, press.id));
+    await firstChange;
+
+    expect(readBySecondChange?.ownershipContractRef).toBe(firstContractId);
   });
 });

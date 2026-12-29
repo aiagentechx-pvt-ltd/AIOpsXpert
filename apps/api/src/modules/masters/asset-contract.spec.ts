@@ -48,17 +48,17 @@ const LINKED_PRESS_A: Asset = { ...PRESS_A, id: 'linked-press-a', ownershipContr
 const PRESS_B: Asset = { ...PRESS_A, id: 'press-b', tenantId: TENANT_B };
 
 interface SetUpOptions {
-  userId?: string;
+  isSignedIn?: boolean;
   auditIsDown?: boolean;
 }
 
-function setUp({ userId, auditIsDown = false }: SetUpOptions = { userId: ADMIN_USER_ID }) {
+function setUp({ isSignedIn = true, auditIsDown = false }: SetUpOptions = {}) {
   let storedAssets = [PRESS_A, LINKED_PRESS_A, PRESS_B];
   const findAsset = (tenantId: string, id: string) =>
     storedAssets.find((asset) => asset.tenantId === tenantId && asset.id === id) ?? null;
 
   const assetRepo: Partial<AssetRepository> = {
-    findById: async (tenantId, id) => findAsset(tenantId, id),
+    findByIdForUpdate: async (tenantId, id) => findAsset(tenantId, id),
     save: async (saved) => {
       storedAssets = storedAssets.map((asset) => (asset.id === saved.id ? saved : asset));
       return saved;
@@ -70,7 +70,8 @@ function setUp({ userId, auditIsDown = false }: SetUpOptions = { userId: ADMIN_U
   ];
   const procurementRepo: Partial<ProcurementRepository> = {
     findContractById: async (tenantId, id) =>
-      contracts.find((contract) => contract.tenantId === tenantId && contract.id === id) ?? null,
+      // The database finds an id in capitals too.
+      contracts.find((contract) => contract.tenantId === tenantId && contract.id === id.toLowerCase()) ?? null,
   };
   const auditLogRepo = new InMemoryAuditLogRepository();
   if (auditIsDown) auditLogRepo.save = () => Promise.reject(new Error('Audit row refused'));
@@ -87,7 +88,11 @@ function setUp({ userId, auditIsDown = false }: SetUpOptions = { userId: ADMIN_U
     },
   };
   const assetService: Partial<AssetService> = {
-    getAsset: async (id) => findAsset(TENANT_A, id) as unknown as AssetResponseDto,
+    getAsset: async (id): Promise<AssetResponseDto> => {
+      const asset = findAsset(TENANT_A, id);
+      if (!asset) throw new Error(`Asset ${id} is not stored`);
+      return { ...asset, version: 1, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' };
+    },
   };
 
   const service = new AssetContractService(
@@ -95,7 +100,7 @@ function setUp({ userId, auditIsDown = false }: SetUpOptions = { userId: ADMIN_U
     procurementRepo as ProcurementRepository,
     assetService as AssetService,
     new AppAuditService(auditLogRepo, new NoSignatures(), new AuditEngine()),
-    TenantContext.create({ tenantId: TENANT_A, userId }),
+    TenantContext.create({ tenantId: TENANT_A, userId: isSignedIn ? ADMIN_USER_ID : undefined }),
     unitOfWork,
   );
   return { service, auditRows: auditLogRepo.saved, readAssets: () => storedAssets };
@@ -172,8 +177,27 @@ describe('Linking an asset to its service contract', () => {
     expect(runPermissionGuard(['settings:manage'])).toBe(true);
   });
 
+  it('#395 a contract id in capitals is stored as the contract has it', async () => {
+    const { service } = setUp();
+
+    const answer = await service.link(PRESS_A.id, {
+      ownership: AssetOwnership.Leased,
+      contractId: CONTRACT_A.toUpperCase(),
+    });
+
+    expect(answer.ownershipContractRef).toBe(CONTRACT_A);
+  });
+
+  it('#395 sending the stored values again writes no audit row', async () => {
+    const { service, auditRows } = setUp();
+
+    await service.link(LINKED_PRESS_A.id, { ownership: LINKED_PRESS_A.ownership, contractId: CONTRACT_A });
+
+    expect(auditRows).toEqual([]);
+  });
+
   it('#395 the asset does not change when its audit row cannot be written', async () => {
-    const { service, readAssets } = setUp({ userId: ADMIN_USER_ID, auditIsDown: true });
+    const { service, readAssets } = setUp({ auditIsDown: true });
 
     const failed = service.link(PRESS_A.id, { ownership: AssetOwnership.Leased, contractId: CONTRACT_A });
 
@@ -182,7 +206,7 @@ describe('Linking an asset to its service contract', () => {
   });
 
   it('#395 a token without a user id cannot link a contract', async () => {
-    const { service } = setUp({});
+    const { service } = setUp({ isSignedIn: false });
 
     const refused = service.link(PRESS_A.id, { ownership: AssetOwnership.Leased, contractId: CONTRACT_A });
 

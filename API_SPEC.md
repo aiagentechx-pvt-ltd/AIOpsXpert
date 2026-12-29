@@ -185,7 +185,7 @@ Set how the tenant holds an asset, and the service contract it is rented, leased
 - `403` with `intlCode: "ERROR_FORBIDDEN"`: the user lacks `settings:manage`.
 - `404` with `intlCode: "ERROR_NOT_FOUND"`: the tenant has no such asset or contract.
 
-Each change writes one audit row with entity type `ASSET`, the old and new ownership and contract, and the user. The asset and its audit row are saved together: if the audit row cannot be written, the asset does not change.
+A request that changes something writes one audit row with entity type `ASSET`, the old and new ownership and contract, and the user. The asset and its audit row are saved together: if the audit row cannot be written, the asset does not change. A request with the stored values changes nothing and writes no row.
 
 ---
 
