@@ -224,5 +224,15 @@
         "approved": "අනුමතයි"
       }
     }
+  },
+  "topBar": {
+    "openSidebar": "පැති තීරුව විවෘත කරන්න",
+    "closeSidebar": "පැති තීරුව වසන්න",
+    "enterFullScreen": "පූර්ණ තිරයට මාරු වන්න",
+    "leaveFullScreen": "පූර්ණ තිරයෙන් ඉවත් වන්න",
+    "useLightTheme": "ලා පැහැති තේමාවට මාරු වන්න",
+    "useDarkTheme": "අඳුරු තේමාවට මාරු වන්න",
+    "account": "ගිණුම",
+    "notifications": "{count, plural, =0 {දැනුම්දීම්, නොකියවූ ඒවා නැත} other {දැනුම්දීම්, නොකියවූ #ක්}}"
   }
 }

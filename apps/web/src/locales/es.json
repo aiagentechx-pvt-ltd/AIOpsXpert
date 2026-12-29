@@ -224,5 +224,15 @@
         "approved": "Aprobada"
       }
     }
+  },
+  "topBar": {
+    "openSidebar": "Abrir la barra lateral",
+    "closeSidebar": "Cerrar la barra lateral",
+    "enterFullScreen": "Pasar a pantalla completa",
+    "leaveFullScreen": "Salir de la pantalla completa",
+    "useLightTheme": "Cambiar al tema claro",
+    "useDarkTheme": "Cambiar al tema oscuro",
+    "account": "Cuenta",
+    "notifications": "{count, plural, =0 {Notificaciones, ninguna sin leer} other {Notificaciones, # sin leer}}"
   }
 }

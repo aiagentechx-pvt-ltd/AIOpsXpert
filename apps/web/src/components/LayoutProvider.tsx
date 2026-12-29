@@ -53,16 +53,21 @@ export const LayoutProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
+  // The browser says when full screen starts and ends, because Esc ends it too and a request can be refused.
+  useEffect(() => {
+    const updateIsFullScreen = () => setIsFullScreen(document.fullscreenElement !== null);
+    document.addEventListener('fullscreenchange', updateIsFullScreen);
+    return () => document.removeEventListener('fullscreenchange', updateIsFullScreen);
+  }, []);
+
   // Toggle Full Screen Logic
   const toggleFullScreen = () => {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(err => {
       });
-      setIsFullScreen(true);
     } else {
       if (document.exitFullscreen) {
         document.exitFullscreen();
-        setIsFullScreen(false);
       }
     }
   };

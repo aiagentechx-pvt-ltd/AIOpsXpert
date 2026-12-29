@@ -266,5 +266,15 @@
         "approved": "Approved"
       }
     }
+  },
+  "topBar": {
+    "openSidebar": "Open the sidebar",
+    "closeSidebar": "Close the sidebar",
+    "enterFullScreen": "Switch to full screen",
+    "leaveFullScreen": "Leave full screen",
+    "useLightTheme": "Switch to the light theme",
+    "useDarkTheme": "Switch to the dark theme",
+    "account": "Account",
+    "notifications": "{count, plural, =0 {Notifications, none unread} other {Notifications, # unread}}"
   }
 }
