@@ -18,6 +18,7 @@ export class AddUserSitesAndWorkOrderNotificationType1782000270000 implements Mi
 
   /**
    * Loses the stored sites of every user. Stops, and changes nothing, when a notification uses the new type.
+   * The lock keeps new ones out between the check and the change.
    * PostgreSQL cannot remove a value from an enum, so the type is built again without it.
    */
   public async down(queryRunner: QueryRunner): Promise<void> {

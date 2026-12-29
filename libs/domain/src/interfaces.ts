@@ -1544,7 +1544,7 @@ export interface User extends TenantScoped {
   skills: string[];
   skillLevel: number;
   deviceToken?: string;
-  /** An empty list means every site, as in `Principal.siteIds`. A user saved without a list keeps the stored one. */
+  /** An empty list means every site, as in `hasSiteAccess` of `libs/auth`. A user saved without a list keeps the stored one. */
   siteIds?: string[];
 }
 

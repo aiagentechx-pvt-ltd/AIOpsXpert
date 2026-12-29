@@ -98,6 +98,7 @@ export class TypeOrmWorkforceRepository implements WorkforceRepository {
     entity.skills = domain.skills;
     entity.skillLevel = domain.skillLevel;
     entity.deviceToken = domain.deviceToken;
+    // Never default to an empty list: it would open every site. Left undefined, `save` keeps what is stored.
     if (domain.siteIds !== undefined) entity.siteIds = domain.siteIds;
     return entity;
   }

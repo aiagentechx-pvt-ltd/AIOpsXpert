@@ -315,6 +315,8 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [x] `User`, `Pool`, `WorkerSession` domain models defined
   - [x] API contract/endpoints completed
   - [x] UI/mobile workforce view — web workforce page + workforce service (7KB) + WorkerSession model
+  - [x] Sites of a user and the notification type of a new work order stored in the database (#369, integration tests)
+  - [ ] Sites filled from the sign-in (#370); supervisors told about a new work order (#371)
 
 ## Assignment Engine
 

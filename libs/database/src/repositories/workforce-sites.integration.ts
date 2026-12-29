@@ -8,8 +8,8 @@ import { PoolEntity, UserEntity, WorkerSessionEntity } from '../entities/workfor
 import { TypeOrmNotificationRepository } from './typeorm-notification.repository';
 import { TypeOrmWorkforceRepository } from './typeorm-workforce.repository';
 
-/** The sites of a user, and the notification of a new work order. Needs DATABASE_URL to name a migrated database. */
-describe('Sites of a user', () => {
+/** What tells the supervisors of a site about a new work order. Needs DATABASE_URL to name a migrated database. */
+describe('Sites of a user and the notification of a new work order', () => {
   const TENANT_ID = uuidv4();
   const SITE_IDS = ['site-1', 'site-2'];
 
