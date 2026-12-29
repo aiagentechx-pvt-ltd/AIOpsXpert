@@ -11,8 +11,9 @@ export class OeeRecordEntity extends BaseTenantEntity {
   @Index()
   siteId!: string;
 
+  /** Text such as '2026-12-01' when it was read, because the driver leaves a date column as text. */
   @Column({ type: 'date' })
-  date!: Date;
+  date!: string | Date;
 
   @Column({ name: 'shift_id', nullable: true })
   shiftId?: string;
