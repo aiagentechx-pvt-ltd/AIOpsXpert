@@ -48,12 +48,12 @@ function assetService(
 ) {
   const { vehicles = [], machines = [] } = profiles;
   const assetRepo: Partial<AssetRepository> = {
-    findById: async () => STORED_PUMP,
-    findBySerialNumber: async () => STORED_PUMP,
+    findById: vi.fn(async () => STORED_PUMP),
+    findBySerialNumber: vi.fn(async () => STORED_PUMP),
     // Like the real one, which gives 20 at most.
     findAll: vi.fn(async () => assets.slice(0, 20)),
     listAllByTenant: vi.fn(async () => assets),
-    save: async (asset) => ({ ...asset, ...TIMES_AND_VERSION }),
+    save: vi.fn(async (asset) => ({ ...asset, ...TIMES_AND_VERSION })),
   };
   const profileRepo: Partial<ExtensionProfileRepository> = {
     findVehicleProfileByAssetId: vi.fn(async (_, assetId) => vehicles.find((p) => p.assetId === assetId) ?? null),
@@ -81,24 +81,41 @@ function assetService(
   return { service, assetRepo, profileRepo };
 }
 
-function assetNumber(index: number): Asset {
+function pumpWithIndex(index: number): Asset {
   return { ...STORED_PUMP, id: `asset-${index}`, serialNumber: `SN-${index}` };
 }
 
 function vehicleProfileOf(assetId: string): VehicleProfile {
-  return { id: `vehicle-of-${assetId}`, tenantId: TENANT_ID, assetId } as VehicleProfile;
+  return {
+    ...TIMES_AND_VERSION,
+    id: `vehicle-of-${assetId}`,
+    tenantId: TENANT_ID,
+    assetId,
+    vehicleType: 'truck',
+    engineType: 'diesel',
+    transmission: 'manual',
+    registrationNumber: 'REG-1',
+    odometerUnit: 'km',
+  };
 }
 
 function machineProfileOf(assetId: string): MachineProfile {
-  return { id: `machine-of-${assetId}`, tenantId: TENANT_ID, assetId } as MachineProfile;
+  return {
+    ...TIMES_AND_VERSION,
+    id: `machine-of-${assetId}`,
+    tenantId: TENANT_ID,
+    assetId,
+    machineType: 'press',
+    requiresLockoutTagout: true,
+  };
 }
 
 /** How often loading a list of this many assets calls the repositories. */
 async function countListCalls(assetCount: number): Promise<number> {
-  const { service, assetRepo, profileRepo } = assetService(Array.from({ length: assetCount }, (_, i) => assetNumber(i)));
+  const { service, assetRepo, profileRepo } = assetService(Array.from({ length: assetCount }, (_, i) => pumpWithIndex(i)));
   await service.listAssets();
-  const methods = [...Object.values(assetRepo), ...Object.values(profileRepo)].filter((method) => vi.isMockFunction(method));
-  return methods.reduce((calls, method) => calls + method.mock.calls.length, 0);
+  const methods = [...Object.values(assetRepo), ...Object.values(profileRepo)];
+  return methods.reduce((calls, method) => calls + vi.mocked(method).mock.calls.length, 0);
 }
 
 describe('AssetService', () => {
@@ -128,16 +145,28 @@ describe('AssetService', () => {
   });
 
   it('#332 TC1 every asset is listed with its own profile and serial number', async () => {
-    // All 25 have the same name.
-    const assets = Array.from({ length: 25 }, (_, index) => assetNumber(index));
+    // More than the 20 of `findAll`, and all with the same name, so that only the serial number tells them apart.
+    const assets = Array.from({ length: 25 }, (_, index) => pumpWithIndex(index));
     const truck = vehicleProfileOf('asset-3');
     const press = machineProfileOf('asset-24');
-    const { service: fleetService } = assetService(assets, {
+    const {
+      service: fleetService,
+      assetRepo,
+      profileRepo,
+    } = assetService(assets, {
       vehicles: [vehicleProfileOf('deleted-asset'), truck],
       machines: [press],
     });
 
     const listed = await fleetService.listAssets();
+
+    for (const read of [
+      assetRepo.listAllByTenant,
+      profileRepo.findVehicleProfilesByTenant,
+      profileRepo.findMachineProfilesByTenant,
+    ]) {
+      expect(read).toHaveBeenCalledWith(TENANT_ID);
+    }
 
     expect(listed.map(({ id, serialNumber }) => ({ id, serialNumber }))).toEqual(
       assets.map(({ id, serialNumber }) => ({ id, serialNumber })),
