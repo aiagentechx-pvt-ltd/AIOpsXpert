@@ -9,17 +9,20 @@ import packageJson from '../../package.json';
 
 const FRAMEWORK_FREE_RULES = ['domain-no-framework', 'pure-engines-no-infra', 'auth-no-framework'];
 
-/** From `libs/<library>/src/...`. */
+/** ESLint lists each library as `libs/<library>/src/...`. */
 function librariesOfEslint() {
   const { files } = eslintConfig.find(({ rules }) => rules?.['no-restricted-imports']);
   return files.map((pattern) => pattern.split('/')[1]);
 }
 
-/** From `^libs/<library>/` or `^libs/(<library>|<library>)/`. */
+/** A rule of dependency-cruiser names its libraries as `^libs/<library>/` or `^libs/(<library>|<library>)/`. */
 function librariesOfDependencyCruiser() {
   return dependencyCruiserConfig.forbidden
     .filter(({ name }) => FRAMEWORK_FREE_RULES.includes(name))
-    .flatMap(({ from }) => from.path.split('/')[1].replace(/[()]/g, '').split('|'));
+    .flatMap(({ from }) => {
+      const libraryPattern = from.path.split('/')[1];
+      return libraryPattern.replace(/[()]/g, '').split('|');
+    });
 }
 
 describe('npm run depcruise:validate', () => {
@@ -30,9 +33,9 @@ describe('npm run depcruise:validate', () => {
 
 describe('the business libraries', () => {
   it('#476 TC1 both lists name the same business libraries', () => {
-    const libraries = librariesOfEslint();
+    const eslintLibraries = librariesOfEslint();
 
-    expect(librariesOfDependencyCruiser().sort()).toEqual(libraries.sort());
-    expect(libraries).toEqual(expect.arrayContaining(['evidence', 'esignature', 'ai']));
+    expect(librariesOfDependencyCruiser().sort()).toEqual(eslintLibraries.sort());
+    expect(eslintLibraries).toEqual(expect.arrayContaining(['evidence', 'esignature', 'ai']));
   });
 });
