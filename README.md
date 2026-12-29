@@ -115,6 +115,14 @@ npm run quality:baselines   # check that no baseline of the lint, unused code an
 
 [tools/quality/README.md](tools/quality/README.md) says how to shrink a baseline and what to do when you rename a file.
 
+### Licences of the dependencies
+
+```bash
+npm run quality:licenses    # check that every dependency has a licence that quality/license-policy.json allows
+```
+
+Run it when you add or update a package. [tools/quality/README.md](tools/quality/README.md) says what to do when it fails.
+
 ### Lint
 
 ```bash
