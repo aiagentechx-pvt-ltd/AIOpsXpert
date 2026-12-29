@@ -10,17 +10,21 @@ dayjs.extend(timezone);
 
 export class RecurrenceEngine {
   /**
-   * Parses rrule string and computes next N occurrences after a given date.
-   * Uses IANA timezone for DST safety.
+   * The next due times of a recurrence rule after a moment. The rule counts in the local time of the time zone `tz`;
+   * one without a start counts from that moment.
+   * Times in the rule are local too, whatever their zone or `Z` says: `DTSTART:20260101T060000Z` is 06:00 in `tz`.
    */
   getNextOccurrences(rruleString: string, after: Date, tz: string, count: number): Date[] {
-    let ruleStr = rruleString;
-    if (!ruleStr.includes('DTSTART')) {
-      const dtstart = dayjs(after).utc().format('YYYYMMDDTHHmmss[Z]');
-      ruleStr = `DTSTART:${dtstart}\n${ruleStr}`;
-    }
-    const rule = rrulestr(ruleStr, { tzid: tz });
-    return rule.between(after, dayjs(after).add(10, 'year').toDate(), true).slice(0, count);
+    const localAfter = toLocalClock(after, tz);
+    const startLine = `DTSTART:${dayjs.utc(localAfter).format('YYYYMMDDTHHmmss[Z]')}\n`;
+    const ruleWithStart = rruleString.includes('DTSTART') ? rruleString : startLine + rruleString;
+    // Read without any zone: the library would convert with the time zone of the server.
+    const rule = rrulestr(ruleWithStart.replace(/;TZID=[^:;]+/gi, ''));
+    const inTenYears = dayjs(localAfter).add(10, 'year').toDate();
+    return rule
+      .between(localAfter, inTenYears, false)
+      .slice(0, count)
+      .map((localDueAt) => fromLocalClock(localDueAt, tz));
   }
 
   /**
@@ -173,4 +177,16 @@ export class RecurrenceEngine {
       return { valid: false, errors: [e.message || 'Invalid RRule string'] };
     }
   }
+}
+
+const CLOCK_FORMAT = 'YYYY-MM-DDTHH:mm:ss';
+
+/** What the clock in `tz` shows at a moment, written as if it were UTC. */
+function toLocalClock(time: Date, tz: string): Date {
+  return dayjs.utc(dayjs(time).tz(tz).format(CLOCK_FORMAT)).toDate();
+}
+
+/** The moment at which the clock in `tz` shows this. */
+function fromLocalClock(clock: Date, tz: string): Date {
+  return dayjs.tz(dayjs.utc(clock).format(CLOCK_FORMAT), tz).toDate();
 }

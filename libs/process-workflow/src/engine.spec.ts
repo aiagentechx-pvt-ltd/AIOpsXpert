@@ -76,10 +76,7 @@ describe('ProcessWorkflowEngine — happy path', () => {
 
       // Respond to all required checklist items
       for (const item of stageDef.checklistItems.filter((i) => i.isRequired)) {
-        const response =
-          item.responseType === 'yes_no' ? true
-          : item.responseType === 'numeric' ? 42
-          : 'test-value';
+        const response = item.responseType === 'yes_no' ? true : item.responseType === 'numeric' ? 42 : 'test-value';
         const r = engine.respondChecklist({
           instance,
           stageId: stageDef.id,
@@ -182,7 +179,11 @@ describe('ProcessWorkflowEngine — happy path', () => {
       ctx: gateCtx,
     });
 
-    const allEvents: DomainEvent[] = [...startEvents, ...gateEvents];
+    // Payload interfaces have no index signature, so they are not assignable to the JsonObject of DomainEvent; a spread copy is.
+    const allEvents: DomainEvent[] = [...startEvents, ...gateEvents].map((event) => ({
+      ...event,
+      payload: { ...event.payload },
+    }));
 
     // Replay produces identical aggregate state
     const replayed = engine.replayAggregate(allEvents, definitionVersion);

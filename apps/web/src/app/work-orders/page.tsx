@@ -1,105 +1,147 @@
-﻿"use client";
+﻿'use client';
 
 import React, { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { CreateWorkOrderDialog } from '@/components/work-orders/CreateWorkOrderDialog';
-import { woClient } from '@/lib/api';
+import { useAuth } from '@/context/AuthContext';
+import { siteClient, woClient } from '@/lib/api';
+import { loadWorkOrderRows, type WorkOrderRow } from '@/lib/work-order-rows';
 import { MasterViewContainer } from '@/components/MasterViewContainer';
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { 
-  ClipboardList, 
-  Clock, 
-  AlertCircle, 
-  CheckCircle2, 
-  MoreHorizontal,
-  ChevronRight,
-  User,
-  Wrench
-} from 'lucide-react';
+import { ClipboardList, Clock, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+type LoadState = 'loading' | 'ready' | 'loadFailed' | 'retrying';
+
 export default function WorkOrderPage() {
-  const [workOrders, setWorkOrders] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [workOrders, setWorkOrders] = useState<WorkOrderRow[]>([]);
+  const [loadState, setLoadState] = useState<LoadState>('loading');
+  /** Raised to load the list again. */
+  const [loadCount, setLoadCount] = useState(0);
   const [createOpen, setCreateOpen] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams()!;
-  const t = useTranslations();
+  const { user, loading: signInLoading } = useAuth();
+  const t = useTranslations('workOrderForm');
+  const tCommon = useTranslations('common');
 
   useEffect(() => {
     if (searchParams.get('create') === 'true') setCreateOpen(true);
   }, [searchParams]);
 
+  // The API client has no token until the sign-in is read, so an earlier request would be refused.
   useEffect(() => {
-    const fetchWorkOrders = async () => {
+    if (signInLoading) return;
+    // A later load replaces this one, so its answer no longer counts.
+    let isReplaced = false;
+    const loadList = async () => {
       try {
-        const response = await woClient.listWorkOrders();
-
-        
-        const mappedOrders = (response as any).data?.map((wo: any) => ({
-          id: wo.id,
-          title: wo.title || `Work Order #${wo.id.slice(0, 8)}`,
-          type: wo.type,
-          priority: wo.priority,
-          status: wo.status,
-          assetId: wo.assetId,
-          dueDate: wo.dueDate || 'N/A',
-          progress: 0 // In a real system, calculate from tasks
-        })) || [];
-        
-        setWorkOrders(mappedOrders);
-      } catch (error) {
-      } finally {
-        setLoading(false);
+        const rows = await loadWorkOrderRows(woClient.listWorkOrders(), siteClient.listSites());
+        if (isReplaced) return;
+        setWorkOrders(rows);
+        setLoadState('ready');
+      } catch {
+        if (!isReplaced) setLoadState('loadFailed');
       }
     };
+    void loadList();
+    return () => {
+      isReplaced = true;
+    };
+  }, [signInLoading, user?.token, loadCount]);
 
-    fetchWorkOrders();
-  }, []);
+  const loadAgain = () => setLoadCount((count) => count + 1);
+
+  const retry = () => {
+    if (loadState === 'retrying') return;
+    setLoadState('retrying');
+    loadAgain();
+  };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case 'open': return <Badge variant="outline" className="text-blue-400 border-blue-400/30 bg-blue-400/10 uppercase text-[10px]">Open</Badge>;
-      case 'in_progress': return <Badge variant="outline" className="text-amber-400 border-amber-400/30 bg-amber-400/10 uppercase text-[10px]">In Progress</Badge>;
-      case 'completed': return <Badge variant="outline" className="text-emerald-400 border-emerald-400/30 bg-emerald-400/10 uppercase text-[10px]">Completed</Badge>;
-      default: return <Badge variant="outline" className="uppercase text-[10px]">{status}</Badge>;
+      case 'open':
+        return (
+          <Badge variant="outline" className="text-blue-400 border-blue-400/30 bg-blue-400/10 uppercase text-[10px]">
+            Open
+          </Badge>
+        );
+      case 'in_progress':
+        return (
+          <Badge variant="outline" className="text-amber-400 border-amber-400/30 bg-amber-400/10 uppercase text-[10px]">
+            In Progress
+          </Badge>
+        );
+      case 'completed':
+        return (
+          <Badge variant="outline" className="text-emerald-400 border-emerald-400/30 bg-emerald-400/10 uppercase text-[10px]">
+            Completed
+          </Badge>
+        );
+      default:
+        return (
+          <Badge variant="outline" className="uppercase text-[10px]">
+            {status}
+          </Badge>
+        );
     }
   };
 
   const getPriorityBadge = (priority: string) => {
     switch (priority) {
-      case 'critical': return <Badge className="bg-rose-500 text-white border-none text-[10px] uppercase">Critical</Badge>;
-      case 'high': return <Badge className="bg-orange-500 text-white border-none text-[10px] uppercase">High</Badge>;
-      default: return <Badge variant="secondary" className="text-[10px] uppercase">{priority}</Badge>;
+      case 'critical':
+        return <Badge className="bg-rose-500 text-white border-none text-[10px] uppercase">Critical</Badge>;
+      case 'high':
+        return <Badge className="bg-orange-500 text-white border-none text-[10px] uppercase">High</Badge>;
+      default:
+        return (
+          <Badge variant="secondary" className="text-[10px] uppercase">
+            {priority}
+          </Badge>
+        );
     }
   };
 
   return (
     <div className="page-container space-y-8 animate-in fade-in duration-700">
-      <MasterViewContainer
-        title="Work Orders"
-        onSearch={() => {}}
-        onExport={() => {}}
-        onAdd={() => setCreateOpen(true)}
-      >
-        {(viewMode) => (
-          viewMode === 'table' ? (
+      <MasterViewContainer title="Work Orders" onSearch={() => {}} onExport={() => {}} onAdd={() => setCreateOpen(true)}>
+        {(viewMode) => {
+          if (loadState === 'loading') {
+            return (
+              <p role="status" className="text-sm text-muted-foreground">
+                {tCommon('loading')}
+              </p>
+            );
+          }
+          // The button stays while retrying, so that it keeps the keyboard focus.
+          if (loadState === 'loadFailed' || loadState === 'retrying') {
+            return (
+              <div role="alert" className="space-y-4 text-sm text-foreground">
+                <p>{loadState === 'retrying' ? tCommon('loading') : t('listFailed')}</p>
+                <Button
+                  variant="outline"
+                  className="min-h-11 aria-disabled:opacity-50"
+                  aria-disabled={loadState === 'retrying'}
+                  onClick={retry}
+                >
+                  {t('retry')}
+                </Button>
+              </div>
+            );
+          }
+          if (workOrders.length === 0) return <p className="text-sm text-foreground">{t('listEmpty')}</p>;
+          // "N/A" and "Unassigned" are fixed texts: the list's answer has no due date, asset or assignee.
+          return viewMode === 'table' ? (
             <div className="table-wrapper glass border-border overflow-hidden">
               <Table>
                 <TableHeader className="bg-muted/50">
                   <TableRow className="border-border">
                     <TableHead className="text-foreground">Work Order</TableHead>
-                    <TableHead className="text-foreground">Type</TableHead>
+                    <TableHead className="text-foreground">{t('type')}</TableHead>
+                    <TableHead className="text-foreground">{t('site')}</TableHead>
                     <TableHead className="text-foreground">Priority</TableHead>
                     <TableHead className="text-foreground">Status</TableHead>
                     <TableHead className="text-foreground">Due Date</TableHead>
@@ -108,7 +150,11 @@ export default function WorkOrderPage() {
                 </TableHeader>
                 <TableBody>
                   {workOrders.map((wo) => (
-                    <TableRow key={wo.id} className="border-border hover:bg-muted/30 transition-colors cursor-pointer group" onClick={() => router.push(`/work-orders/${wo.id}`)}>
+                    <TableRow
+                      key={wo.id}
+                      className="border-border hover:bg-muted/30 transition-colors cursor-pointer group"
+                      onClick={() => router.push(`/work-orders/${wo.id}`)}
+                    >
                       <TableCell>
                         <div className="flex items-center gap-3">
                           <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-all">
@@ -120,13 +166,14 @@ export default function WorkOrderPage() {
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell className="capitalize text-xs font-medium">{wo.type}</TableCell>
+                      <TableCell className="text-xs font-medium">{t(`types.${wo.type}`)}</TableCell>
+                      <TableCell className="text-xs font-medium">{wo.siteName ?? t('siteUnknown')}</TableCell>
                       <TableCell>{getPriorityBadge(wo.priority)}</TableCell>
                       <TableCell>{getStatusBadge(wo.status)}</TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           <Clock size={12} />
-                          {wo.dueDate}
+                          N/A
                         </div>
                       </TableCell>
                       <TableCell className="text-right">
@@ -155,32 +202,38 @@ export default function WorkOrderPage() {
                     </div>
                     <div className="mt-4">
                       <CardTitle className="text-lg font-bold font-heading line-clamp-1">{wo.title}</CardTitle>
-                      <CardDescription className="text-[10px] font-mono uppercase tracking-tighter">ID: {wo.id.slice(0, 12)}</CardDescription>
+                      <CardDescription className="text-[10px] font-mono uppercase tracking-tighter">
+                        ID: {wo.id.slice(0, 12)}
+                      </CardDescription>
                     </div>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="grid grid-cols-2 gap-4 py-3 border-y border-border/50">
                       <div>
+                        <p className="text-[10px] uppercase text-muted-foreground mb-1">{t('type')}</p>
+                        <p className="text-xs font-bold">{t(`types.${wo.type}`)}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] uppercase text-muted-foreground mb-1">{t('site')}</p>
+                        <p className="text-xs font-bold">{wo.siteName ?? t('siteUnknown')}</p>
+                      </div>
+                      <div>
                         <p className="text-[10px] uppercase text-muted-foreground mb-1">Asset ID</p>
-                        <p className="text-xs font-bold truncate">{wo.assetId || 'Unassigned'}</p>
+                        <p className="text-xs font-bold truncate">Unassigned</p>
                       </div>
                       <div>
                         <p className="text-[10px] uppercase text-muted-foreground mb-1">Due Date</p>
-                        <p className="text-xs font-bold">{wo.dueDate}</p>
+                        <p className="text-xs font-bold">N/A</p>
                       </div>
                     </div>
                     <div className="flex items-center justify-between pt-2">
-                      <div className="flex -space-x-2">
-                         {(wo.assignees ?? []).slice(0, 3).map((a: any, i: number) => (
-                           <div key={i} className="w-6 h-6 rounded-full border-2 border-background bg-muted flex items-center justify-center overflow-hidden">
-                             <User size={12} className="text-muted-foreground" />
-                           </div>
-                         ))}
-                         {(wo.assignees ?? []).length === 0 && (
-                           <span className="text-xs text-muted-foreground">Unassigned</span>
-                         )}
-                      </div>
-                      <Button variant="ghost" size="sm" className="h-8 text-[10px] uppercase font-bold text-primary hover:text-primary hover:bg-primary/10" onClick={() => router.push(`/work-orders/${wo.id}`)}>
+                      <span className="text-xs text-muted-foreground">Unassigned</span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 text-[10px] uppercase font-bold text-primary hover:text-primary hover:bg-primary/10"
+                        onClick={() => router.push(`/work-orders/${wo.id}`)}
+                      >
                         View Details <ChevronRight size={14} className="ml-1" />
                       </Button>
                     </div>
@@ -188,14 +241,20 @@ export default function WorkOrderPage() {
                 </Card>
               ))}
             </div>
-          )
-        )}
+          );
+        }}
       </MasterViewContainer>
 
       <CreateWorkOrderDialog
         open={createOpen}
-        onClose={() => { setCreateOpen(false); router.replace('/work-orders'); }}
-        onSaved={() => { router.replace('/work-orders'); }}
+        onClose={() => {
+          setCreateOpen(false);
+          router.replace('/work-orders');
+        }}
+        onSaved={() => {
+          router.replace('/work-orders');
+          loadAgain();
+        }}
       />
     </div>
   );

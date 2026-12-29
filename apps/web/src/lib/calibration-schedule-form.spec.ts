@@ -1,7 +1,13 @@
+import { ApiRequestError } from '@aiopsxpert/api-client';
 import type { AssetResponseDto } from '@aiopsxpert/api-contracts';
 import { CalibrationIntervalType, type CalibrationSchedule } from '@aiopsxpert/domain';
 import { describe, expect, it } from 'vitest';
-import { calibrationScheduleSchema, readAnswer, readCalibrationAssets } from './calibration-schedule-form';
+import {
+  calibrationScheduleSchema,
+  readAnswer,
+  readCalibrationAssets,
+  readScheduleSaveMessage,
+} from './calibration-schedule-form';
 
 /** The API's answer, which the clients type as the bare result. */
 function answerWith<Result>(data?: Result): Result {
@@ -49,5 +55,14 @@ describe('the calibration schedule form', () => {
 
       expect(result.error?.issues.map((issue) => issue.message)).toEqual(['Interval must be a whole number of at least 1']);
     });
+  });
+
+  it('#432 TC3 a refused schedule shows the reason, any other failure the general text', () => {
+    const reason = 'This asset already has a calibration schedule for the standard "ISO 17025".';
+    const messageFor = (error: unknown) => readScheduleSaveMessage(error, 'Not saved');
+
+    expect(messageFor(new ApiRequestError(reason, 400))).toBe(reason);
+    expect(messageFor(new ApiRequestError('An unexpected error occurred', 500))).toBe('Not saved');
+    expect(messageFor(new TypeError('Failed to fetch'))).toBe('Not saved');
   });
 });
