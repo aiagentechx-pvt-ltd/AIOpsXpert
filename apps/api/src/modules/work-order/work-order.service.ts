@@ -255,42 +255,37 @@ export class WorkOrderService {
     const tenantId = this.tenantId;
     const workOrders = await this.repository.listWorkOrders(tenantId);
 
-    return Promise.all(
-      workOrders.map(async (workOrder) => ({
-        ...workOrder,
-        tasks: await this.taskRepo.listTasksByWorkOrder(tenantId, workOrder.id),
-        history: await this.repository.listWorkOrderHistory(tenantId, workOrder.id)
-      }))
-    );
+    return this.withTasksAndHistory(workOrders);
   }
 
   async listWorkOrdersByCreator(userId: string) {
     const tenantId = this.tenantId;
     const workOrders = await this.repository.findByCreatedBy(tenantId, userId);
 
-    return Promise.all(
-      workOrders.map(async (workOrder) => ({
-        ...workOrder,
-        tasks: await this.taskRepo.listTasksByWorkOrder(tenantId, workOrder.id),
-        history: await this.repository.listWorkOrderHistory(tenantId, workOrder.id)
-      }))
-    );
+    return this.withTasksAndHistory(workOrders);
   }
 
   async listWorkOrdersByAsset(assetId: string) {
     const tenantId = this.tenantId;
     const workOrders = await this.repository.findByAsset(tenantId, assetId);
 
-    return Promise.all(
-      workOrders.map(async (workOrder) => ({
-        ...workOrder,
-        tasks: await this.taskRepo.listTasksByWorkOrder(tenantId, workOrder.id),
-        history: await this.repository.listWorkOrderHistory(tenantId, workOrder.id)
-      }))
-    );
+    return this.withTasksAndHistory(workOrders);
   }
 
+  private async withTasksAndHistory(
+    workOrders: WorkOrder[]
+  ): Promise<Array<WorkOrder & { tasks: WoTask[]; history: WorkOrderHistory[] }>> {
+    const tenantId = this.tenantId;
+    const workOrderIds = workOrders.map((workOrder) => workOrder.id);
+    const tasks = groupByWorkOrder(await this.taskRepo.listTasksByWorkOrders(tenantId, workOrderIds));
+    const history = groupByWorkOrder(await this.repository.listHistoryByWorkOrders(tenantId, workOrderIds));
 
+    return workOrders.map((workOrder) => ({
+      ...workOrder,
+      tasks: tasks.get(workOrder.id) ?? [],
+      history: history.get(workOrder.id) ?? []
+    }));
+  }
 
   async listUnableToFixTasks(): Promise<WoTask[]> {
     const tenantId = this.tenantId;
@@ -1002,3 +997,13 @@ export class WorkOrderService {
   }
 }
 
+/** Keeps the order of the rows inside each group. */
+function groupByWorkOrder<Row extends { workOrderId: string }>(rows: Row[]): Map<string, Row[]> {
+  const groups = new Map<string, Row[]>();
+  for (const row of rows) {
+    const group = groups.get(row.workOrderId) ?? [];
+    group.push(row);
+    groups.set(row.workOrderId, group);
+  }
+  return groups;
+}

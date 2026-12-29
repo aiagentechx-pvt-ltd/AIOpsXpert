@@ -65,12 +65,12 @@ describe('WorkOrderService Tenant Isolation', () => {
       countActiveWorkOrders: vi.fn(),
       countSlaWarnings: vi.fn(),
       listActiveWorkOrdersForDashboard: vi.fn(),
-      listWorkOrderHistory: vi.fn().mockResolvedValue([])
+      listHistoryByWorkOrders: vi.fn().mockResolvedValue([])
     };
 
     taskRepo = {
       findTaskById: vi.fn(),
-      listTasksByWorkOrder: vi.fn()
+      listTasksByWorkOrders: vi.fn().mockResolvedValue([])
     };
 
     tenantContext = new TenantContext('tenant-a');
@@ -483,5 +483,113 @@ describe('WorkOrderService rows it saves', () => {
     const unspecified = serviceWithBreakdownReasons();
     const unspecifiedDetail = await unspecified.service.getWorkOrderById('wo-1');
     expect(unspecifiedDetail).not.toHaveProperty('breakdownReasonName');
+  });
+});
+
+describe('WorkOrderService lists', () => {
+  const LISTS = [
+    { list: 'all', load: (service: WorkOrderService) => service.listWorkOrders() },
+    { list: 'of a creator', load: (service: WorkOrderService) => service.listWorkOrdersByCreator('user-1') },
+    { list: 'of an asset', load: (service: WorkOrderService) => service.listWorkOrdersByAsset('asset-1') }
+  ];
+
+  const workOrder = (id: string): WorkOrder => ({
+    id,
+    tenantId: 'tenant-a',
+    siteId: 'site-1',
+    type: WorkOrderType.Breakdown,
+    priority: WorkOrderPriority.High,
+    status: WorkOrderStatus.Created,
+    createdBy: 'user-1',
+    createdAt: new Date('2026-12-01T08:00:00Z'),
+    reassignmentCount: 0,
+    progressPercentage: 0,
+    version: 1
+  });
+
+  const task = (id: string, workOrderId: string): WoTask => ({
+    id,
+    tenantId: 'tenant-a',
+    workOrderId,
+    taskTemplateId: 'template-1',
+    name: `Task ${id}`,
+    status: WoTaskStatus.Assigned,
+    slaMinutes: 60,
+    assignedRole: UserRole.Mechanic,
+    estimatedDurationMinutes: 30,
+    slaBreached: false,
+    isPaused: false,
+    pauseCount: 0,
+    requiresLoto: false,
+    lotoStatus: 'pending',
+    version: 1
+  });
+
+  const historyRow = (id: string, workOrderId: string): WorkOrderHistory => ({
+    id,
+    tenantId: 'tenant-a',
+    workOrderId,
+    eventType: 'TasksGenerated',
+    metadata: {},
+    timestamp: new Date('2026-12-01T09:00:00Z')
+  });
+
+  /** All three lists return these work orders. */
+  function serviceListing(workOrders: WorkOrder[], tasks: WoTask[] = [], history: WorkOrderHistory[] = []) {
+    const listWorkOrders = vi.fn().mockResolvedValue(workOrders);
+    const workOrderRepo = {
+      listWorkOrders,
+      findByCreatedBy: listWorkOrders,
+      findByAsset: listWorkOrders,
+      listHistoryByWorkOrders: vi.fn().mockResolvedValue(history),
+      listWorkOrderHistory: vi.fn().mockResolvedValue([])
+    };
+    const taskRepo = {
+      listTasksByWorkOrders: vi.fn().mockResolvedValue(tasks),
+      listTasksByWorkOrder: vi.fn().mockResolvedValue([])
+    };
+    return { service: serviceWith({ workOrderRepo, taskRepo }), workOrderRepo, taskRepo };
+  }
+
+  it.each(LISTS.flatMap((list) => [{ ...list, size: 1 }, { ...list, size: 50 }]))(
+    '#322 TC1 the number of repository calls does not grow with the list: $list, $size',
+    async ({ load, size }) => {
+      const workOrders = Array.from({ length: size }, (_, index) => workOrder(`wo-${index}`));
+      const { service, workOrderRepo, taskRepo } = serviceListing(workOrders);
+
+      expect(await load(service)).toHaveLength(size);
+
+      expect(taskRepo.listTasksByWorkOrders).toHaveBeenCalledTimes(1);
+      expect(workOrderRepo.listHistoryByWorkOrders).toHaveBeenCalledTimes(1);
+      expect(taskRepo.listTasksByWorkOrder).not.toHaveBeenCalled();
+      expect(workOrderRepo.listWorkOrderHistory).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each(LISTS)('#322 TC2 each work order keeps its own tasks and history: $list', async ({ load }) => {
+    const [pump, idle, fan] = [workOrder('wo-pump'), workOrder('wo-idle'), workOrder('wo-fan')];
+    const tasks = [task('t-2', pump.id), task('t-3', fan.id), task('t-1', pump.id)];
+    const history = [historyRow('h-2', fan.id), historyRow('h-3', pump.id), historyRow('h-1', fan.id)];
+    const { service } = serviceListing([pump, idle, fan], tasks, history);
+
+    expect(await load(service)).toEqual([
+      { ...pump, tasks: [tasks[0], tasks[2]], history: [history[1]] },
+      { ...idle, tasks: [], history: [] },
+      { ...fan, tasks: [tasks[1]], history: [history[0], history[2]] }
+    ]);
+  });
+
+  it.each(LISTS)('#322 TC3 an empty list stays empty: $list', async ({ load }) => {
+    expect(await load(serviceListing([]).service)).toEqual([]);
+  });
+
+  it.each(LISTS)('#322 TC4 the lists read only the signed-in tenant: $list', async ({ load }) => {
+    const { service, workOrderRepo, taskRepo } = serviceListing([workOrder('wo-1'), workOrder('wo-2')]);
+
+    await load(service);
+
+    expect(workOrderRepo.listWorkOrders.mock.calls.map(([tenantId]) => tenantId)).toEqual(['tenant-a']);
+    expect(taskRepo.listTasksByWorkOrders).toHaveBeenCalledWith('tenant-a', ['wo-1', 'wo-2']);
+    expect(workOrderRepo.listHistoryByWorkOrders).toHaveBeenCalledWith('tenant-a', ['wo-1', 'wo-2']);
   });
 });
