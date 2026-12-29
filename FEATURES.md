@@ -939,9 +939,9 @@ These capabilities are prioritized to win deals against MaintainX, Facilio, Oxma
   - [x] `OeeService` + `OeeController` + `OeeCronService` in `apps/api/src/modules/oee/`
   - [x] API endpoints: `POST /oee/records`, `GET /oee/summary`, `GET /oee/trend`, downtime logging
   - [x] OEE dashboard: `apps/web/src/app/oee/page.tsx` — availability/performance/quality breakdown; downtime page `apps/web/src/app/oee/downtime/page.tsx`
-  - [x] Low-OEE detection in cron: warns at OEE < 60%
+  - [x] Low-OEE detection in cron: warns at OEE < 60%, also at 0, on days with planned production
   - [x] OEE benchmarking across machines of same type / across sites — `GET /oee/benchmark?groupBy=site|assetType&days=30`; `OeeBenchmarkWidget.tsx` shows bar chart with A/P/Q/OEE averages and colour-coded thresholds
-  - [x] Business rule: OEE < 60% for 3 consecutive shifts → auto-trigger maintenance review WO — `OeeCronService.checkConsecutiveLowOee()` publishes `OeeThresholdBreached`; `WorkOrderEventListenerService` creates a draft Maintenance WO
+  - [x] Business rule: OEE < 60% for 3 consecutive shifts with planned production → auto-trigger maintenance review WO — `OeeCronService.checkConsecutiveLowOee()` publishes `OeeThresholdBreached`; `WorkOrderEventListenerService` creates a draft Maintenance WO
 - [x] **Machine Transfer Management** — track asset movement between sites, vendors, leasing
   - [x] `AssetTransferLog` domain model + `AssetTransferLogRepository` in `libs/domain` — status enum: `initiated`, `in_transit`, `received`, `returned`
   - [x] Transfer workflow API endpoints: `POST /assets/:id/transfers`, `GET /assets/:id/transfers`, `POST /assets/:id/transfers/:transferId/receive` — wired in `asset.controller.ts`

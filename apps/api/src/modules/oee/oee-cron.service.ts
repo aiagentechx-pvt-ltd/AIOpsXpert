@@ -25,6 +25,8 @@ import { v4 as uuidv4 } from 'uuid';
 
 const LOW_OEE_THRESHOLD = 60;
 const CONSECUTIVE_LOW_SHIFTS = 3;
+/** More than the three that count, because the days without planned production among them are left out. */
+const RECENT_RECORDS_LIMIT = 30;
 
 const LOCK_KEY = 'oee-rollup-global';
 const JOB_LABEL = 'oee-rollup';
@@ -145,9 +147,9 @@ export class OeeCronService {
 
           await this.oeeRepository.save(record);
 
-          if (oee < LOW_OEE_THRESHOLD && oee > 0) {
-            this.logger.warn(`Critically low OEE detected for Asset ${asset.id}: ${oee.toFixed(2)}%`);
-            await this.checkConsecutiveLowOee(tenantId, asset.id, asset.siteId, oee);
+          if (isLowDay(record)) {
+            this.logger.warn(`Critically low OEE detected for Asset ${asset.id}: ${record.oee.toFixed(2)}%`);
+            await this.checkConsecutiveLowOee(tenantId, asset.id, asset.siteId, record.oee);
           }
         }
       }
@@ -161,11 +163,10 @@ export class OeeCronService {
   }
 
   private async checkConsecutiveLowOee(tenantId: string, assetId: string, siteId: string, latestOee: number): Promise<void> {
-    const recent = await this.oeeRepository.listByAsset(assetId, tenantId, CONSECUTIVE_LOW_SHIFTS);
+    const newestRecords = await this.oeeRepository.listByAsset(assetId, tenantId, RECENT_RECORDS_LIMIT);
+    const recent = newestRecords.filter(hadPlannedProduction).slice(0, CONSECUTIVE_LOW_SHIFTS);
     if (recent.length < CONSECUTIVE_LOW_SHIFTS) return;
-
-    const allLow = recent.every((r) => r.oee < LOW_OEE_THRESHOLD && r.oee > 0);
-    if (!allLow) return;
+    if (!recent.every(isLowDay)) return;
 
     const avgOee = recent.reduce((sum, r) => sum + r.oee, 0) / recent.length;
     this.logger.warn(
@@ -186,4 +187,13 @@ export class OeeCronService {
       },
     });
   }
+}
+
+function hadPlannedProduction({ plannedProductionTime }: OeeRecord): boolean {
+  return plannedProductionTime > 0;
+}
+
+/** An OEE of 0 counts too: it is the worst day a machine can have. */
+function isLowDay(record: OeeRecord): boolean {
+  return hadPlannedProduction(record) && record.oee < LOW_OEE_THRESHOLD;
 }
