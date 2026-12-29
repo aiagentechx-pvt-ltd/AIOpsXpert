@@ -23,6 +23,7 @@ export * from './breakdown-control-center.client';
 export * from './inventory.client';
 export * from './invoice.client';
 export * from './payment.client';
+export * from './payout.client';
 export * from './calibration.client';
 export * from './breakdown-sla.client';
 export * from './audit.client';
