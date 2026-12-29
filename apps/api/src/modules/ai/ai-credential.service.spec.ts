@@ -21,7 +21,7 @@ import {
 } from '@aiopsxpert/ai';
 
 const TENANT_ID = 'tenant-a';
-const FEATURE_KEY = 'wo_draft';
+const FEATURE_KEY = 'wo_drafting';
 const KEY_UNREADABLE = { ok: false, error: 'This key cannot be read. Enter it again.' };
 
 class InMemoryCredentialRepository implements TenantAiCredentialRepository {
