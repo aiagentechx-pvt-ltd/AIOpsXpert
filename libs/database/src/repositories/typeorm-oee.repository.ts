@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { DateUtils } from 'typeorm/util/DateUtils.js';
 import { OeeRecord, OeeRepository } from '@aiopsxpert/domain';
 import { OeeRecordEntity } from '../entities/oee-record.entity';
 
@@ -76,7 +77,7 @@ export class TypeOrmOeeRepository implements OeeRepository {
       tenantId: entity.tenantId,
       assetId: entity.assetId,
       siteId: entity.siteId,
-      date: entity.date,
+      date: startOfStoredDay(entity.date),
       shiftId: entity.shiftId,
       plannedProductionTime: Number(entity.plannedProductionTime),
       actualRunTime: Number(entity.actualRunTime),
@@ -89,4 +90,12 @@ export class TypeOrmOeeRepository implements OeeRepository {
       oee: Number(entity.oee),
     };
   }
+}
+
+/**
+ * Midnight UTC of the day in the database. TypeORM stores the local day of the date it is given, so a record
+ * that was just saved goes through the same function as TypeORM uses. Text from the database passes unchanged.
+ */
+function startOfStoredDay(date: string | Date): Date {
+  return new Date(`${DateUtils.mixedDateToDateString(date)}T00:00:00.000Z`);
 }
