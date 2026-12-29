@@ -8,28 +8,28 @@ import { CalibrationScheduleEntity } from '../entities/calibration-schedule.enti
 export class TypeOrmCalibrationScheduleRepository implements CalibrationScheduleRepository {
   constructor(
     @InjectRepository(CalibrationScheduleEntity)
-    private readonly repository: Repository<CalibrationScheduleEntity>
+    private readonly repository: Repository<CalibrationScheduleEntity>,
   ) {}
 
   async findById(tenantId: string, id: string): Promise<CalibrationSchedule | null> {
     const entity = await this.repository.findOne({
-      where: { tenantId, id, isDeleted: false }
+      where: { tenantId, id, isDeleted: false },
     });
     return entity ? this.mapToDomain(entity) : null;
   }
 
   async findByAssetId(tenantId: string, assetId: string): Promise<CalibrationSchedule[]> {
     const entities = await this.repository.find({
-      where: { tenantId, assetId, isDeleted: false }
+      where: { tenantId, assetId, isDeleted: false },
     });
-    return entities.map(entity => this.mapToDomain(entity));
+    return entities.map((entity) => this.mapToDomain(entity));
   }
 
   async findAllActive(tenantId: string): Promise<CalibrationSchedule[]> {
     const entities = await this.repository.find({
-      where: { tenantId, isActive: true, isDeleted: false }
+      where: { tenantId, isActive: true, isDeleted: false },
     });
-    return entities.map(entity => this.mapToDomain(entity));
+    return entities.map((entity) => this.mapToDomain(entity));
   }
 
   async findDue(tenantId: string, now: Date): Promise<CalibrationSchedule[]> {
@@ -38,10 +38,10 @@ export class TypeOrmCalibrationScheduleRepository implements CalibrationSchedule
         tenantId,
         isActive: true,
         isDeleted: false,
-        nextDueDate: LessThanOrEqual(now)
-      }
+        nextDueDate: LessThanOrEqual(now),
+      },
     });
-    return entities.map(entity => this.mapToDomain(entity));
+    return entities.map((entity) => this.mapToDomain(entity));
   }
 
   async findOverdue(tenantId: string, now: Date): Promise<CalibrationSchedule[]> {
@@ -50,10 +50,10 @@ export class TypeOrmCalibrationScheduleRepository implements CalibrationSchedule
         tenantId,
         isActive: true,
         isDeleted: false,
-        nextDueDate: LessThan(now)
-      }
+        nextDueDate: LessThan(now),
+      },
     });
-    return entities.map(entity => this.mapToDomain(entity));
+    return entities.map((entity) => this.mapToDomain(entity));
   }
 
   async save(schedule: CalibrationSchedule): Promise<CalibrationSchedule> {
@@ -63,10 +63,7 @@ export class TypeOrmCalibrationScheduleRepository implements CalibrationSchedule
   }
 
   async delete(tenantId: string, id: string): Promise<void> {
-    await this.repository.update(
-      { tenantId, id },
-      { isDeleted: true, deletedAt: new Date() }
-    );
+    await this.repository.update({ tenantId, id }, { isDeleted: true, deletedAt: new Date() });
   }
 
   private mapToDomain(entity: CalibrationScheduleEntity): CalibrationSchedule {
@@ -84,7 +81,7 @@ export class TypeOrmCalibrationScheduleRepository implements CalibrationSchedule
       responsibleRole: entity.responsibleRole,
       tolerance: entity.tolerance,
       isActive: entity.isActive,
-      version: entity.version
+      version: entity.version,
     };
   }
 
