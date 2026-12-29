@@ -16,6 +16,7 @@ import {
   StandardEventType,
   JsonObject,
 } from '@aiopsxpert/domain';
+import { createId } from '@aiopsxpert/utils';
 import { AutomationEngine, WorkflowEngine } from '@aiopsxpert/workflow';
 
 /**
@@ -128,7 +129,8 @@ export class IotAutomationSubscriber implements OnModuleInit {
     await this.workOrders.saveWorkOrder(bundle.workOrder);
     await this.workOrders.saveWorkOrderHistory(bundle.history);
     await this.workOrders.saveWorkOrderAsset({
-      id: `${bundle.workOrder.id}:${assetId}`,
+      // Ids are plain uuids, never createId('<prefix>'): the work_order_asset table stores id as uuid.
+      id: createId(),
       tenantId,
       workOrderId: bundle.workOrder.id,
       assetId,

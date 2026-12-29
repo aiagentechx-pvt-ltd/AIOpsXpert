@@ -100,7 +100,8 @@ export class IoTIngestionService {
 
   private async triggerAlert(tenantId: string, reading: SensorReading, threshold: any, severity: string) {
     const alert = {
-      id: createId('alrt'),
+      // Ids are plain uuids, never createId('<prefix>'): the sensor_alerts table stores id as uuid.
+      id: createId(),
       tenantId,
       deviceId: reading.deviceId,
       assetId: reading.assetId,
