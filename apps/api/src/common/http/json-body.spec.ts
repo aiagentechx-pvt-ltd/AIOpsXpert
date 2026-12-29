@@ -84,7 +84,6 @@ describe('readJsonBodies', () => {
     });
     const log = JSON.stringify(logged);
     expect(log).toContain(`POST ${path} - VALIDATION_ERROR: ${message}`);
-    // The parser quotes only the first characters of a long text.
     expect(log).not.toContain(SECRET.slice(0, 4));
   });
 

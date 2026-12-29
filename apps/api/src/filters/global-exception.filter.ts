@@ -11,7 +11,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
     const request = ctx.getRequest<any>();
-    // The message and the stack of the caught error quote the body, which can hold a secret.
+    // A body can hold a secret, so nothing of it may reach the answer or the log.
     const exception = hasUnreadableBody(request) ? new BadRequestException('The request body is not valid JSON') : caught;
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
