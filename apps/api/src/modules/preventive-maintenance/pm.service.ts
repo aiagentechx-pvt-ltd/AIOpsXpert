@@ -352,13 +352,14 @@ export class PmService {
 
     const existingLog = await this.logRepo.findByIdempotencyKey(tenantId, log.idempotencyKey);
     if (existingLog && existingLog.status !== 'failed') {
-      throw new ConflictException(`This cycle is already ${existingLog.status}`);
+      const dueAt = log.scheduledDate.toISOString();
+      throw new ConflictException(`The cycle of PM schedule ${scheduleId} due at ${dueAt} is already ${existingLog.status}`);
     }
 
-    // The key of a cycle is unique, so skipping updates the entry of a failed attempt.
+    // The key of a cycle is unique, so skipping updates the entry of a failed attempt. It keeps why the attempt failed.
     log.id = existingLog?.id ?? log.id;
     log.failureReason = existingLog?.failureReason;
-    // Skipping stores no work order, so the entry must not name the prepared one.
+    // Skipping stores no work order, so the entry names only the one that a failed attempt may have stored.
     log.workOrderId = existingLog?.workOrderId;
     log.status = 'skipped';
     log.skipReason = reason;

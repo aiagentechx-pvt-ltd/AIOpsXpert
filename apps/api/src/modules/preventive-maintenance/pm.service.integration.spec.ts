@@ -144,7 +144,7 @@ describe('PmService (Integration)', () => {
       );
     });
 
-    describe('#407 with the entry of the cycle', () => {
+    describe('#407 when an earlier run may have left an entry for the cycle', () => {
       const DUE = new Date('2026-12-01T06:00:00.000Z');
       const SCHEDULE = {
         id: 's1',
@@ -155,7 +155,8 @@ describe('PmService (Integration)', () => {
         nextDueDate: DUE,
         autoCreateWorkOrder: true,
       };
-      const KEY = new PmScheduleEngine(new RecurrenceEngine()).generateIdempotencyKey('t1', 's1', DUE);
+      const realEngine = new PmScheduleEngine(new RecurrenceEngine());
+      const KEY = realEngine.generateIdempotencyKey('t1', 's1', DUE);
 
       /** Stores the entry that a run left for the cycle that is due, or none. */
       function storeEntry(entry: Partial<PmExecutionLog> | null) {
@@ -165,7 +166,6 @@ describe('PmService (Integration)', () => {
       }
 
       beforeEach(() => {
-        const realEngine = new PmScheduleEngine(new RecurrenceEngine());
         engine.prepareGeneration.mockImplementation(realEngine.prepareGeneration.bind(realEngine));
         logRepo.save.mockImplementation(async (log) => log);
         tenantConfigRepo.findByTenantId.mockResolvedValue({ defaultTimezone: 'UTC' });
@@ -198,7 +198,9 @@ describe('PmService (Integration)', () => {
 
           const refused = service.skipSchedule('s1', 'Vacation', 'user1');
 
-          await expect(refused).rejects.toThrow(new ConflictException(`This cycle is already ${status}`));
+          await expect(refused).rejects.toThrow(
+            new ConflictException(`The cycle of PM schedule s1 due at ${DUE.toISOString()} is already ${status}`),
+          );
           expect(logRepo.save).not.toHaveBeenCalled();
           expect(pmRepo.save).not.toHaveBeenCalled();
         },
