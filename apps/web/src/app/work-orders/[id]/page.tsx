@@ -36,10 +36,13 @@ import {
 } from 'lucide-react';
 import { ReassignModal } from '@/components/reassign/ReassignModal';
 
+/** The API saves the audit entries of a work order under exactly this name. */
+const WORK_ORDER_AUDIT_ENTITY_TYPE = 'WORK_ORDER';
+
 type LoadState = 'loading' | 'ready' | WorkOrderFailure;
 
 export default function WorkOrderDetailPage() {
-  const { id } = useParams()!;
+  const { id } = useParams<{ id: string }>()!;
   const router = useRouter();
   const tDetail = useTranslations('workOrderDetail');
   const tCommon = useTranslations('common');
@@ -64,7 +67,7 @@ export default function WorkOrderDetailPage() {
   /** Never fails: the page shows what went wrong. The work order that is on the page stays there until the answer is in. */
   const loadPage = useCallback(async () => {
     try {
-      const [workOrderAnswer, savedLogs] = await Promise.all([woClient.getWorkOrder(id as string), loadAuditLogs(id as string)]);
+      const [workOrderAnswer, savedLogs] = await Promise.all([woClient.getWorkOrder(id), loadAuditLogs(id)]);
       setWorkOrder(workOrderAnswer.data);
       setTasks(workOrderAnswer.data?.tasks ?? []);
       setAuditLogs(savedLogs);
@@ -592,10 +595,10 @@ export default function WorkOrderDetailPage() {
   );
 }
 
-/** The work order shows without its audit entries too, so a failure gives undefined. */
+/** A failed load of the history must not hide the work order: undefined makes the timeline say so. */
 async function loadAuditLogs(workOrderId: string): Promise<AuditLogDto[] | undefined> {
   try {
-    return readAnswer<AuditLogDto[]>(await auditClient.getEntityLogs('WORK_ORDER', workOrderId));
+    return readAnswer<AuditLogDto[]>(await auditClient.getEntityLogs(WORK_ORDER_AUDIT_ENTITY_TYPE, workOrderId));
   } catch {
     return undefined;
   }
