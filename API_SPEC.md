@@ -686,6 +686,71 @@ The values each filter can take, limited to the sites the user may see. Breakdow
 
 ---
 
+# Welcome Tour And Sample Data Endpoints
+
+**Auth:** any signed-in user for the progress of the tour; `settings:manage` for the sample data.
+
+---
+
+## GET /tenants/current/onboarding-progress
+
+The progress of the signed-in user in the welcome tour. The first call creates it.
+
+**Response:** `200 OK`
+
+```json
+{
+  "id": "5b0f6d0e-3f0c-4a52-9c39-0f3c2a7f2f11",
+  "tenantId": "11111111-1111-4111-8111-111111111111",
+  "userId": "bd3f749a-347f-472f-afb8-430e434531f9",
+  "steps": {
+    "siteCreated": true,
+    "assetCreated": false,
+    "workOrderCreated": false,
+    "workOrderAssigned": false,
+    "workOrderCompleted": false
+  },
+  "createdAt": "2026-12-29T10:00:00Z",
+  "updatedAt": "2026-12-29T10:05:00Z"
+}
+```
+
+`completedAt` is set once every step is done, and `skippedAt` once the user skips the tour.
+
+**Errors:** `401`: the token carries no user id. The same for the two routes below.
+
+---
+
+## PATCH /tenants/current/onboarding-progress/step
+
+Mark a step as done. **Request Body:** `{ "step": "siteCreated" }`, with one of the five steps above. **Response:** `200 OK` with the fields of `GET`.
+
+**Errors:** `400` with `intlCode: "ERROR_VALIDATION"`: `step` is missing or not one of the five.
+
+---
+
+## POST /tenants/current/onboarding-progress/skip
+
+Skip the tour. **Response:** `201 Created` with the fields of `GET`.
+
+---
+
+## POST /tenants/current/seed-sample-data
+
+Add a demo site with assets, work orders and schedules to a tenant that has no work orders yet. Needs `settings:manage`.
+
+**Request Body:** `{ "industry": "PHARMA" }`: `PHARMA`, `AUTOMOTIVE` or `GENERAL`.
+
+**Response:** `201 Created` with `siteId`, `assetIds`, `workOrderIds` and `pmScheduleIds`.
+
+**Errors:**
+
+- `400` with `intlCode: "ERROR_VALIDATION"`: `industry` is missing or not one of the three.
+- `403`: the user has no `settings:manage`.
+- `409` with `intlCode: "ERROR_INTERNAL"`, the general code: the tenant has work orders already. Nothing is stored. The message says why.
+
+---
+
 # AI Suggestion Decision Endpoints
 
 **Auth:** any signed-in user of a tenant with the AI governance capability. Other tenants get `404` with `intlCode: "ERROR_CAPABILITY_DISABLED"`.

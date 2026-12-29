@@ -766,15 +766,10 @@
   },
   "apps/api/src/modules/tenant/tenant-sample-data.service.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 6
+      "count": 3
     },
     "security/detect-object-injection": {
       "count": 8
-    }
-  },
-  "apps/api/src/modules/tenant/tenant.controller.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
     }
   },
   "apps/api/src/modules/uploads/upload.controller.ts": {

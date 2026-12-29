@@ -1,21 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { validate as isUuid } from 'uuid';
-import { OnboardingProgress, OnboardingProgressRepository, TenantContext } from '@aiopsxpert/domain';
+import { TenantContext } from '@aiopsxpert/domain';
+import { InMemoryOnboardingProgressRepository } from './in-memory-onboarding-progress.test';
 import { TenantOnboardingProgressService } from './tenant-onboarding-progress.service';
-
-class InMemoryOnboardingProgressRepository implements OnboardingProgressRepository {
-  readonly saved: OnboardingProgress[] = [];
-
-  async findByUser(tenantId: string, userId: string): Promise<OnboardingProgress | null> {
-    return this.saved.find((progress) => progress.tenantId === tenantId && progress.userId === userId) ?? null;
-  }
-
-  /** Keeps every call, so a test sees a second save. */
-  async upsert(progress: OnboardingProgress): Promise<OnboardingProgress> {
-    this.saved.push(progress);
-    return progress;
-  }
-}
 
 describe('TenantOnboardingProgressService', () => {
   function setUp() {
