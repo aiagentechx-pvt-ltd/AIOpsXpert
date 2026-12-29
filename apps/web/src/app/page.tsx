@@ -53,10 +53,16 @@ export default function DashboardPage() {
 
   useEffect(() => {
     fetchDashboardData();
-    // Asks again every 30 seconds, so that the figures stay current.
+    // Keeps the figures current.
     const interval = setInterval(fetchDashboardData, 30_000);
     return () => clearInterval(interval);
   }, [fetchDashboardData]);
+
+  const selectSite = (siteId: string) => {
+    // The figures of the previous site must not stand under the new one when its request fails.
+    setMetrics(null);
+    setSelectedSite(siteId);
+  };
 
   const fmtMinutes = (min: number | null | undefined): string => {
     if (!min) return '—';
@@ -134,7 +140,7 @@ export default function DashboardPage() {
           <p className="text-muted-foreground mt-2">{t('subtitle')}</p>
         </div>
         <div className="flex flex-col sm:flex-row gap-3">
-          <Select value={selectedSite} onValueChange={setSelectedSite}>
+          <Select value={selectedSite} onValueChange={selectSite}>
             <SelectTrigger className="w-[200px] bg-white dark:bg-background border border-slate-200 dark:border-border text-slate-900 dark:text-white h-10">
               <SelectValue placeholder="All Sites" />
             </SelectTrigger>

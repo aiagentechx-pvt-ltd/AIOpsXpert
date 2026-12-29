@@ -12,7 +12,9 @@
     "slaCompliance": "Cumplimiento SLA",
     "assetMaster": "Maestro de activos",
     "siteMaster": "Maestro de sitios",
-    "takeAction": "TOMAR ACCIÓN"
+    "takeAction": "TOMAR ACCIÓN",
+    "oeeEmpty": "Todavía no hay cifras de eficacia de los equipos.",
+    "oeeFailed": "No se pudieron cargar las cifras de eficacia de los equipos."
   },
   "menu": {
     "dashboard": "Panel de control",

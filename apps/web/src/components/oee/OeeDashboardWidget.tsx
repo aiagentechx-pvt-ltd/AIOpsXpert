@@ -7,8 +7,11 @@ import { loadOeeSummary, type OeeSummary } from '@/lib/oee-summary';
 import { Activity, TrendingUp, TrendingDown, AlertTriangle, ArrowRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 
 export const OeeDashboardWidget = () => {
+  const t = useTranslations('dashboard');
+  const tCommon = useTranslations('common');
   const [summary, setSummary] = useState<OeeSummary>({ state: 'loading', records: [] });
 
   useEffect(() => {
@@ -39,14 +42,17 @@ export const OeeDashboardWidget = () => {
         </div>
       </CardHeader>
       <CardContent className="pt-4 space-y-4">
-        {summary.state === 'loadFailed' && (
-          <p role="alert" className="text-sm text-foreground">
-            The equipment effectiveness figures could not be loaded.
+        {summary.state === 'loading' && (
+          <p role="status" className="text-sm text-muted-foreground">
+            {tCommon('loading')}
           </p>
         )}
-        {summary.state === 'ready' && summary.records.length === 0 && (
-          <p className="text-sm text-foreground">There are no equipment effectiveness figures yet.</p>
+        {summary.state === 'loadFailed' && (
+          <p role="alert" className="text-sm text-foreground">
+            {t('oeeFailed')}
+          </p>
         )}
+        {summary.state === 'ready' && summary.records.length === 0 && <p className="text-sm text-foreground">{t('oeeEmpty')}</p>}
         {summary.records.slice(0, 3).map((item, i) => (
           <div key={i} className="space-y-2">
             <div className="flex items-center justify-between">

@@ -18,7 +18,22 @@ describe('the OEE figures of the dashboard', () => {
   });
 
   it('#470 the machines are those the API sent', async () => {
-    const press = { assetId: 'press', oee: 62 } as OeeRecord;
+    const press: OeeRecord = {
+      id: 'record-1',
+      tenantId: 'tenant-1',
+      assetId: 'press',
+      siteId: 'pune',
+      date: new Date('2026-12-28'),
+      plannedProductionTime: 480,
+      actualRunTime: 400,
+      idealCycleTime: 1,
+      totalPieces: 380,
+      goodPieces: 370,
+      availability: 83.33,
+      performance: 95,
+      quality: 97.37,
+      oee: 77.08,
+    };
 
     expect(await loadOeeSummary(Promise.resolve(answerWith([press])))).toEqual({ state: 'ready', records: [press] });
   });
