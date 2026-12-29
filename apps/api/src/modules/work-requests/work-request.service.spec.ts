@@ -51,8 +51,18 @@ function serviceFor(signedInTenantId: string): WorkRequestService {
     tenantConfigs: {
       findAll: async () => [{ tenantId: TENANT_ID, publicAccessToken: PUBLIC_TOKEN, contactEmail: 'contact@example.com' }],
     },
-    sites: { findById: lookUpIn([{ id: SITE_ID, tenantId: TENANT_ID }, { id: SITE_OF_OTHER_TENANT, tenantId: OTHER_TENANT_ID }]) },
-    assets: { findById: lookUpIn([{ id: ASSET_ID, tenantId: TENANT_ID }, { id: ASSET_OF_OTHER_TENANT, tenantId: OTHER_TENANT_ID }]) },
+    sites: {
+      findById: lookUpIn([
+        { id: SITE_ID, tenantId: TENANT_ID },
+        { id: SITE_OF_OTHER_TENANT, tenantId: OTHER_TENANT_ID },
+      ]),
+    },
+    assets: {
+      findById: lookUpIn([
+        { id: ASSET_ID, tenantId: TENANT_ID },
+        { id: ASSET_OF_OTHER_TENANT, tenantId: OTHER_TENANT_ID },
+      ]),
+    },
   };
   // Built this way because the doubles hold only the methods that creating and converting need.
   return Reflect.construct(WorkRequestService, [
@@ -89,10 +99,18 @@ const ROUTES = [
 
 const REFUSED_PLACES = [
   { field: 'site', place: { siteId: UNKNOWN_ID, assetId: ASSET_ID }, error: ['Site', UNKNOWN_ID] },
-  { field: 'site of another tenant', place: { siteId: SITE_OF_OTHER_TENANT, assetId: ASSET_ID }, error: ['Site', SITE_OF_OTHER_TENANT] },
+  {
+    field: 'site of another tenant',
+    place: { siteId: SITE_OF_OTHER_TENANT, assetId: ASSET_ID },
+    error: ['Site', SITE_OF_OTHER_TENANT],
+  },
   { field: 'site id that is not a uuid', place: { siteId: 'site-1', assetId: ASSET_ID }, error: ['Site', 'site-1'] },
   { field: 'asset', place: { siteId: SITE_ID, assetId: UNKNOWN_ID }, error: ['Asset', UNKNOWN_ID] },
-  { field: 'asset of another tenant', place: { siteId: SITE_ID, assetId: ASSET_OF_OTHER_TENANT }, error: ['Asset', ASSET_OF_OTHER_TENANT] },
+  {
+    field: 'asset of another tenant',
+    place: { siteId: SITE_ID, assetId: ASSET_OF_OTHER_TENANT },
+    error: ['Asset', ASSET_OF_OTHER_TENANT],
+  },
   { field: 'asset id that is not a uuid', place: { siteId: SITE_ID, assetId: 'asset-1' }, error: ['Asset', 'asset-1'] },
   { field: 'empty asset id', place: { siteId: SITE_ID, assetId: '' }, error: ['Asset', ''] },
 ];
@@ -138,8 +156,6 @@ describe('WorkRequestService.convertToWorkOrder', () => {
     const workOrder = await serviceFor(TENANT_ID).convertToWorkOrder('request-1', 'user-1');
 
     expect(workOrder).toMatchObject({ tenantId: TENANT_ID, siteId: SITE_ID });
-    expect(saveWorkOrderAsset).toHaveBeenCalledWith(
-      expect.objectContaining({ workOrderId: workOrder.id, assetId: ASSET_ID }),
-    );
+    expect(saveWorkOrderAsset).toHaveBeenCalledWith(expect.objectContaining({ workOrderId: workOrder.id, assetId: ASSET_ID }));
   });
 });

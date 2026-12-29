@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { 
-  WorkRequest, 
-  WorkRequestStatus, 
-  WorkRequestRepository, 
+import {
+  WorkRequest,
+  WorkRequestStatus,
+  WorkRequestRepository,
   WORK_REQUEST_REPOSITORY,
   WORK_ORDER_REPOSITORY,
   WorkOrderRepository,
@@ -44,7 +44,7 @@ export class WorkRequestService {
     private readonly siteRepo: SiteRepository,
     @Inject(ASSET_REPOSITORY)
     private readonly assetRepo: AssetRepository,
-    private readonly tenantContext: TenantContext
+    private readonly tenantContext: TenantContext,
   ) {}
 
   private get tenantId(): string {
@@ -55,9 +55,7 @@ export class WorkRequestService {
     const tenantId = this.tenantId;
     await this.requireSiteAndAsset(tenantId, dto);
 
-    const duplicateWarning = dto.assetId
-      ? await this.findDuplicateOpenWorkOrder(tenantId, dto.assetId)
-      : undefined;
+    const duplicateWarning = dto.assetId ? await this.findDuplicateOpenWorkOrder(tenantId, dto.assetId) : undefined;
 
     const workRequest: WorkRequest = {
       id: uuidv4(),
@@ -114,7 +112,7 @@ export class WorkRequestService {
       WorkOrderStatus.Reopened,
     ]);
     const existing = await this.workOrderRepo.findByAsset(tenantId, assetId);
-    return existing.find(wo => openStatuses.has(wo.status));
+    return existing.find((wo) => openStatuses.has(wo.status));
   }
 
   async findAll(): Promise<WorkRequest[]> {
@@ -137,13 +135,7 @@ export class WorkRequestService {
       throw new ValidationError('Rejected reason is required when rejecting a work request');
     }
 
-    const updated = await this.workRequestRepo.updateStatus(
-      tenantId,
-      id,
-      dto.status,
-      dto.respondedBy,
-      dto.rejectedReason
-    );
+    const updated = await this.workRequestRepo.updateStatus(tenantId, id, dto.status, dto.respondedBy, dto.rejectedReason);
 
     await this.eventBus.publish({
       tenantId,
@@ -166,9 +158,9 @@ export class WorkRequestService {
 
     // Map priority
     const priorityMap: Record<string, WorkOrderPriority> = {
-      'low': WorkOrderPriority.Low,
-      'medium': WorkOrderPriority.Medium,
-      'high': WorkOrderPriority.High
+      low: WorkOrderPriority.Low,
+      medium: WorkOrderPriority.Medium,
+      high: WorkOrderPriority.High,
     };
 
     const workOrder: WorkOrder = {
@@ -182,7 +174,7 @@ export class WorkRequestService {
       createdAt: new Date(),
       reassignmentCount: 0,
       progressPercentage: 0,
-      version: 1
+      version: 1,
     };
 
     const savedWo = await this.workOrderRepo.saveWorkOrder(workOrder);
@@ -193,7 +185,7 @@ export class WorkRequestService {
         id: uuidv4(),
         tenantId,
         workOrderId: savedWo.id,
-        assetId: request.assetId
+        assetId: request.assetId,
       });
     }
 
@@ -215,7 +207,7 @@ export class WorkRequestService {
   async createPublic(dto: CreateWorkRequestRequest, token: string): Promise<WorkRequest> {
     // Find tenant by public access token
     const configs = await this.tenantConfigRepo.findAll();
-    const tenantConfig = configs.find(c => c.publicAccessToken === token);
+    const tenantConfig = configs.find((c) => c.publicAccessToken === token);
 
     if (!tenantConfig) {
       throw new ValidationError('Invalid or expired public access token');
@@ -244,7 +236,7 @@ export class WorkRequestService {
       await this.emailTransport.sendEmail(
         tenantConfig.contactEmail,
         `New Work Request Submitted: ${workRequest.title}`,
-        `A new work request has been submitted by ${workRequest.requestedBy}.\nPriority: ${workRequest.priority}\nDescription: ${workRequest.description}`
+        `A new work request has been submitted by ${workRequest.requestedBy}.\nPriority: ${workRequest.priority}\nDescription: ${workRequest.description}`,
       );
     }
 
