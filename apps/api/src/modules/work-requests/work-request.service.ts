@@ -16,11 +16,15 @@ import {
   TenantConfigRepository,
   TenantContext,
   EntityNotFoundError,
+  ASSET_REPOSITORY,
+  AssetRepository,
+  SITE_REPOSITORY,
+  SiteRepository,
   ValidationError,
 } from '@aiopsxpert/domain';
 import { EventBus } from '@aiopsxpert/event-bus';
 import { CreateWorkRequestRequest, UpdateWorkRequestStatusRequest } from '@aiopsxpert/api-contracts';
-import { v4 as uuidv4 } from 'uuid';
+import { v4 as uuidv4, validate as isUuid } from 'uuid';
 import { EMAIL_TRANSPORT, EmailTransport } from '@aiopsxpert/domain';
 
 @Injectable()
@@ -36,6 +40,10 @@ export class WorkRequestService {
     private readonly tenantConfigRepo: TenantConfigRepository,
     @Inject(EMAIL_TRANSPORT)
     private readonly emailTransport: EmailTransport,
+    @Inject(SITE_REPOSITORY)
+    private readonly siteRepo: SiteRepository,
+    @Inject(ASSET_REPOSITORY)
+    private readonly assetRepo: AssetRepository,
     private readonly tenantContext: TenantContext
   ) {}
 
@@ -45,6 +53,7 @@ export class WorkRequestService {
 
   async create(dto: CreateWorkRequestRequest): Promise<WorkRequest> {
     const tenantId = this.tenantId;
+    await this.requireSiteAndAsset(tenantId, dto);
 
     const duplicateWarning = dto.assetId
       ? await this.findDuplicateOpenWorkOrder(tenantId, dto.assetId)
@@ -83,6 +92,17 @@ export class WorkRequestService {
     }
 
     return created;
+  }
+
+  /** Refuses a site or an asset that the tenant does not have. The database cannot look up an id that is not a uuid. */
+  private async requireSiteAndAsset(tenantId: string, place: { siteId: string; assetId?: string }): Promise<void> {
+    const { siteId, assetId } = place;
+    const site = isUuid(siteId) ? await this.siteRepo.findById(tenantId, siteId) : null;
+    if (!site) throw new EntityNotFoundError('Site', siteId);
+
+    if (assetId === undefined || assetId === null) return;
+    const asset = isUuid(assetId) ? await this.assetRepo.findById(tenantId, assetId) : null;
+    if (!asset) throw new EntityNotFoundError('Asset', assetId);
   }
 
   private async findDuplicateOpenWorkOrder(tenantId: string, assetId: string): Promise<WorkOrder | undefined> {
@@ -154,7 +174,7 @@ export class WorkRequestService {
     const workOrder: WorkOrder = {
       id: uuidv4(),
       tenantId,
-      siteId: request.siteId || 'default-site',
+      siteId: request.siteId,
       type: WorkOrderType.Breakdown, // Work requests usually result in breakdown WOs
       priority: priorityMap[request.priority] || WorkOrderPriority.Medium,
       status: WorkOrderStatus.Created,
@@ -200,6 +220,7 @@ export class WorkRequestService {
     if (!tenantConfig) {
       throw new ValidationError('Invalid or expired public access token');
     }
+    await this.requireSiteAndAsset(tenantConfig.tenantId, dto);
 
     const workRequest: WorkRequest = {
       id: uuidv4(),
@@ -211,7 +232,7 @@ export class WorkRequestService {
       priority: dto.priority,
       status: WorkRequestStatus.Submitted,
       assetId: dto.assetId,
-      siteId: dto.siteId || tenantConfig.id, // Fallback to a site or use the config ID as placeholder
+      siteId: dto.siteId,
       photoUrls: dto.photoUrls || [],
       category: dto.category,
     };
