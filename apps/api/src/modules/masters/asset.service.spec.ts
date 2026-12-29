@@ -268,7 +268,12 @@ describe('AssetService', () => {
     { case: 'with an id that is not a uuid', siteId: 'site-default' },
     { case: 'with an empty id', siteId: '' },
   ])('#479 TC2 an unknown site is refused before anything is stored: one $case', async ({ siteId }) => {
-    const { service: serviceWithOneSite, assetRepo, profileRepo, subscriptionRepo } = assetService([], {}, [PLANT, SITE_OF_OTHER_TENANT]);
+    const {
+      service: serviceWithOneSite,
+      assetRepo,
+      profileRepo,
+      subscriptionRepo,
+    } = assetService([], {}, [PLANT, SITE_OF_OTHER_TENANT]);
 
     await expect(serviceWithOneSite.createAsset(newPress({ siteId }))).rejects.toThrow(new EntityNotFoundError('Site', siteId));
 
