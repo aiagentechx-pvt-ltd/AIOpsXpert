@@ -219,7 +219,8 @@ export function computeAssetHealthScore(inputs: HealthScoreInputs): AssetHealthS
   const score = Math.round(rawScore * 100);
 
   return {
-    id: createId('ahs'),
+    // Ids are plain uuids, never createId('<prefix>'): the asset_health_scores table stores id as uuid.
+    id: createId(),
     tenantId: inputs.tenantId,
     assetId: inputs.assetId,
     score,
