@@ -31,8 +31,9 @@ export function readFileList(text) {
 }
 
 /**
- * Keeps the renames whose new path is in quality/baseline-files.txt. Without that line the
- * branch left the baselines as they were, which passes: a renamed file may have no entry.
+ * Keeps the renames whose new path is in quality/baseline-files.txt. A file without entries
+ * may be renamed without a change to the list; following that rename would report its old
+ * line as added.
  */
 export function keepListedRenames(newPathByOldPath, listedFiles) {
   const listed = new Set(listedFiles);
@@ -44,6 +45,7 @@ export function renameFilesOfEntries(entries, newPathByOldPath) {
   return entries.map((entry) => ({ ...entry, file: newPathByOldPath.get(entry.file) ?? entry.file }));
 }
 
+/** Gives renamed files in the earlier list their new path, so that a rename is not an added line. */
 export function renameFiles(files, newPathByOldPath) {
   return files.map((file) => newPathByOldPath.get(file) ?? file);
 }
@@ -64,6 +66,7 @@ export function findEntriesOfUnlistedFiles(entries, listedFiles) {
   return entries.filter(({ file }) => file !== undefined && !listed.has(file)).map(describeEntry);
 }
 
+/** Names the lines that quality/baseline-files.txt gained. */
 export function findAddedFiles(listedFiles, earlierListedFiles) {
   const earlierListed = new Set(earlierListedFiles);
   return listedFiles.filter((file) => !earlierListed.has(file));
