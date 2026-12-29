@@ -10,7 +10,6 @@ apps/api/src/common/event-bus.module.ts
 apps/api/src/common/guards/api-key.guard.ts
 apps/api/src/common/guards/auth.guard.ts
 apps/api/src/common/guards/feature-flag.guard.ts
-apps/api/src/common/guards/plan-enforcement.guard.ts
 apps/api/src/common/guards/rate-limit.guard.ts
 apps/api/src/common/http/express-4-request-defaults.spec.ts
 apps/api/src/common/http/express-4-request-defaults.ts
