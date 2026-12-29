@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { WoSummaryService } from './wo-summary.service';
 
@@ -25,9 +26,10 @@ function makeWoRepo() {
   } as unknown as import('@aiopsxpert/domain').WorkOrderRepository;
 }
 
-function makeLlm(text: string) {
+/** Gives the answers in order; the last one repeats. */
+function makeLlm(...answers: string[]) {
   return {
-    complete: vi.fn().mockResolvedValue({ text }),
+    complete: vi.fn(async () => ({ text: answers.length > 1 ? answers.shift() : answers[0] })),
     embed: vi.fn(),
   } as unknown as import('@aiopsxpert/ai').LlmRouter;
 }
@@ -61,7 +63,7 @@ describe('WoSummaryService', () => {
     const svc = new WoSummaryService(makeWoRepo(), llm);
     const result = await svc.getSummary('t1', 'wo_1');
     expect(result.inferredRootCause).toBe('Unknown');
-    expect(result.summary).toContain('???');
+    expect(result.summary).toBe('The summary could not be written. Try again.');
   });
 
   it('regenerate bypasses cache', async () => {
@@ -79,5 +81,60 @@ describe('WoSummaryService', () => {
     expect(llm.complete).toHaveBeenCalledOnce();
     await svc.regenerate('t1', 'wo_1', 'be more concise');
     expect(llm.complete).toHaveBeenCalledTimes(2);
+  });
+
+  describe('with an answer that is not valid JSON', () => {
+    const UNREADABLE = 'Hydraulic hose burst';
+    const READABLE = JSON.stringify({ inferredRootCause: 'Worn hose', summary: 'Hose replaced.' });
+
+    it('#335 TC1 an unreadable answer is not in the summary or the log', async () => {
+      const logMethods = [
+        vi.spyOn(Logger.prototype, 'log'),
+        vi.spyOn(Logger.prototype, 'warn'),
+        vi.spyOn(Logger.prototype, 'error'),
+        vi.spyOn(Logger.prototype, 'debug'),
+        vi.spyOn(Logger.prototype, 'verbose'),
+      ];
+      logMethods.forEach((logMethod) => logMethod.mockReset());
+      const service = new WoSummaryService(makeWoRepo(), makeLlm(UNREADABLE));
+
+      const asked = await service.getSummary('t1', 'wo_1');
+      const madeAgain = await service.regenerate('t1', 'wo_1');
+
+      const unwrittenSummary = {
+        woId: 'wo_1',
+        inferredRootCause: 'Unknown',
+        keyEvents: [],
+        partsUsed: [],
+        summary: 'The summary could not be written. Try again.',
+        computedAt: expect.any(Date),
+      };
+      expect(asked).toEqual(unwrittenSummary);
+      expect(madeAgain).toEqual(unwrittenSummary);
+      const logged = JSON.stringify(logMethods.map((logMethod) => logMethod.mock.calls));
+      expect(logged).not.toMatch(/Hydraulic|hose|burst/);
+    });
+
+    it('#335 TC2 an unreadable answer is not kept', async () => {
+      const service = new WoSummaryService(makeWoRepo(), makeLlm(UNREADABLE, READABLE));
+
+      await service.getSummary('t1', 'wo_1');
+      const secondSummary = await service.getSummary('t1', 'wo_1');
+
+      expect(secondSummary.summary).toBe('Hose replaced.');
+    });
+
+    it('#335 TC3 a saved summary stays when a new one cannot be read', async () => {
+      const llm = makeLlm(READABLE, UNREADABLE);
+      const service = new WoSummaryService(makeWoRepo(), llm);
+
+      await service.getSummary('t1', 'wo_1');
+      const madeAgain = await service.regenerate('t1', 'wo_1');
+      const savedSummary = await service.getSummary('t1', 'wo_1');
+
+      expect(madeAgain.summary).toBe('The summary could not be written. Try again.');
+      expect(savedSummary.summary).toBe('Hose replaced.');
+      expect(llm.complete).toHaveBeenCalledTimes(2);
+    });
   });
 });
