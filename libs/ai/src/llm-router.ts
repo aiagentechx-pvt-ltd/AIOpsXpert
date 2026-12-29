@@ -33,11 +33,7 @@ import type {
   TenantAiRoutingRepository,
   TenantAiUsageLogRepository,
 } from '@aiopsxpert/domain';
-import {
-  AiAllProvidersExhaustedError,
-  AiAirGappedError,
-  AiRoutingNotConfiguredError,
-} from '@aiopsxpert/domain';
+import { AiAllProvidersExhaustedError, AiAirGappedError, AiRoutingNotConfiguredError } from '@aiopsxpert/domain';
 import type { LlmProviderRegistry } from './provider-registry';
 import type { KmsClient } from './encryption';
 import { openCipher } from './encryption';
@@ -154,7 +150,17 @@ export class LlmRouter {
           response.usage.completionTokens,
         );
 
-        await this.logAttempt(tenantId, step, credential, 'success', response.usage.promptTokens, response.usage.completionTokens, options, authoritativeCost, response.latencyMs);
+        await this.logAttempt(
+          tenantId,
+          step,
+          credential,
+          'success',
+          response.usage.promptTokens,
+          response.usage.completionTokens,
+          options,
+          authoritativeCost,
+          response.latencyMs,
+        );
 
         if (tokens && options?.restoreTokens) {
           return { ...response, text: restore(response.text, tokens) };

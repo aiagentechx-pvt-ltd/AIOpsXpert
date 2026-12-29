@@ -25,10 +25,12 @@ export class ClaudeProvider implements LlmProvider {
     const start = Date.now();
     const url = `${ctx.endpointUrl ?? DEFAULT_ENDPOINT}/v1/messages`;
 
-    const system = req.messages.filter((m) => m.role === 'system').map((m) => m.content).join('\n\n') || undefined;
-    const messages = req.messages
-      .filter((m) => m.role !== 'system')
-      .map((m) => ({ role: m.role, content: m.content }));
+    const system =
+      req.messages
+        .filter((m) => m.role === 'system')
+        .map((m) => m.content)
+        .join('\n\n') || undefined;
+    const messages = req.messages.filter((m) => m.role !== 'system').map((m) => ({ role: m.role, content: m.content }));
 
     const body = {
       model: req.model,
@@ -50,17 +52,15 @@ export class ClaudeProvider implements LlmProvider {
     });
 
     if (!res.ok) {
-      throw new LlmProviderError(
-        `Claude API ${res.status}`,
-        'claude',
-        res.status,
-        isRetryableStatus(res.status),
-      );
+      throw new LlmProviderError(`Claude API ${res.status}`, 'claude', res.status, isRetryableStatus(res.status));
     }
 
     const json: any = await res.json();
     const text = Array.isArray(json.content)
-      ? json.content.filter((c: any) => c.type === 'text').map((c: any) => c.text).join('')
+      ? json.content
+          .filter((c: any) => c.type === 'text')
+          .map((c: any) => c.text)
+          .join('')
       : '';
     const promptTokens = json.usage?.input_tokens ?? 0;
     const completionTokens = json.usage?.output_tokens ?? 0;
