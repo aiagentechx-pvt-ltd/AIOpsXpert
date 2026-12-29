@@ -37,22 +37,35 @@ Switching andrej-karpathy-skills on in the settings file does not install it on 
 **Keep it small.**
 
 - Make the smallest change that fully solves the task. No features, options, abstractions, settings or error paths that nothing needs yet.
-- Change only what the task needs. No reformatting, renaming or refactoring on the side. Remove what your own change left unused; other problems you notice go in the pull request description or a new issue.
+- Change only what the task needs. No reformatting (except for the format check, see Local gate), renaming or refactoring on the side. Remove what your own change left unused; other problems you notice go in the pull request description or a new issue.
 - Write down what you assume. If the task can mean two things, ask. Never settle it silently.
 - Finish the job: callers, tests, and the docs and rules files the change affects (`FEATURES.md`, module docs).
 
 **Never** push to `main`, merge or approve your own work, force-push a shared branch, edit a merged migration, hand-edit `package-lock.json`, or add a dependency without approval.
 
-**Local gate.** Run it before you push and paste the results into the pull request. CI runs the same checks on every pull request into `main`, with a secret scan and the database migration guard. CI is the merge gate: merge only when every check has passed.
+**Local gate.** Run it before you push and paste the results into the pull request. CI runs lint, the architecture check, the tests and the build on every pull request into `main`, with a secret scan and the database migration guard. CI does not run the other checks yet (#44). CI is the merge gate: merge only when every check has passed.
 
 ```bash
 git fetch origin
-npm run lint
-npm test
-npm run depcruise:validate
-npx nx run api:build
-npx nx run web:build   # when web files changed
+npm run gate:local
 ```
+
+It checks the whole repository in about two minutes and stops at the first failure. Its parts, in this order:
+
+```bash
+npm run lint
+npm run format:check:changed   # only files that differ from origin/main
+npm run depcruise:validate     # layer boundaries
+npm run quality:knip           # unused files, exports and dependencies
+npm run quality:jscpd          # copied code
+npm run quality:baselines      # no list of accepted old problems grew (tools/quality/README.md)
+npm test
+npm run build
+```
+
+- Fix what fails, then run that part again. Run the whole gate once more before you push.
+- When the format check names a file you changed, run `npm run format:changed` and commit the formatting on its own.
+- When `npm test` reports a missing web page that was deleted, delete `apps/web/.next`: it holds types from an older build.
 
 A pre-commit hook (`.githooks/pre-commit`, switched on by `npm install`) lints the staged files on every commit. It does not replace the local gate, and it must never be skipped with `--no-verify`.
 
