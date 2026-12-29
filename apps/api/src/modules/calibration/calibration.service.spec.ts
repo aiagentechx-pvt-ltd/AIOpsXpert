@@ -46,7 +46,7 @@ describe('CalibrationService', () => {
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime('2026-12-29T00:00:00Z');
+    vi.setSystemTime('2026-06-15T00:00:00Z');
   });
 
   afterEach(() => {
@@ -70,7 +70,7 @@ describe('CalibrationService', () => {
   it('#356 TC2 without a calibration a new interval counts from today', async () => {
     const saved = await savedAfterUpdate({ ...YEARLY_SCHEDULE, lastCalibrationDate: undefined }, { intervalValue: 90 });
 
-    expect(saved.nextDueDate).toEqual(new Date('2027-03-29T00:00:00Z'));
+    expect(saved.nextDueDate).toEqual(new Date('2026-09-13T00:00:00Z'));
   });
 
   it.each([

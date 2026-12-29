@@ -96,7 +96,8 @@ export class CalibrationService {
     if (dto.isActive !== undefined) schedule.isActive = dto.isActive;
 
     const intervalChanged = schedule.intervalType !== previousType || schedule.intervalValue !== previousValue;
-    // Usage hours and cycles have no rule for a due date, so the date stays as it is.
+    // calculateNextDueDate has no rule for usage hours and cycles: it returns the start date, which makes
+    // the asset due at once. So the date stays as it is.
     if (intervalChanged && schedule.intervalType === CalibrationIntervalType.Days) {
       schedule.nextDueDate = calculateNextDueDate(schedule, schedule.lastCalibrationDate ?? new Date());
     }
