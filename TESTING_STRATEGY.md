@@ -98,16 +98,19 @@ apps/api/src/modules/assets/
 ### Example Unit Test Pattern
 
 ```typescript
+const TEST_TENANT_ID = '3f8a1c52-7d4e-4b6a-9c21-5e0d8f7a6b34';
+const TEST_USER_ID = 'a6d2e9b7-15c3-4f08-8e4d-2b9c7f31d650';
+
 describe('WorkflowEngine', () => {
   const clock = () => new Date('2026-05-01T10:00:00Z');
   const engine = new WorkflowEngine(clock);
 
   it('should create a work order with version 1', () => {
     const result = engine.createWorkOrder({
-      tenantId: 'tenant_test',
+      tenantId: TEST_TENANT_ID,
       type: WorkOrderType.Breakdown,
       priority: WorkOrderPriority.High,
-      createdBy: 'user_1'
+      createdBy: TEST_USER_ID
     });
 
     expect(result.workOrder.version).toBe(1);
@@ -208,8 +211,8 @@ The CI pipeline fails if:
    ```typescript
    function createTestWorkOrder(overrides?: Partial<WorkOrder>): WorkOrder {
      return {
-       id: createId('wo'),
-       tenantId: 'tenant_test',
+       id: createId(),
+       tenantId: TEST_TENANT_ID,
        type: WorkOrderType.Breakdown,
        priority: WorkOrderPriority.Medium,
        status: WorkOrderStatus.Created,

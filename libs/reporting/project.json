@@ -1,0 +1,8 @@
+{
+  "name": "reporting",
+  "projectType": "library",
+  "sourceRoot": "libs/reporting/src",
+  "targets": {
+    "test": { "executor": "nx:run-commands", "options": { "command": "vitest run libs/reporting" } }
+  }
+}

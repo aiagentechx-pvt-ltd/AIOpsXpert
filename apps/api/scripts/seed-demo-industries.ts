@@ -2,8 +2,7 @@
  * Demo seed — creates 3 industry tenants (Pharma, Textile, Hospital) with
  * real machine data, PM schedules, work orders, calibrations, and incidents.
  *
- * Usage:
- *   cd D:\Personal\my-start-up\aiopsxpert
+ * Usage (from the repository root):
  *   npx ts-node -r tsconfig-paths/register apps/api/scripts/seed-demo-industries.ts
  *
  * Idempotent — safe to re-run.
@@ -86,11 +85,11 @@ function daysFromNow(days: number): Date {
 }
 
 // ---------------------------------------------------------------------------
-// PHARMA — SunPharma Manufacturing Plant, Visakhapatnam
+// PHARMA — Demo Pharma Plant
 // ---------------------------------------------------------------------------
 
 async function seedPharma(ds: DataSource) {
-  console.log('\n--- Seeding PHARMA (SunPharma) ---');
+  console.log('\n--- Seeding PHARMA (Demo Pharma Plant) ---');
 
   const siteRepo     = ds.getRepository(SiteEntity);
   const topoRepo     = ds.getRepository(TopologyNodeEntity);
@@ -111,8 +110,8 @@ async function seedPharma(ds: DataSource) {
   if (!await siteRepo.findOne({ where: { id: siteId } })) {
     await siteRepo.save(Object.assign(new SiteEntity(), {
       id: siteId, tenantId: tid,
-      name: 'SunPharma — Visakhapatnam Plant',
-      address: 'Plot 47-B, APIIC Industrial Estate, Visakhapatnam, AP 530007',
+      name: 'Demo Pharma Plant',
+      address: '1 Demo Pharma Road, Demo City',
       latitude: 17.6868, longitude: 83.2185,
       siteType: SiteType.Factory,
       geofenceRadiusMeters: 400,
@@ -321,11 +320,11 @@ async function seedPharma(ds: DataSource) {
 }
 
 // ---------------------------------------------------------------------------
-// TEXTILE — Arvind Mills, Ahmedabad
+// TEXTILE — Demo Textile Mill
 // ---------------------------------------------------------------------------
 
 async function seedTextile(ds: DataSource) {
-  console.log('\n--- Seeding TEXTILE (Arvind Mills) ---');
+  console.log('\n--- Seeding TEXTILE (Demo Textile Mill) ---');
 
   const siteRepo     = ds.getRepository(SiteEntity);
   const topoRepo     = ds.getRepository(TopologyNodeEntity);
@@ -343,8 +342,8 @@ async function seedTextile(ds: DataSource) {
   if (!await siteRepo.findOne({ where: { id: siteId } })) {
     await siteRepo.save(Object.assign(new SiteEntity(), {
       id: siteId, tenantId: tid,
-      name: 'Arvind Mills — Ahmedabad Spinning & Weaving Plant',
-      address: 'Naroda Road, Ahmedabad, Gujarat 382330',
+      name: 'Demo Textile Mill',
+      address: '1 Demo Mill Road, Demo City',
       latitude: 23.0555, longitude: 72.6521,
       siteType: SiteType.Factory,
       geofenceRadiusMeters: 500,
@@ -492,11 +491,11 @@ async function seedTextile(ds: DataSource) {
 }
 
 // ---------------------------------------------------------------------------
-// HOSPITAL — Apollo Healthcare, Hyderabad
+// HOSPITAL — Demo Hospital
 // ---------------------------------------------------------------------------
 
 async function seedHospital(ds: DataSource) {
-  console.log('\n--- Seeding HOSPITAL (Apollo Healthcare) ---');
+  console.log('\n--- Seeding HOSPITAL (Demo Hospital) ---');
 
   const siteRepo     = ds.getRepository(SiteEntity);
   const topoRepo     = ds.getRepository(TopologyNodeEntity);
@@ -515,8 +514,8 @@ async function seedHospital(ds: DataSource) {
   if (!await siteRepo.findOne({ where: { id: siteId } })) {
     await siteRepo.save(Object.assign(new SiteEntity(), {
       id: siteId, tenantId: tid,
-      name: 'Apollo Healthcare — Hyderabad Main Hospital',
-      address: 'Jubilee Hills Road No. 72, Hyderabad, Telangana 500033',
+      name: 'Demo Hospital',
+      address: '1 Demo Hospital Road, Demo City',
       latitude: 17.4239, longitude: 78.4374,
       siteType: SiteType.Hospital,
       geofenceRadiusMeters: 300,

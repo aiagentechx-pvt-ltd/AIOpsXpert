@@ -56,13 +56,15 @@ export class PmCronService {
    * job per tenant onto the same queue. A slow tenant blocks only itself; the
    * worker concurrency (default 4) processes tenants in parallel.
    *
-   * Idempotency: child jobId = `pm.generate-for-tenant:<tenantId>:<slot>`
-   * where `<slot>` rounds to the hour. Re-firing the cron during the same
-   * slot dedupes naturally via BullMQ.
+   * Idempotency: child jobId = `pm.generate-for-tenant-<tenantId>-<hour>`, with
+   * the hour in UTC (`2026-12-29T06`). Re-firing the cron during the same hour
+   * dedupes naturally via BullMQ. The id has no colon: BullMQ refuses a custom
+   * id with colons, except exactly two (kept for old repeatable jobs).
    */
   async runOnce(): Promise<void> {
     const tenants = await this.tenantConfigRepo.findAll();
     const slot = this.hourSlot(new Date());
+    const hour = slot.slice(0, 13); // '2026-12-29T06': the minutes would add colons to the job id
     this.logger.log(`PM dispatcher: enqueueing ${tenants.length} tenant child jobs for slot ${slot}`);
     const traceCarrier = injectTraceContext();
     for (const tenant of tenants) {
@@ -71,7 +73,7 @@ export class PmCronService {
         JOB.pmGenerateForTenant,
         { tenantId: tenant.tenantId, slot, ...traceCarrier },
         {
-          jobId: `${JOB.pmGenerateForTenant}:${tenant.tenantId}:${slot}`,
+          jobId: `${JOB.pmGenerateForTenant}-${tenant.tenantId}-${hour}`,
           priority: tenantJobPriority(JOB.pmGenerateForTenant, tier),
           attempts: 3,
           backoff: { type: 'exponential', delay: 30_000 },
@@ -162,7 +164,7 @@ export class PmCronService {
 
   private hourSlot(d: Date): string {
     const slot = new Date(d);
-    slot.setMinutes(0, 0, 0);
+    slot.setUTCMinutes(0, 0, 0);
     return slot.toISOString();
   }
 }
