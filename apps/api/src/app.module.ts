@@ -11,7 +11,7 @@ import { WoSummaryService } from './modules/work-order/wo-summary.service';
 import { CalibrationController } from './modules/calibration/calibration.controller';
 import { CalibrationService } from './modules/calibration/calibration.service';
 import { CalibrationCronService } from './modules/calibration/calibration-cron.service';
-import { 
+import {
   AppDataSource,
   AssetCategoryEntity,
   AssetEntity,
@@ -157,8 +157,8 @@ import {
   MeterReadingEntity,
   TypeOrmMeterReadingRepository,
 } from '@aiopsxpert/database';
-import { 
-  ASSET_CATEGORY_REPOSITORY, 
+import {
+  ASSET_CATEGORY_REPOSITORY,
   WORK_ORDER_REPOSITORY,
   ASSET_REPOSITORY,
   PROFILE_REPOSITORY,
@@ -284,19 +284,23 @@ import { SettingsController } from './modules/settings/settings.controller';
 import { SettingsService } from './modules/settings/settings.service';
 import {
   BreakdownReasonPickerController,
-  BreakdownReasonSettingsController
+  BreakdownReasonSettingsController,
 } from './modules/breakdown-reason/breakdown-reason.controller';
 import { BreakdownReasonService } from './modules/breakdown-reason/breakdown-reason.service';
 import { BreakdownSlaController } from './modules/breakdown-sla/breakdown-sla.controller';
 import { BreakdownSlaService } from './modules/breakdown-sla/breakdown-sla.service';
 import { BreakdownControlCenterController } from './modules/breakdown-control-center/breakdown-control-center.controller';
-import {
-  BreakdownControlCenterService,
-  SERVER_CLOCK
-} from './modules/breakdown-control-center/breakdown-control-center.service';
+import { BreakdownControlCenterService, SERVER_CLOCK } from './modules/breakdown-control-center/breakdown-control-center.service';
 import { PmController } from './modules/preventive-maintenance/pm.controller';
 import { PmService } from './modules/preventive-maintenance/pm.service';
-import { PmScheduleEngine, RecurrenceEngine, PmGenerationOrchestrator, PmLifecycleEngine, PmNumberingEngine, PmRecoveryEngine } from '@aiopsxpert/preventive-maintenance';
+import {
+  PmScheduleEngine,
+  RecurrenceEngine,
+  PmGenerationOrchestrator,
+  PmLifecycleEngine,
+  PmNumberingEngine,
+  PmRecoveryEngine,
+} from '@aiopsxpert/preventive-maintenance';
 import { ScheduleModule } from '@nestjs/schedule';
 import { PmCronService } from './modules/preventive-maintenance/pm-cron.service';
 import { TenantMiddleware, IAM_TOKEN_VERIFIER } from './middleware/tenant.middleware';
@@ -396,8 +400,6 @@ import {
 import { WarehouseController } from './modules/warehouse/warehouse.controller';
 import { WarehouseService } from './modules/warehouse/warehouse.service';
 
-
-
 @Module({
   imports: [
     EventBusModule,
@@ -406,10 +408,12 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
     FieldServiceModule,
     AuditModule,
     PricingModule,
-    ThrottlerModule.forRoot([{
-      ttl: 60000,
-      limit: 500,
-    }]),
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60000,
+        limit: 500,
+      },
+    ]),
     IoTModule,
     PredictiveModule,
     MigrationModule,
@@ -421,11 +425,11 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
     LineClearanceModule,
   ],
   controllers: [
-    DashboardController, 
+    DashboardController,
     WorkOrderController,
-    WoSummaryController, 
-    AssetController, 
-    SiteController, 
+    WoSummaryController,
+    AssetController,
+    SiteController,
     CalendarController,
     FinancialController,
     ProcurementController,
@@ -470,25 +474,25 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
   providers: [
     {
       provide: IAM_TOKEN_VERIFIER,
-      useFactory: () => createIamVerifierFromEnv()
+      useFactory: () => createIamVerifierFromEnv(),
     },
     TenantMiddleware,
     IdempotencyMiddleware,
     {
       provide: APP_GUARD,
-      useClass: TenantGuard
+      useClass: TenantGuard,
     },
     {
       provide: APP_GUARD,
-      useClass: PermissionGuard
+      useClass: PermissionGuard,
     },
     {
       provide: APP_GUARD,
-      useClass: TenantThrottlerGuard
+      useClass: TenantThrottlerGuard,
     },
     {
       provide: APP_GUARD,
-      useClass: FeatureFlagGuard
+      useClass: FeatureFlagGuard,
     },
     DashboardService,
     WorkOrderService,
@@ -498,7 +502,7 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
     {
       // Links authenticated IAM users to MMS workforce records (keyed by IAM user id).
       provide: APP_INTERCEPTOR,
-      useClass: WorkforceProvisioningInterceptor
+      useClass: WorkforceProvisioningInterceptor,
     },
     WoSummaryService,
     CalibrationService,
@@ -553,15 +557,15 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
         const service = new PaymentsService(paymentRepo, invoiceRepo, tenantContext, logger);
         service.setGateways([
           new RazorpayGateway(process.env.RAZORPAY_KEY || 'test', process.env.RAZORPAY_SECRET || 'test'),
-          new StripeGateway(process.env.STRIPE_SECRET_KEY || 'test')
+          new StripeGateway(process.env.STRIPE_SECRET_KEY || 'test'),
         ]);
         return service;
       },
-      inject: [PAYMENT_REPOSITORY, INVOICE_REPOSITORY, TenantContext, StructuredLogger]
+      inject: [PAYMENT_REPOSITORY, INVOICE_REPOSITORY, TenantContext, StructuredLogger],
     },
     {
       provide: ASSET_CATEGORY_REPOSITORY,
-      useFactory: () => new AssetCategoryRepositoryImpl(AppDataSource.getRepository(AssetCategoryEntity))
+      useFactory: () => new AssetCategoryRepositoryImpl(AppDataSource.getRepository(AssetCategoryEntity)),
     },
     {
       provide: WORK_ORDER_REPOSITORY,
@@ -571,300 +575,306 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
           AppDataSource.getRepository(WorkOrderAssetEntity),
           AppDataSource.getRepository(WorkOrderHistoryEntity),
           AppDataSource.getRepository(InspectionEntity),
-          AppDataSource.getRepository(InspectionItemEntity)
-        )
+          AppDataSource.getRepository(InspectionItemEntity),
+        ),
     },
     {
       provide: ASSET_REPOSITORY,
-      useFactory: () => new TypeOrmAssetRepository(AppDataSource.getRepository(AssetEntity))
+      useFactory: () => new TypeOrmAssetRepository(AppDataSource.getRepository(AssetEntity)),
     },
     {
       provide: PROFILE_REPOSITORY,
-      useFactory: () => new TypeOrmProfileRepository(
-        AppDataSource.getRepository(VehicleProfileEntity),
-        AppDataSource.getRepository(MachineProfileEntity),
-        AppDataSource.getRepository(MedicalEquipmentProfileEntity),
-      )
+      useFactory: () =>
+        new TypeOrmProfileRepository(
+          AppDataSource.getRepository(VehicleProfileEntity),
+          AppDataSource.getRepository(MachineProfileEntity),
+          AppDataSource.getRepository(MedicalEquipmentProfileEntity),
+        ),
     },
     {
       provide: SITE_REPOSITORY,
-      useFactory: () => new TypeOrmSiteRepository(AppDataSource.getRepository(SiteEntity))
+      useFactory: () => new TypeOrmSiteRepository(AppDataSource.getRepository(SiteEntity)),
     },
     {
       provide: TOPOLOGY_NODE_REPOSITORY,
-      useFactory: () => new TypeOrmTopologyNodeRepository(AppDataSource.getRepository(TopologyNodeEntity))
+      useFactory: () => new TypeOrmTopologyNodeRepository(AppDataSource.getRepository(TopologyNodeEntity)),
     },
     {
       provide: ASSET_DEPENDENCY_REPOSITORY,
-      useFactory: () => new TypeOrmAssetDependencyRepository(AppDataSource.getRepository(AssetDependencyEntity))
+      useFactory: () => new TypeOrmAssetDependencyRepository(AppDataSource.getRepository(AssetDependencyEntity)),
     },
     {
       provide: TRANSFER_LOG_REPOSITORY,
-      useFactory: () => new TypeOrmTransferLogRepository(AppDataSource.getRepository(AssetTransferLogEntity))
+      useFactory: () => new TypeOrmTransferLogRepository(AppDataSource.getRepository(AssetTransferLogEntity)),
     },
     {
       provide: DOWNTIME_REPOSITORY,
-      useFactory: () => new TypeOrmDowntimeRepository(AppDataSource.getRepository(DowntimeRecordEntity))
+      useFactory: () => new TypeOrmDowntimeRepository(AppDataSource.getRepository(DowntimeRecordEntity)),
     },
     {
       provide: ASSET_DECISION_REPOSITORY,
-      useFactory: () => new TypeOrmAssetDecisionRepository(AppDataSource.getRepository(AssetDecisionEntity))
+      useFactory: () => new TypeOrmAssetDecisionRepository(AppDataSource.getRepository(AssetDecisionEntity)),
     },
     {
       provide: CALENDAR_REPOSITORY,
-      useFactory: () => new TypeOrmCalendarRepository(
-        AppDataSource.getRepository(BusinessCalendarEntity),
-        AppDataSource.getRepository(HolidayEntity)
-      )
+      useFactory: () =>
+        new TypeOrmCalendarRepository(
+          AppDataSource.getRepository(BusinessCalendarEntity),
+          AppDataSource.getRepository(HolidayEntity),
+        ),
     },
     {
       provide: FINANCIAL_REPOSITORY,
-      useFactory: () => new TypeOrmFinancialRepository(
-        AppDataSource.getRepository(CurrencyMasterEntity),
-        AppDataSource.getRepository(ExchangeRateEntity)
-      )
+      useFactory: () =>
+        new TypeOrmFinancialRepository(
+          AppDataSource.getRepository(CurrencyMasterEntity),
+          AppDataSource.getRepository(ExchangeRateEntity),
+        ),
     },
     {
       provide: PROCUREMENT_REPOSITORY,
-      useFactory: () => new TypeOrmProcurementRepository(
-        AppDataSource.getRepository(VendorEntity),
-        AppDataSource.getRepository(ServiceContractEntity)
-      )
+      useFactory: () =>
+        new TypeOrmProcurementRepository(
+          AppDataSource.getRepository(VendorEntity),
+          AppDataSource.getRepository(ServiceContractEntity),
+        ),
     },
     {
       provide: TEMPLATE_REPOSITORY,
-      useFactory: () => new TypeOrmTemplateRepository(
-        AppDataSource.getRepository(ChecklistTemplateEntity),
-        AppDataSource.getRepository(TaskTemplateEntity)
-      )
+      useFactory: () =>
+        new TypeOrmTemplateRepository(
+          AppDataSource.getRepository(ChecklistTemplateEntity),
+          AppDataSource.getRepository(TaskTemplateEntity),
+        ),
     },
     {
       provide: WORKFORCE_REPOSITORY,
-      useFactory: () => new TypeOrmWorkforceRepository(
-        AppDataSource.getRepository(UserEntity),
-        AppDataSource.getRepository(PoolEntity),
-        AppDataSource.getRepository(WorkerSessionEntity)
-      )
+      useFactory: () =>
+        new TypeOrmWorkforceRepository(
+          AppDataSource.getRepository(UserEntity),
+          AppDataSource.getRepository(PoolEntity),
+          AppDataSource.getRepository(WorkerSessionEntity),
+        ),
     },
     {
       provide: TASK_REPOSITORY,
-      useFactory: () => new TypeOrmTaskRepository(
-        AppDataSource.getRepository(WoTaskEntity),
-        AppDataSource.getRepository(WoTaskAssignmentEntity)
-      )
+      useFactory: () =>
+        new TypeOrmTaskRepository(AppDataSource.getRepository(WoTaskEntity), AppDataSource.getRepository(WoTaskAssignmentEntity)),
     },
     {
       provide: DESIGNATION_REPOSITORY,
-      useFactory: () => new TypeOrmDesignationRepository(AppDataSource.getRepository(DesignationEntity))
+      useFactory: () => new TypeOrmDesignationRepository(AppDataSource.getRepository(DesignationEntity)),
     },
     {
       provide: SKILL_REPOSITORY,
-      useFactory: () => new TypeOrmSkillRepository(
-        AppDataSource.getRepository(SkillEntity),
-        AppDataSource.getRepository(UserSkillEntity),
-        AppDataSource.getRepository(SkillRequirementEntity)
-      )
+      useFactory: () =>
+        new TypeOrmSkillRepository(
+          AppDataSource.getRepository(SkillEntity),
+          AppDataSource.getRepository(UserSkillEntity),
+          AppDataSource.getRepository(SkillRequirementEntity),
+        ),
     },
     {
       provide: WORK_REQUEST_REPOSITORY,
-      useFactory: () => new TypeOrmWorkRequestRepository(AppDataSource.getRepository(WorkRequestEntity))
+      useFactory: () => new TypeOrmWorkRequestRepository(AppDataSource.getRepository(WorkRequestEntity)),
     },
     {
       provide: SPARE_PART_REPOSITORY,
-      useFactory: () => new TypeOrmSparePartRepository(AppDataSource.getRepository(SparePartEntity))
+      useFactory: () => new TypeOrmSparePartRepository(AppDataSource.getRepository(SparePartEntity)),
     },
     {
       provide: SPARE_PART_USAGE_REPOSITORY,
-      useFactory: () => new TypeOrmSparePartUsageRepository(AppDataSource.getRepository(SparePartUsageEntity))
+      useFactory: () => new TypeOrmSparePartUsageRepository(AppDataSource.getRepository(SparePartUsageEntity)),
     },
     {
       provide: PARTS_INDENT_REPOSITORY,
-      useFactory: () => new TypeOrmPartsIndentRepository(AppDataSource.getRepository(PartsIndentEntity))
+      useFactory: () => new TypeOrmPartsIndentRepository(AppDataSource.getRepository(PartsIndentEntity)),
     },
     {
       provide: PURCHASE_ORDER_REPOSITORY,
-      useFactory: () => new TypeOrmPurchaseOrderRepository(AppDataSource.getRepository(PurchaseOrderEntity))
+      useFactory: () => new TypeOrmPurchaseOrderRepository(AppDataSource.getRepository(PurchaseOrderEntity)),
     },
     {
       provide: PROCEDURE_REPOSITORY,
-      useFactory: () => new TypeOrmProcedureRepository(
-        AppDataSource.getRepository(ProcedureEntity),
-        AppDataSource.getRepository(ProcedureStepEntity)
-      )
+      useFactory: () =>
+        new TypeOrmProcedureRepository(
+          AppDataSource.getRepository(ProcedureEntity),
+          AppDataSource.getRepository(ProcedureStepEntity),
+        ),
     },
     {
       provide: PROCEDURE_DEVIATION_REPO,
-      useFactory: () => AppDataSource.getRepository(ProcedureDeviationEntity)
+      useFactory: () => AppDataSource.getRepository(ProcedureDeviationEntity),
     },
     {
       provide: NOTIFICATION_REPOSITORY,
-      useFactory: () => new TypeOrmNotificationRepository(
-        AppDataSource.getRepository(NotificationEntity),
-        AppDataSource.getRepository(NotificationPreferenceEntity)
-      )
+      useFactory: () =>
+        new TypeOrmNotificationRepository(
+          AppDataSource.getRepository(NotificationEntity),
+          AppDataSource.getRepository(NotificationPreferenceEntity),
+        ),
     },
     {
       provide: REPORT_REPOSITORY,
-      useFactory: () => new TypeOrmReportRepository(
-        AppDataSource.getRepository(ReportDefinitionEntity),
-        AppDataSource.getRepository(ScheduledReportEntity)
-      )
+      useFactory: () =>
+        new TypeOrmReportRepository(
+          AppDataSource.getRepository(ReportDefinitionEntity),
+          AppDataSource.getRepository(ScheduledReportEntity),
+        ),
     },
     {
       provide: AUTOMATION_RULE_REPOSITORY,
-      useFactory: () => new TypeOrmAutomationRuleRepository(AppDataSource.getRepository(AutomationRuleEntity))
+      useFactory: () => new TypeOrmAutomationRuleRepository(AppDataSource.getRepository(AutomationRuleEntity)),
     },
     {
       provide: API_KEY_REPOSITORY,
-      useFactory: () => new TypeOrmApiKeyRepository(AppDataSource.getRepository(ApiKeyEntity))
+      useFactory: () => new TypeOrmApiKeyRepository(AppDataSource.getRepository(ApiKeyEntity)),
     },
     {
       provide: CONFLICT_RESOLUTION_LOG_REPOSITORY,
-      useFactory: () => new TypeOrmConflictResolutionLogRepository(AppDataSource.getRepository(ConflictResolutionLogEntity))
+      useFactory: () => new TypeOrmConflictResolutionLogRepository(AppDataSource.getRepository(ConflictResolutionLogEntity)),
     },
     {
       provide: FEATURE_FLAG_REPOSITORY,
-      useFactory: () => new TypeOrmFeatureFlagRepository(AppDataSource.getRepository(FeatureFlagEntity))
+      useFactory: () => new TypeOrmFeatureFlagRepository(AppDataSource.getRepository(FeatureFlagEntity)),
     },
     {
       provide: OEE_REPOSITORY,
-      useFactory: () => new TypeOrmOeeRepository(AppDataSource.getRepository(OeeRecordEntity))
+      useFactory: () => new TypeOrmOeeRepository(AppDataSource.getRepository(OeeRecordEntity)),
     },
     {
       provide: ESCALATION_RULE_REPOSITORY,
-      useFactory: () => new TypeOrmEscalationRuleRepository(AppDataSource.getRepository(EscalationRuleEntity))
+      useFactory: () => new TypeOrmEscalationRuleRepository(AppDataSource.getRepository(EscalationRuleEntity)),
     },
     {
       provide: INCIDENT_REPOSITORY,
-      useFactory: () => new TypeOrmIncidentRepository(AppDataSource.getRepository(IncidentEntity))
+      useFactory: () => new TypeOrmIncidentRepository(AppDataSource.getRepository(IncidentEntity)),
     },
     {
       provide: AI_SUGGESTION_REPOSITORY,
-      useFactory: () => new TypeOrmAiSuggestionRepository(AppDataSource.getRepository(AiSuggestionEntity))
+      useFactory: () => new TypeOrmAiSuggestionRepository(AppDataSource.getRepository(AiSuggestionEntity)),
     },
     {
       provide: AI_SUGGESTION_POLICY_REPOSITORY,
-      useFactory: () => new TypeOrmAiSuggestionPolicyRepository(AppDataSource.getRepository(AiSuggestionPolicyEntity))
+      useFactory: () => new TypeOrmAiSuggestionPolicyRepository(AppDataSource.getRepository(AiSuggestionPolicyEntity)),
     },
     {
       provide: ASSET_HEALTH_SCORE_REPOSITORY,
-      useFactory: () => new TypeOrmAssetHealthRepository(AppDataSource.getRepository(AssetHealthScoreEntity))
+      useFactory: () => new TypeOrmAssetHealthRepository(AppDataSource.getRepository(AssetHealthScoreEntity)),
     },
     {
       provide: ASSET_NOTE_REPOSITORY,
-      useFactory: () => new TypeOrmAssetNoteRepository(AppDataSource.getRepository(AssetNoteEntity))
+      useFactory: () => new TypeOrmAssetNoteRepository(AppDataSource.getRepository(AssetNoteEntity)),
     },
     {
       provide: DATA_IMPORT_REPOSITORY,
-      useFactory: () => new TypeOrmDataImportRepository(AppDataSource.getRepository(DataImportJobEntity))
+      useFactory: () => new TypeOrmDataImportRepository(AppDataSource.getRepository(DataImportJobEntity)),
     },
     {
       provide: PM_SCHEDULE_REPOSITORY,
-      useFactory: () =>
-        new TypeOrmPmScheduleRepository(AppDataSource.getRepository(MaintenanceScheduleEntity))
+      useFactory: () => new TypeOrmPmScheduleRepository(AppDataSource.getRepository(MaintenanceScheduleEntity)),
     },
     {
       provide: PM_EXECUTION_LOG_REPOSITORY,
-      useFactory: () => new TypeOrmPmExecutionLogRepository(AppDataSource.getRepository(PmExecutionLogEntity))
+      useFactory: () => new TypeOrmPmExecutionLogRepository(AppDataSource.getRepository(PmExecutionLogEntity)),
     },
     {
       provide: SHUTDOWN_WINDOW_REPOSITORY,
-      useFactory: () => new TypeOrmShutdownWindowRepository(AppDataSource.getRepository(ShutdownWindowEntity))
+      useFactory: () => new TypeOrmShutdownWindowRepository(AppDataSource.getRepository(ShutdownWindowEntity)),
     },
     {
       provide: TENANT_CONFIG_REPOSITORY,
-      useFactory: () => new TypeOrmTenantConfigRepository(AppDataSource.getRepository(TenantConfigEntity))
+      useFactory: () => new TypeOrmTenantConfigRepository(AppDataSource.getRepository(TenantConfigEntity)),
     },
     {
       provide: PM_CATEGORY_CONFIG_REPOSITORY,
-      useFactory: () => new TypeOrmPmCategoryConfigRepository(AppDataSource.getRepository(PmCategoryConfigEntity))
+      useFactory: () => new TypeOrmPmCategoryConfigRepository(AppDataSource.getRepository(PmCategoryConfigEntity)),
     },
     {
       provide: METER_READING_REPOSITORY,
-      useFactory: () => new TypeOrmMeterReadingRepository(AppDataSource.getRepository(MeterReadingEntity))
+      useFactory: () => new TypeOrmMeterReadingRepository(AppDataSource.getRepository(MeterReadingEntity)),
     },
     {
       provide: UNIT_OF_WORK,
-      useFactory: () => new TypeOrmUnitOfWork(AppDataSource)
+      useFactory: () => new TypeOrmUnitOfWork(AppDataSource),
     },
     {
       provide: ASSIGNMENT_RULE_REPOSITORY,
-      useFactory: () => new TypeOrmAssignmentRuleRepository(AppDataSource.getRepository(AssignmentRuleEntity))
+      useFactory: () => new TypeOrmAssignmentRuleRepository(AppDataSource.getRepository(AssignmentRuleEntity)),
     },
     {
       provide: INVOICE_REPOSITORY,
-      useFactory: () => new TypeOrmInvoiceRepository(
-        AppDataSource.getRepository(InvoiceEntity),
-        AppDataSource.getRepository(InvoiceLineItemEntity)
-      )
+      useFactory: () =>
+        new TypeOrmInvoiceRepository(
+          AppDataSource.getRepository(InvoiceEntity),
+          AppDataSource.getRepository(InvoiceLineItemEntity),
+        ),
     },
     {
       provide: PAYMENT_REPOSITORY,
-      useFactory: () => new TypeOrmPaymentRepository(
-        AppDataSource.getRepository(PaymentEntity)
-      )
+      useFactory: () => new TypeOrmPaymentRepository(AppDataSource.getRepository(PaymentEntity)),
     },
     {
       provide: WO_TYPE_POLICY_REPOSITORY,
-      useFactory: () => new TypeOrmWoTypePolicyRepository(AppDataSource.getRepository(WoTypePolicyEntity))
+      useFactory: () => new TypeOrmWoTypePolicyRepository(AppDataSource.getRepository(WoTypePolicyEntity)),
     },
     {
       provide: BREAKDOWN_REASON_REPOSITORY,
-      useFactory: () => new TypeOrmBreakdownReasonRepository(AppDataSource.getRepository(BreakdownReasonEntity))
+      useFactory: () => new TypeOrmBreakdownReasonRepository(AppDataSource.getRepository(BreakdownReasonEntity)),
     },
     {
       provide: BREAKDOWN_SLA_TARGET_REPOSITORY,
-      useFactory: () => new TypeOrmBreakdownSlaTargetRepository(AppDataSource.getRepository(BreakdownSlaTargetEntity))
+      useFactory: () => new TypeOrmBreakdownSlaTargetRepository(AppDataSource.getRepository(BreakdownSlaTargetEntity)),
     },
     {
       provide: BREAKDOWN_ANALYTICS_REPOSITORY,
-      useFactory: () => new TypeOrmBreakdownAnalyticsRepository(AppDataSource.getRepository(WorkOrderEntity))
+      useFactory: () => new TypeOrmBreakdownAnalyticsRepository(AppDataSource.getRepository(WorkOrderEntity)),
     },
     {
       // useValue injects the function itself. Nest would call a useFactory once and inject that one time for good.
       provide: SERVER_CLOCK,
-      useValue: systemClock
+      useValue: systemClock,
     },
     {
       provide: CALIBRATION_SCHEDULE_REPOSITORY,
-      useFactory: () => new TypeOrmCalibrationScheduleRepository(AppDataSource.getRepository(CalibrationScheduleEntity))
+      useFactory: () => new TypeOrmCalibrationScheduleRepository(AppDataSource.getRepository(CalibrationScheduleEntity)),
     },
     {
       provide: CALIBRATION_RECORD_REPOSITORY,
-      useFactory: () => new TypeOrmCalibrationRecordRepository(AppDataSource.getRepository(CalibrationRecordEntity))
+      useFactory: () => new TypeOrmCalibrationRecordRepository(AppDataSource.getRepository(CalibrationRecordEntity)),
     },
     {
       provide: CALIBRATION_CERTIFICATE_REPOSITORY,
-      useFactory: () => new TypeOrmCalibrationCertificateRepository(AppDataSource.getRepository(CalibrationCertificateEntity))
+      useFactory: () => new TypeOrmCalibrationCertificateRepository(AppDataSource.getRepository(CalibrationCertificateEntity)),
     },
     {
       provide: TRAVEL_LOG_REPOSITORY,
-      useFactory: () => new TypeOrmTravelLogRepository(AppDataSource.getRepository(TravelLogEntity))
+      useFactory: () => new TypeOrmTravelLogRepository(AppDataSource.getRepository(TravelLogEntity)),
     },
     {
       provide: AUDIT_LOG_REPOSITORY,
-      useFactory: () => new TypeOrmAuditLogRepository(AppDataSource.getRepository(AuditLogEntity))
+      useFactory: () => new TypeOrmAuditLogRepository(AppDataSource.getRepository(AuditLogEntity)),
     },
     {
       provide: ELECTRONIC_SIGNATURE_REPOSITORY,
-      useFactory: () => new TypeOrmElectronicSignatureRepository(AppDataSource.getRepository(ElectronicSignatureEntity))
+      useFactory: () => new TypeOrmElectronicSignatureRepository(AppDataSource.getRepository(ElectronicSignatureEntity)),
     },
     {
       provide: PRICING_PLAN_REPOSITORY,
-      useFactory: () => new TypeOrmPricingPlanRepository(AppDataSource.getRepository(PricingPlanEntity))
+      useFactory: () => new TypeOrmPricingPlanRepository(AppDataSource.getRepository(PricingPlanEntity)),
     },
     {
       provide: SUBSCRIPTION_REPOSITORY,
-      useFactory: () => new TypeOrmSubscriptionRepository(AppDataSource.getRepository(SubscriptionEntity))
+      useFactory: () => new TypeOrmSubscriptionRepository(AppDataSource.getRepository(SubscriptionEntity)),
     },
     {
       provide: PRODUCTION_RUN_REPOSITORY,
-      useFactory: () => new TypeOrmProductionRunRepository(AppDataSource.getRepository(ProductionRunEntity))
+      useFactory: () => new TypeOrmProductionRunRepository(AppDataSource.getRepository(ProductionRunEntity)),
     },
     {
       provide: PM_SCHEDULE_ENGINE,
       useFactory: (recurrence: RecurrenceEngine) => new PmScheduleEngine(recurrence),
-      inject: [RecurrenceEngine]
+      inject: [RecurrenceEngine],
     },
     RecurrenceEngine,
     PmLifecycleEngine,
@@ -887,8 +897,20 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
         recoveryEngine: PmRecoveryEngine,
         recurrenceEngine: RecurrenceEngine,
         unitOfWork: TypeOrmUnitOfWork,
-        eventBus: EventBus
-      ) => new PmGenerationOrchestrator(engine, pmRepo, logRepo, woRepo, tenantRepo, partRepo, recoveryEngine, recurrenceEngine, unitOfWork, eventBus),
+        eventBus: EventBus,
+      ) =>
+        new PmGenerationOrchestrator(
+          engine,
+          pmRepo,
+          logRepo,
+          woRepo,
+          tenantRepo,
+          partRepo,
+          recoveryEngine,
+          recurrenceEngine,
+          unitOfWork,
+          eventBus,
+        ),
       inject: [
         PM_SCHEDULE_ENGINE,
         PM_SCHEDULE_REPOSITORY,
@@ -899,8 +921,8 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
         PmRecoveryEngine,
         RecurrenceEngine,
         UNIT_OF_WORK,
-        EVENT_BUS
-      ]
+        EVENT_BUS,
+      ],
     },
     DistributedLockService,
     {
@@ -909,31 +931,32 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
     },
     {
       provide: WORKFLOW_ENGINE,
-      useClass: WorkflowEngine
+      useClass: WorkflowEngine,
     },
     { provide: WorkflowEngine, useExisting: WORKFLOW_ENGINE },
     {
       provide: ASSIGNMENT_ENGINE,
-      useClass: AssignmentEngine
+      useClass: AssignmentEngine,
     },
     {
       provide: AUDIT_ENGINE,
-      useClass: AppAuditService
+      useClass: AppAuditService,
     },
     {
       provide: AUTOMATION_ENGINE,
-      useClass: AutomationEngine
+      useClass: AutomationEngine,
     },
     { provide: AutomationEngine, useExisting: AUTOMATION_ENGINE },
     {
       provide: INVENTORY_SERVICE,
-      useFactory: (partRepo: SparePartRepository, usageRepo: SparePartUsageRepository) => new InventoryService(partRepo, usageRepo),
-      inject: [SPARE_PART_REPOSITORY, SPARE_PART_USAGE_REPOSITORY]
+      useFactory: (partRepo: SparePartRepository, usageRepo: SparePartUsageRepository) =>
+        new InventoryService(partRepo, usageRepo),
+      inject: [SPARE_PART_REPOSITORY, SPARE_PART_USAGE_REPOSITORY],
     },
     // EVENT_BUS is provided globally by EventBusModule.
     {
       provide: EMAIL_TRANSPORT,
-      useClass: ConsoleEmailTransport
+      useClass: ConsoleEmailTransport,
     },
     {
       provide: TenantContext,
@@ -943,23 +966,24 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
     },
     {
       provide: STORAGE_PROVIDER,
-      useFactory: () => createStorageProvider({
-        provider: (process.env.STORAGE_PROVIDER as any) || 'local',
-        s3: {
-          region: process.env.DO_SPACES_REGION || 'blr1',
-          credentials: {
-            accessKeyId: process.env.DO_SPACES_KEY || '',
-            secretAccessKey: process.env.DO_SPACES_SECRET || '',
+      useFactory: () =>
+        createStorageProvider({
+          provider: (process.env.STORAGE_PROVIDER as any) || 'local',
+          s3: {
+            region: process.env.DO_SPACES_REGION || 'blr1',
+            credentials: {
+              accessKeyId: process.env.DO_SPACES_KEY || '',
+              secretAccessKey: process.env.DO_SPACES_SECRET || '',
+            },
+            endpoint: process.env.DO_SPACES_ENDPOINT,
+            bucket: process.env.DO_SPACES_BUCKET || 'mms-uploads',
+            forcePathStyle: false,
           },
-          endpoint: process.env.DO_SPACES_ENDPOINT,
-          bucket: process.env.DO_SPACES_BUCKET || 'mms-uploads',
-          forcePathStyle: false
-        },
-        local: {
-          basePath: './uploads',
-          baseUrl: process.env.API_BASE_URL || 'http://localhost:3333'
-        }
-      })
+          local: {
+            basePath: './uploads',
+            baseUrl: process.env.API_BASE_URL || 'http://localhost:3333',
+          },
+        }),
     },
     {
       provide: NotificationSubscriber,
@@ -968,59 +992,49 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
         const firebase = new FirebasePushProvider(process.env.FIREBASE_SERVICE_ACCOUNT_PATH);
         return new NotificationSubscriber(eventBus as any, whatsapp, firebase);
       },
-      inject: [EVENT_BUS]
+      inject: [EVENT_BUS],
     },
     IotAutomationSubscriber,
     ConnectorReliabilityService,
     {
       provide: ONBOARDING_PROGRESS_REPOSITORY,
-      useFactory: () => new TypeOrmOnboardingProgressRepository(AppDataSource.getRepository(OnboardingProgressEntity))
+      useFactory: () => new TypeOrmOnboardingProgressRepository(AppDataSource.getRepository(OnboardingProgressEntity)),
     },
     ContractCreditService,
     {
       provide: CONTRACT_CREDIT_EVENT_REPOSITORY,
-      useFactory: () =>
-        new TypeOrmContractCreditEventRepository(
-          AppDataSource.getRepository(ContractCreditEventEntity),
-        ),
+      useFactory: () => new TypeOrmContractCreditEventRepository(AppDataSource.getRepository(ContractCreditEventEntity)),
     },
     WarehouseService,
     {
       provide: MATERIAL_CATEGORY_REPOSITORY,
-      useFactory: () =>
-        new TypeOrmMaterialCategoryRepository(AppDataSource.getRepository(MaterialCategoryEntity)),
+      useFactory: () => new TypeOrmMaterialCategoryRepository(AppDataSource.getRepository(MaterialCategoryEntity)),
     },
     {
       provide: MATERIAL_MASTER_REPOSITORY,
-      useFactory: () =>
-        new TypeOrmMaterialMasterRepository(AppDataSource.getRepository(MaterialMasterEntity)),
+      useFactory: () => new TypeOrmMaterialMasterRepository(AppDataSource.getRepository(MaterialMasterEntity)),
     },
     {
       provide: MATERIAL_VARIANT_REPOSITORY,
-      useFactory: () =>
-        new TypeOrmMaterialVariantRepository(AppDataSource.getRepository(MaterialVariantEntity)),
+      useFactory: () => new TypeOrmMaterialVariantRepository(AppDataSource.getRepository(MaterialVariantEntity)),
     },
     {
       provide: MATERIAL_UOM_REPOSITORY,
-      useFactory: () =>
-        new TypeOrmMaterialUomRepository(AppDataSource.getRepository(MaterialUomEntity)),
+      useFactory: () => new TypeOrmMaterialUomRepository(AppDataSource.getRepository(MaterialUomEntity)),
     },
     {
       provide: WAREHOUSE_LOCATION_REPOSITORY,
-      useFactory: () =>
-        new TypeOrmWarehouseLocationRepository(AppDataSource.getRepository(WarehouseLocationEntity)),
+      useFactory: () => new TypeOrmWarehouseLocationRepository(AppDataSource.getRepository(WarehouseLocationEntity)),
     },
     {
       provide: STOCK_LOT_REPOSITORY,
-      useFactory: () =>
-        new TypeOrmStockLotRepository(AppDataSource.getRepository(StockLotEntity)),
+      useFactory: () => new TypeOrmStockLotRepository(AppDataSource.getRepository(StockLotEntity)),
     },
     {
       provide: STOCK_MOVEMENT_REPOSITORY,
-      useFactory: () =>
-        new TypeOrmStockMovementRepository(AppDataSource.getRepository(StockMovementEntity)),
+      useFactory: () => new TypeOrmStockMovementRepository(AppDataSource.getRepository(StockMovementEntity)),
     },
-  ]
+  ],
 })
 export class AppModule implements NestModule, OnModuleInit {
   constructor(private readonly notificationSubscriber: NotificationSubscriber) {}
@@ -1031,13 +1045,9 @@ export class AppModule implements NestModule, OnModuleInit {
 
   configure(consumer: MiddlewareConsumer) {
     // Express 5 wildcards need a name; the braces make it optional, so '/' matches too.
-    consumer
-      .apply(TenantMiddleware)
-      .forRoutes('{*splat}');
+    consumer.apply(TenantMiddleware).forRoutes('{*splat}');
     // Idempotency runs AFTER tenant middleware so we can scope the cache key by
     // tenantId. Applies to all write methods; the middleware itself skips GET/HEAD.
-    consumer
-      .apply(IdempotencyMiddleware)
-      .forRoutes('{*splat}');
+    consumer.apply(IdempotencyMiddleware).forRoutes('{*splat}');
   }
 }

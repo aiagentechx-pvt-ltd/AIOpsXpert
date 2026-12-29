@@ -109,9 +109,7 @@ export class IdempotencyMiddleware implements NestMiddleware {
       // Cache successful responses (2xx) and deterministic client errors (4xx
       // except 408/429 which are transient). 5xx and 408/429 are NOT cached so
       // the client's retry can hit a fresh path.
-      const cacheable =
-        (status >= 200 && status < 300) ||
-        (status >= 400 && status < 500 && status !== 408 && status !== 429);
+      const cacheable = (status >= 200 && status < 300) || (status >= 400 && status < 500 && status !== 408 && status !== 429);
       if (!cacheable) {
         // Drop the in-flight marker so the client can retry without waiting for TTL
         await this.cache.del(cacheKey).catch(() => undefined);
