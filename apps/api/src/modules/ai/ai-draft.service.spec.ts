@@ -22,15 +22,17 @@ function makePartsRepo(searchHits: Array<{ id: string }> = []) {
 
 describe('AiDraftService', () => {
   it('parses a valid JSON response into a WoDraftResult', async () => {
-    const llm = makeLlm(JSON.stringify({
-      title: 'Compressor grinding noise — shed 2',
-      type: 'corrective',
-      priority: 'high',
-      suggestedAssetName: null,
-      suggestedParts: [{ partName: 'Bearing 6204-2RS', qty: 1, reason: 'Likely bearing wear' }],
-      confidence: 0.82,
-      rationale: 'Grinding noise pattern matches bearing failure.',
-    }));
+    const llm = makeLlm(
+      JSON.stringify({
+        title: 'Compressor grinding noise — shed 2',
+        type: 'corrective',
+        priority: 'high',
+        suggestedAssetName: null,
+        suggestedParts: [{ partName: 'Bearing 6204-2RS', qty: 1, reason: 'Likely bearing wear' }],
+        confidence: 0.82,
+        rationale: 'Grinding noise pattern matches bearing failure.',
+      }),
+    );
     const svc = new AiDraftService(llm, makeAssetRepo(), makePartsRepo());
     const result = await svc.draft('t1', { description: 'compressor making grinding noise' });
     expect(result.title).toMatch(/compressor/i);
@@ -41,10 +43,17 @@ describe('AiDraftService', () => {
   });
 
   it('strips ```json fences before parsing', async () => {
-    const wrapped = '```json\n' + JSON.stringify({
-      title: 'X', type: 'inspection', priority: 'low',
-      suggestedAssetName: null, suggestedParts: [], confidence: 0.4,
-    }) + '\n```';
+    const wrapped =
+      '```json\n' +
+      JSON.stringify({
+        title: 'X',
+        type: 'inspection',
+        priority: 'low',
+        suggestedAssetName: null,
+        suggestedParts: [],
+        confidence: 0.4,
+      }) +
+      '\n```';
     const svc = new AiDraftService(makeLlm(wrapped), makeAssetRepo(), makePartsRepo());
     const result = await svc.draft('t1', { description: 'fence test' });
     expect(result.title).toBe('X');
@@ -57,10 +66,16 @@ describe('AiDraftService', () => {
   });
 
   it('hydrates asset hint via repository search', async () => {
-    const llm = makeLlm(JSON.stringify({
-      title: 'Pump issue', type: 'corrective', priority: 'medium',
-      suggestedAssetName: 'Pump A12', suggestedParts: [], confidence: 0.7,
-    }));
+    const llm = makeLlm(
+      JSON.stringify({
+        title: 'Pump issue',
+        type: 'corrective',
+        priority: 'medium',
+        suggestedAssetName: 'Pump A12',
+        suggestedParts: [],
+        confidence: 0.7,
+      }),
+    );
     const assetRepo = makeAssetRepo([{ id: 'asset_pump_a12' }]);
     const svc = new AiDraftService(llm, assetRepo, makePartsRepo());
     const result = await svc.draft('t1', { description: 'pump leak' });
@@ -68,10 +83,16 @@ describe('AiDraftService', () => {
   });
 
   it('clamps confidence into [0,1]', async () => {
-    const llm = makeLlm(JSON.stringify({
-      title: 'Y', type: 'inspection', priority: 'low',
-      suggestedAssetName: null, suggestedParts: [], confidence: 5,
-    }));
+    const llm = makeLlm(
+      JSON.stringify({
+        title: 'Y',
+        type: 'inspection',
+        priority: 'low',
+        suggestedAssetName: null,
+        suggestedParts: [],
+        confidence: 5,
+      }),
+    );
     const svc = new AiDraftService(llm, makeAssetRepo(), makePartsRepo());
     const result = await svc.draft('t1', { description: 'x' });
     expect(result.confidence).toBe(1);

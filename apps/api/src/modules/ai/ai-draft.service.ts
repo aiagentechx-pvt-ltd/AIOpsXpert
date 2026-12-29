@@ -1,11 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import {
-  ASSET_REPOSITORY,
-  AssetRepository,
-  SPARE_PART_REPOSITORY,
-  SparePartRepository,
-  WoDraftResult,
-} from '@aiopsxpert/domain';
+import { ASSET_REPOSITORY, AssetRepository, SPARE_PART_REPOSITORY, SparePartRepository, WoDraftResult } from '@aiopsxpert/domain';
 import { LlmRouter } from '@aiopsxpert/ai';
 import { LLM_ROUTER } from './ai.tokens';
 
@@ -83,7 +77,10 @@ export class AiDraftService {
     let body = text.trim();
     // Some providers wrap JSON in ```json fences despite instructions — strip them.
     if (body.startsWith('```')) {
-      body = body.replace(/^```(?:json)?\s*/i, '').replace(/```$/, '').trim();
+      body = body
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/```$/, '')
+        .trim();
     }
     let raw: RawDraft;
     try {
@@ -102,8 +99,9 @@ export class AiDraftService {
     let suggestedAssetId: string | undefined;
     if (raw.suggestedAssetName) {
       try {
-        const candidates = await (this.assetRepo as unknown as { searchByName?: (t: string, q: string) => Promise<Array<{ id: string }>> })
-          .searchByName?.(tenantId, raw.suggestedAssetName);
+        const candidates = await (
+          this.assetRepo as unknown as { searchByName?: (t: string, q: string) => Promise<Array<{ id: string }>> }
+        ).searchByName?.(tenantId, raw.suggestedAssetName);
         suggestedAssetId = candidates?.[0]?.id;
       } catch {
         // Asset hint is best-effort — never block the draft.
@@ -114,10 +112,13 @@ export class AiDraftService {
     for (const p of raw.suggestedParts ?? []) {
       let partId: string | undefined;
       try {
-        const candidates = await (this.partsRepo as unknown as { searchByName?: (t: string, q: string) => Promise<Array<{ id: string }>> })
-          .searchByName?.(tenantId, p.partName);
+        const candidates = await (
+          this.partsRepo as unknown as { searchByName?: (t: string, q: string) => Promise<Array<{ id: string }>> }
+        ).searchByName?.(tenantId, p.partName);
         partId = candidates?.[0]?.id;
-      } catch { /* best-effort */ }
+      } catch {
+        /* best-effort */
+      }
       suggestedParts.push({ partId, partName: p.partName, qty: p.qty, reason: p.reason });
     }
 
