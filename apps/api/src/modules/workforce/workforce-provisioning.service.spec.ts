@@ -29,7 +29,9 @@ describe('WorkforceProvisioningService.ensureFromContext', () => {
     await new WorkforceProvisioningService(r as any).ensureFromContext(ctx());
 
     expect(r.findUserById).toHaveBeenCalledWith('tenant-1', 'iam-user-1');
-    expect(r.saveUser).toHaveBeenCalledWith(expect.objectContaining({ id: 'iam-user-1', tenantId: 'tenant-1', role: UserRole.Mechanic }));
+    expect(r.saveUser).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'iam-user-1', tenantId: 'tenant-1', role: UserRole.Mechanic }),
+    );
   });
 
   it('never overwrites an existing workforce user (MMS owns role and skills)', async () => {

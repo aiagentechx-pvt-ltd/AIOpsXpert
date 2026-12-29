@@ -30,24 +30,23 @@ describe('buildWorkforceUserFromIdentity', () => {
   });
 
   it('makes executors mechanics, even when they also plan', () => {
-    expect(buildWorkforceUserFromIdentity({ ...identity, roleTypes: [RoleType.Planner, RoleType.Executor] })?.role)
-      .toBe(UserRole.Mechanic);
+    expect(buildWorkforceUserFromIdentity({ ...identity, roleTypes: [RoleType.Planner, RoleType.Executor] })?.role).toBe(
+      UserRole.Mechanic,
+    );
   });
 
   it('makes planners supervisors', () => {
-    expect(buildWorkforceUserFromIdentity({ ...identity, roleTypes: [RoleType.Planner, RoleType.Viewer] })?.role)
-      .toBe(UserRole.Supervisor);
+    expect(buildWorkforceUserFromIdentity({ ...identity, roleTypes: [RoleType.Planner, RoleType.Viewer] })?.role).toBe(
+      UserRole.Supervisor,
+    );
   });
 
-  it.each([
-    [[RoleType.Raiser]],
-    [[RoleType.Approver]],
-    [[RoleType.Viewer, RoleType.Approver]],
-    [[RoleType.External]],
-    [[]],
-  ])('does not make %j assignable', (roleTypes) => {
-    expect(buildWorkforceUserFromIdentity({ ...identity, roleTypes })).toBeNull();
-  });
+  it.each([[[RoleType.Raiser]], [[RoleType.Approver]], [[RoleType.Viewer, RoleType.Approver]], [[RoleType.External]], [[]]])(
+    'does not make %j assignable',
+    (roleTypes) => {
+      expect(buildWorkforceUserFromIdentity({ ...identity, roleTypes })).toBeNull();
+    },
+  );
 
   it('falls back to a neutral name when the token carries none', () => {
     expect(buildWorkforceUserFromIdentity({ ...identity, displayName: '  ' })?.name).toBe('Technician');
