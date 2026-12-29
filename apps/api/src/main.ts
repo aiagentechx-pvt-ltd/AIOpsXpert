@@ -49,8 +49,7 @@ function assertProductionEnv(): void {
   // stores its arguments, so an unconfigured one is inert until called.
   if (process.env.RAZORPAY_KEY_ID) {
     required.RAZORPAY_KEY_SECRET = 'Razorpay key secret (required because RAZORPAY_KEY_ID is set)';
-    required.RAZORPAY_WEBHOOK_SECRET =
-      'Razorpay webhook HMAC secret (required because RAZORPAY_KEY_ID is set)';
+    required.RAZORPAY_WEBHOOK_SECRET = 'Razorpay webhook HMAC secret (required because RAZORPAY_KEY_ID is set)';
   }
 
   // At least one of JWKS URL or static public key must be present
@@ -129,7 +128,10 @@ async function bootstrap() {
   // enforced by assertProductionEnv() above.
   const rawOrigins = process.env.ALLOWED_ORIGINS;
   const allowedOrigins = rawOrigins
-    ? rawOrigins.split(',').map(o => o.trim()).filter(Boolean)
+    ? rawOrigins
+        .split(',')
+        .map((o) => o.trim())
+        .filter(Boolean)
     : ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:4000'];
 
   app.enableCors({
@@ -155,14 +157,18 @@ async function bootstrap() {
   // Enable raw body so the Razorpay webhook handler can verify the HMAC
   // (NestJS rawBody requires the option at creation time, so we handle it
   // via the middleware approach — pino-http parses body only after it's read).
-  (app as any).useBodyParser?.('json', { verify: (req: any, _res: any, buf: Buffer) => { req.rawBody = buf; } });
+  (app as any).useBodyParser?.('json', {
+    verify: (req: any, _res: any, buf: Buffer) => {
+      req.rawBody = buf;
+    },
+  });
 
   // ─── OpenAPI / Swagger ─────────────────────────────────────────────────────
   const config = new DocumentBuilder()
     .setTitle('AIOpsXpert API')
     .setDescription(
       'Intelligent Infrastructure Maintenance & Workforce Orchestration — ' +
-      'India-first CMMS with Calibration, IoT, WhatsApp, and GST compliance.',
+        'India-first CMMS with Calibration, IoT, WhatsApp, and GST compliance.',
     )
     .setVersion('1.0')
     .setContact('AIAgentechX Support', 'https://aiagentechx.com', 'support@aiagentechx.com')
