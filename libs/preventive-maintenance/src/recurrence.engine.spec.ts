@@ -198,8 +198,6 @@ describe('RecurrenceEngine', () => {
         id: 'pm1',
         tenantId: 't1',
         version: 1,
-        createdAt: from,
-        updatedAt: from,
         code: 'PM-1',
         name: 'Oil change',
         category: PmCategory.Mechanical,
