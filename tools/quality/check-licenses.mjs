@@ -38,6 +38,8 @@ function main() {
   const lockEntries = Object.entries(readJson(LOCK_FILE_PATH).packages).filter(([path]) => path !== '');
   const packages = lockEntries.map(readPackage);
   const checkedPackages = packages.filter(({ license }) => license !== undefined);
+  const uncheckedNames = packages.filter(({ license }) => license === undefined).map(({ name }) => name);
+  process.stdout.write(`Not checked, for other platforms and without a licence in the lock file: ${uncheckedNames.join(', ')}\n`);
   const { refusedPackages, unusedExceptions } = comparePackagesWithPolicy(checkedPackages, readJson(POLICY_PATH));
 
   printList(`Licences that ${POLICY_PATH} does not allow. Use another package, or ask the owner:`, refusedPackages);
@@ -46,8 +48,6 @@ function main() {
     process.exitCode = 1;
     return;
   }
-  const uncheckedNames = packages.filter(({ license }) => license === undefined).map(({ name }) => name);
-  process.stdout.write(`Not checked, for other platforms and without a licence in the lock file: ${uncheckedNames.join(', ')}\n`);
   process.stdout.write(`No licence outside ${POLICY_PATH}. Checked: ${checkedPackages.length} packages.\n`);
 }
 
