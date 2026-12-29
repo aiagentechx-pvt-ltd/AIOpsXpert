@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import {
   MapPin, Building2, Factory, Navigation, Plus, Trash2, Pencil, X, AlertCircle,
 } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
 import { siteClient } from '@/lib/api';
 import type { SiteResponseDto, CreateSiteDto } from '@aiopsxpert/api-contracts';
 import { toast } from 'sonner';
@@ -61,9 +62,12 @@ function fromSite(site: SiteResponseDto): SiteForm {
   };
 }
 
+type LoadState = 'loading' | 'ready' | 'loadFailed';
+
 export default function SiteMasterPage() {
+  const { user, loading: signInLoading } = useAuth();
   const [sites, setSites] = useState<SiteResponseDto[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loadState, setLoadState] = useState<LoadState>('loading');
   const [busy, setBusy] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -71,21 +75,21 @@ export default function SiteMasterPage() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+    setLoadState('loading');
     try {
       const data = await siteClient.listSites();
       setSites(Array.isArray(data) ? data : ((data as any)?.data ?? []));
-    } catch (err: any) {
-      setError(err?.message ?? 'Failed to load sites');
-    } finally {
-      setLoading(false);
+      setLoadState('ready');
+    } catch {
+      setLoadState('loadFailed');
     }
   }, []);
 
+  // The API client has no token until the sign-in is read, so an earlier request would be refused.
+  // A new token can belong to someone with other access, so it loads the page again.
   useEffect(() => {
-    load();
-  }, [load]);
+    if (!signInLoading) void load();
+  }, [signInLoading, user?.token, load]);
 
   const startCreate = () => {
     setEditingId(null);
@@ -101,6 +105,7 @@ export default function SiteMasterPage() {
 
   const cancelForm = () => {
     setShowForm(false);
+    setError(null);
     setEditingId(null);
     setForm(emptyForm);
   };
@@ -234,8 +239,26 @@ export default function SiteMasterPage() {
         onExport={() => {}}
         onAdd={startCreate}
       >
-        {(viewMode) => (
-          viewMode === 'table' ? (
+        {(viewMode) => {
+          if (loadState === 'loading') {
+            return <p role="status" className="py-12 text-center text-sm text-foreground">Loading sites…</p>;
+          }
+          if (loadState === 'loadFailed') {
+            return (
+              <div role="alert" className="space-y-4 py-12 text-center text-sm text-foreground">
+                <p>The sites could not be loaded.</p>
+                <Button variant="outline" className="min-h-11 text-foreground" onClick={load}>Try again</Button>
+              </div>
+            );
+          }
+          if (sites.length === 0) {
+            return (
+              <p role="status" className="py-12 text-center text-sm text-foreground">
+                No sites yet. Click <strong>Add New</strong> to create your first site.
+              </p>
+            );
+          }
+          return viewMode === 'table' ? (
             <div className="table-wrapper bg-white dark:bg-card border-slate-200 dark:border-border shadow-sm dark:shadow-none dark:glass overflow-hidden">
               <Table>
                 <TableHeader className="bg-slate-50 dark:bg-white/[0.02]">
@@ -249,16 +272,6 @@ export default function SiteMasterPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {loading && (
-                    <TableRow><TableCell colSpan={6} className="text-center py-12 text-slate-400">Loading sites…</TableCell></TableRow>
-                  )}
-                  {!loading && sites.length === 0 && (
-                    <TableRow>
-                      <TableCell colSpan={6} className="text-center py-12 text-slate-400">
-                        No sites yet. Click <strong>Add</strong> to create your first site.
-                      </TableCell>
-                    </TableRow>
-                  )}
                   {sites.map((site) => (
                     <TableRow key={site.id} className="border-slate-200 dark:border-border hover:bg-slate-50 dark:hover:bg-background transition-colors">
                       <TableCell>
@@ -333,8 +346,8 @@ export default function SiteMasterPage() {
                 </Card>
               ))}
             </div>
-          )
-        )}
+          );
+        }}
       </MasterViewContainer>
     </div>
   );
