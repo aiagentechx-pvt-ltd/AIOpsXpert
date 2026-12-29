@@ -3,33 +3,17 @@
 import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { oeeClient } from '@/lib/api';
+import { loadOeeSummary, type OeeSummary } from '@/lib/oee-summary';
 import { Activity, TrendingUp, TrendingDown, AlertTriangle, ArrowRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 
 export const OeeDashboardWidget = () => {
-  const [summary, setSummary] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [summary, setSummary] = useState<OeeSummary>({ state: 'loading', records: [] });
 
   useEffect(() => {
-    fetchSummary();
+    void loadOeeSummary(oeeClient.getOeeSummary()).then(setSummary);
   }, []);
-
-  const fetchSummary = async () => {
-    try {
-      const data = await oeeClient.getOeeSummary();
-      setSummary(data);
-    } catch (error) {
-      // Fallback demo data
-      setSummary([
-        { assetId: 'Machine A', oee: 85, availability: 90, performance: 95, quality: 99 },
-        { assetId: 'Machine B', oee: 55, availability: 60, performance: 95, quality: 96 },
-        { assetId: 'Machine C', oee: 78, availability: 80, performance: 99, quality: 98 },
-      ]);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const getOeeColor = (oee: number) => {
     if (oee >= 85) return 'text-emerald-500';
@@ -55,7 +39,15 @@ export const OeeDashboardWidget = () => {
         </div>
       </CardHeader>
       <CardContent className="pt-4 space-y-4">
-        {(Array.isArray(summary) ? summary : []).slice(0, 3).map((item, i) => (
+        {summary.state === 'loadFailed' && (
+          <p role="alert" className="text-sm text-foreground">
+            The equipment effectiveness figures could not be loaded.
+          </p>
+        )}
+        {summary.state === 'ready' && summary.records.length === 0 && (
+          <p className="text-sm text-foreground">There are no equipment effectiveness figures yet.</p>
+        )}
+        {summary.records.slice(0, 3).map((item, i) => (
           <div key={i} className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-white">{item?.assetId?.substring(0, 8) || 'Unknown'}...</span>
