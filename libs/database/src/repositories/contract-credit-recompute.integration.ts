@@ -168,15 +168,12 @@ describe('Changing a stored credit', () => {
   it("#478 TC2 only the expected status of the tenant's credit is changed: two claims at once", async () => {
     const { id } = await storedCredit(ContractCreditStatus.Earned);
 
-    const claims = await Promise.all(
-      [uuidv4(), uuidv4()].map((claimedBy) =>
-        creditRepo.updateStatus(TENANT_A, { id, expectedStatus: ContractCreditStatus.Earned }, { ...CLAIM, claimedBy }),
-      ),
+    const second = await changeWhileRowIsHeld(id, CLAIM, () =>
+      creditRepo.updateStatus(TENANT_A, { id, expectedStatus: ContractCreditStatus.Earned }, { ...CLAIM, claimedBy: uuidv4() }),
     );
 
-    const stored = claims.filter((claim) => claim !== null);
-    expect(stored).toHaveLength(1);
-    expect(await creditRepo.findById(TENANT_A, id)).toEqual(stored[0]);
+    expect(second).toBeNull();
+    expect(await creditRepo.findById(TENANT_A, id)).toMatchObject(CLAIM);
   });
 
   it.each([
