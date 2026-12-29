@@ -1,61 +1,62 @@
+import { Logger } from '@nestjs/common';
+import { PmScheduleEngine, RecurrenceEngine } from '@aiopsxpert/preventive-maintenance';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { validate as isUuid } from 'uuid';
 import { PmService } from './pm.service';
-import { 
-  MaintenanceSchedule,
-  WorkOrderType, 
-  WorkOrderStatus,
-  IntervalType 
-} from '@aiopsxpert/domain';
+import { MaintenanceSchedule, WorkOrderType, WorkOrderStatus, IntervalType } from '@aiopsxpert/domain';
 import dayjs from 'dayjs';
 
 describe('PmService (Integration)', () => {
   let service: PmService;
-  
+
   // Mocks
   const pmRepo = {
     findAllActive: vi.fn(),
     findMissed: vi.fn(),
     findUpcoming: vi.fn(),
-    save: vi.fn()
+    findDueSchedules: vi.fn(),
+    save: vi.fn(),
   };
   const logRepo = {
     findInDateRange: vi.fn(),
     save: vi.fn(),
-    findByScheduleId: vi.fn()
+    findByScheduleId: vi.fn(),
   };
   const woRepo = {
     listWorkOrders: vi.fn(),
-    saveWorkOrder: vi.fn()
+    saveWorkOrder: vi.fn(),
+    saveWorkOrderAsset: vi.fn(),
   };
   const tenantConfigRepo = {
-    findByTenantId: vi.fn()
+    findByTenantId: vi.fn(),
   };
   const calendarRepo = {
     findCalendarByTenant: vi.fn(),
-    findHolidaysByCalendar: vi.fn()
+    findHolidaysByCalendar: vi.fn(),
   };
   const shutdownRepo = {
     findActiveBySite: vi.fn(),
     findAll: vi.fn(),
-    save: vi.fn()
+    save: vi.fn(),
   };
   const categoryRepo = {
-    findAll: vi.fn()
+    findAll: vi.fn(),
   };
   const orchestrator = {
-    processDueSchedule: vi.fn()
+    processDueSchedule: vi.fn(),
   };
   const engine = {
     evaluateMeterDue: vi.fn(),
-    prepareGeneration: vi.fn()
+    prepareGeneration: vi.fn(),
+    createWorkOrderFromSchedule: vi.fn(),
+    assetIdsOf: vi.fn(),
   };
   const recurrenceEngine = {
     forecast: vi.fn(),
-    calculateNextDueDate: vi.fn()
+    calculateNextDueDate: vi.fn(),
   };
   const meterRepo = {
-    save: vi.fn()
+    save: vi.fn(),
   };
 
   beforeEach(() => {
@@ -75,7 +76,7 @@ describe('PmService (Integration)', () => {
       recurrenceEngine as any,
       {} as any, // lifecycleEngine
       {} as any, // numberingEngine
-      { tenantId: 't1' } as any
+      { tenantId: 't1' } as any,
     );
   });
 
@@ -87,15 +88,15 @@ describe('PmService (Integration)', () => {
         { status: 'generated' },
         { status: 'generated' },
         { status: 'skipped' },
-        { status: 'failed' }
+        { status: 'failed' },
       ]);
       woRepo.listWorkOrders.mockResolvedValue([
-        { 
-            type: WorkOrderType.Maintenance, 
-            status: WorkOrderStatus.Completed, 
-            createdAt: dayjs().subtract(2, 'hour').toDate(), 
-            completedAt: new Date() 
-        }
+        {
+          type: WorkOrderType.Maintenance,
+          status: WorkOrderStatus.Completed,
+          createdAt: dayjs().subtract(2, 'hour').toDate(),
+          completedAt: new Date(),
+        },
       ]);
       recurrenceEngine.forecast.mockReturnValue([new Date()]);
 
@@ -114,19 +115,23 @@ describe('PmService (Integration)', () => {
       service.getScheduleById = vi.fn().mockResolvedValue(schedule);
       engine.prepareGeneration.mockReturnValue({
         log: { id: 'l1' },
-        nextDueDate: dayjs().add(7, 'day').toDate()
+        nextDueDate: dayjs().add(7, 'day').toDate(),
       });
       tenantConfigRepo.findByTenantId.mockResolvedValue({ defaultTimezone: 'UTC' });
 
       await service.skipSchedule('s1', 'Vacation', 'user1');
 
-      expect(logRepo.save).toHaveBeenCalledWith(expect.objectContaining({
-        status: 'skipped',
-        skipReason: 'Vacation'
-      }));
-      expect(pmRepo.save).toHaveBeenCalledWith(expect.objectContaining({
-        nextDueDate: expect.any(Date)
-      }));
+      expect(logRepo.save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: 'skipped',
+          skipReason: 'Vacation',
+        }),
+      );
+      expect(pmRepo.save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          nextDueDate: expect.any(Date),
+        }),
+      );
     });
   });
 
@@ -153,6 +158,54 @@ describe('PmService (Integration)', () => {
 
       const [savedWindow] = shutdownRepo.save.mock.calls[0];
       expect(isUuid(savedWindow.id)).toBe(true);
+    });
+  });
+
+  it('#384 TC7 a work order made by hand has its site and assets', async () => {
+    const schedule = { id: 's1', name: 'Lubricate', siteId: 'site_1', assetId: 'asset_1', assetIds: ['asset_1', 'asset_2'] };
+    service.getScheduleById = vi.fn().mockResolvedValue(schedule);
+    const realEngine = new PmScheduleEngine(new RecurrenceEngine());
+    engine.createWorkOrderFromSchedule.mockImplementation(realEngine.createWorkOrderFromSchedule);
+    engine.assetIdsOf.mockImplementation(realEngine.assetIdsOf);
+    woRepo.saveWorkOrder.mockImplementation(async (workOrder) => workOrder);
+
+    const workOrder = await service.generateWorkOrder('s1', 'user_1');
+
+    expect(woRepo.saveWorkOrder).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ siteId: 'site_1' }));
+    expect(woRepo.saveWorkOrderAsset.mock.calls).toEqual([
+      [{ id: expect.any(String), tenantId: 't1', workOrderId: workOrder.id, assetId: 'asset_1' }],
+      [{ id: expect.any(String), tenantId: 't1', workOrderId: workOrder.id, assetId: 'asset_2' }],
+    ]);
+  });
+
+  describe('#384 TC4 one failing schedule does not stop the others', () => {
+    const dueSchedules = [{ id: 's1' }, { id: 's2' }, { id: 's3' }];
+
+    beforeEach(() => {
+      vi.spyOn(Logger.prototype, 'error').mockReturnValue(undefined);
+      orchestrator.processDueSchedule.mockRejectedValueOnce(new Error('no connection'));
+    });
+
+    it('in a run a user starts, which counts those that succeeded', async () => {
+      pmRepo.findDueSchedules.mockResolvedValue(dueSchedules);
+
+      await expect(service.runAutoGeneration()).resolves.toBe(2);
+
+      expect(orchestrator.processDueSchedule).toHaveBeenCalledTimes(3);
+      expect(Logger.prototype.error).toHaveBeenCalledExactlyOnceWith(
+        'Failed to process PM schedule s1 of tenant t1',
+        expect.stringContaining('no connection'),
+      );
+    });
+
+    it('after a meter reading', async () => {
+      pmRepo.findAllActive.mockResolvedValue([]);
+      engine.evaluateMeterDue.mockReturnValue(dueSchedules);
+
+      await service.recordMeterReading('asset_1', 1200, IntervalType.RuntimeHours, 'user_1');
+
+      expect(orchestrator.processDueSchedule).toHaveBeenCalledTimes(3);
+      expect(orchestrator.processDueSchedule).toHaveBeenLastCalledWith('t1', { id: 's3' }, expect.any(Date), 1200);
     });
   });
 });
