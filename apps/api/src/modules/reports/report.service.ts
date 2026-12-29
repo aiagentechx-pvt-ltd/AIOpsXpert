@@ -73,7 +73,8 @@ export class ReportService {
 
   async createDefinition(input: CreateReportDefinitionRequest): Promise<ReportDefinition> {
     const definition: ReportDefinition = {
-      id: createId('report'),
+      // Ids are plain uuids, never createId('<prefix>'): the report_definitions table stores id as uuid.
+      id: createId(),
       tenantId: this.tenantId,
       name: input.name,
       type: input.type,
