@@ -265,6 +265,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [x] persistence layer wiring to TypeORM completed
   - [x] dashboard UI integration — web pages (list/detail/create) implemented
   - [x] the work-order list shows type and site, a failed load and an empty list (#312); unit-tested, tried in a browser
+  - [x] the work-order page opens by its address and after a refresh, tells an unknown work order from a failed load, and shows its saved history (#313); unit-tested, tried in a browser
   - [x] mobile integration — 7 work-order screens shipped (TaskExecution, RaiseBreakdown, Reassign, Review, PartsIndent, MyRaisedTickets, WorkOrderList) + QR scanner
   - [ ] Breakdown reasons (epic #70, story #75): a tenant-managed list of reasons, one recorded on each breakdown
     - [x] `BreakdownReason` domain model, repository interface and `WorkOrder.breakdownReasonId` in `libs/domain` (#78)

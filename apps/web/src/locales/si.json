@@ -93,7 +93,11 @@
   "workOrderDetail": {
     "breakdownReason": "බිඳවැටීමේ හේතුව",
     "unspecified": "සඳහන් කර නැත",
-    "notes": "සටහන්"
+    "notes": "සටහන්",
+    "notFound": "මෙම වැඩ ඇණවුම නොපවතී.",
+    "failed": "වැඩ ඇණවුම පූරණය කළ නොහැකි විය.",
+    "retry": "නැවත උත්සාහ කරන්න",
+    "timelineFailed": "ඉතිහාසය පූරණය කළ නොහැකි විය."
   },
   "workOrderForm": {
     "title": "නව වැඩ ඇණවුම",

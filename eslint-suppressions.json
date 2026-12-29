@@ -1828,22 +1828,16 @@
   },
   "apps/web/src/app/work-orders/[id]/page.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 8
+      "count": 3
     },
     "@typescript-eslint/no-non-null-assertion": {
       "count": 1
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 13
-    },
-    "sonarjs/no-dead-store": {
-      "count": 1
+      "count": 11
     },
     "sonarjs/no-ignored-exceptions": {
-      "count": 6
-    },
-    "sonarjs/no-unused-vars": {
-      "count": 1
+      "count": 5
     },
     "sonarjs/unused-import": {
       "count": 6

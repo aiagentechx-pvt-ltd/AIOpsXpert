@@ -93,7 +93,11 @@
   "workOrderDetail": {
     "breakdownReason": "ব্রেকডাউনের কারণ",
     "unspecified": "অনির্দিষ্ট",
-    "notes": "মন্তব্য"
+    "notes": "মন্তব্য",
+    "notFound": "এই কাজের আদেশটি নেই।",
+    "failed": "কাজের আদেশটি লোড করা যায়নি।",
+    "retry": "আবার চেষ্টা করুন",
+    "timelineFailed": "ইতিহাস লোড করা যায়নি।"
   },
   "workOrderForm": {
     "title": "নতুন কাজের আদেশ",

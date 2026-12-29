@@ -93,7 +93,11 @@
   "workOrderDetail": {
     "breakdownReason": "Motif de la panne",
     "unspecified": "Non précisé",
-    "notes": "Notes"
+    "notes": "Notes",
+    "notFound": "Cet ordre de travail n’existe pas.",
+    "failed": "L’ordre de travail n’a pas pu être chargé.",
+    "retry": "Réessayer",
+    "timelineFailed": "L’historique n’a pas pu être chargé."
   },
   "workOrderForm": {
     "title": "Nouvel ordre de travail",

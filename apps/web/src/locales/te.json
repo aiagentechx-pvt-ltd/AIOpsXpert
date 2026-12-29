@@ -135,7 +135,11 @@
   "workOrderDetail": {
     "breakdownReason": "బ్రేక్‌డౌన్ కారణం",
     "unspecified": "పేర్కొనలేదు",
-    "notes": "గమనికలు"
+    "notes": "గమనికలు",
+    "notFound": "ఈ వర్క్ ఆర్డర్ లేదు.",
+    "failed": "వర్క్ ఆర్డర్‌ను లోడ్ చేయలేకపోయాం.",
+    "retry": "మళ్లీ ప్రయత్నించండి",
+    "timelineFailed": "చరిత్రను లోడ్ చేయలేకపోయాం."
   },
   "workOrderForm": {
     "title": "కొత్త వర్క్ ఆర్డర్",

@@ -131,7 +131,11 @@
   "workOrderDetail": {
     "breakdownReason": "ब्रेकडाउन का कारण",
     "unspecified": "निर्दिष्ट नहीं",
-    "notes": "टिप्पणियाँ"
+    "notes": "टिप्पणियाँ",
+    "notFound": "यह कार्य आदेश मौजूद नहीं है।",
+    "failed": "कार्य आदेश लोड नहीं हो सका।",
+    "retry": "फिर से प्रयास करें",
+    "timelineFailed": "इतिहास लोड नहीं हो सका।"
   },
   "workOrderForm": {
     "title": "नया कार्य आदेश",

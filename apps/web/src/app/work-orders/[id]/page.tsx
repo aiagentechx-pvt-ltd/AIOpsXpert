@@ -1,11 +1,14 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import type { WorkOrderDetail } from '@aiopsxpert/api-client';
-import { woClient, workforceClient, auditClient } from '@/lib/api';
-import { AuditTimeline } from '@/components/audit/AuditTimeline';
+import { useAuth } from '@/context/AuthContext';
+import { woClient, auditClient } from '@/lib/api';
+import { readAnswer } from '@/lib/calibration-schedule-form';
+import { readWorkOrderFailure, type WorkOrderFailure } from '@/lib/work-order-load';
+import { AuditTimeline, type AuditLogDto } from '@/components/audit/AuditTimeline';
 import { TravelLogPanel } from '@/components/field-service/TravelLogPanel';
 import { WorkOrderStatus, WoTaskStatus, WorkOrderPriority, WorkOrderType } from '@aiopsxpert/domain';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -33,16 +36,20 @@ import {
 } from 'lucide-react';
 import { ReassignModal } from '@/components/reassign/ReassignModal';
 
+type LoadState = 'loading' | 'ready' | WorkOrderFailure;
+
 export default function WorkOrderDetailPage() {
   const { id } = useParams()!;
   const router = useRouter();
   const tDetail = useTranslations('workOrderDetail');
+  const tCommon = useTranslations('common');
+  const { user, loading: signInLoading } = useAuth();
 
   const [workOrder, setWorkOrder] = useState<any>(null);
   const [tasks, setTasks] = useState<any[]>([]);
-  const [workers, setWorkers] = useState<any[]>([]);
-  const [auditLogs, setAuditLogs] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  /** Undefined when the entries could not be loaded. */
+  const [auditLogs, setAuditLogs] = useState<AuditLogDto[]>();
+  const [loadState, setLoadState] = useState<LoadState>('loading');
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
   // Review state
@@ -54,33 +61,35 @@ export default function WorkOrderDetailPage() {
   // Reassignment state
   const [reassignTask, setReassignTask] = useState<any>(null);
 
-  const fetchData = async () => {
+  /** Never fails: the page shows what went wrong. The work order that is on the page stays there until the answer is in. */
+  const loadPage = useCallback(async () => {
     try {
-      const woRes = await woClient.getWorkOrder(id as string);
-      const woData = (woRes as any).data ?? woRes;
-      setWorkOrder(woData);
-      setTasks(woData.tasks || []);
-
-      const workersRes = await workforceClient.listUsers();
-      setWorkers((workersRes as any).data || []);
-
-      const auditRes = await auditClient.getEntityLogs('work-order', id as string);
-      setAuditLogs((auditRes as any).data || auditRes);
+      const [workOrderAnswer, savedLogs] = await Promise.all([woClient.getWorkOrder(id as string), loadAuditLogs(id as string)]);
+      setWorkOrder(workOrderAnswer.data);
+      setTasks(workOrderAnswer.data?.tasks ?? []);
+      setAuditLogs(savedLogs);
+      setLoadState('ready');
     } catch (error) {
-    } finally {
-      setLoading(false);
+      setLoadState(readWorkOrderFailure(error));
     }
-  };
-
-  useEffect(() => {
-    fetchData();
   }, [id]);
+
+  const openPage = useCallback(async () => {
+    setLoadState('loading');
+    await loadPage();
+  }, [loadPage]);
+
+  // The API client has no token until the sign-in is read, so an earlier request would be refused.
+  // A new token can belong to someone with other access, so it loads the page again.
+  useEffect(() => {
+    if (!signInLoading) void openPage();
+  }, [signInLoading, user?.token, openPage]);
 
   const handleGenerateTasks = async () => {
     setActionLoading('generate');
     try {
       await woClient.generateTasks(id as string, { checklistCategoryId: 'breakdown-cat' });
-      await fetchData();
+      await loadPage();
     } catch (error) {
     } finally {
       setActionLoading(null);
@@ -91,7 +100,7 @@ export default function WorkOrderDetailPage() {
     setActionLoading(taskId);
     try {
       await woClient.assignTask(taskId, { supervisorTriggered: true });
-      await fetchData();
+      await loadPage();
     } catch (error) {
     } finally {
       setActionLoading(null);
@@ -102,7 +111,7 @@ export default function WorkOrderDetailPage() {
     setActionLoading('approve');
     try {
       await woClient.approveWorkOrder(id as string, { byUserId: 'supervisor-1', reason: 'Verified by supervisor' });
-      await fetchData();
+      await loadPage();
     } catch (error) {
     } finally {
       setActionLoading(null);
@@ -118,7 +127,7 @@ export default function WorkOrderDetailPage() {
         rating: reviewRating,
         reviewComment: reviewComment || undefined,
       });
-      await fetchData();
+      await loadPage();
     } catch (error) {
     } finally {
       setActionLoading(null);
@@ -133,7 +142,7 @@ export default function WorkOrderDetailPage() {
         byUserId: 'supervisor-1',
         reason: reopenReason,
       });
-      await fetchData();
+      await loadPage();
       setShowReopenForm(false);
       setReopenReason('');
     } catch (error) {
@@ -142,9 +151,25 @@ export default function WorkOrderDetailPage() {
     }
   };
 
-  if (loading) return <div className="flex items-center justify-center min-h-screen text-foreground">Loading Work Order...</div>;
-  if (!workOrder)
-    return <div className="flex items-center justify-center min-h-screen text-foreground">Work Order Not Found</div>;
+  if (loadState === 'loading') {
+    return (
+      <div role="status" className="flex items-center justify-center min-h-screen text-foreground">
+        {tCommon('loading')}
+      </div>
+    );
+  }
+  if (loadState !== 'ready') {
+    return (
+      <div role="alert" className="flex flex-col items-center justify-center gap-4 min-h-screen px-4 text-center text-foreground">
+        <p>{tDetail(loadState)}</p>
+        {loadState === 'failed' && (
+          <Button variant="outline" className="min-h-11" onClick={openPage}>
+            {tDetail('retry')}
+          </Button>
+        )}
+      </div>
+    );
+  }
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -191,7 +216,7 @@ export default function WorkOrderDetailPage() {
           </div>
         </div>
         <div className="flex gap-3">
-          <Button variant="outline" onClick={fetchData} className="gap-2">
+          <Button variant="outline" onClick={loadPage} className="gap-2">
             <RefreshCcw size={16} className={actionLoading ? 'animate-spin' : ''} /> Refresh
           </Button>
           {workOrder.status === 'completed' && (
@@ -474,7 +499,13 @@ export default function WorkOrderDetailPage() {
               </div>
             </CardHeader>
             <CardContent className="p-6">
-              <AuditTimeline logs={auditLogs} />
+              {auditLogs ? (
+                <AuditTimeline logs={auditLogs} />
+              ) : (
+                <p role="alert" className="text-sm text-foreground">
+                  {tDetail('timelineFailed')}
+                </p>
+              )}
             </CardContent>
           </Card>
         </div>
@@ -553,12 +584,21 @@ export default function WorkOrderDetailPage() {
           assignedRole={reassignTask.assignedRole || ''}
           onReassigned={() => {
             setReassignTask(null);
-            fetchData();
+            void loadPage();
           }}
         />
       )}
     </div>
   );
+}
+
+/** The work order shows without its audit entries too, so a failure gives undefined. */
+async function loadAuditLogs(workOrderId: string): Promise<AuditLogDto[] | undefined> {
+  try {
+    return readAnswer<AuditLogDto[]>(await auditClient.getEntityLogs('WORK_ORDER', workOrderId));
+  } catch {
+    return undefined;
+  }
 }
 
 /** The reason picked from the tenant's list; it can be there before the work is completed. Only breakdowns have one. */
