@@ -361,6 +361,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
 - [x] SLA alert thresholds
 - [x] Work order metrics: response time, start delay, MTTR
 - [x] Supervisor dashboard API — DashboardService now uses real repo queries (no stub zeros)
+  - [x] a chosen site shows the figures of its own assets and work orders (#497); unit- and integration-tested
 - [x] Supervisor dashboard web UI — implemented in `apps/web`
   - [x] shows only what the API reports, with a message when the OEE figures are missing or cannot be loaded (#470); unit-tested, tried in a browser
   - [x] readable in the light and the dark theme; the OEE card only for a user with the OEE page (#496); unit-tested, contrast measured in a browser
@@ -1013,6 +1014,7 @@ These capabilities are prioritized to win deals against MaintainX, Facilio, Oxma
   - [x] `SensorDevice`, `SensorReading`, `ConditionThreshold`, `AssetHealthScore` domain models in `libs/domain`
   - [x] IoT ingestion service + automation subscriber in `apps/api/src/modules/iot/`
   - [x] Asset health scoring: `libs/predictive/` + `AssetHealthScore` repository
+  - [x] Every asset gets a health score each night (#368): `asset-health-cron.service.ts`, by `@Cron` or as one queue job per tenant; unit-tested
   - [x] Condition threshold rules → event bus trigger in `iot-automation.subscriber.ts`
   - [x] Sensor dashboard: `apps/web/src/app/settings/thresholds/page.tsx`
   - [ ] OT protocol connectors (Ignition, MachineMetrics, Samsara) — connector stubs only, no live adapters

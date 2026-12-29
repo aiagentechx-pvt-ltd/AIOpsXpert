@@ -92,6 +92,7 @@ SCHEDULER_ADMIN_DRIVER=bull       # ← step 4
 SCHEDULER_ESCALATION_DRIVER=bull  # ← step 5 (biggest win — every 5 min)
 SCHEDULER_PM_DRIVER=bull          # ← step 6
 SCHEDULER_CALIBRATION_DRIVER=bull # ← step 7
+SCHEDULER_ASSET_HEALTH_DRIVER=bull # ← step 8 (set it on api and api-worker together, or both ways run)
 SCHEDULER_AUDIT_MIRROR_DRIVER=bull # ← required for nightly Postgres mirror
 ```
 
@@ -112,7 +113,7 @@ Verification after each flip:
 2. Scale api-worker to 0 replicas: kubectl scale deploy api-worker --replicas=0
 3. Scale api to 1 replica: kubectl scale deploy api --replicas=1
 4. Let the surviving api pod re-register repeatable jobs (idempotent via scheduler.bootstrap.ts).
-5. Verify in Bull Board that the 8 repeatable jobs are present.
+5. Verify in Bull Board that the 9 repeatable jobs are present.
 6. Scale workers and api back up.
 ```
 
@@ -131,6 +132,7 @@ Decision per queue:
 | `escalation.evaluate` | Skip — next 5-min slot picks up overdue tasks. |
 | `oee.daily-rollup` | Skip — yesterday's data is already in the past; manual re-run via Bull Board for the affected dates. |
 | `predictive.daily-risk` | Skip — next-day run captures the deltas. |
+| `asset-health.daily` | Skip — the next night computes every asset. To repeat it on the same day, retry the tenant's job in Bull Board, or remove it first: BullMQ ignores a second job with the same id. Assets that have a score of that day are skipped. |
 | `admin.health-score` | Skip — informational. |
 | `fx.sync` | Skip — manually trigger if exchange-day boundary was missed. |
 | `audit.mirror` | Catch up — SOC 2 evidence integrity. |
@@ -168,7 +170,7 @@ Per-queue: unset the `SCHEDULER_<NAME>_DRIVER` env var → restart api pods. Leg
 
 Full rollback:
 ```powershell
-kubectl set env deploy api SCHEDULER_FX_DRIVER- SCHEDULER_PREDICTIVE_DRIVER- SCHEDULER_OEE_DRIVER- SCHEDULER_ADMIN_DRIVER- SCHEDULER_ESCALATION_DRIVER- SCHEDULER_PM_DRIVER- SCHEDULER_CALIBRATION_DRIVER-
+kubectl set env deploy api SCHEDULER_FX_DRIVER- SCHEDULER_PREDICTIVE_DRIVER- SCHEDULER_OEE_DRIVER- SCHEDULER_ADMIN_DRIVER- SCHEDULER_ESCALATION_DRIVER- SCHEDULER_PM_DRIVER- SCHEDULER_CALIBRATION_DRIVER- SCHEDULER_ASSET_HEALTH_DRIVER-
 kubectl scale deploy api-worker --replicas=0
 # Without workers the api pods must take the jobs themselves: integration-jobs has no legacy cron
 kubectl set env deploy api SCHEDULER_ROLE=all

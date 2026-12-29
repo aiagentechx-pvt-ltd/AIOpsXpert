@@ -15,12 +15,7 @@ import {
 import { TrendAnalysisService } from './trend-analysis.service';
 import { DistributedLockService, type LockHandle } from '@aiopsxpert/database';
 import { MetricsService } from '../../common/metrics/metrics.service';
-import {
-  JOB,
-  QUEUE_MAINTENANCE,
-  isBullDriver,
-  tenantJobPriority,
-} from '../../scheduler/scheduler.constants';
+import { JOB, QUEUE_MAINTENANCE, isBullDriver, tenantJobPriority } from '../../scheduler/scheduler.constants';
 import { injectTraceContext } from '../../scheduler/tracing-helpers';
 
 const LOCK_KEY = 'predictive-risk-global';
@@ -111,28 +106,40 @@ export class PredictiveCronService {
   }
 
   private async processTenant(tenantId: string): Promise<void> {
-    const assets = await this.assetRepo.findAll(tenantId);
+    const assets = await this.assetRepo.listAllByTenant(tenantId);
     this.logger.log(`Scanning ${assets.length} assets for risks (tenant ${tenantId})...`);
 
+    let failedCount = 0;
     for (const asset of assets) {
-      const { trend, risk } = await this.predictiveService.analyzeAsset(tenantId, asset.id);
-
-      if (risk) {
-        await this.riskRepo.upsert(risk);
+      try {
+        await this.processAsset(tenantId, asset.id);
+      } catch (err) {
+        // One asset that fails must not stop the others.
+        failedCount++;
+        this.logger.warn(`Risk analysis failed for asset ${asset.id} (tenant ${tenantId})`, err);
       }
+    }
+    this.logger.log(
+      `Risk analysis complete: ${assets.length - failedCount} analysed, ${failedCount} failed (tenant ${tenantId})`,
+    );
+  }
 
-      if (risk && risk.probabilityOfFailure > 0.7) {
-        this.logger.warn(
-          `High failure risk detected for Asset ${asset.id}: ${Math.round(risk.probabilityOfFailure * 100)}%`,
-        );
+  private async processAsset(tenantId: string, assetId: string): Promise<void> {
+    const { trend, risk } = await this.predictiveService.analyzeAsset(tenantId, assetId);
 
-        await this.eventBus.publish({
-          tenantId,
-          eventType: 'PredictiveRiskDetected',
-          sourceSystem: 'PredictiveEngine',
-          payload: { assetId: asset.id, risk: risk as any, trend: trend as any },
-        });
-      }
+    if (risk) {
+      await this.riskRepo.upsert(risk);
+    }
+
+    if (risk && risk.probabilityOfFailure > 0.7) {
+      this.logger.warn(`High failure risk detected for Asset ${assetId}: ${Math.round(risk.probabilityOfFailure * 100)}%`);
+
+      await this.eventBus.publish({
+        tenantId,
+        eventType: 'PredictiveRiskDetected',
+        sourceSystem: 'PredictiveEngine',
+        payload: { assetId, risk: risk as any, trend: trend as any },
+      });
     }
   }
 
