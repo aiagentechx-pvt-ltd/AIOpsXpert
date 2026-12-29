@@ -40,7 +40,7 @@ export class RecurrenceEngine {
       case IntervalType.RuntimeHours:
         nextDate = nextDate.add(schedule.intervalValue, 'hour');
         break;
-      // Note: Cycles and usage/meter-based don't have predictable 'time' based due dates here, 
+      // Note: Cycles and usage/meter-based don't have predictable 'time' based due dates here,
       // they depend on sensor readings. Handled separately in dual-trigger logic.
       default:
         // Default to adding days if not specific
@@ -66,8 +66,10 @@ export class RecurrenceEngine {
 
       // Check Shutdowns
       for (const shutdown of shutdowns) {
-        if (adjustedDate.isAfter(dayjs(shutdown.startDate).subtract(1, 'second')) && 
-            adjustedDate.isBefore(dayjs(shutdown.endDate).add(1, 'second'))) {
+        if (
+          adjustedDate.isAfter(dayjs(shutdown.startDate).subtract(1, 'second')) &&
+          adjustedDate.isBefore(dayjs(shutdown.endDate).add(1, 'second'))
+        ) {
           // Move past the shutdown
           adjustedDate = dayjs(shutdown.endDate).tz(calendar.timezone).add(1, 'day').startOf('day');
           needsAdjustment = true;
@@ -78,20 +80,20 @@ export class RecurrenceEngine {
       if (needsAdjustment) continue;
 
       // Check Holidays
-      const isHoliday = holidays.some(h => dayjs(h.date).isSame(adjustedDate, 'day') && !h.isHalfDay);
+      const isHoliday = holidays.some((h) => dayjs(h.date).isSame(adjustedDate, 'day') && !h.isHalfDay);
       if (isHoliday) {
-         adjustedDate = adjustedDate.add(1, 'day');
-         needsAdjustment = true;
-         continue;
+        adjustedDate = adjustedDate.add(1, 'day');
+        needsAdjustment = true;
+        continue;
       }
 
       // Check Work Days (0=Sunday, 6=Saturday)
       if (calendar.workDays && calendar.workDays.length > 0) {
-         const dayOfWeek = adjustedDate.day();
-         if (!calendar.workDays.includes(dayOfWeek)) {
-            adjustedDate = adjustedDate.add(1, 'day');
-            needsAdjustment = true;
-         }
+        const dayOfWeek = adjustedDate.day();
+        if (!calendar.workDays.includes(dayOfWeek)) {
+          adjustedDate = adjustedDate.add(1, 'day');
+          needsAdjustment = true;
+        }
       }
     }
 
@@ -103,41 +105,41 @@ export class RecurrenceEngine {
    * Used for calendar view and resource planning.
    */
   forecast(
-    schedule: MaintenanceSchedule, 
-    from: Date, 
-    to: Date, 
-    tz: string, 
-    calendar?: BusinessCalendar, 
-    holidays: Holiday[] = [], 
-    shutdowns: ShutdownWindow[] = []
+    schedule: MaintenanceSchedule,
+    from: Date,
+    to: Date,
+    tz: string,
+    calendar?: BusinessCalendar,
+    holidays: Holiday[] = [],
+    shutdowns: ShutdownWindow[] = [],
   ): Date[] {
     const dates: Date[] = [];
     let currentDate = dayjs.tz(from, tz).toDate();
     const toDate = dayjs.tz(to, tz).toDate();
 
     if (schedule.rrule) {
-        // Use RRule for advanced recurrences
-        const rule = rrulestr(schedule.rrule, { tzid: tz });
-        const occurrences = rule.between(currentDate, toDate, true);
-        
-        for(let occ of occurrences) {
-           if (calendar) {
-               occ = this.adjustForCalendar(occ, calendar, holidays, shutdowns);
-           }
-           if (dayjs(occ).isBefore(dayjs(toDate).add(1, 'second'))) {
-               dates.push(occ);
-           }
+      // Use RRule for advanced recurrences
+      const rule = rrulestr(schedule.rrule, { tzid: tz });
+      const occurrences = rule.between(currentDate, toDate, true);
+
+      for (let occ of occurrences) {
+        if (calendar) {
+          occ = this.adjustForCalendar(occ, calendar, holidays, shutdowns);
         }
+        if (dayjs(occ).isBefore(dayjs(toDate).add(1, 'second'))) {
+          dates.push(occ);
+        }
+      }
     } else {
-        // Simple interval simulation
-        let nextSim = this.calculateNextDueDate(schedule, currentDate, tz);
-        while (dayjs(nextSim).isBefore(dayjs(toDate).add(1, 'second'))) {
-            if (calendar) {
-               nextSim = this.adjustForCalendar(nextSim, calendar, holidays, shutdowns);
-            }
-            dates.push(nextSim);
-            nextSim = this.calculateNextDueDate(schedule, nextSim, tz);
+      // Simple interval simulation
+      let nextSim = this.calculateNextDueDate(schedule, currentDate, tz);
+      while (dayjs(nextSim).isBefore(dayjs(toDate).add(1, 'second'))) {
+        if (calendar) {
+          nextSim = this.adjustForCalendar(nextSim, calendar, holidays, shutdowns);
         }
+        dates.push(nextSim);
+        nextSim = this.calculateNextDueDate(schedule, nextSim, tz);
+      }
     }
 
     return dates;
@@ -145,14 +147,14 @@ export class RecurrenceEngine {
 
   /**
    * Checks if a PM should be generated for the current shift.
-   * Currently a placeholder: in a full implementation, it would check the schedule's 
+   * Currently a placeholder: in a full implementation, it would check the schedule's
    * assigned shift against the current shift clock.
    */
   shouldGenerateForShift(rruleString: string | undefined, now: Date, tz: string): boolean {
     // If no rrule, we assume it's valid to generate anytime it's due
     if (!rruleString) return true;
-    
-    // For now, return true. Future: check if 'now' falls within the BYHOUR/BYMINUTE 
+
+    // For now, return true. Future: check if 'now' falls within the BYHOUR/BYMINUTE
     // constraints of the rrule if they represent shift windows.
     return true;
   }
