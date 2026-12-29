@@ -11,7 +11,7 @@ export function assertContractTermsAreValid(contract: ServiceContract): void {
   const percentage = creditUnitAmount ?? 0;
   if (percentage <= 0 || percentage > MAX_PERCENTAGE) {
     throw new ValidationError(
-      `creditUnitAmount ${percentage} must be above 0 and at most ${MAX_PERCENTAGE} when creditModel is ${creditModel}`,
+      `creditUnitAmount ${creditUnitAmount} must be above 0 and at most ${MAX_PERCENTAGE} when creditModel is ${creditModel}`,
     );
   }
 }

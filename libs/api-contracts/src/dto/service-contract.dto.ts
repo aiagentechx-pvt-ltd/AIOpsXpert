@@ -24,8 +24,7 @@ const MAX_CREDIT_AMOUNT = 999_999_999_999.99;
 const MAX_WHOLE_NUMBER = 2_147_483_647;
 
 // Used with the strict ISO check: the pattern refuses a time part, the check refuses days such as 2026-02-30.
-// The database has no year 0.
-const CALENDAR_DATE_PATTERN = /^(?!0000)\d{4}-\d{2}-\d{2}$/;
+const CALENDAR_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const NOT_BLANK_PATTERN = /\S/;
 /** The database refuses a zero character. The others, such as a tab or a new line, have no place in a number, a code or an address. */
 const NO_CONTROL_CHARACTERS_PATTERN = /^\P{Cc}*$/u;
@@ -48,7 +47,7 @@ class ServiceContractOptions {
   @IsOptional()
   resolutionSlaMinutes?: number | null;
 
-  @Matches(NO_CONTROL_CHARACTERS_PATTERN)
+  @HasNoControlCharacters()
   @MaxLength(3)
   @IsOptional()
   currencyCode?: string | null;
@@ -65,7 +64,7 @@ class ServiceContractOptions {
   @IsOptional()
   renewalReminderDays?: number | null;
 
-  @Matches(NO_CONTROL_CHARACTERS_PATTERN)
+  @HasNoControlCharacters()
   @IsOptional()
   termsDocumentUrl?: string | null;
 
@@ -152,6 +151,10 @@ function MayBeLeftOut(): PropertyDecorator {
   return ValidateIf((_request, value) => value !== undefined);
 }
 
+function HasNoControlCharacters(): PropertyDecorator {
+  return Matches(NO_CONTROL_CHARACTERS_PATTERN, { message: '$property must be a text without control characters' });
+}
+
 /** Lower case, as the database gives ids: contracts store them as text and are found by them as text. */
 function IsRecordId(): PropertyDecorator {
   return combine(
@@ -162,11 +165,7 @@ function IsRecordId(): PropertyDecorator {
 }
 
 function IsContractNumber(): PropertyDecorator {
-  return combine(
-    Matches(NOT_BLANK_PATTERN, { message: '$property must not be empty' }),
-    Matches(NO_CONTROL_CHARACTERS_PATTERN),
-    IsString(),
-  );
+  return combine(Matches(NOT_BLANK_PATTERN, { message: '$property must not be empty' }), HasNoControlCharacters(), IsString());
 }
 
 function IsCalendarDate(): PropertyDecorator {
