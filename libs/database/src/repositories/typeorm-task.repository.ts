@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, In, Repository } from 'typeorm';
 import {
   ClaimTaskInput,
   TaskAlreadyClaimedError,
@@ -97,6 +97,19 @@ export class TypeOrmTaskRepository implements TaskRepository {
 
   async listTasksByWorkOrder(tenantId: string, workOrderId: string): Promise<WoTask[]> {
     const entities = await this.taskRepo.find({ where: { tenantId, workOrderId, isDeleted: false }, order: { createdAt: 'ASC' } });
+    return entities.map(e => this.mapToTaskDomain(e));
+  }
+
+  /**
+   * Tasks of many work orders in one query. Each id is one query parameter, and PostgreSQL
+   * allows 65,535 of them in a query, shared with the other filters.
+   */
+  async listTasksByWorkOrders(tenantId: string, workOrderIds: string[]): Promise<WoTask[]> {
+    if (workOrderIds.length === 0) return [];
+    const entities = await this.taskRepo.find({
+      where: { tenantId, workOrderId: In(workOrderIds), isDeleted: false },
+      order: { createdAt: 'ASC' }
+    });
     return entities.map(e => this.mapToTaskDomain(e));
   }
 
