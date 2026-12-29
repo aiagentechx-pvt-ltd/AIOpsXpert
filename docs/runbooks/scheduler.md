@@ -4,7 +4,7 @@ Owner: Platform / on-call. Last updated: 2026-05-20.
 
 ## What this covers
 
-BullMQ-based job scheduler that replaces `@nestjs/schedule` for multi-replica Kubernetes deployments. Two queues (`maintenance-jobs`, `system-jobs`), thin processors, repeatable jobs registered at boot, Redis DB 1.
+BullMQ-based job scheduler that replaces `@nestjs/schedule` for multi-replica Kubernetes deployments. Three queues (`maintenance-jobs`, `system-jobs`, `integration-jobs`), thin processors, repeatable jobs registered at boot, Redis DB 1.
 
 ```text
 ┌──────────────────┐    upsertJobScheduler    ┌───────────────────────┐
@@ -28,6 +28,17 @@ BullMQ-based job scheduler that replaces `@nestjs/schedule` for multi-replica Ku
                                        Postgres `audit_job_runs`
                                        (7-year retention)
 ```
+
+### What each role does
+
+| `SCHEDULER_ROLE` | Registers the schedules | Adds jobs | Takes jobs from the queues |
+|---|---|---|---|
+| `api` | yes | yes | no |
+| `worker` | no | yes | yes |
+| `all`, or not set | yes | yes | yes |
+
+The role is read once, at the start: restart the pod after you change it. When only `api` pods run, jobs
+wait in the queue until a `worker` pod starts.
 
 ## Daily operations
 
