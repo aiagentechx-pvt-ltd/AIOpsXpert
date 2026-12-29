@@ -4,10 +4,7 @@ import { validate } from 'class-validator';
 import { describe, expect, it } from 'vitest';
 import { CreateAssetDto, LinkAssetContractRequest } from './asset.dto';
 
-async function readRefusedFields(
-  body: object,
-  request: new () => object = LinkAssetContractRequest,
-): Promise<string[]> {
+async function readRefusedFields(body: object, request: new () => object = LinkAssetContractRequest): Promise<string[]> {
   const problems = await validate(plainToInstance(request, body));
   return problems.map((problem) => problem.property);
 }
