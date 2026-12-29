@@ -31,12 +31,6 @@ describe('WorkRequestController', () => {
   });
 
   it('#447 TC1 no route is named public', () => {
-    expect(routes.map(({ route }) => route)).toEqual([
-      'POST /',
-      'GET /',
-      'GET :id',
-      'PATCH :id/status',
-      'POST :id/convert',
-    ]);
+    expect(routes.map(({ route }) => route)).toEqual(['POST /', 'GET /', 'GET :id', 'PATCH :id/status', 'POST :id/convert']);
   });
 });

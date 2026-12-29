@@ -96,13 +96,5 @@
       "files": 1
     }
   },
-  "unusedDependencies": [
-    "@bull-board/nestjs",
-    "jest",
-    "multer",
-    "react-intl",
-    "redlock",
-    "swagger-ui-express",
-    "ts-jest"
-  ]
+  "unusedDependencies": ["@bull-board/nestjs", "jest", "multer", "react-intl", "redlock", "swagger-ui-express", "ts-jest"]
 }
