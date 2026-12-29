@@ -118,6 +118,12 @@ describe('AssetIdentificationService', () => {
     await expect(service.resolveScan(scan(modality, 'no-such-code'))).rejects.toThrow(EntityNotFoundError);
   });
 
+  it('#475 an id that belongs to no asset is an unknown code', async () => {
+    const service = serviceWith([assetWithTag('fan', 1)]);
+
+    await expect(service.resolveScan(scan('qr', assetId(2)))).rejects.toThrow(EntityNotFoundError);
+  });
+
   it('#475 a scan without a code does not find an asset that has no QR code', async () => {
     const service = serviceWith([stub<Asset>({ id: assetId(1), name: 'Fan', qrCode: '' })]);
 
