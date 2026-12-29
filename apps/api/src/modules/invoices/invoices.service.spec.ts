@@ -141,6 +141,16 @@ describe('InvoiceService decisions', () => {
     expect(auditLogRepo.saved.map((entry) => entry.userId)).toEqual([APPROVER_ID]);
   });
 
+  it('#285 TC4 a user named in the body of a rejection does not count', async () => {
+    const { service, invoiceRepo, auditLogRepo } = setUp({ userId: APPROVER_ID });
+    const body = { reason: 'Wrong amount', approvedBy: 'user-other', performedBy: 'user-other' };
+
+    await service.rejectInvoice(INVOICE_ID, body);
+
+    expect(invoiceRepo.current().approvedBy).toBeUndefined();
+    expect(auditLogRepo.saved.map((entry) => entry.userId)).toEqual([APPROVER_ID]);
+  });
+
   describe.each(DECISIONS)('$action', ({ decide }) => {
     it.each(STATUSES_NOT_SUBMITTED)('#285 TC5 an invoice in status %s is not decided', async (status) => {
       const { service, invoiceRepo, auditLogRepo } = setUp({ status, userId: APPROVER_ID });

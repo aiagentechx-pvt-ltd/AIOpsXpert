@@ -113,7 +113,7 @@ export class InvoiceService {
     }
 
     const now = new Date();
-    return this.saveDecision({
+    return this.saveAndAudit({
       action: 'APPROVED',
       byUserId,
       before: invoice,
@@ -137,7 +137,7 @@ export class InvoiceService {
       throw new InvalidStatusError('Invoice', invoice.status, 'reject');
     }
 
-    return this.saveDecision({
+    return this.saveAndAudit({
       action: 'REJECTED',
       byUserId,
       before: invoice,
@@ -159,7 +159,7 @@ export class InvoiceService {
     return userId;
   }
 
-  private async saveDecision(decision: InvoiceDecision): Promise<Invoice> {
+  private async saveAndAudit(decision: InvoiceDecision): Promise<Invoice> {
     const saved = await this.invoiceRepo.save(decision.after);
     await this.auditService.record({
       entityType: AUDIT_ENTITY_TYPE,

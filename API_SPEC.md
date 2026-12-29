@@ -626,7 +626,7 @@ Reject a proposed suggestion. The request body, response and errors are those of
 
 Approve a submitted invoice. The approver is the user of the token, never someone named in the request. The approval is written to the audit log.
 
-**Request Body:** may be empty.
+**Request Body:** may be empty. `reason` and `expectedVersion` are accepted but not used.
 
 **Response:** `201 Created` with the invoice; `status` is `approved`, and `approvedBy` and `approvedAt` are set.
 
@@ -635,7 +635,7 @@ Approve a submitted invoice. The approver is the user of the token, never someon
 - `400` with `intlCode: "ERROR_INVALID_TRANSITION"`: the invoice is not in status `submitted`. Nothing is saved.
 - `401` with `intlCode: "ERROR_UNAUTHORIZED"`: the token carries no user id.
 - `403` with `intlCode: "ERROR_FORBIDDEN"`: the user lacks `invoice:approve`.
-- `404` with `intlCode: "ERROR_NOT_FOUND"`: the tenant has no invoice with this id.
+- `404` with `intlCode: "ERROR_NOT_FOUND"`: the tenant has no invoice with this uuid.
 
 ---
 
@@ -650,6 +650,7 @@ Reject a submitted invoice. The rejection is written to the audit log, and `appr
 ```
 
 - `reason`: required.
+- `expectedVersion`: accepted but not used.
 
 **Response:** `201 Created` with the invoice; `status` is `rejected`.
 
