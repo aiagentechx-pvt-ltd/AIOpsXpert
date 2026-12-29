@@ -3,7 +3,14 @@ import { PmScheduleEngine, RecurrenceEngine } from '@aiopsxpert/preventive-maint
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { validate as isUuid } from 'uuid';
 import { PmService } from './pm.service';
-import { MaintenanceSchedule, WorkOrderType, WorkOrderStatus, IntervalType, PmCategory, ValidationError } from '@aiopsxpert/domain';
+import {
+  MaintenanceSchedule,
+  WorkOrderType,
+  WorkOrderStatus,
+  IntervalType,
+  PmCategory,
+  ValidationError,
+} from '@aiopsxpert/domain';
 import dayjs from 'dayjs';
 
 describe('PmService (Integration)', () => {

@@ -115,11 +115,7 @@ export class PmService {
     schedule.isActive = true;
     schedule.version = 1;
     if (!schedule.nextDueDate) {
-      schedule.nextDueDate = this.recurrenceEngine.calculateNextDueDate(
-        schedule,
-        null,
-        schedule.timezone,
-      );
+      schedule.nextDueDate = this.recurrenceEngine.calculateNextDueDate(schedule, null, schedule.timezone);
     }
     return this.pmRepo.save(schedule);
   }
