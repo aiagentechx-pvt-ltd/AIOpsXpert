@@ -1,6 +1,7 @@
 import { Matches } from 'class-validator';
 import { VendorBankAccountStatus } from '@aiopsxpert/domain';
 
+const ACCOUNT_NUMBER = /^[A-Za-z0-9]{5,35}$/;
 const HOLDER_NAME_RULE =
   'holderName must have 3 to 120 characters: letters a to z, digits, spaces and ’ - _ / ( ) . and must end with a letter, a digit or a full stop';
 
@@ -14,10 +15,10 @@ export class EnterVendorBankAccountRequest {
   ifsc!: string;
 
   /** Has at least five characters, so that the last four never show all of it. */
-  @Matches(/^[A-Za-z0-9]{5,35}$/, { message: 'accountNumber must have 5 to 35 letters or digits' })
+  @Matches(ACCOUNT_NUMBER, { message: 'accountNumber must have 5 to 35 letters or digits' })
   accountNumber!: string;
 
-  @Matches(/^[A-Za-z0-9]{5,35}$/, { message: 'accountNumberAgain must have 5 to 35 letters or digits' })
+  @Matches(ACCOUNT_NUMBER, { message: 'accountNumberAgain must have 5 to 35 letters or digits' })
   accountNumberAgain!: string;
 }
 

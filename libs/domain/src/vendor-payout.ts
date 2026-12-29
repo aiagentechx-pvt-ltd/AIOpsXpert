@@ -51,6 +51,11 @@ export interface VendorBankAccount extends TenantScoped {
   providerFundAccountId?: string;
 }
 
+/** Bank details need two people: the one who entered them can never confirm them. */
+export function canConfirmBankAccount(account: Pick<VendorBankAccount, 'status' | 'enteredBy'>, userId?: string): boolean {
+  return account.status === VendorBankAccountStatus.Pending && !!userId && userId !== account.enteredBy;
+}
+
 export enum VendorPayoutStatus {
   /** Stored here. The provider has not confirmed that it knows the payout. */
   Requested = 'requested',

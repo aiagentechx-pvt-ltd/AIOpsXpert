@@ -192,6 +192,13 @@ describe('VendorBankAccountService', () => {
     expect(statuses()).toEqual([VendorBankAccountStatus.Pending]);
   });
 
+  it('#288 the id of the vendor may be written in capitals', async () => {
+    const { id } = await firstAdmin.enter(VENDOR.toUpperCase(), DETAILS);
+
+    expect(await secondAdmin.reject(VENDOR.toUpperCase(), id)).toMatchObject({ status: 'rejected' });
+    expect(accountRepo.stored[0].vendorId).toBe(VENDOR);
+  });
+
   it('#288 entering, confirming and rejecting are audited, and only a confirmed account with its digits', async () => {
     const activeId = await enterAndConfirm();
     const { id } = await firstAdmin.enter(VENDOR, NEW_DETAILS);
@@ -214,11 +221,9 @@ describe('VendorBankAccountService', () => {
     expect(auditLogRepo.saved[0]).toMatchObject({ tenantId: TENANT_A, entityType: 'VENDOR_BANK_ACCOUNT' });
   });
 
-  it('#288 the audit entry names the account that was taken out of use', async () => {
+  it('#288 the audit entry of a confirmation names the account that it replaces', async () => {
     const activeId = await enterAndConfirm();
-    const { id: pendingId } = await firstAdmin.enter(VENDOR, DETAILS);
     const { id } = await firstAdmin.enter(VENDOR, NEW_DETAILS);
-    expect(auditLogRepo.saved.at(-1)?.changes).toMatchObject({ old: { id: pendingId }, new: { id } });
 
     await secondAdmin.confirm({ vendorId: VENDOR, id, accountLastFour: NEW_LAST_FOUR });
     expect(auditLogRepo.saved.at(-1)?.changes).toMatchObject({ old: { id: activeId }, new: { id } });

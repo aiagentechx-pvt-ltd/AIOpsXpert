@@ -1,4 +1,4 @@
-import { nextPayoutStatus, toPaise, VendorPayoutStatus } from './vendor-payout';
+import { canConfirmBankAccount, nextPayoutStatus, toPaise, VendorBankAccountStatus, VendorPayoutStatus } from './vendor-payout';
 
 const { Requested, Processing, Processed, Failed, Rejected, Reversed } = VendorPayoutStatus;
 
@@ -73,4 +73,19 @@ describe('toPaise', () => {
       );
     },
   );
+});
+
+describe('canConfirmBankAccount', () => {
+  const { Pending, Active, Rejected: RejectedAccount, Replaced } = VendorBankAccountStatus;
+
+  it.each([
+    { status: Pending, userId: 'second-admin', expected: true },
+    { status: Pending, userId: 'first-admin', expected: false },
+    { status: Pending, userId: undefined, expected: false },
+    { status: Active, userId: 'second-admin', expected: false },
+    { status: RejectedAccount, userId: 'second-admin', expected: false },
+    { status: Replaced, userId: 'second-admin', expected: false },
+  ])('#288 $userId can confirm a $status account of first-admin: $expected', ({ status, userId, expected }) => {
+    expect(canConfirmBankAccount({ status, enteredBy: 'first-admin' }, userId)).toBe(expected);
+  });
 });

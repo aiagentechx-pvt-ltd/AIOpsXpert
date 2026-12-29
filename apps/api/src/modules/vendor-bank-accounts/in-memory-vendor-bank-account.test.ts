@@ -17,10 +17,12 @@ export const OTHER_VENDOR = '5b0f6d0e-3f0c-4a52-9c39-0f3c2a7f2f22';
  * Test doubles for vendor bank accounts. The `.test.ts` name keeps this file out of the API build,
  * and the test runner collects only `*.spec.ts`.
  */
-export const procurementRepo = {
+export const procurementRepo: Pick<ProcurementRepository, 'findVendorById'> = {
   findVendorById: async (tenantId, id) =>
-    tenantId === TENANT_A && [VENDOR, OTHER_VENDOR].includes(id) ? ({ id, tenantId } as Vendor) : null,
-} as Partial<ProcurementRepository> as ProcurementRepository;
+    tenantId === TENANT_A && [VENDOR, OTHER_VENDOR].includes(id.toLowerCase())
+      ? ({ id: id.toLowerCase(), tenantId } as Vendor)
+      : null,
+};
 
 export class InMemoryVendorBankAccountRepository implements VendorBankAccountRepository {
   stored: VendorBankAccount[] = [];
