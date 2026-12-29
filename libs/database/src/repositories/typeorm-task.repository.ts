@@ -21,7 +21,7 @@ export class TypeOrmTaskRepository implements TaskRepository {
     @InjectRepository(WoTaskEntity)
     private readonly taskRepo: Repository<WoTaskEntity>,
     @InjectRepository(WoTaskAssignmentEntity)
-    private readonly assignmentRepo: Repository<WoTaskAssignmentEntity>
+    private readonly assignmentRepo: Repository<WoTaskAssignmentEntity>,
   ) {}
 
   /**
@@ -100,8 +100,11 @@ export class TypeOrmTaskRepository implements TaskRepository {
   }
 
   async listTasksByWorkOrder(tenantId: string, workOrderId: string): Promise<WoTask[]> {
-    const entities = await this.taskRepo.find({ where: { tenantId, workOrderId, isDeleted: false }, order: { createdAt: 'ASC' } });
-    return entities.map(e => this.mapToTaskDomain(e));
+    const entities = await this.taskRepo.find({
+      where: { tenantId, workOrderId, isDeleted: false },
+      order: { createdAt: 'ASC' },
+    });
+    return entities.map((e) => this.mapToTaskDomain(e));
   }
 
   /**
@@ -112,9 +115,9 @@ export class TypeOrmTaskRepository implements TaskRepository {
     if (workOrderIds.length === 0) return [];
     const entities = await this.taskRepo.find({
       where: { tenantId, workOrderId: In(workOrderIds), isDeleted: false },
-      order: { createdAt: 'ASC' }
+      order: { createdAt: 'ASC' },
     });
-    return entities.map(e => this.mapToTaskDomain(e));
+    return entities.map((e) => this.mapToTaskDomain(e));
   }
 
   async saveTask(task: WoTask): Promise<WoTask> {
@@ -124,9 +127,9 @@ export class TypeOrmTaskRepository implements TaskRepository {
   }
 
   async saveTasks(tasks: WoTask[]): Promise<WoTask[]> {
-    const entities = tasks.map(t => this.mapToTaskEntity(t));
+    const entities = tasks.map((t) => this.mapToTaskEntity(t));
     const saved = await this.taskRepo.save(entities);
-    return saved.map(e => this.mapToTaskDomain(e));
+    return saved.map((e) => this.mapToTaskDomain(e));
   }
 
   async findAssignmentById(tenantId: string, id: string): Promise<WoTaskAssignment | null> {
@@ -136,7 +139,7 @@ export class TypeOrmTaskRepository implements TaskRepository {
 
   async listAssignmentsByTask(tenantId: string, taskId: string): Promise<WoTaskAssignment[]> {
     const entities = await this.assignmentRepo.find({ where: { tenantId, woTaskId: taskId } });
-    return entities.map(e => this.mapToAssignmentDomain(e));
+    return entities.map((e) => this.mapToAssignmentDomain(e));
   }
 
   async saveAssignment(assignment: WoTaskAssignment): Promise<WoTaskAssignment> {
@@ -173,12 +176,13 @@ export class TypeOrmTaskRepository implements TaskRepository {
       lotoAppliedBy: entity.lotoAppliedBy,
       lotoAppliedAt: entity.lotoAppliedAt,
       photoUrls: entity.photoUrls,
-      measurementValue: entity.measurementValue,
+      // Null when it was not stored, whatever the entity's type says. Number(null) would make it 0.
+      measurementValue: entity.measurementValue == null ? entity.measurementValue : Number(entity.measurementValue),
       measurementUnit: entity.measurementUnit,
       notes: entity.notes,
       version: entity.version,
       isDeleted: entity.isDeleted,
-      deletedAt: entity.deletedAt
+      deletedAt: entity.deletedAt,
     };
   }
 
@@ -229,7 +233,7 @@ export class TypeOrmTaskRepository implements TaskRepository {
       status: entity.status,
       assignedAt: entity.assignedAt,
       startedAt: entity.startedAt,
-      completedAt: entity.completedAt
+      completedAt: entity.completedAt,
     };
   }
 
@@ -260,7 +264,7 @@ export class TypeOrmTaskRepository implements TaskRepository {
       .getRawMany();
 
     const map: Record<string, Date> = {};
-    results.forEach(r => {
+    results.forEach((r) => {
       map[r.userId] = new Date(r.lastAssignedAt);
     });
     return map;
@@ -268,7 +272,7 @@ export class TypeOrmTaskRepository implements TaskRepository {
 
   async listTasksByAssignedUser(tenantId: string, userId: string): Promise<WoTask[]> {
     const assignmentEntities = await this.assignmentRepo.find({ where: { tenantId, userId } });
-    const taskIds = [...new Set(assignmentEntities.map(a => a.woTaskId))];
+    const taskIds = [...new Set(assignmentEntities.map((a) => a.woTaskId))];
     if (taskIds.length === 0) return [];
 
     const entities = await this.taskRepo
@@ -278,7 +282,7 @@ export class TypeOrmTaskRepository implements TaskRepository {
       .andWhere('t.isDeleted = false')
       .orderBy('t.createdAt', 'DESC')
       .getMany();
-    return entities.map(e => this.mapToTaskDomain(e));
+    return entities.map((e) => this.mapToTaskDomain(e));
   }
 
   async listActiveTasks(tenantId: string): Promise<WoTask[]> {
@@ -290,7 +294,7 @@ export class TypeOrmTaskRepository implements TaskRepository {
       .andWhere('t.isDeleted = false')
       .orderBy('t.createdAt', 'ASC')
       .getMany();
-    return entities.map(e => this.mapToTaskDomain(e));
+    return entities.map((e) => this.mapToTaskDomain(e));
   }
 
   async listOverdueTasks(tenantId: string, now: Date): Promise<WoTask[]> {
@@ -330,13 +334,14 @@ export class TypeOrmTaskRepository implements TaskRepository {
       .andWhere('t.isDeleted = false')
       .orderBy('t.createdAt', 'ASC')
       .getMany();
-    return entities.map(e => this.mapToTaskDomain(e));
+    return entities.map((e) => this.mapToTaskDomain(e));
   }
 
   async listActiveWorkerLoads(tenantId: string): Promise<any[]> {
     const statuses = ['assigned', 'in_progress', 'paused'];
-    
-    const results = await this.taskRepo.createQueryBuilder('t')
+
+    const results = await this.taskRepo
+      .createQueryBuilder('t')
       .innerJoin('wo_task_assignment', 'a', 'a.wo_task_id::text = t.id::text AND a.tenant_id::text = t.tenant_id::text')
       .innerJoin('work_order', 'wo', 'wo.id::text = t.work_order_id::text AND wo.tenant_id::text = t.tenant_id::text')
       .where('t.tenant_id = :tenantId', { tenantId })
@@ -349,7 +354,7 @@ export class TypeOrmTaskRepository implements TaskRepository {
         't.status as status',
         'wo.priority as priority',
         't.slaMinutes as slaMinutes',
-        't.estimatedDurationMinutes as estimatedDurationMinutes'
+        't.estimatedDurationMinutes as estimatedDurationMinutes',
       ])
       .getRawMany();
 

@@ -26,7 +26,8 @@
     "lint:hardcoded": "node scripts/check-hardcoded-identities.mjs",
     "quality:baselines": "node tools/quality/check-baselines.mjs",
     "quality:jscpd": "node tools/quality/check-jscpd.mjs",
-    "quality:knip": "node tools/quality/check-knip.mjs"
+    "quality:knip": "node tools/quality/check-knip.mjs",
+    "quality:licenses": "node tools/quality/check-licenses.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1045.0",

@@ -18,7 +18,7 @@ export const calibrationScheduleSchema = z.object({
 
 export type CalibrationScheduleValues = z.output<typeof calibrationScheduleSchema>;
 
-/** The API sends its result inside `data`, but the asset and calibration clients type the whole answer as the result. */
+/** The API sends its result inside `data`, but several clients type the whole answer as the result. Other pages use this too. */
 export function readAnswer<Result>(answer: Result & { data?: Result }): Result | undefined {
   return answer.data;
 }
