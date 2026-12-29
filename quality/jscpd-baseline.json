@@ -118,11 +118,11 @@
     "copies": ["65-76 as in apps/web/src/app/settings/breakdown-reasons/page.tsx:83-94"]
   },
   "apps/web/src/app/settings/page.tsx": {
-    "copiedTokens": 831,
+    "copiedTokens": 367,
     "copies": ["27-132 as in apps/web/src/app/sites/[id]/page.tsx:21-126"]
   },
   "apps/web/src/app/sites/[id]/page.tsx": {
-    "copiedTokens": 831,
+    "copiedTokens": 367,
     "copies": ["21-126 as in apps/web/src/app/settings/page.tsx:27-132"]
   },
   "apps/web/src/app/warehouse/page.tsx": {

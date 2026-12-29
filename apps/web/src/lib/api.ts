@@ -14,6 +14,7 @@ import {
   ProcurementClient,
   InvoiceClient,
   PaymentClient,
+  PayoutClient,
   CalibrationClient,
   BreakdownSlaClient,
   AuditClient,
@@ -54,6 +55,7 @@ export const inventoryClient = new InventoryClient(API_BASE_URL);
 export const procurementClient = new ProcurementClient(API_BASE_URL);
 export const invoiceClient = new InvoiceClient(API_BASE_URL);
 export const paymentClient = new PaymentClient(API_BASE_URL);
+export const payoutClient = new PayoutClient(API_BASE_URL);
 export const calibrationClient = new CalibrationClient(API_BASE_URL);
 export const breakdownSlaClient = new BreakdownSlaClient(API_BASE_URL);
 export const auditClient = new AuditClient(API_BASE_URL);
@@ -90,6 +92,7 @@ const ALL_CLIENTS = [
   procurementClient,
   invoiceClient,
   paymentClient,
+  payoutClient,
   calibrationClient,
   breakdownSlaClient,
   auditClient,

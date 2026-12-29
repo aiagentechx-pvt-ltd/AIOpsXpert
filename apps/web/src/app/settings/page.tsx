@@ -11,6 +11,7 @@ import {
   Palette,
   Globe,
   Database,
+  Landmark,
   ChevronRight,
   CreditCard,
   Sparkles,
@@ -24,6 +25,7 @@ import { useTranslations } from 'next-intl';
 export default function SettingsPage() {
   const tBreakdownSla = useTranslations('breakdownSla');
   const tBreakdownReasons = useTranslations('breakdownReasons');
+  const tPayoutAccount = useTranslations('payoutAccount');
   const settingSections = [
     {
       title: 'Profile Settings',
@@ -141,6 +143,12 @@ export default function SettingsPage() {
           icon={<ListChecks size={24} />}
           title={tBreakdownReasons('title')}
           description={tBreakdownReasons('description')}
+        />
+        <SettingsLinkCard
+          href="/settings/payouts"
+          icon={<Landmark size={24} />}
+          title={tPayoutAccount('title')}
+          description={tPayoutAccount('description')}
         />
       </div>
 
