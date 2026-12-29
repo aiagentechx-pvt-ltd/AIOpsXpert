@@ -1,21 +1,21 @@
-﻿"use client";
+﻿'use client';
 
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { 
-  Settings, 
-  User, 
-  Bell, 
-  Shield, 
-  Palette, 
-  Globe, 
+import {
+  Settings,
+  User,
+  Bell,
+  Shield,
+  Palette,
+  Globe,
   Database,
   ChevronRight,
   CreditCard,
   Sparkles,
   Timer,
-  ListChecks
+  ListChecks,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -29,75 +29,75 @@ export default function SettingsPage() {
       title: 'Profile Settings',
       description: 'Manage your account details and preferences.',
       icon: User,
-      color: 'text-blue-400'
+      color: 'text-blue-400',
     },
     {
       title: 'Notifications',
       description: 'Configure how you receive alerts and reports.',
       icon: Bell,
-      color: 'text-rose-400'
+      color: 'text-rose-400',
     },
     {
       title: 'Security & Access',
       description: 'Password management and 2FA settings.',
       icon: Shield,
-      color: 'text-emerald-400'
+      color: 'text-emerald-400',
     },
     {
       title: 'Appearance',
       description: 'Customize theme and interface elements.',
       icon: Palette,
-      color: 'text-purple-400'
+      color: 'text-purple-400',
     },
     {
       title: 'System & Region',
       description: 'Language, timezone, and unit preferences.',
       icon: Globe,
       color: 'text-amber-400',
-      href: '/settings/system'
+      href: '/settings/system',
     },
     {
       title: 'Data Management',
       description: 'Export and backup your system data.',
       icon: Database,
       color: 'text-slate-400',
-      href: '/settings/data'
+      href: '/settings/data',
     },
     {
       title: 'Escalation Matrix',
       description: 'Configure automated SLA breach rules.',
       icon: Bell,
       color: 'text-amber-500',
-      href: '/settings/escalation'
+      href: '/settings/escalation',
     },
     {
       title: 'Subscription & Billing',
       description: 'Manage your plan, invoices, and payments.',
       icon: CreditCard,
       color: 'text-emerald-500',
-      href: '/settings/billing'
+      href: '/settings/billing',
     },
     {
       title: 'Designations',
       description: 'Configure job titles and default role types.',
       icon: Shield,
       color: 'text-blue-500',
-      href: '/settings/designations'
+      href: '/settings/designations',
     },
     {
       title: 'Skills & Proficiency',
       description: 'Manage skill catalog and competency matrix.',
       icon: Database,
       color: 'text-indigo-500',
-      href: '/settings/skills'
+      href: '/settings/skills',
     },
     {
       title: 'AI & LLM Providers',
       description: 'Configure Claude / GPT / Gemini / Qwen credentials, feature routing, usage.',
       icon: Sparkles,
       color: 'text-violet-400',
-      href: '/settings/ai'
-    }
+      href: '/settings/ai',
+    },
   ];
 
   const router = useRouter();
@@ -111,8 +111,8 @@ export default function SettingsPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {settingSections.map((section) => (
-          <Card 
-            key={section.title} 
+          <Card
+            key={section.title}
             className="glass border-border hover:border-primary/50 transition-all group cursor-pointer"
             onClick={() => section.href && router.push(section.href)}
           >
@@ -145,7 +145,9 @@ export default function SettingsPage() {
       </div>
 
       <div className="pt-6 flex justify-end gap-3">
-        <Button variant="ghost" className="text-muted-foreground hover:text-white">Discard Changes</Button>
+        <Button variant="ghost" className="text-muted-foreground hover:text-white">
+          Discard Changes
+        </Button>
         <Button className="btn-premium px-8">Save Preferences</Button>
       </div>
     </div>
