@@ -18,11 +18,11 @@ export class CreateWorkRequestRequest extends BaseRequest {
   @IsEnum(['low', 'medium', 'high'])
   priority!: 'low' | 'medium' | 'high';
 
+  // Loose, like the database: it also stores ids without a UUID version.
   @IsUUID('loose')
   @IsOptional()
   assetId?: string;
 
-  // Loose, like the database: it also stores ids without a UUID version.
   @IsUUID('loose')
   @IsNotEmpty()
   siteId!: string;

@@ -23,7 +23,10 @@ const DEMO_SITE_ID = '11100001-0000-0000-0000-000000000100';
 const DEMO_ASSET_ID = '11100001-0000-0000-0000-000000000200';
 const UNKNOWN_ID = 'cccccccc-0000-4000-8000-000000000003';
 
-/** Like the database: finds a row only in the tenant that owns it, whatever the case of its id, and fails for an id that is not a uuid. */
+/**
+ * Like the database: finds a row only in the tenant that owns it, whatever the case of its id.
+ * Fails for an id that is not a uuid.
+ */
 function lookUpIn(rows: { id: string; tenantId: string }[]) {
   return async (tenantId: string, id: string) => {
     if (id.length !== UNKNOWN_ID.length) throw new Error('invalid input syntax for type uuid');

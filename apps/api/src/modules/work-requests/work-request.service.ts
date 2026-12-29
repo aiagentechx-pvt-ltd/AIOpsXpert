@@ -96,7 +96,9 @@ export class WorkRequestService {
   /**
    * Refuses a site or an asset that the tenant does not have. An id that is not a uuid is one of those: the HTTP routes
    * refuse it earlier, but for any other caller the database would fail on it.
-   * Returns the ids as the database holds them, because it finds a row whatever the case of the id.
+   *
+   * Returns the ids as the database holds them. The database finds a row whatever the case of the id, but the search
+   * for an open work order compares the id as text.
    */
   private async requireSiteAndAsset(
     tenantId: string,
