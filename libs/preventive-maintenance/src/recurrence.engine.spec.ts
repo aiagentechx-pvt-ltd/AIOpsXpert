@@ -192,7 +192,11 @@ describe('RecurrenceEngine', () => {
           expect(engine.calculateNextPlannedDate({ ...dailyInBerlin, nextDueDate: dueAt }, run, 'UTC')).toEqual(new Date(next));
           // A rule is read in the time zone of the tenant.
           expect(
-            engine.calculateNextPlannedDate({ ...everyEightHours, nextDueDate: dueAt, rrule: 'FREQ=DAILY' }, run, 'Europe/Berlin'),
+            engine.calculateNextPlannedDate(
+              { ...everyEightHours, nextDueDate: dueAt, rrule: 'FREQ=DAILY' },
+              run,
+              'Europe/Berlin',
+            ),
           ).toEqual(new Date(next));
         });
       });
