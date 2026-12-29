@@ -1,0 +1,288 @@
+{
+  "apps/api/scripts/seed-demo-industries.ts": {
+    "copiedTokens": 1313,
+    "copies": [
+      "183-191 as in apps/api/scripts/seed-demo-industries.ts:415-423",
+      "415-423 as in apps/api/scripts/seed-demo-industries.ts:183-191",
+      "208-218 as in apps/api/scripts/seed-demo-industries.ts:438-448",
+      "438-448 as in apps/api/scripts/seed-demo-industries.ts:208-218",
+      "208-223 as in apps/api/scripts/seed-demo-industries.ts:607-622",
+      "607-622 as in apps/api/scripts/seed-demo-industries.ts:208-223",
+      "233-238 as in apps/api/scripts/seed-demo-industries.ts:463-468",
+      "463-468 as in apps/api/scripts/seed-demo-industries.ts:233-238",
+      "233-238 as in apps/api/scripts/seed-demo-industries.ts:632-637",
+      "632-637 as in apps/api/scripts/seed-demo-industries.ts:233-238",
+      "257-269 as in apps/api/scripts/seed-demo-industries.ts:655-667",
+      "655-667 as in apps/api/scripts/seed-demo-industries.ts:257-269"
+    ]
+  },
+  "apps/api/src/interceptors/timezone-response.interceptor.ts": {
+    "copiedTokens": 231,
+    "copies": ["14-51 as in apps/api/src/interceptors/transform.interceptor.ts:25-61"]
+  },
+  "apps/api/src/interceptors/transform.interceptor.ts": {
+    "copiedTokens": 213,
+    "copies": ["25-61 as in apps/api/src/interceptors/timezone-response.interceptor.ts:14-51"]
+  },
+  "apps/api/src/modules/field-service/dispatch.service.ts": {
+    "copiedTokens": 153,
+    "copies": ["36-62 as in apps/web/src/app/field-service/_components/DispatchMap.tsx:17-43"]
+  },
+  "apps/api/src/modules/line-clearance/line-clearance.service.ts": {
+    "copiedTokens": 240,
+    "copies": [
+      "178-189 as in apps/api/src/modules/line-clearance/line-clearance.service.ts:238-249",
+      "238-249 as in apps/api/src/modules/line-clearance/line-clearance.service.ts:178-189"
+    ]
+  },
+  "apps/api/src/modules/tenant/tenant-onboarding.service.ts": {
+    "copiedTokens": 308,
+    "copies": [
+      "106-122 as in apps/api/src/modules/tenant/tenant-onboarding.service.ts:369-385",
+      "369-385 as in apps/api/src/modules/tenant/tenant-onboarding.service.ts:106-122"
+    ]
+  },
+  "apps/api/src/modules/work-order/work-order.service.ts": {
+    "copiedTokens": 268,
+    "copies": [
+      "342-349 as in apps/api/src/modules/work-order/work-order.service.ts:588-595",
+      "588-595 as in apps/api/src/modules/work-order/work-order.service.ts:342-349"
+    ]
+  },
+  "apps/api/src/scheduler/processors/integration.processor.ts": {
+    "copiedTokens": 152,
+    "copies": [
+      "37-54 as in apps/api/src/scheduler/processors/maintenance.processor.ts:29-46",
+      "41-54 as in apps/api/src/scheduler/processors/system.processor.ts:24-37"
+    ]
+  },
+  "apps/api/src/scheduler/processors/maintenance.processor.ts": {
+    "copiedTokens": 152,
+    "copies": ["29-46 as in apps/api/src/scheduler/processors/integration.processor.ts:37-54"]
+  },
+  "apps/api/src/scheduler/processors/system.processor.ts": {
+    "copiedTokens": 132,
+    "copies": ["24-37 as in apps/api/src/scheduler/processors/integration.processor.ts:41-54"]
+  },
+  "apps/web/src/app/api/proxy/iam/[...path]/route.ts": {
+    "copiedTokens": 336,
+    "copies": [
+      "4-27 as in apps/web/src/app/api/proxy/mms/[...path]/route.ts:3-26",
+      "57-73 as in apps/web/src/app/api/proxy/mms/[...path]/route.ts:31-47"
+    ]
+  },
+  "apps/web/src/app/api/proxy/mms/[...path]/route.ts": {
+    "copiedTokens": 343,
+    "copies": [
+      "3-26 as in apps/web/src/app/api/proxy/iam/[...path]/route.ts:4-27",
+      "31-47 as in apps/web/src/app/api/proxy/iam/[...path]/route.ts:57-73"
+    ]
+  },
+  "apps/web/src/app/assets/[id]/page.tsx": {
+    "copiedTokens": 250,
+    "copies": ["58-72 as in apps/web/src/app/work-orders/[id]/page.tsx:164-178"]
+  },
+  "apps/web/src/app/automations/new/page.tsx": {
+    "copiedTokens": 135,
+    "copies": ["65-71 as in apps/web/src/app/procedures/new/page.tsx:82-88"]
+  },
+  "apps/web/src/app/calibration/[id]/page.tsx": {
+    "copiedTokens": 2166,
+    "copies": ["1-287 as in apps/web/src/app/calibration/new/page.tsx:1-287"]
+  },
+  "apps/web/src/app/calibration/new/page.tsx": {
+    "copiedTokens": 2166,
+    "copies": ["1-287 as in apps/web/src/app/calibration/[id]/page.tsx:1-287"]
+  },
+  "apps/web/src/app/field-service/_components/DispatchMap.tsx": {
+    "copiedTokens": 177,
+    "copies": ["17-43 as in apps/api/src/modules/field-service/dispatch.service.ts:36-62"]
+  },
+  "apps/web/src/app/procedures/new/page.tsx": {
+    "copiedTokens": 114,
+    "copies": ["82-88 as in apps/web/src/app/automations/new/page.tsx:65-71"]
+  },
+  "apps/web/src/app/reports/[id]/page.tsx": {
+    "copiedTokens": 2065,
+    "copies": ["1-194 as in apps/web/src/app/reports/pm-analytics/page.tsx:1-194"]
+  },
+  "apps/web/src/app/reports/pm-analytics/page.tsx": {
+    "copiedTokens": 2065,
+    "copies": ["1-194 as in apps/web/src/app/reports/[id]/page.tsx:1-194"]
+  },
+  "apps/web/src/app/settings/ai/CredentialsTab.tsx": {
+    "copiedTokens": 288,
+    "copies": [
+      "394-406 as in apps/web/src/app/settings/ai/CredentialsTab.tsx:462-474",
+      "462-474 as in apps/web/src/app/settings/ai/CredentialsTab.tsx:394-406"
+    ]
+  },
+  "apps/web/src/app/settings/breakdown-reasons/page.tsx": {
+    "copiedTokens": 190,
+    "copies": ["83-94 as in apps/web/src/app/settings/breakdown-sla/page.tsx:65-76"]
+  },
+  "apps/web/src/app/settings/breakdown-sla/page.tsx": {
+    "copiedTokens": 201,
+    "copies": ["65-76 as in apps/web/src/app/settings/breakdown-reasons/page.tsx:83-94"]
+  },
+  "apps/web/src/app/settings/page.tsx": {
+    "copiedTokens": 831,
+    "copies": ["27-132 as in apps/web/src/app/sites/[id]/page.tsx:21-126"]
+  },
+  "apps/web/src/app/sites/[id]/page.tsx": {
+    "copiedTokens": 831,
+    "copies": ["21-126 as in apps/web/src/app/settings/page.tsx:27-132"]
+  },
+  "apps/web/src/app/warehouse/page.tsx": {
+    "copiedTokens": 193,
+    "copies": ["206-222 as in apps/web/src/app/warehouse/stock/page.tsx:191-207"]
+  },
+  "apps/web/src/app/warehouse/stock/page.tsx": {
+    "copiedTokens": 184,
+    "copies": ["191-207 as in apps/web/src/app/warehouse/page.tsx:206-222"]
+  },
+  "apps/web/src/app/work-orders/[id]/page.tsx": {
+    "copiedTokens": 249,
+    "copies": ["164-178 as in apps/web/src/app/assets/[id]/page.tsx:58-72"]
+  },
+  "apps/web/src/components/preventive-maintenance/CreatePmScheduleDialog.tsx": {
+    "copiedTokens": 138,
+    "copies": ["31-39 as in apps/web/src/components/work-orders/CreateWorkOrderDialog.tsx:31-39"]
+  },
+  "apps/web/src/components/settings/BreakdownReasonDialog.tsx": {
+    "copiedTokens": 460,
+    "copies": [
+      "82-104 as in apps/web/src/components/settings/BreakdownSlaDialog.tsx:81-103",
+      "116-138 as in apps/web/src/components/settings/BreakdownSlaDialog.tsx:131-153"
+    ]
+  },
+  "apps/web/src/components/settings/BreakdownSlaDialog.tsx": {
+    "copiedTokens": 427,
+    "copies": [
+      "81-103 as in apps/web/src/components/settings/BreakdownReasonDialog.tsx:82-104",
+      "131-153 as in apps/web/src/components/settings/BreakdownReasonDialog.tsx:116-138"
+    ]
+  },
+  "apps/web/src/components/warehouse/ReceiveStockDialog.tsx": {
+    "copiedTokens": 422,
+    "copies": [
+      "56-67 as in apps/web/src/components/warehouse/RecordMovementDialog.tsx:56-67",
+      "67-75 as in apps/web/src/components/warehouse/RecordMovementDialog.tsx:71-79",
+      "136-148 as in apps/web/src/components/warehouse/RecordMovementDialog.tsx:141-153"
+    ]
+  },
+  "apps/web/src/components/warehouse/RecordMovementDialog.tsx": {
+    "copiedTokens": 418,
+    "copies": [
+      "56-67 as in apps/web/src/components/warehouse/ReceiveStockDialog.tsx:56-67",
+      "71-79 as in apps/web/src/components/warehouse/ReceiveStockDialog.tsx:67-75",
+      "141-153 as in apps/web/src/components/warehouse/ReceiveStockDialog.tsx:136-148"
+    ]
+  },
+  "apps/web/src/components/work-orders/CreateWorkOrderDialog.tsx": {
+    "copiedTokens": 131,
+    "copies": ["31-39 as in apps/web/src/components/preventive-maintenance/CreatePmScheduleDialog.tsx:31-39"]
+  },
+  "libs/ai/src/providers/azure-openai.provider.ts": {
+    "copiedTokens": 300,
+    "copies": [
+      "61-86 as in libs/ai/src/providers/mistral.provider.ts:42-67",
+      "61-86 as in libs/ai/src/providers/openai.provider.ts:46-71",
+      "61-86 as in libs/ai/src/providers/qwen.provider.ts:52-77",
+      "104-122 as in libs/ai/src/providers/mistral.provider.ts:78-96",
+      "104-124 as in libs/ai/src/providers/openai.provider.ts:88-108",
+      "104-125 as in libs/ai/src/providers/qwen.provider.ts:88-109",
+      "109-126 as in libs/ai/src/providers/qwen.provider.ts:93-110"
+    ]
+  },
+  "libs/ai/src/providers/mistral.provider.ts": {
+    "copiedTokens": 499,
+    "copies": [
+      "42-67 as in libs/ai/src/providers/azure-openai.provider.ts:61-86",
+      "78-96 as in libs/ai/src/providers/azure-openai.provider.ts:104-122",
+      "12-29 as in libs/ai/src/providers/openai.provider.ts:17-34",
+      "19-40 as in libs/ai/src/providers/qwen.provider.ts:29-50",
+      "52-69 as in libs/ai/src/providers/openai.provider.ts:56-73",
+      "52-68 as in libs/ai/src/providers/qwen.provider.ts:62-78"
+    ]
+  },
+  "libs/ai/src/providers/openai.provider.ts": {
+    "copiedTokens": 434,
+    "copies": [
+      "46-71 as in libs/ai/src/providers/azure-openai.provider.ts:61-86",
+      "88-108 as in libs/ai/src/providers/azure-openai.provider.ts:104-124",
+      "17-34 as in libs/ai/src/providers/mistral.provider.ts:12-29",
+      "56-73 as in libs/ai/src/providers/mistral.provider.ts:52-69"
+    ]
+  },
+  "libs/ai/src/providers/qwen.provider.ts": {
+    "copiedTokens": 465,
+    "copies": [
+      "52-77 as in libs/ai/src/providers/azure-openai.provider.ts:61-86",
+      "88-109 as in libs/ai/src/providers/azure-openai.provider.ts:104-125",
+      "93-110 as in libs/ai/src/providers/azure-openai.provider.ts:109-126",
+      "29-50 as in libs/ai/src/providers/mistral.provider.ts:19-40",
+      "62-78 as in libs/ai/src/providers/mistral.provider.ts:52-68"
+    ]
+  },
+  "libs/api-client/src/base.client.ts": {
+    "copiedTokens": 315,
+    "copies": ["30-45 as in libs/api-client/src/base.client.ts:68-83", "68-83 as in libs/api-client/src/base.client.ts:30-45"]
+  },
+  "libs/audit/src/regulated-ledger.ts": {
+    "copiedTokens": 222,
+    "copies": ["9-38 as in libs/database/src/utils/regulated-hash.ts:26-51"]
+  },
+  "libs/database/src/entities/audit-job-run.entity.ts": {
+    "copiedTokens": 134,
+    "copies": ["35-52 as in libs/database/src/entities/base.entity.ts:56-73"]
+  },
+  "libs/database/src/entities/base.entity.ts": {
+    "copiedTokens": 132,
+    "copies": ["56-73 as in libs/database/src/entities/audit-job-run.entity.ts:35-52"]
+  },
+  "libs/database/src/index.ts": {
+    "copiedTokens": 2190,
+    "copies": [
+      "1-55 as in libs/database/src/index.ts:119-173",
+      "119-173 as in libs/database/src/index.ts:1-55",
+      "98-117 as in libs/database/src/index.ts:207-226",
+      "207-226 as in libs/database/src/index.ts:98-117"
+    ]
+  },
+  "libs/database/src/repositories/breakdown-sla-target-concurrency.integration.ts": {
+    "copiedTokens": 246,
+    "copies": ["10-42 as in libs/database/src/repositories/tenant-isolation-breakdown-sla-target.integration.ts:11-43"]
+  },
+  "libs/database/src/repositories/tenant-isolation-breakdown-sla-target.integration.ts": {
+    "copiedTokens": 236,
+    "copies": ["11-43 as in libs/database/src/repositories/breakdown-sla-target-concurrency.integration.ts:10-42"]
+  },
+  "libs/database/src/seeders/pm-template.seeder.ts": {
+    "copiedTokens": 845,
+    "copies": ["1-54 as in libs/preventive-maintenance/src/pm-templates.constants.ts:1-54"]
+  },
+  "libs/database/src/utils/regulated-hash.ts": {
+    "copiedTokens": 187,
+    "copies": ["26-51 as in libs/audit/src/regulated-ledger.ts:9-38"]
+  },
+  "libs/event-bus-kafka/src/index.ts": {
+    "copiedTokens": 138,
+    "copies": ["61-79 as in libs/event-bus/src/index.ts:99-117"]
+  },
+  "libs/event-bus/src/index.ts": {
+    "copiedTokens": 125,
+    "copies": ["99-117 as in libs/event-bus-kafka/src/index.ts:61-79"]
+  },
+  "libs/preventive-maintenance/src/pm-templates.constants.ts": {
+    "copiedTokens": 844,
+    "copies": ["1-54 as in libs/database/src/seeders/pm-template.seeder.ts:1-54"]
+  },
+  "libs/process-workflow/src/engine.ts": {
+    "copiedTokens": 242,
+    "copies": [
+      "273-282 as in libs/process-workflow/src/engine.ts:337-346",
+      "337-346 as in libs/process-workflow/src/engine.ts:273-282"
+    ]
+  }
+}
