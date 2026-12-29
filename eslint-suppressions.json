@@ -250,11 +250,6 @@
       "count": 1
     }
   },
-  "apps/api/src/modules/contracts/contract-credit.service.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "apps/api/src/modules/dashboard/dashboard.service.ts": {
     "prefer-const": {
       "count": 10
