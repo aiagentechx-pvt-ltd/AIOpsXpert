@@ -523,6 +523,62 @@ Each saved target writes one audit row with entity type `BREAKDOWN_SLA_TARGET`, 
 
 ---
 
+# Breakdown Control Center Endpoints
+
+**Auth:** `breakdown-control-center:read` permission required. The tenant and the sites a user may see come from the token; a `tenantId` parameter is ignored. A user without sites in the token sees all sites of the tenant.
+
+---
+
+## GET /breakdown-control-center/summary
+
+The figures for the breakdowns reported in a period. Draft and cancelled breakdowns are left out. Reading it writes nothing.
+
+**Query parameters**, all optional:
+
+- `preset`: `today` (default), `yesterday`, `last_7_days`, `this_month` or `custom`. Days are calendar days in the tenant's time zone.
+- `fromDate`, `toDate`: first and last day of a `custom` period, both included, as `YYYY-MM-DD`. Required for `custom`. At most 92 days, and not after today.
+- `siteIds`, `assetIds`, `assetCategoryIds`, `breakdownReasonIds`, `technicianUserIds`, `priorities`, `statuses`: repeat the parameter for more values, up to 50 each. One matching value is enough for a filter; every filter that is set must match. A site the user may not see matches nothing. The technician of a breakdown is the person on its latest assignment.
+
+**Response:** `200 OK` with a `BreakdownSummaryResponse`
+
+```json
+{
+  "range": { "from": "2026-03-09T18:30:00.000Z", "to": "2026-03-10T18:30:00.000Z", "timeZone": "Asia/Kolkata" },
+  "kpis": {
+    "breakdownCount": 3,
+    "totalDowntimeMinutes": 180.25,
+    "averageDowntimeMinutes": 60.083333333333336,
+    "meanTimeToRespondMinutes": 14.75,
+    "meanTimeToRepairMinutes": 45.375,
+    "openCount": 1,
+    "resolvedCount": 2,
+    "pastSlaCount": 2
+  }
+}
+```
+
+- `range`: `from` is included, `to` is not. `timeZone` is `UTC` when the tenant has no time zone, or one that does not exist.
+- Minutes are not rounded. An average or mean is `null` when no breakdown counts towards it. An open breakdown's downtime runs to the server's current time.
+
+**Errors:**
+
+- `400` with `intlCode: "ERROR_VALIDATION"`: a parameter is not valid, or the custom period is incomplete, reversed, too long or in the future. The message names the field.
+- `403` with `intlCode: "ERROR_FORBIDDEN"`: the user lacks `breakdown-control-center:read`.
+
+---
+
+## GET /breakdown-control-center/filter-options
+
+The values each filter can take, limited to the sites the user may see. Breakdown reasons are the tenant's whole list, deactivated ones included.
+
+**Response:** `200 OK` with a `BreakdownFilterOptionsResponse`: `sites`, `assets`, `assetCategories`, `breakdownReasons` and `technicians` as lists of `{ "id", "name" }` ordered by name, and `priorities` and `statuses` as lists of values.
+
+**Errors:**
+
+- `403` with `intlCode: "ERROR_FORBIDDEN"`: the user lacks `breakdown-control-center:read`.
+
+---
+
 # AI Suggestion Decision Endpoints
 
 **Auth:** any signed-in user of a tenant with the AI governance capability. Other tenants get `404` with `intlCode: "ERROR_CAPABILITY_DISABLED"`.

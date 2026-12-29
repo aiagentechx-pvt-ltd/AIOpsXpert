@@ -288,12 +288,13 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [ ] Breakdown Control Center (epic #70, story #77): breakdown KPIs and filters, limited to the user's sites
     - [x] `resolveSiteScope` in `libs/auth/src/site-scope.ts` (#96): the sites a request may see, never more than the user's own; unit-tested
     - [x] read model, site scope and `BreakdownAnalyticsRepository` interface in `libs/domain/src/breakdown-analytics.ts` (#94); type-checked
-    - [x] `TypeOrmBreakdownAnalyticsRepository` in `libs/database` (#101): loads breakdowns with their assets and assignments in three queries, and the filter options, limited to the tenant and the user's sites; covered by database integration tests; not registered in the API yet (#102)
+    - [x] `TypeOrmBreakdownAnalyticsRepository` in `libs/database` (#101): loads breakdowns with their assets and assignments in three queries, and the filter options, limited to the tenant and the user's sites; covered by database integration tests
     - [x] KPIs in `libs/workflow/src/breakdown-metrics.ts` (#99): counts, downtime, mean time to respond and to repair, past SLA; exact minutes, open breakdowns measured to server time; unit-tested
     - [x] `resolveBreakdownPeriod` in `libs/workflow/src/breakdown-period.ts` (#97): presets and custom dates by the tenant's calendar, at most 92 days; unit-tested
     - [x] query, summary and filter-option DTOs in `libs/api-contracts/src/dto/breakdown-control-center.dto.ts` (#95); unit-tested
     - [x] classification, technician and filters in `libs/workflow/src/breakdown-filters.ts` (#98): draft and cancelled left out, technician is the latest assignee; unit-tested
-    - [x] `BreakdownControlCenterClient` in `libs/api-client` (#103): summary and filter options; unit-tested. The API routes it calls are pending (#102)
+    - [x] `BreakdownControlCenterClient` in `libs/api-client` (#103): summary and filter options; unit-tested
+    - [x] `GET /breakdown-control-center/summary` and `/filter-options` (#102): behind `breakdown-control-center:read`, limited to the tenant and the user's sites; UTC when the tenant has no valid time zone; unit-tested. Usable once the sign-in system issues the permission
     - [x] filter bar in `apps/web/src/components/breakdown-control-center` (#104): period and seven filters kept in the address bar, custom dates checked before any request; address-bar and date rules unit-tested. The page that shows it is pending (#105)
 - [ ] Template layer (design time)
   - [x] `ChecklistTemplate`, `TaskTemplate`, `TaskTemplateDependency` domain models defined
@@ -377,6 +378,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
 - [x] Retry engine for integration operations
 - [x] MES connector implementation
 - [x] Razorpay, Tally, Stripe connectors implemented in `libs/integration`
+- [x] `RazorpayPayoutClient` in `libs/integration` (#286): contacts, bank accounts and payouts of RazorpayX, with a definite refusal kept apart from an unknown outcome; unit-tested, not yet tried with a RazorpayX test account
 - [ ] Full enterprise connector implementations (SAP, HRIS, WMS)
 - [ ] Integrations marketplace UI + Zapier/webhook connector
 
@@ -671,7 +673,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [ ] Text prompt → structured `CreateWorkOrderDto` via LLM
   - [ ] Technician voice closeout notes → AI generates clean summary logged to work order history
   - [x] Implementation: `libs/ai` library shipped — `LlmRouter` with 7 provider adapters (Claude, OpenAI, Gemini, Qwen, Mistral, Azure OpenAI, self-hosted OpenAI-compatible), envelope encryption (AES-256-GCM, per-tenant DEK), PII redaction (8 rule types including Aadhaar/PAN/GSTIN), fallback chain with cost-cap enforcement, DB-authoritative pricing via `model_master`, all 5 AGENTS.md trace fields in usage log. SSRF allow-list validation for tenant-configurable `endpointUrl`. Pure domain errors (`AiCredentialNotFoundError`, `AiRoutingNotConfiguredError`, `AiAllProvidersExhaustedError`, `SsrfBlockedError`) — mapped in global exception filter.
-  - [x] Wrapped data encryption key per tenant (#294): `tenant_dek_registry` table and `TenantDekRepository` (one key per tenant, a stored key is never overwritten; integration tests cover the race, tenant isolation and a byte-for-byte read on a new connection). The credential service does not use it yet.
+  - [x] Wrapped data encryption key per tenant (#294): `tenant_dek_registry` table and `TenantDekRepository` (one key per tenant, a stored key is never overwritten; integration tests cover the race, tenant isolation and a byte-for-byte read on a new connection). The credential service saves and reads provider keys with it, so they can be read after a restart and by every API process (#295); unit-tested.
 - [ ] AI procedure generation — generate SOPs from historical work order data and asset manuals (MaintainX CoPilot feature)
   - [ ] Analyze completed work orders for an asset category → suggest procedure steps
   - [ ] Import asset manuals (PDF) → extract procedure steps via LLM
@@ -986,6 +988,8 @@ These capabilities are prioritized to win deals against MaintainX, Facilio, Oxma
   - [x] `Vendor`, `ServiceContract`, `PurchaseOrder` domain models + repositories in `libs/domain`
   - [x] Vendor web UI: `apps/web/src/app/vendors/page.tsx`
   - [x] Invoice management: `apps/api/src/modules/invoices/` + `apps/web/src/app/invoices/`
+  - [ ] Paying a vendor invoice from the app (#253)
+    - [x] Domain types, repository interfaces, the payout status rules and rupees to paise in `libs/domain/src/vendor-payout.ts` and `vendor-payout.repository.ts` (#282): unit-tested, no tables or routes yet
   - [ ] Shared external work orders with contractor accountability portal — not implemented
   - [x] Vendor performance scorecards and SLA compliance metrics — `GET /masters/procurement/vendors/:id/performance`; derives active/expiring contracts, avg response/resolution SLA, monthly value from `ServiceContract` data
   - [x] **Vendor SLA credit engine (Sprint 6 Week 1)** — `ContractCreditEngine` in `libs/billing`; 4 credit models; grace period; monthly cap; 23 unit tests passing. Domain, DB, migration, and event-bus wiring complete. Application service + REST endpoints in Week 2.

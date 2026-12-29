@@ -13,9 +13,8 @@
  * The router is exported so feature modules (WO drafting, parts recommendation,
  * summaries, anomaly explanation) can inject it directly without going through HTTP.
  *
- * tenant_config DEK resolution: the resolver here is a placeholder that generates a
- * fresh DEK on first request and persists it on the tenant_config row. Production
- * should preload DEKs at tenant creation time. See [[project-ai-credential-architecture]].
+ * The router reads each tenant's data encryption key (DEK) from tenant_dek_registry. Only saving a
+ * credential creates one. See ADR-0009.
  */
 
 import { Module, Scope } from '@nestjs/common';
@@ -42,6 +41,7 @@ import {
   TENANT_AI_CREDENTIAL_REPOSITORY,
   TENANT_AI_ROUTING_REPOSITORY,
   TENANT_AI_USAGE_LOG_REPOSITORY,
+  TENANT_DEK_REPOSITORY,
   TenantAiCredentialRepository,
   TenantAiRoutingRepository,
   TenantAiUsageLogRepository,
@@ -55,6 +55,7 @@ import {
   TenantAiCredentialEntity,
   TenantAiFeatureRoutingEntity,
   TenantAiUsageLogEntity,
+  TenantDekEntity,
   TypeOrmAssetRepository,
   TypeOrmManualEmbeddingRepository,
   TypeOrmModelMasterRepository,
@@ -64,6 +65,7 @@ import {
   TypeOrmTenantAiCredentialRepository,
   TypeOrmTenantAiRoutingRepository,
   TypeOrmTenantAiUsageLogRepository,
+  TypeOrmTenantDekRepository,
   AssetEntity,
   SparePartEntity,
   SparePartUsageEntity,
@@ -124,6 +126,10 @@ export { KMS_CLIENT, LLM_PROVIDER_REGISTRY, LLM_ROUTER };
       useFactory: () => new TypeOrmTenantAiUsageLogRepository(AppDataSource.getRepository(TenantAiUsageLogEntity)),
     },
     {
+      provide: TENANT_DEK_REPOSITORY,
+      useFactory: () => new TypeOrmTenantDekRepository(AppDataSource.getRepository(TenantDekEntity)),
+    },
+    {
       provide: PROVIDER_MASTER_REPOSITORY,
       useFactory: () => new TypeOrmProviderMasterRepository(AppDataSource.getRepository(ProviderMasterEntity)),
     },
@@ -170,7 +176,7 @@ export { KMS_CLIENT, LLM_PROVIDER_REGISTRY, LLM_ROUTER };
           usageLogRepo,
           kms,
           // DEK resolver — delegates to the credential service which owns tenant DEK lifecycle.
-          (tenantId: string) => credentialService.resolveWrappedDek(tenantId),
+          (tenantId: string) => credentialService.loadWrappedDek(tenantId),
           // PricingResolver — DB-first via model_master with cached lookups, falls back
           // to the static map for uncatalogued models.
           catalogService,
