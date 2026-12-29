@@ -124,6 +124,11 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       errorCode = 'AI_CREDENTIAL_NOT_FOUND';
       intlCode = 'ERROR_AI_CREDENTIAL_NOT_FOUND';
       message = exception.message;
+    } else if (exception.name === 'AiCredentialUnreadableError') {
+      status = HttpStatus.UNPROCESSABLE_ENTITY;
+      errorCode = 'AI_CREDENTIAL_UNREADABLE';
+      intlCode = 'ERROR_AI_CREDENTIAL_UNREADABLE';
+      message = exception.message;
     } else if (exception.name === 'AiProviderNotAvailableError') {
       status = HttpStatus.SERVICE_UNAVAILABLE;
       errorCode = 'AI_PROVIDER_NOT_AVAILABLE';

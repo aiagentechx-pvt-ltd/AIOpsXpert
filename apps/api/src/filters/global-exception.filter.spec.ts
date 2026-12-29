@@ -1,0 +1,50 @@
+import { ArgumentsHost, Logger } from '@nestjs/common';
+import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-host';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AiCredentialUnreadableError } from '@aiopsxpert/domain';
+import { GlobalExceptionFilter } from './global-exception.filter';
+
+const REQUEST = { method: 'POST', url: '/ai/draft', tenantContext: { tenantId: 'tenant-a', userId: 'user-1' } };
+
+/** What the API answers to a request that ended with this error. */
+function answerTo(error: Error): { status: number; body: unknown } {
+  const answer = { status: 0, body: undefined as unknown };
+  const response = {
+    status: (status: number) => {
+      answer.status = status;
+      return response;
+    },
+    json: (body: unknown) => {
+      answer.body = body;
+    },
+  };
+  const host: ArgumentsHost = new ExecutionContextHost([REQUEST, response]);
+  new GlobalExceptionFilter().catch(error, host);
+  return answer;
+}
+
+describe('GlobalExceptionFilter', () => {
+  beforeEach(() => {
+    vi.spyOn(Logger.prototype, 'error').mockReturnValue(undefined);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('#307 TC4 the API answers 422 and says to enter the key again', () => {
+    expect(answerTo(new AiCredentialUnreadableError('openai'))).toEqual({
+      status: 422,
+      body: {
+        success: false,
+        data: null,
+        error: {
+          code: 'AI_CREDENTIAL_UNREADABLE',
+          message: 'The saved key for openai cannot be read. An admin must enter it again in the AI settings.',
+          details: undefined,
+        },
+        intlCode: 'ERROR_AI_CREDENTIAL_UNREADABLE',
+      },
+    });
+  });
+});

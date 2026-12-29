@@ -84,6 +84,16 @@ export class AiCredentialNotFoundError extends DomainError {
   }
 }
 
+/** Thrown when the tenant's data key does not open a saved provider key, so only entering the key again helps. */
+export class AiCredentialUnreadableError extends DomainError {
+  constructor(provider: string) {
+    super(
+      `The saved key for ${provider} cannot be read. An admin must enter it again in the AI settings.`,
+      'AI_CREDENTIAL_UNREADABLE',
+    );
+  }
+}
+
 export class AiProviderNotAvailableError extends DomainError {
   constructor(provider: string, reason: string) {
     super(`AI provider ${provider} not available: ${reason}`, 'AI_PROVIDER_NOT_AVAILABLE');

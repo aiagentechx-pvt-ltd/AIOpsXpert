@@ -43,12 +43,19 @@ const answerThatIsNoJson = async () => new Response(`${API_KEY} ?`, { status: 20
 describe('LlmRouter', () => {
   const kms = new EnvKmsClient(randomBytes(32).toString('base64'));
   const fetchStandIn = vi.fn<typeof fetch>();
+  /** Gives the router the tenant's data key. */
+  const loadDek = vi.fn<() => Promise<Buffer | null>>();
+  const savedUnderAnotherDek = new Set<AiProviderName>();
+  const inactive = new Set<AiProviderName>();
   let wrappedDek: Buffer;
   let loggedStatuses: AiUsageStatus[];
 
   beforeEach(async () => {
     ({ wrappedDek } = await kms.generateDek());
     loggedStatuses = [];
+    loadDek.mockReset().mockImplementation(async () => wrappedDek);
+    savedUnderAnotherDek.clear();
+    inactive.clear();
     fetchStandIn.mockReset();
     vi.stubGlobal('fetch', fetchStandIn);
   });
@@ -66,6 +73,7 @@ describe('LlmRouter', () => {
   /** A router whose chain has one step for each provider, in this order. */
   async function routerWith(...providers: AiProviderName[]): Promise<LlmRouter> {
     const cipher = await openCipher(kms, wrappedDek);
+    const anotherCipher = await openCipher(kms, (await kms.generateDek()).wrappedDek);
     const credentials = new Map(
       providers.map((provider) => [
         provider,
@@ -73,9 +81,9 @@ describe('LlmRouter', () => {
           id: provider,
           tenantId: TENANT_ID,
           provider,
-          apiKeyCiphertext: cipher.encrypt(API_KEY),
+          apiKeyCiphertext: (savedUnderAnotherDek.has(provider) ? anotherCipher : cipher).encrypt(API_KEY),
           endpointUrl: `https://${provider}.test`,
-          isActive: true,
+          isActive: !inactive.has(provider),
         }),
       ]),
     );
@@ -100,7 +108,7 @@ describe('LlmRouter', () => {
         },
       }),
       kms,
-      async () => wrappedDek,
+      loadDek,
     );
   }
 
@@ -232,5 +240,73 @@ describe('LlmRouter', () => {
 
     expect(await errorOf(call(router))).toBe(kmsFailure);
     expect(fetchStandIn).not.toHaveBeenCalled();
+  });
+
+  const unreadableKeyOf = (provider: AiProviderName) => ({
+    name: 'AiCredentialUnreadableError',
+    code: 'AI_CREDENTIAL_UNREADABLE',
+    message: `The saved key for ${provider} cannot be read. An admin must enter it again in the AI settings.`,
+  });
+
+  describe.each([
+    { method: 'complete', testCase: { named: 'TC1', nextStep: 'TC2', failure: 'TC3' }, call: complete, answer: { text: 'pong' } },
+    { method: 'embed', testCase: { named: 'TC5', nextStep: 'TC5', failure: 'TC5' }, call: embed, answer: [0.5] },
+  ])('an unreadable key in $method', ({ testCase, call, answer }) => {
+    it.each([
+      { case: 'no data key', prepare: () => loadDek.mockResolvedValue(null) },
+      { case: 'another data key', prepare: () => savedUnderAnotherDek.add('self-hosted') },
+    ])(`#307 ${testCase.named} an unreadable key is named: $case`, async ({ prepare }) => {
+      prepare();
+
+      const error = await errorOf(call(await routerWith('self-hosted')));
+
+      expect(error).toMatchObject(unreadableKeyOf('self-hosted'));
+      expect(error).not.toHaveProperty('cause');
+      expect(fetchStandIn).not.toHaveBeenCalled();
+      expect(loggedStatuses).toEqual(['error']);
+    });
+
+    it(`#307 ${testCase.nextStep} the next step answers when the first key is unreadable`, async () => {
+      savedUnderAnotherDek.add('self-hosted');
+      fetchStandIn.mockImplementation(async () => Response.json(OK_ANSWER));
+
+      const response = await call(await routerWith('self-hosted', 'openai'));
+
+      expect(response).toMatchObject(answer);
+      expect(fetchStandIn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('https://openai.test/'), expect.anything());
+      expect(loggedStatuses).toEqual(['error', 'success']);
+    });
+
+    it.each([
+      { part: 'the database', failWith: (failure: Error) => loadDek.mockRejectedValueOnce(failure) },
+      { part: 'the master key', failWith: (failure: Error) => vi.spyOn(kms, 'unwrapDek').mockRejectedValueOnce(failure) },
+    ])(`#307 ${testCase.failure} a failure of $part is not an unreadable key`, async ({ failWith }) => {
+      const router = await routerWith('self-hosted', 'openai');
+      const failure = new Error('No answer');
+      failWith(failure);
+
+      expect(await errorOf(call(router))).toBe(failure);
+      expect(fetchStandIn).not.toHaveBeenCalled();
+    });
+  });
+
+  it.each([
+    { method: 'complete', call: complete, message: 'Credential openai missing or inactive' },
+    { method: 'embed', call: embed, message: 'No embedding-capable provider available for embedding' },
+  ])('#307 a later step without a usable credential decides the error: $method', async ({ call, message }) => {
+    savedUnderAnotherDek.add('self-hosted');
+    inactive.add('openai');
+
+    await expect(call(await routerWith('self-hosted', 'openai'))).rejects.toThrow(message);
+  });
+
+  it.each([
+    { method: 'complete', call: complete, message: 'The call to openai failed with status 500.' },
+    { method: 'embed', call: embed, message: 'No embedding-capable provider available for embedding' },
+  ])('#307 a later step whose provider fails decides the error: $method', async ({ call, message }) => {
+    savedUnderAnotherDek.add('self-hosted');
+    fetchStandIn.mockImplementation(refusal(500));
+
+    await expect(call(await routerWith('self-hosted', 'openai'))).rejects.toThrow(message);
   });
 });
