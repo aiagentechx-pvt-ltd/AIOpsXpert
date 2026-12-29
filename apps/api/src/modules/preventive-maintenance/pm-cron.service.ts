@@ -58,12 +58,13 @@ export class PmCronService {
    *
    * Idempotency: child jobId = `pm.generate-for-tenant-<tenantId>-<hour>`, with
    * the hour in UTC (`2026-12-29T06`). Re-firing the cron during the same hour
-   * dedupes naturally via BullMQ, which refuses a custom id with a colon.
+   * dedupes naturally via BullMQ. The id has no colon: BullMQ refuses a custom
+   * id with colons, except exactly two (kept for old repeatable jobs).
    */
   async runOnce(): Promise<void> {
     const tenants = await this.tenantConfigRepo.findAll();
     const slot = this.hourSlot(new Date());
-    const hour = slot.slice(0, 13); // YYYY-MM-DDTHH
+    const hour = slot.slice(0, 13); // '2026-12-29T06': the minutes would add colons to the job id
     this.logger.log(`PM dispatcher: enqueueing ${tenants.length} tenant child jobs for slot ${slot}`);
     const traceCarrier = injectTraceContext();
     for (const tenant of tenants) {
