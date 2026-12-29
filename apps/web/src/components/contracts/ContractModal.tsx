@@ -3,7 +3,24 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { procurementClient } from '@/lib/api';
+import { ContractAssetList } from '@/components/contracts/ContractAssetList';
+import { ContractCreditFields } from '@/components/contracts/ContractCreditFields';
+import { useAuth } from '@/context/AuthContext';
+import { assetClient, procurementClient } from '@/lib/api';
+import {
+  EMPTY_CREDIT_FORM,
+  findChangedLinks,
+  findCreditProblems,
+  LOADING_ASSETS,
+  loadAssets,
+  readCoveredAssets,
+  saveLinks,
+  toCreditForm,
+  toCreditTerms,
+  type CoveredAssets,
+  type LinkFailure,
+} from '@/lib/contract-credit-form';
+import { readRefusal } from '@/lib/create-work-order-form';
 
 interface ContractModalProps {
   isOpen: boolean;
@@ -51,8 +68,18 @@ export const ContractModal: React.FC<ContractModalProps> = ({ isOpen, onClose, c
     termsDocumentUrl: '',
     isActive: true,
   });
+  const { loading: signInLoading } = useAuth();
+  const [credit, setCredit] = useState(EMPTY_CREDIT_FORM);
+  const [assets, setAssets] = useState(LOADING_ASSETS);
+  const [covered, setCovered] = useState<CoveredAssets>(new Map());
+  /** Set once this form has saved the contract, although an asset may still be missing. */
+  const [savedContractId, setSavedContractId] = useState<string>();
+  const [linkFailures, setLinkFailures] = useState<LinkFailure[]>([]);
+  const [showProblems, setShowProblems] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  const creditProblems = showProblems ? findCreditProblems(credit, formData.costPerPeriod) : [];
 
   useEffect(() => {
     if (contractToEdit) {
@@ -92,7 +119,29 @@ export const ContractModal: React.FC<ContractModalProps> = ({ isOpen, onClose, c
         isActive: true,
       });
     }
+    setCredit(contractToEdit ? toCreditForm(contractToEdit) : EMPTY_CREDIT_FORM);
+    setSavedContractId(undefined);
+    setLinkFailures([]);
+    setShowProblems(false);
+    setError('');
   }, [contractToEdit, isOpen]);
+
+  // The API client has no token until the sign-in is read, so an earlier request would be refused.
+  useEffect(() => {
+    if (!isOpen || signInLoading) return;
+    setAssets(LOADING_ASSETS);
+    setCovered(new Map());
+    // The form can be opened for another contract before the answer comes.
+    let isReplaced = false;
+    void loadAssets(assetClient.listAssets()).then((loaded) => {
+      if (isReplaced) return;
+      setAssets(loaded);
+      setCovered(readCoveredAssets(loaded.options, contractToEdit?.id));
+    });
+    return () => {
+      isReplaced = true;
+    };
+  }, [contractToEdit, isOpen, signInLoading]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
@@ -102,17 +151,37 @@ export const ContractModal: React.FC<ContractModalProps> = ({ isOpen, onClose, c
     }));
   };
 
+  /** Saves the contract and gives its id. After a first save it changes that contract, so that a second try makes no second one. */
+  const saveContract = async (): Promise<string> => {
+    const contract = { ...formData, ...toCreditTerms(credit) };
+    const existingId = savedContractId ?? contractToEdit?.id;
+    if (existingId) {
+      await procurementClient.updateContract(existingId, contract);
+      setSavedContractId(existingId);
+      return existingId;
+    }
+    const { data } = await procurementClient.createContract(contract);
+    setSavedContractId(data.id);
+    return data.id;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading || assets.state === 'loading') return;
+    setShowProblems(true);
+    const [firstProblem] = findCreditProblems(credit, formData.costPerPeriod);
+    if (firstProblem) return document.getElementById(firstProblem)?.focus();
     setLoading(true);
     setError('');
+    setLinkFailures([]);
 
     try {
-      if (contractToEdit) {
-        await procurementClient.updateContract(contractToEdit.id, formData);
-      } else {
-        await procurementClient.createContract(formData);
-      }
+      const contractId = await saveContract();
+      const links = findChangedLinks(assets.options, covered, contractId);
+      const saved = await saveLinks(assets.options, links, (id, request) => assetClient.linkContract(id, request));
+      setAssets({ ...assets, options: saved.assets });
+      setLinkFailures(saved.failures);
+      if (saved.failures.length > 0) return;
       onSaved();
       onClose();
     } catch (err: any) {
@@ -122,8 +191,15 @@ export const ContractModal: React.FC<ContractModalProps> = ({ isOpen, onClose, c
     }
   };
 
+  /** Closing while a request runs would hide its answer. `onSaved` takes this form away, so it waits until here. */
+  const close = () => {
+    if (loading) return;
+    if (savedContractId) onSaved();
+    onClose();
+  };
+
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && close()}>
       <DialogContent className="glass border-border sm:max-w-[600px]">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
@@ -329,19 +405,48 @@ export const ContractModal: React.FC<ContractModalProps> = ({ isOpen, onClose, c
                 />
               </div>
             </div>
+
+            <ContractCreditFields
+              form={credit}
+              currencyCode={formData.currencyCode}
+              problems={creditProblems}
+              onChange={(changed) => setCredit((current) => ({ ...current, ...changed }))}
+            />
+            <ContractAssetList
+              assets={assets}
+              contractId={savedContractId ?? contractToEdit?.id}
+              covered={covered}
+              onChange={setCovered}
+            />
           </div>
+
+          {linkFailures.length > 0 && (
+            <div
+              role="alert"
+              className="mb-4 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-300"
+            >
+              <p>The contract is saved, but not for these assets. Save again to try only these.</p>
+              <ul className="mt-1 list-disc pl-5">
+                {linkFailures.map(({ assetName, error: failure }) => (
+                  <li key={assetName}>
+                    {assetName}: {readRefusal(failure) ?? 'no confirmation came back'}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <DialogFooter>
             <Button
               type="button"
               variant="ghost"
-              onClick={onClose}
+              onClick={close}
               disabled={loading}
               className="text-muted-foreground hover:text-white"
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={loading} className="btn-premium">
+            <Button type="submit" disabled={loading || assets.state === 'loading'} className="btn-premium">
               {loading ? 'Saving...' : contractToEdit ? 'Update Contract' : 'Create Contract'}
             </Button>
           </DialogFooter>
