@@ -108,33 +108,56 @@ curl https://<domain>/api/v1/integration/dlq/dead \
 
 ## Razorpay webhook failure
 
+Razorpay sends its events to two addresses of the API. Each address acts only on its own events:
+
+| Address | Events it acts on | What it changes |
+|---|---|---|
+| `/billing/webhook/razorpay` | `subscription.activated` | The tenant's subscription becomes active. |
+| `/billing/webhook/razorpay` | `subscription.cancelled` | The subscription is cancelled and the tenant moves to the free tier. |
+| `/payments/webhook/razorpay` | `payment.captured`, `order.paid` | The payment becomes completed and its invoice paid. |
+
+Both check the signature of every event with the same setting, `RAZORPAY_WEBHOOK_SECRET`.
+
 ### Symptoms
-- Subscription activation webhook not received; tenant plan stays on free tier after payment.
-- Logs: `BillingService: invalid Razorpay signature` or no webhook log at all.
+- A tenant stays on the free tier after paying for a subscription.
+- An invoice payment stays pending. That is normal until its event arrives.
+- The API log has `request completed` lines with one of the two addresses and status 401, or no line for them at all.
+- The API does not start, and logs `[Boot] Missing required environment variables` with `RAZORPAY_WEBHOOK_SECRET`. In production the setting is required once `RAZORPAY_KEY_ID` is set.
 
 ### Steps
 
-1. **Check Razorpay Dashboard → Webhooks → Event Log** for delivery attempts.
+1. **Check Razorpay Dashboard → Webhooks** for delivery attempts, and check that the webhook is still enabled. Razorpay tries a failed event again for 24 hours and then disables the webhook.
 
-2. **Verify webhook URL** is publicly reachable:
+2. **Send an event without a signature.** Run the line for the address that has the problem. It changes nothing. `<api-url>` is the public address of the API; behind the repository's `nginx.conf` it is `https://<domain>/api`:
    ```bash
-   curl -I https://<domain>/billing/webhook/razorpay
-   # Expect 405 (GET not allowed) — proves the endpoint is live
+   curl -s -X POST <api-url>/payments/webhook/razorpay -H 'Content-Type: application/json' -d '{}'
+   curl -s -X POST <api-url>/billing/webhook/razorpay -H 'Content-Type: application/json' -d '{}'
+   # Expect "code":"UNAUTHORIZED" and one of the messages in step 3.
+   # No answer, or one that is not JSON from the API: check the domain and the proxy.
    ```
 
-3. **Verify secret** matches what's in Razorpay Dashboard → Webhooks → Secret:
-   ```bash
-   echo $RAZORPAY_WEBHOOK_SECRET | wc -c  # non-zero
-   ```
+3. **Find the cause** by the `message` in that answer. The API log has the same message, after `POST <address> - UNAUTHORIZED:`.
 
-4. **Manually activate subscription** if a pilot customer is blocked:
+   | Address | Setting is missing | Signature is wrong or missing |
+   |---|---|---|
+   | `/payments/webhook/razorpay` | `Webhook is not configured` | `Invalid signature` |
+   | `/billing/webhook/razorpay` | `Razorpay webhook received but RAZORPAY_WEBHOOK_SECRET is not configured — refusing to process an unverifiable payload.` | `Invalid Razorpay webhook signature` |
+
+   - **Setting is missing:** set `RAZORPAY_WEBHOOK_SECRET` in `.env` and start the API with it: `docker compose up -d api`. (`docker compose restart` keeps the old settings.) The payments address also logs `RAZORPAY_WEBHOOK_SECRET is not set: every Razorpay webhook request is rejected`.
+   - **Signature is wrong:** this answer is normal in step 2, because that event has no signature. Look in the API log for the same message at the times of Razorpay's own delivery attempts. If it is there, the setting differs from the secret in Razorpay Dashboard → Webhooks. Make them the same and start the API again as above. If it is not there, the signature is not the cause: go on with step 4.
+
+4. **Send the event again from the Razorpay dashboard.** Razorpay's guide is [Replay Webhook Events](https://razorpay.com/docs/webhooks/replay-events). If Razorpay disabled the webhook, enable it first. This is the way to finish a pending payment. Never mark a payment or an invoice as paid by hand in the database.
+
+5. **Check the result.** An event with a correct signature is answered with status 201, even when the API changes nothing. If nothing changed after a 201, check that the event went to the right address and is in the table at the top. Then:
+   - **Payment:** compare the order id in the event with the payment's `reference_number`. If they differ, sending the event again does not help: report it to the development team.
+   - **Subscription:** the event must name the tenant in `notes.tenantId`. Then check the plan that was saved. If it is not the plan in the event, report it to the development team.
+
+6. **Manually activate subscription** if a pilot customer is blocked:
    ```sql
    UPDATE subscriptions SET status = 'ACTIVE', plan_id = '<plan_id>' WHERE id = '<sub_id>';
    UPDATE tenant_configs SET plan_tier = 'GROWTH' WHERE tenant_id = '<tenant_id>';
    ```
    File an incident note; revert if the webhook eventually arrives.
-
-5. Trigger Razorpay to retry: Webhooks → Event Log → select event → "Retry".
 
 ---
 

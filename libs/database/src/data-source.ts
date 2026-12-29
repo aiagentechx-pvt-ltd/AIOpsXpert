@@ -84,6 +84,8 @@ import { WoTypePolicyEntity } from './entities/wo-type-policy.entity';
 import { BreakdownReasonEntity } from './entities/breakdown-reason.entity';
 import { BreakdownSlaTargetEntity } from './entities/breakdown-sla-target.entity';
 import { TenantDekEntity } from './entities/tenant-dek.entity';
+import { TenantPayoutAccountEntity } from './entities/tenant-payout-account.entity';
+import { VendorBankAccountEntity } from './entities/vendor-bank-account.entity';
 import { PricingPlanEntity, SubscriptionEntity } from './entities/pricing.entity';
 import { ContractCreditEventEntity, ServiceContractEntity, VendorEntity } from './entities/contract.entity';
 import { PartsIndentEntity } from './entities/parts-indent.entity';
@@ -210,6 +212,8 @@ export const entities = [
   BreakdownReasonEntity,
   BreakdownSlaTargetEntity,
   TenantDekEntity,
+  TenantPayoutAccountEntity,
+  VendorBankAccountEntity,
   PricingPlanEntity,
   SubscriptionEntity,
   VendorEntity,

@@ -1,44 +1,10 @@
-import { basename, join } from 'path';
+import { join } from 'path';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { entitiesPendingRegistration } from './entity-exemptions';
+import { declaredEntities, EntitySource, parse, readEntitySources, readSource } from './entity-scanner';
 
-interface EntitySource {
-  fileName: string;
-  sourceText: string;
-}
-
-interface DeclaredEntity {
-  className: string;
-  fileName: string;
-}
-
-const ENTITY_DECORATOR = 'Entity';
 const ENTITIES_LIST_NAME = 'entities';
-
-function parse(fileName: string, sourceText: string): ts.SourceFile {
-  return ts.createSourceFile(fileName, sourceText, ts.ScriptTarget.Latest, true);
-}
-
-function hasEntityDecorator(classNode: ts.ClassDeclaration): boolean {
-  return (ts.getDecorators(classNode) ?? []).some(
-    (decorator) =>
-      ts.isCallExpression(decorator.expression) &&
-      ts.isIdentifier(decorator.expression.expression) &&
-      decorator.expression.expression.text === ENTITY_DECORATOR,
-  );
-}
-
-// Entity files are parsed, not imported: their decorators throw under the unit test config.
-function declaredEntities(entitySource: EntitySource): DeclaredEntity[] {
-  const sourceFile = parse(entitySource.fileName, entitySource.sourceText);
-  return sourceFile.statements
-    .filter(ts.isClassDeclaration)
-    .filter(hasEntityDecorator)
-    .flatMap((classNode) =>
-      classNode.name ? [{ className: classNode.name.text, fileName: entitySource.fileName }] : [],
-    );
-}
 
 function registeredEntityNames(dataSourceText: string): Set<string> {
   const sourceFile = parse('data-source.ts', dataSourceText);
@@ -80,16 +46,7 @@ function findRegistrationProblems(
   return [...unregistered, ...stale, ...unknown];
 }
 
-const ENTITIES_DIR = join(__dirname, '..', 'entities');
 const DATA_SOURCE_FILE = join(__dirname, '..', 'data-source.ts');
-
-function readSource(filePath: string): string {
-  const sourceText = ts.sys.readFile(filePath);
-  if (sourceText === undefined) {
-    throw new Error(`Cannot read ${filePath}`);
-  }
-  return sourceText;
-}
 
 function fixtureEntity(className: string): EntitySource {
   return {
@@ -112,13 +69,8 @@ describe('entity registration guard', () => {
   });
 
   it('#9 TC2 every entity in the entities folder is registered or exempt', () => {
-    const entitySources = ts.sys.readDirectory(ENTITIES_DIR, ['.ts']).map((filePath) => ({
-      fileName: basename(filePath),
-      sourceText: readSource(filePath),
-    }));
-
     const problems = findRegistrationProblems(
-      entitySources,
+      readEntitySources(),
       readSource(DATA_SOURCE_FILE),
       entitiesPendingRegistration,
     );

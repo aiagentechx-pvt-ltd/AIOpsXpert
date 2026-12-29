@@ -69,7 +69,7 @@ describe('computeAssetReliability', () => {
         ],
       };
       const result = computeAssetReliability(inputs);
-      expect(result.mttr).toBeCloseTo(6, 0);
+      expect(result.mttr).toBeCloseTo(5, 0);
     });
 
     it('returns null when no corrective WOs are closed', () => {

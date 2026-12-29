@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { 
-  CalibrationScheduleRepository, 
-  CalibrationRecordRepository, 
+import {
+  CalibrationScheduleRepository,
+  CalibrationRecordRepository,
   CalibrationCertificateRepository,
   CALIBRATION_SCHEDULE_REPOSITORY,
   CALIBRATION_RECORD_REPOSITORY,
@@ -14,14 +14,15 @@ import {
   AssetRepository,
   TENANT_CONFIG_REPOSITORY,
   TenantConfigRepository,
+  CalibrationIntervalType,
   CalibrationStatus,
   EntityNotFoundError,
 } from '@aiopsxpert/domain';
-import { 
-  CreateCalibrationScheduleDto, 
-  UpdateCalibrationScheduleDto, 
-  RecordCalibrationDto, 
-  IssueCertificateDto 
+import {
+  CreateCalibrationScheduleDto,
+  UpdateCalibrationScheduleDto,
+  RecordCalibrationDto,
+  IssueCertificateDto,
 } from '@aiopsxpert/api-contracts';
 import {
   calculateNextDueDate,
@@ -45,7 +46,7 @@ export class CalibrationService {
     @Inject(ASSET_REPOSITORY)
     private readonly assetRepo: AssetRepository,
     @Inject(TENANT_CONFIG_REPOSITORY)
-    private readonly tenantConfigRepo: TenantConfigRepository
+    private readonly tenantConfigRepo: TenantConfigRepository,
   ) {}
 
   // --- Schedules ---
@@ -77,14 +78,15 @@ export class CalibrationService {
       responsibleRole: dto.responsibleRole,
       tolerance: dto.tolerance,
       isActive: true,
-      version: 1
+      version: 1,
     };
     return this.scheduleRepo.save(schedule);
   }
 
   async updateSchedule(tenantId: string, id: string, dto: UpdateCalibrationScheduleDto): Promise<CalibrationSchedule> {
     const schedule = await this.getSchedule(tenantId, id);
-    
+    const { intervalType: previousType, intervalValue: previousValue } = schedule;
+
     if (dto.intervalType !== undefined) schedule.intervalType = dto.intervalType;
     if (dto.intervalValue !== undefined) schedule.intervalValue = dto.intervalValue;
     if (dto.standardReference !== undefined) schedule.standardReference = dto.standardReference;
@@ -92,6 +94,13 @@ export class CalibrationService {
     if (dto.responsibleRole !== undefined) schedule.responsibleRole = dto.responsibleRole;
     if (dto.tolerance !== undefined) schedule.tolerance = dto.tolerance;
     if (dto.isActive !== undefined) schedule.isActive = dto.isActive;
+
+    const intervalChanged = schedule.intervalType !== previousType || schedule.intervalValue !== previousValue;
+    // calculateNextDueDate has no rule for usage hours and cycles: it returns the start date, which makes
+    // the asset due at once. So the date stays as it is.
+    if (intervalChanged && schedule.intervalType === CalibrationIntervalType.Days) {
+      schedule.nextDueDate = calculateNextDueDate(schedule, schedule.lastCalibrationDate ?? new Date());
+    }
 
     return this.scheduleRepo.save(schedule);
   }
@@ -110,7 +119,7 @@ export class CalibrationService {
 
   async recordCalibration(tenantId: string, dto: RecordCalibrationDto): Promise<CalibrationRecord> {
     const schedule = dto.scheduleId ? await this.getSchedule(tenantId, dto.scheduleId) : null;
-    
+
     const record: CalibrationRecord = {
       id: uuid(),
       tenantId,
@@ -126,12 +135,12 @@ export class CalibrationService {
       tolerance: dto.tolerance,
       uncertainty: dto.uncertainty,
       environmentalConditions: dto.environmentalConditions,
-      notes: dto.notes
+      notes: dto.notes,
     };
 
     if (schedule) {
       validateCalibrationRecord(record, schedule);
-      
+
       // Update schedule's next due date
       schedule.lastCalibrationDate = record.calibratedAt;
       schedule.nextDueDate = calculateNextDueDate(schedule, record.calibratedAt);
@@ -168,7 +177,7 @@ export class CalibrationService {
       issuedBy: dto.issuedBy,
       issuedAt: new Date(),
       validUntil,
-      documentUrl: dto.documentUrl
+      documentUrl: dto.documentUrl,
     };
 
     const saved = await this.certificateRepo.save(certificate);
@@ -194,7 +203,11 @@ export class CalibrationService {
    * an Express response). Returns `false` when the certificate or its backing record
    * cannot be found; the controller maps that to a 404.
    */
-  async streamCertificatePdf(tenantId: string, id: string, sink: Writable & { setHeader?: (k: string, v: string) => void }): Promise<boolean> {
+  async streamCertificatePdf(
+    tenantId: string,
+    id: string,
+    sink: Writable & { setHeader?: (k: string, v: string) => void },
+  ): Promise<boolean> {
     const cert = await this.certificateRepo.findById(tenantId, id);
     if (!cert) return false;
 
@@ -237,10 +250,10 @@ export class CalibrationService {
   async getDashboard(tenantId: string): Promise<CalibrationDashboard> {
     const schedules = await this.scheduleRepo.findAllActive(tenantId);
     const now = new Date();
-    
+
     let dueCount = 0;
     let overdueCount = 0;
-    
+
     for (const schedule of schedules) {
       const status = checkCalibrationStatus(schedule, now);
       if (status.isOverdue) overdueCount++;
@@ -254,7 +267,7 @@ export class CalibrationService {
       dueCount,
       overdueCount,
       compliantCount,
-      compliancePercentage
+      compliancePercentage,
     };
   }
 }

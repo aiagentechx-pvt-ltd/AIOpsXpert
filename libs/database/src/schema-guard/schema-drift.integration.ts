@@ -16,14 +16,12 @@ import { Column, DataSource, Entity, getMetadataArgsStorage, PrimaryColumn } fro
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as entityBarrelExports from '../entities';
 import * as databaseBarrelExports from '../index';
+import { declaredEntities, ENTITIES_DIR, readEntitySources, readSource } from './entity-scanner';
 
 const BASELINE_FILE = join(__dirname, 'schema-drift-baseline.txt');
-const ENTITIES_DIR = join(__dirname, '..', 'entities');
 const MIGRATIONS_DIR = join(__dirname, '..', 'migrations');
 const MIGRATION_FILE_EXTENSIONS = ['.ts', '.js'];
 const BASELINE_COMMENT_PREFIX = '--';
-// Matched at the start of a line, so `@Entity(` inside a comment or string is not counted.
-const ENTITY_DECORATOR_START = '@Entity(';
 const DRIFT_FIXTURE_TABLE = 'schema_drift_fixture';
 
 /** A class TypeORM holds metadata for, in the form a DataSource accepts in `entities`. */
@@ -82,25 +80,6 @@ class SchemaDriftFixtureEntity {
   label!: string;
 }
 
-function readRequiredFile(filePath: string): string {
-  const fileText = ts.sys.readFile(filePath);
-  if (fileText === undefined) {
-    throw new Error(`Cannot read ${filePath}`);
-  }
-  return fileText;
-}
-
-function countDecoratorLines(sourceText: string): number {
-  return sourceText.split(/\r?\n/).filter((line) => line.trimStart().startsWith(ENTITY_DECORATOR_START)).length;
-}
-
-function countEntityDecorators(): number {
-  return ts.sys
-    .readDirectory(ENTITIES_DIR, ['.ts'])
-    .map((filePath) => countDecoratorLines(readRequiredFile(filePath)))
-    .reduce((total, count) => total + count, 0);
-}
-
 // Every class is taken from the barrels, not the data source's `entities` list, so
 // unregistered entities are covered. Both barrels are read because some entity files
 // are exported only from `src/index.ts`, not from `entities/index.ts`. TypeORM's metadata
@@ -115,11 +94,11 @@ function loadEntityClasses(): EntityClass[] {
     .tables.filter((table) => table.type === 'regular' && exportedValues.has(table.target))
     .map((table) => table.target);
 
-  const decoratorCount = countEntityDecorators();
-  if (entityClasses.length !== decoratorCount) {
+  const declaredCount = readEntitySources().flatMap(declaredEntities).length;
+  if (entityClasses.length !== declaredCount) {
     throw new Error(
       `Loaded ${entityClasses.length} entity classes from the barrels, but ${ENTITIES_DIR} has ` +
-        `${decoratorCount} @Entity decorators: export every entity file from entities/index.ts or src/index.ts`,
+        `${declaredCount} @Entity classes: export every entity file from entities/index.ts or src/index.ts`,
     );
   }
   return entityClasses;
@@ -192,7 +171,7 @@ describe('schema drift against a migration-built database', () => {
   beforeAll(async () => {
     entityClasses = loadEntityClasses();
     dataSource = await connectReadOnly(entityClasses);
-    baselineLines = parseBaseline(readRequiredFile(BASELINE_FILE));
+    baselineLines = parseBaseline(readSource(BASELINE_FILE));
   });
 
   afterAll(async () => {

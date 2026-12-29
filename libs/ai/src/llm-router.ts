@@ -26,17 +26,14 @@
 
 import type {
   AiFeatureKey,
+  AiProviderName,
   TenantAiCredential,
   TenantAiFeatureRouting,
   TenantAiCredentialRepository,
   TenantAiRoutingRepository,
   TenantAiUsageLogRepository,
 } from '@aiopsxpert/domain';
-import {
-  AiAllProvidersExhaustedError,
-  AiAirGappedError,
-  AiRoutingNotConfiguredError,
-} from '@aiopsxpert/domain';
+import { AiAllProvidersExhaustedError, AiAirGappedError, AiRoutingNotConfiguredError } from '@aiopsxpert/domain';
 import type { LlmProviderRegistry } from './provider-registry';
 import type { KmsClient } from './encryption';
 import { openCipher } from './encryption';
@@ -136,11 +133,13 @@ export class LlmRouter {
           temperature: step.temperature ?? redactedRequest.temperature,
         };
 
-        const response = await provider.complete(stepRequest, {
-          apiKey,
-          endpointUrl: credential.endpointUrl,
-          organizationId: credential.organizationId,
-        });
+        const response = await withSafeErrors(credential.provider, () =>
+          provider.complete(stepRequest, {
+            apiKey,
+            endpointUrl: credential.endpointUrl,
+            organizationId: credential.organizationId,
+          }),
+        );
 
         // Override the provider's fallback-priced cost with the authoritative
         // model_master cost before logging. Provider response keeps fallback price
@@ -151,7 +150,17 @@ export class LlmRouter {
           response.usage.completionTokens,
         );
 
-        await this.logAttempt(tenantId, step, credential, 'success', response.usage.promptTokens, response.usage.completionTokens, options, authoritativeCost, response.latencyMs);
+        await this.logAttempt(
+          tenantId,
+          step,
+          credential,
+          'success',
+          response.usage.promptTokens,
+          response.usage.completionTokens,
+          options,
+          authoritativeCost,
+          response.latencyMs,
+        );
 
         if (tokens && options?.restoreTokens) {
           return { ...response, text: restore(response.text, tokens) };
@@ -192,11 +201,13 @@ export class LlmRouter {
 
       const apiKey = await this.decryptApiKey(tenantId, credential);
       try {
-        const vector = await provider.embed(text, step.modelId, {
-          apiKey,
-          endpointUrl: credential.endpointUrl,
-          organizationId: credential.organizationId,
-        });
+        const vector = await withSafeErrors(credential.provider, () =>
+          provider.embed(text, step.modelId, {
+            apiKey,
+            endpointUrl: credential.endpointUrl,
+            organizationId: credential.organizationId,
+          }),
+        );
         // Embedding cost is input-only by convention; log it.
         await this.logAttempt(tenantId, step, credential, 'success', text.length / 4, 0);
         return vector;
@@ -260,4 +271,29 @@ export class LlmRouter {
       // Never let a logging failure mask the actual LLM error / success.
     }
   }
+}
+
+/** The status of a failure that came without an HTTP answer. */
+const NO_HTTP_STATUS = 0;
+
+/**
+ * Runs the call to a provider. When it fails, the error holds only our own text.
+ * Wrap only that call: an error of the database or of reading the key must stay as it is.
+ */
+async function withSafeErrors<T>(provider: AiProviderName, callProvider: () => Promise<T>): Promise<T> {
+  try {
+    return await callProvider();
+  } catch (error) {
+    throw toSafeProviderError(provider, error);
+  }
+}
+
+/**
+ * Keeps only `status` and `retryable`. Never pass on the provider's text, also not as `cause`:
+ * it can hold secrets, and no filter catches every form of one.
+ */
+function toSafeProviderError(provider: AiProviderName, error: unknown): LlmProviderError {
+  const { status, retryable } = error instanceof LlmProviderError ? error : { status: NO_HTTP_STATUS, retryable: false };
+  const statusText = status === NO_HTTP_STATUS ? '' : ` with status ${status}`;
+  return new LlmProviderError(`The call to ${provider} failed${statusText}.`, provider, status, retryable);
 }
