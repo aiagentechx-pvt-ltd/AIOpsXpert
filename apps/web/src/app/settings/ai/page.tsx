@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import React from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -28,9 +28,7 @@ export default function AiSettingsPage() {
         </div>
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-white font-heading">AI Settings</h1>
-          <p className="text-muted-foreground text-sm mt-0.5">
-            Manage LLM provider credentials, feature routing, and usage.
-          </p>
+          <p className="text-muted-foreground text-sm mt-0.5">Manage LLM provider credentials, feature routing, and usage.</p>
         </div>
       </div>
 
