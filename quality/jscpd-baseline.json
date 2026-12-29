@@ -242,10 +242,6 @@
     "copiedTokens": 236,
     "copies": ["11-43 as in libs/database/src/repositories/breakdown-sla-target-concurrency.integration.ts:10-42"]
   },
-  "libs/database/src/seeders/pm-template.seeder.ts": {
-    "copiedTokens": 845,
-    "copies": ["1-54 as in libs/preventive-maintenance/src/pm-templates.constants.ts:1-54"]
-  },
   "libs/database/src/utils/regulated-hash.ts": {
     "copiedTokens": 187,
     "copies": ["26-51 as in libs/audit/src/regulated-ledger.ts:9-38"]
@@ -257,10 +253,6 @@
   "libs/event-bus/src/index.ts": {
     "copiedTokens": 125,
     "copies": ["99-117 as in libs/event-bus-kafka/src/index.ts:61-79"]
-  },
-  "libs/preventive-maintenance/src/pm-templates.constants.ts": {
-    "copiedTokens": 844,
-    "copies": ["1-54 as in libs/database/src/seeders/pm-template.seeder.ts:1-54"]
   },
   "libs/process-workflow/src/engine.ts": {
     "copiedTokens": 242,

@@ -2,6 +2,8 @@ import { Asset, VehicleProfile, MachineProfile, MedicalEquipmentProfile } from '
 
 export interface AssetRepository {
   findById(tenantId: string, id: string): Promise<Asset | null>;
+  /** In no set order. An id without a current asset of the tenant is left out. */
+  findByIds(tenantId: string, ids: string[]): Promise<Asset[]>;
   /** Reads the asset and locks it until the running unit of work ends. Fails outside a unit of work. */
   findByIdForUpdate(tenantId: string, id: string): Promise<Asset | null>;
   findAll(tenantId: string, options?: { categoryId?: string; limit?: number; offset?: number }): Promise<Asset[]>;

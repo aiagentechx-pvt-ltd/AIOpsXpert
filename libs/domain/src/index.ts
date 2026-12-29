@@ -1,6 +1,7 @@
 export * from './context';
 export * from './errors';
 export * from './version-conflict.error';
+export * from './insufficient-stock.error';
 export * from './interfaces';
 export * from './capabilities';
 export * from './topology';
@@ -98,18 +99,17 @@ export interface ExchangeRate {
   source: string;
 }
 
-
 export const priorityWeights: Record<string, number> = {
   ['low']: 1,
   ['medium']: 2,
   ['high']: 3,
-  ['critical']: 5
+  ['critical']: 5,
 };
 
 export const taskStatusFactors: Record<string, number> = {
   ['assigned']: 0.5,
   ['in_progress']: 1,
-  ['paused']: 0.7
+  ['paused']: 0.7,
 };
 
 export function priorityRank(priority: string): number {

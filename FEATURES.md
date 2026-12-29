@@ -205,7 +205,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] `ContractCreditEvent` domain model — full ledger row with breach, credit, status, claim, and audit fields
     - [x] `CreateContractCreditEventInput` DTO
     - [x] `CONTRACT_CREDIT_EVENT_REPOSITORY` DI token (Symbol)
-    - [x] `ContractCreditEventRepository` interface — `create`, `findById`, `findOpenForWorkOrder`, `listByContract`, `listByAsset`, `sumEarnedInWindow`, `updateStatus`, `updateForRecompute`
+    - [x] `ContractCreditEventRepository` interface — `create`, `findById`, `findOpenForWorkOrder`, `listByContract`, `listByAsset`, `sumEarnedInWindow`, `updateStatus`, `updateForRecompute`, `updateEarnedForRecompute`
     - [x] 6 new `StandardEventType` entries — `ContractCreditEarned`, `ContractCreditRecomputed`, `ContractCreditClaimed`, `ContractCreditApplied`, `ContractCreditDisputed`, `ContractCreditVoid`
   - [x] **Infrastructure layer** (`libs/database`)
     - [x] `ServiceContractEntity` extended with 4 credit-policy columns (`credit_model`, `credit_unit_amount`, `credit_cap_per_month`, `grace_period_minutes`)
@@ -234,7 +234,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [x] **Application service** (`apps/api/src/modules/contracts/contract-credit.service.ts`)
     - [x] `ContractCreditService` — `OnModuleInit` subscribes to `SlaBreached`; loads asset + contract; runs engine; persists; publishes `ContractCreditEarned`
     - [x] Idempotency: `findOpenForWorkOrder` check before create — re-routes to recompute path on duplicate; a credit that is no longer `earned` stays unchanged
-    - [x] Recompute path: re-runs engine, calls `updateForRecompute`, publishes `ContractCreditRecomputed`
+    - [x] Recompute path: re-runs engine, calls `updateEarnedForRecompute`, which saves only while the credit is still earned (#421), publishes `ContractCreditRecomputed`
     - [x] Status transitions: `claim()`, `dispute()`, `voidCredit()` — validate current status, update, publish event
     - [x] `manualRecompute()` — admin/test path for updating breach duration post-hoc
     - [x] Wired in `app.module.ts` — `ContractCreditService` provider + `CONTRACT_CREDIT_EVENT_REPOSITORY` useFactory
@@ -264,6 +264,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [x] API routes exist for work order lifecycle and inspection
   - [x] persistence layer wiring to TypeORM completed
   - [x] dashboard UI integration — web pages (list/detail/create) implemented
+  - [x] the work-order list shows type and site, a failed load and an empty list (#312); unit-tested, tried in a browser
   - [x] mobile integration — 7 work-order screens shipped (TaskExecution, RaiseBreakdown, Reassign, Review, PartsIndent, MyRaisedTickets, WorkOrderList) + QR scanner
   - [ ] Breakdown reasons (epic #70, story #75): a tenant-managed list of reasons, one recorded on each breakdown
     - [x] `BreakdownReason` domain model, repository interface and `WorkOrder.breakdownReasonId` in `libs/domain` (#78)
@@ -315,6 +316,8 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [x] `User`, `Pool`, `WorkerSession` domain models defined
   - [x] API contract/endpoints completed
   - [x] UI/mobile workforce view — web workforce page + workforce service (7KB) + WorkerSession model
+  - [x] Sites of a user and the notification type of a new work order stored in the database (#369, integration tests)
+  - [ ] Sites filled from the sign-in (#370); supervisors told about a new work order (#371)
 
 ## Assignment Engine
 
@@ -359,6 +362,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
 - [x] Work order metrics: response time, start delay, MTTR
 - [x] Supervisor dashboard API — DashboardService now uses real repo queries (no stub zeros)
 - [x] Supervisor dashboard web UI — implemented in `apps/web`
+  - [x] shows only what the API reports, with a message when the OEE figures are missing or cannot be loaded (#470); unit-tested, tried in a browser
 - [x] `BusinessCalendar` & `Holiday` domain models defined
 - [x] SLA calculations updated to use business hours/timezone logic
 - [x] SLA engine unit tests — 7 tests in `libs/workflow/src/sla.engine.spec.ts` (business calendar, timezone-aware, pause/resume)

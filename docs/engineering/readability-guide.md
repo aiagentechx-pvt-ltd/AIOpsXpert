@@ -92,7 +92,7 @@ These are the rules that most often separate maintainable code from generated fi
 
 | Check | Rules it covers | How |
 | --- | --- | --- |
-| TypeScript compiler | R14 (type errors) | `npm run build`, `npm test`; the specs of the API and most libraries are not covered yet (#375) |
+| TypeScript compiler | R14 (type errors) | `npm run build`, `npm test` (specs too) |
 | ESLint (with sonarjs, security and no-unsanitized) | R6 (parameters), R7 (nested ternaries), R13 (unused code, `console`), R14 (`any`, `!`) | `npm run lint`; existing violations are in `eslint-suppressions.json`, which may only shrink |
 | knip | R13 (unused files, exports and dependencies) | `npm run quality:knip`; existing findings are in `quality/knip-baseline.json`, which may only shrink |
 | jscpd | R10 (copied code) | `npm run quality:jscpd`; existing copies are in `quality/jscpd-baseline.json`, which may only shrink |

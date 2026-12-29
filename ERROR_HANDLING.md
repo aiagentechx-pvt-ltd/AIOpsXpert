@@ -67,6 +67,7 @@ All error responses use the `BaseResponse` envelope:
 |---|---|---|---|
 | `VersionConflictError` | `409 Conflict` | `VERSION_CONFLICT` | `ERROR_VERSION_CONFLICT` |
 | `PayoutConflictError` | `409 Conflict` | `PAYOUT_CONFLICT` | `ERROR_PAYOUT_CONFLICT` |
+| `InsufficientStockError` | `409 Conflict` | `INSUFFICIENT_STOCK` | `ERROR_INSUFFICIENT_STOCK` |
 | `InvalidTransitionError` | `400 Bad Request` | `INVALID_TRANSITION` | `ERROR_INVALID_TRANSITION` |
 | `IncidentTransitionError` | `400 Bad Request` | `INVALID_TRANSITION` | `ERROR_INVALID_TRANSITION` |
 | `CircularDependencyError` | `400 Bad Request` | `CIRCULAR_DEPENDENCY` | `ERROR_CIRCULAR_DEPENDENCY` |

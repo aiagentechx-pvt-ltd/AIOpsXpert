@@ -50,6 +50,11 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       errorCode = 'PAYOUT_CONFLICT';
       intlCode = 'ERROR_PAYOUT_CONFLICT';
       message = exception.message;
+    } else if (exception.name === 'InsufficientStockError') {
+      status = HttpStatus.CONFLICT;
+      errorCode = 'INSUFFICIENT_STOCK';
+      intlCode = 'ERROR_INSUFFICIENT_STOCK';
+      message = exception.message;
     } else if (
       exception.name === 'InvalidTransitionError' ||
       exception.name === 'InvalidStatusError' ||
