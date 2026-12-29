@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type {
   Asset,
   AssetCategoryRepository,
@@ -8,8 +8,10 @@ import type {
   AssetTransferLogRepository,
   DowntimeRepository,
   ExtensionProfileRepository,
+  MachineProfile,
   PricingPlanRepository,
   SubscriptionRepository,
+  VehicleProfile,
 } from '@aiopsxpert/domain';
 import { AssetOwnership, AssetStatus, AssetType, PlanEnforcementEngine, TenantContext } from '@aiopsxpert/domain';
 import { AssetTransferEngine } from '@aiopsxpert/workflow';
@@ -39,22 +41,31 @@ const STORED_PUMP: Asset = {
   ...TIMES_AND_VERSION,
 };
 
-function assetService(): AssetService {
+/** `profiles` are stored for the assets they name, also when `assets` does not hold them. */
+function assetService(
+  assets: Asset[] = [STORED_PUMP],
+  profiles: { vehicles?: VehicleProfile[]; machines?: MachineProfile[] } = {},
+) {
+  const { vehicles = [], machines = [] } = profiles;
   const assetRepo: Partial<AssetRepository> = {
     findById: async () => STORED_PUMP,
     findBySerialNumber: async () => STORED_PUMP,
-    findAll: async () => [STORED_PUMP],
+    // Like the real one, which gives 20 at most.
+    findAll: vi.fn(async () => assets.slice(0, 20)),
+    listAllByTenant: vi.fn(async () => assets),
     save: async (asset) => ({ ...asset, ...TIMES_AND_VERSION }),
   };
   const profileRepo: Partial<ExtensionProfileRepository> = {
-    findVehicleProfileByAssetId: async () => null,
-    findMachineProfileByAssetId: async () => null,
+    findVehicleProfileByAssetId: vi.fn(async (_, assetId) => vehicles.find((p) => p.assetId === assetId) ?? null),
+    findMachineProfileByAssetId: vi.fn(async (_, assetId) => machines.find((p) => p.assetId === assetId) ?? null),
+    findVehicleProfilesByTenant: vi.fn(async () => vehicles),
+    findMachineProfilesByTenant: vi.fn(async () => machines),
   };
   // Without a subscription, no plan limit is checked.
   const subscriptionRepo: Partial<SubscriptionRepository> = { findByTenantId: async () => null };
 
   // The repositories given as `{}` are never called by the methods under test.
-  return new AssetService(
+  const service = new AssetService(
     {} as AssetCategoryRepository,
     assetRepo as AssetRepository,
     profileRepo as ExtensionProfileRepository,
@@ -67,10 +78,31 @@ function assetService(): AssetService {
     new PlanEnforcementEngine(),
     new AssetTransferEngine(),
   );
+  return { service, assetRepo, profileRepo };
+}
+
+function assetNumber(index: number): Asset {
+  return { ...STORED_PUMP, id: `asset-${index}`, serialNumber: `SN-${index}` };
+}
+
+function vehicleProfileOf(assetId: string): VehicleProfile {
+  return { id: `vehicle-of-${assetId}`, tenantId: TENANT_ID, assetId } as VehicleProfile;
+}
+
+function machineProfileOf(assetId: string): MachineProfile {
+  return { id: `machine-of-${assetId}`, tenantId: TENANT_ID, assetId } as MachineProfile;
+}
+
+/** How often loading a list of this many assets calls the repositories. */
+async function countListCalls(assetCount: number): Promise<number> {
+  const { service, assetRepo, profileRepo } = assetService(Array.from({ length: assetCount }, (_, i) => assetNumber(i)));
+  await service.listAssets();
+  const methods = [...Object.values(assetRepo), ...Object.values(profileRepo)].filter((method) => vi.isMockFunction(method));
+  return methods.reduce((calls, method) => calls + method.mock.calls.length, 0);
 }
 
 describe('AssetService', () => {
-  const service = assetService();
+  const { service } = assetService();
 
   it.each([
     { route: 'GET /assets/:id', answer: () => service.getAsset('pump-1') },
@@ -93,5 +125,29 @@ describe('AssetService', () => {
       updatedAt: '2026-12-02T07:45:00.000Z',
       version: 3,
     });
+  });
+
+  it('#332 TC1 every asset is listed with its own profile and serial number', async () => {
+    // All 25 have the same name.
+    const assets = Array.from({ length: 25 }, (_, index) => assetNumber(index));
+    const truck = vehicleProfileOf('asset-3');
+    const press = machineProfileOf('asset-24');
+    const { service: fleetService } = assetService(assets, {
+      vehicles: [vehicleProfileOf('deleted-asset'), truck],
+      machines: [press],
+    });
+
+    const listed = await fleetService.listAssets();
+
+    expect(listed.map(({ id, serialNumber }) => ({ id, serialNumber }))).toEqual(
+      assets.map(({ id, serialNumber }) => ({ id, serialNumber })),
+    );
+    expect(listed[3]).toMatchObject({ vehicleProfile: truck, machineProfile: null });
+    expect(listed[24]).toMatchObject({ vehicleProfile: null, machineProfile: press });
+    expect(listed.filter((asset) => asset.vehicleProfile || asset.machineProfile)).toHaveLength(2);
+  });
+
+  it('#332 TC2 the number of repository calls does not grow with the list', async () => {
+    expect(await countListCalls(50)).toBe(await countListCalls(1));
   });
 });

@@ -180,13 +180,21 @@ export class AssetService {
 
   async listAssets(): Promise<AssetResponseDto[]> {
     const tenantId = this.tenantId;
-    const assets = await this.assetRepository.findAll(tenantId);
-    const responses = await Promise.all(assets.map(async (a) => {
-      const v = await this.profileRepository.findVehicleProfileByAssetId(tenantId, a.id);
-      const m = await this.profileRepository.findMachineProfileByAssetId(tenantId, a.id);
-      return this.toAssetResponse(a, v, m);
-    }));
-    return responses;
+    const [assets, vehicleProfiles, machineProfiles] = await Promise.all([
+      this.assetRepository.listAllByTenant(tenantId),
+      this.profileRepository.findVehicleProfilesByTenant(tenantId),
+      this.profileRepository.findMachineProfilesByTenant(tenantId),
+    ]);
+    const vehicleProfileByAsset = new Map(vehicleProfiles.map((profile) => [profile.assetId, profile]));
+    const machineProfileByAsset = new Map(machineProfiles.map((profile) => [profile.assetId, profile]));
+
+    return assets.map((asset) =>
+      this.toAssetResponse(
+        asset,
+        vehicleProfileByAsset.get(asset.id) ?? null,
+        machineProfileByAsset.get(asset.id) ?? null,
+      ),
+    );
   }
 
   // --- Transfer Methods ---
@@ -347,6 +355,7 @@ export class AssetService {
     return {
       id: asset.id,
       name: asset.name,
+      serialNumber: asset.serialNumber,
       description: asset.description,
       categoryId: asset.categoryId,
       status: asset.status,

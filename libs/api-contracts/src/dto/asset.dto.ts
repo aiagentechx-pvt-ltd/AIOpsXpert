@@ -141,6 +141,7 @@ export class LinkAssetContractRequest {
 export class AssetResponseDto {
   id!: string;
   name!: string;
+  serialNumber?: string;
   description?: string;
   categoryId!: string;
   status!: AssetStatus;
