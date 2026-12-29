@@ -42,7 +42,8 @@ export function compareWithBaseline(findings, baseline) {
   };
 }
 
-function listAllowedCounts(baseline) {
+/** Turns the counts per file of the baseline into one list. */
+export function listAllowedCounts(baseline) {
   return Object.entries(baseline.unusedCodeByFile).flatMap(([file, countByKind]) =>
     Object.entries(countByKind).map(([kind, count]) => ({ file, kind, count })),
   );
