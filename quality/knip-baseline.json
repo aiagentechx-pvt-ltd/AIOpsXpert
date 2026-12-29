@@ -33,9 +33,6 @@
     "apps/web/src/components/audit/AuditTimeline.tsx": {
       "types": 1
     },
-    "apps/web/src/components/calibration/RecordCalibrationForm.tsx": {
-      "files": 1
-    },
     "apps/web/src/components/field-service/TravelLogTable.tsx": {
       "files": 1
     },

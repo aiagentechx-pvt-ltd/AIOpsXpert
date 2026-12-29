@@ -2036,14 +2036,6 @@
       "count": 3
     }
   },
-  "apps/web/src/components/calibration/RecordCalibrationForm.tsx": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 5
-    },
-    "sonarjs/unused-import": {
-      "count": 2
-    }
-  },
   "apps/web/src/components/contracts/ContractModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 2
