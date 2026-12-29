@@ -113,9 +113,7 @@ describe('InventoryService', () => {
         { partId: SEAL.id, quantity: 3 },
       ];
 
-      await expect(inventory.consumeParts({ ...TASK, parts })).rejects.toThrow(
-        new InsufficientStockError('Seal', 3, 1),
-      );
+      await expect(inventory.consumeParts({ ...TASK, parts })).rejects.toThrow(new InsufficientStockError('Seal', 3, 1));
 
       // The belts were taken before the seals were refused.
       expect(partRepo.takeStock).toHaveBeenCalledWith('t1', BELT.id, 2);
@@ -151,9 +149,7 @@ describe('InventoryService', () => {
       ];
 
       const tooFew = warehouseWith({ belts: 4, seals: 0 });
-      await expect(tooFew.inventory.consumeParts({ ...TASK, parts })).rejects.toThrow(
-        new InsufficientStockError('Belt', 5, 4),
-      );
+      await expect(tooFew.inventory.consumeParts({ ...TASK, parts })).rejects.toThrow(new InsufficientStockError('Belt', 5, 4));
       expect(tooFew.readStock().belts).toBe(4);
 
       const enough = warehouseWith({ belts: 5, seals: 0 });
