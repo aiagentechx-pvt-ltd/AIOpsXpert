@@ -17,8 +17,8 @@ import { buildWorkforceUserFromIdentity } from '@aiopsxpert/assignment';
 @Injectable()
 export class WorkforceProvisioningService {
   private readonly logger = new Logger(WorkforceProvisioningService.name);
-  /** The sites that were last checked for each tenant+user. */
-  private readonly checkedSites = new Map<string, string>();
+  /** For each tenant+user, the sites that were last checked. */
+  private readonly checkedSitesKeys = new Map<string, string>();
 
   constructor(@Inject(WORKFORCE_REPOSITORY) private readonly workforceRepo: WorkforceRepository) {}
 
@@ -27,17 +27,18 @@ export class WorkforceProvisioningService {
     const userKey = `${context.tenantId}:${context.userId}`;
 
     try {
-      const tokenSites = toSiteKey(context.siteIds);
-      if (this.checkedSites.get(userKey) === tokenSites) return;
+      // Stands inside the `try` because nothing checks the token's list: one in a wrong form must not fail the request.
+      const tokenSitesKey = toSitesKey(context.siteIds);
+      if (this.checkedSitesKeys.get(userKey) === tokenSitesKey) return;
 
       const existing = await this.workforceRepo.findUserById(context.tenantId, context.userId);
       if (!existing) {
-        await this.createUser(context, context.userId);
-      } else if (toSiteKey(existing.siteIds ?? []) !== tokenSites) {
+        await this.createUserIfAssignable(context, context.userId);
+      } else if (toSitesKey(existing.siteIds ?? []) !== tokenSitesKey) {
         // Without the device token, `saveUser` keeps the stored one, which another request may just have changed.
         await this.workforceRepo.saveUser({ ...existing, siteIds: [...context.siteIds], deviceToken: undefined });
       }
-      this.checkedSites.set(userKey, tokenSites);
+      this.checkedSitesKeys.set(userKey, tokenSitesKey);
     } catch (err) {
       this.logger.warn(
         `Workforce provisioning failed for user ${context.userId} (tenant ${context.tenantId}); will retry on a later request: ${
@@ -47,7 +48,7 @@ export class WorkforceProvisioningService {
     }
   }
 
-  private async createUser(context: TenantContext, userId: string): Promise<void> {
+  private async createUserIfAssignable(context: TenantContext, userId: string): Promise<void> {
     const candidate = buildWorkforceUserFromIdentity({
       tenantId: context.tenantId,
       userId,
@@ -63,6 +64,6 @@ export class WorkforceProvisioningService {
 }
 
 /** The same text for the same sites in any order. */
-function toSiteKey(siteIds: readonly string[]): string {
+function toSitesKey(siteIds: readonly string[]): string {
   return JSON.stringify([...siteIds].sort());
 }

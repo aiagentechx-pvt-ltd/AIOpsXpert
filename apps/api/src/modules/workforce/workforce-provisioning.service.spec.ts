@@ -19,7 +19,7 @@ const ctx = (overrides: Partial<Record<string, unknown>> = {}) =>
 function repo(existing: unknown = null) {
   return {
     findUserById: vi.fn(async () => existing),
-    saveUser: vi.fn(async (u: unknown) => u),
+    saveUser: vi.fn(async (user: User) => user),
   };
 }
 
@@ -52,14 +52,14 @@ describe('WorkforceProvisioningService.ensureFromContext', () => {
     );
   });
 
-  it('never overwrites an existing workforce user (MMS owns role and skills)', async () => {
+  it('leaves an existing workforce user as it is while the sites are the same', async () => {
     const r = repo({ id: 'iam-user-1', role: UserRole.Electrician });
     await serviceWith(r).ensureFromContext(ctx());
 
     expect(r.saveUser).not.toHaveBeenCalled();
   });
 
-  it('checks each user once per process, not on every request', async () => {
+  it('checks each user once per process while their sites stay the same', async () => {
     const r = repo();
     const service = serviceWith(r);
     await service.ensureFromContext(ctx());
@@ -112,7 +112,7 @@ describe('WorkforceProvisioningService.ensureFromContext', () => {
       r.findUserById.mockResolvedValue(electricianAt([siteId]));
     }
 
-    expect(r.saveUser.mock.calls.map(([user]) => (user as User).siteIds)).toEqual([['site-a'], ['site-b'], ['site-a']]);
+    expect(r.saveUser.mock.calls.map(([user]) => user.siteIds)).toEqual([['site-a'], ['site-b'], ['site-a']]);
   });
 
   it('#370 TC3 unchanged sites cause no save', async () => {
