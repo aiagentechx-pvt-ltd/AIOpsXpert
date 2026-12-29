@@ -13,8 +13,8 @@ import {
   StandardEventType,
   EventBus,
 } from '@aiopsxpert/domain';
-import { PmScheduleEngine, PmRecoveryEngine, RecurrenceEngine, assetIdsOf } from './index';
-// Ids are plain uuids, never createId('<prefix>'): the pm_execution_log table stores id as uuid.
+import { PmScheduleEngine, PmRecoveryEngine, RecurrenceEngine } from './index';
+// Ids are plain uuids, never createId('<prefix>'): the tables written here store id as uuid.
 import { createId } from '@aiopsxpert/utils';
 import dayjs from 'dayjs';
 
@@ -53,91 +53,86 @@ export class PmGenerationOrchestrator {
       return;
     }
 
-    const { log, workOrder, nextDueDate, nextDueOdometer, nextDueRuntimeHours } = this.pmEngine.prepareGeneration(
-      schedule,
-      tenantConfig,
-      now,
-      currentMeterValue,
-    );
-
-    // Task 2.1: Inventory Integration
-    if (workOrder && schedule.requiredParts?.length) {
-      const hasStock = await this.checkStock(tenantId, schedule.requiredParts);
-      if (!hasStock) {
-        this.eventBus.publish({
-          tenantId,
-          eventType: 'PmLowStockAlert',
-          sourceSystem: 'mms-api',
-          payload: {
-            scheduleId: schedule.id,
-            parts: schedule.requiredParts.map(({ partId, quantity }) => ({ partId, quantity })),
-          },
-        });
-      }
-    }
+    const generation = this.pmEngine.prepareGeneration(schedule, tenantConfig, now, currentMeterValue);
 
     let newWorkOrder: WorkOrder | undefined;
     try {
-      newWorkOrder = await this.unitOfWork.runInTransaction(async () => {
-        // 1. Check Idempotency
-        const existingLog = await this.executionLogRepo.findByIdempotencyKey(tenantId, log.idempotencyKey);
-        if (existingLog && existingLog.status !== 'failed') {
-          // Already processed this cycle.
-          return undefined;
-        }
-        if (existingLog) {
-          // The key of a cycle is unique, so a retry updates the failed entry.
-          log.id = existingLog.id;
-        }
-
-        // 2. Save Work Order if generated
-        let savedWorkOrder: WorkOrder | undefined;
-        if (workOrder) {
-          // The failed attempt may have got as far as storing its work order.
-          workOrder.id = existingLog?.workOrderId ?? workOrder.id;
-          log.workOrderId = workOrder.id;
-          savedWorkOrder = await this.saveWorkOrderOnce(workOrder as WorkOrder, schedule);
-        }
-
-        // 3. Save Execution Log
-        await this.executionLogRepo.save(log);
-
-        // 4. Update Schedule Next Due Date & Meter
-        schedule.lastExecutedDate = now;
-        if (nextDueDate) {
-          schedule.nextDueDate = nextDueDate;
-        }
-        if (nextDueOdometer) {
-          schedule.nextDueOdometer = nextDueOdometer;
-        }
-        if (nextDueRuntimeHours) {
-          schedule.nextDueRuntimeHours = nextDueRuntimeHours;
-        }
-
-        if (currentMeterValue !== undefined) {
-          if (schedule.intervalType === 'odometer_km' || schedule.intervalType === 'odometer_miles') {
-            schedule.lastExecutedOdometer = currentMeterValue;
-          } else if (schedule.intervalType === 'runtime_hours') {
-            schedule.lastExecutedRuntimeHours = currentMeterValue;
-          }
-        }
-        await this.pmScheduleRepo.save(schedule);
-        return savedWorkOrder;
-      });
+      newWorkOrder = await this.unitOfWork.runInTransaction(() => this.storeCycle(schedule, generation));
     } catch (error) {
-      await this.saveFailedLog(log, error);
+      await this.saveFailedLog(generation.log, error);
       throw error;
     }
 
-    // 5. Publish Event. Outside the try: the cycle is done, even if the announcement fails.
+    // Outside the try: the cycle is done, even if an announcement fails.
     if (newWorkOrder) {
-      await this.eventBus.publish({
-        tenantId,
-        eventType: StandardEventType.WorkOrderCreated,
-        sourceSystem: 'mms-api',
-        payload: { workOrderId: newWorkOrder.id, type: newWorkOrder.type, priority: newWorkOrder.priority },
-      });
+      await this.announceWorkOrder(newWorkOrder, schedule);
     }
+  }
+
+  /** Returns the work order of the cycle, or nothing when the cycle has none or was done before. */
+  private async storeCycle(
+    schedule: MaintenanceSchedule,
+    generation: ReturnType<PmScheduleEngine['prepareGeneration']>,
+  ): Promise<WorkOrder | undefined> {
+    const { log, workOrder, nextDueDate, nextDueOdometer, nextDueRuntimeHours } = generation;
+    const { tenantId, executionDate, meterValueAtExecution } = log;
+
+    const existingLog = await this.executionLogRepo.findByIdempotencyKey(tenantId, log.idempotencyKey);
+    const isDone = existingLog !== null && existingLog.status !== 'failed';
+    let savedWorkOrder: WorkOrder | undefined;
+    if (!isDone) {
+      // The key of a cycle is unique, so a retry updates the failed entry.
+      log.id = existingLog?.id ?? log.id;
+      if (workOrder) {
+        // The failed attempt may have got as far as storing its work order.
+        workOrder.id = existingLog?.workOrderId ?? workOrder.id;
+        log.workOrderId = workOrder.id;
+        savedWorkOrder = await this.saveWorkOrderOnce(workOrder as WorkOrder, schedule);
+      }
+      await this.executionLogRepo.save(log);
+    }
+
+    // Also when the cycle was done before: an earlier run may have stored the entry and then lost the connection.
+    schedule.lastExecutedDate = executionDate;
+    if (nextDueDate) {
+      schedule.nextDueDate = nextDueDate;
+    }
+    if (nextDueOdometer) {
+      schedule.nextDueOdometer = nextDueOdometer;
+    }
+    if (nextDueRuntimeHours) {
+      schedule.nextDueRuntimeHours = nextDueRuntimeHours;
+    }
+
+    if (meterValueAtExecution !== undefined) {
+      if (schedule.intervalType === 'odometer_km' || schedule.intervalType === 'odometer_miles') {
+        schedule.lastExecutedOdometer = meterValueAtExecution;
+      } else if (schedule.intervalType === 'runtime_hours') {
+        schedule.lastExecutedRuntimeHours = meterValueAtExecution;
+      }
+    }
+    await this.pmScheduleRepo.save(schedule);
+    return savedWorkOrder;
+  }
+
+  private async announceWorkOrder(workOrder: WorkOrder, schedule: MaintenanceSchedule): Promise<void> {
+    const { tenantId } = schedule;
+    await this.eventBus.publish({
+      tenantId,
+      eventType: StandardEventType.WorkOrderCreated,
+      sourceSystem: 'mms-api',
+      payload: { workOrderId: workOrder.id, type: workOrder.type, priority: workOrder.priority },
+    });
+
+    // Missing parts only raise an alert: a work order has no status for them.
+    const requiredParts = schedule.requiredParts ?? [];
+    if (await this.checkStock(tenantId, requiredParts)) return;
+    await this.eventBus.publish({
+      tenantId,
+      eventType: 'PmLowStockAlert',
+      sourceSystem: 'mms-api',
+      payload: { scheduleId: schedule.id, parts: requiredParts.map(({ partId, quantity }) => ({ partId, quantity })) },
+    });
   }
 
   /** Saves only what is not stored yet: someone may already work on the work order of a failed attempt. */
@@ -148,7 +143,7 @@ export class PmGenerationOrchestrator {
 
     const storedLinks = await this.woRepo.listWorkOrderAssetsByWorkOrderId(tenantId, workOrderId);
     const linkedAssetIds = storedLinks.map((link) => link.assetId);
-    for (const assetId of assetIdsOf(schedule)) {
+    for (const assetId of this.pmEngine.assetIdsOf(schedule)) {
       if (linkedAssetIds.includes(assetId)) continue;
       await this.woRepo.saveWorkOrderAsset({ id: createId(), tenantId, workOrderId, assetId });
     }

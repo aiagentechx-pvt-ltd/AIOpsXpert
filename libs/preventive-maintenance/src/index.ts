@@ -12,11 +12,6 @@ import { RecurrenceEngine } from './recurrence.engine';
 import { createId } from '@aiopsxpert/utils';
 import dayjs from 'dayjs';
 
-/** The assets a schedule is for, each once. */
-export function assetIdsOf(schedule: MaintenanceSchedule): string[] {
-  return [...new Set([schedule.assetId, ...(schedule.assetIds ?? [])])];
-}
-
 export class PmScheduleEngine {
   constructor(private readonly recurrenceEngine: RecurrenceEngine) {}
 
@@ -41,6 +36,11 @@ export class PmScheduleEngine {
       createdAt: new Date(),
       requiredParts: schedule.requiredParts,
     };
+  }
+
+  /** The assets a schedule is for, each once. */
+  assetIdsOf(schedule: MaintenanceSchedule): string[] {
+    return [...new Set([schedule.assetId, ...(schedule.assetIds ?? [])])];
   }
 
   /**

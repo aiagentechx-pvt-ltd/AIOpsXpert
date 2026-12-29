@@ -39,7 +39,6 @@ import {
   PmLifecycleEngine,
   PmNumberingEngine,
   applyAemRiskAdjustment,
-  assetIdsOf,
 } from '@aiopsxpert/preventive-maintenance';
 // Ids are plain uuids, never createId('<prefix>'): the tables written here store id as uuid.
 import { createId } from '@aiopsxpert/utils';
@@ -200,7 +199,7 @@ export class PmService {
     } as WorkOrder;
 
     const savedWo = await this.woRepo.saveWorkOrder(workOrderToSave);
-    for (const assetId of assetIdsOf(schedule)) {
+    for (const assetId of this.engine.assetIdsOf(schedule)) {
       await this.woRepo.saveWorkOrderAsset({ id: createId(), tenantId, workOrderId: savedWo.id, assetId });
     }
 
@@ -249,11 +248,11 @@ export class PmService {
   async runAutoGeneration(): Promise<number> {
     const tenantId = this.tenantId;
     const dueSchedules = await this.pmRepo.findDueSchedules(tenantId, new Date());
-    return this.processEach(dueSchedules);
+    return this.processDueSchedules(dueSchedules);
   }
 
   /** Goes on after a schedule that fails. Returns how many succeeded. */
-  private async processEach(schedules: MaintenanceSchedule[], meterValue?: number): Promise<number> {
+  private async processDueSchedules(schedules: MaintenanceSchedule[], meterValue?: number): Promise<number> {
     const tenantId = this.tenantId;
     let count = 0;
     for (const schedule of schedules) {
@@ -289,7 +288,7 @@ export class PmService {
 
     const dueSchedules = this.engine.evaluateMeterDue(assetSchedules, meterType, value);
 
-    await this.processEach(dueSchedules, value);
+    await this.processDueSchedules(dueSchedules, value);
 
     return saved;
   }

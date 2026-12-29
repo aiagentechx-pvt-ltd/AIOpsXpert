@@ -49,6 +49,7 @@ describe('PmService (Integration)', () => {
     evaluateMeterDue: vi.fn(),
     prepareGeneration: vi.fn(),
     createWorkOrderFromSchedule: vi.fn(),
+    assetIdsOf: vi.fn(),
   };
   const recurrenceEngine = {
     forecast: vi.fn(),
@@ -165,6 +166,7 @@ describe('PmService (Integration)', () => {
     service.getScheduleById = vi.fn().mockResolvedValue(schedule);
     const realEngine = new PmScheduleEngine(new RecurrenceEngine());
     engine.createWorkOrderFromSchedule.mockImplementation(realEngine.createWorkOrderFromSchedule);
+    engine.assetIdsOf.mockImplementation(realEngine.assetIdsOf);
     woRepo.saveWorkOrder.mockImplementation(async (workOrder) => workOrder);
 
     const workOrder = await service.generateWorkOrder('s1', 'user_1');

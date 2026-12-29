@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { validate as isUuid } from 'uuid';
 import { IntervalType, MaintenanceSchedule, PmCategory, PmScheduleStatus, TenantConfig } from '@aiopsxpert/domain';
-import { PmScheduleEngine, RecurrenceEngine, assetIdsOf } from './index';
+import { PmScheduleEngine, RecurrenceEngine } from './index';
 
 const NOW = new Date('2026-05-10T10:00:00Z');
 const TENANT_CONFIG = { defaultTimezone: 'UTC', pmAutoApproval: true } as TenantConfig;
@@ -49,13 +49,11 @@ describe('PmScheduleEngine', () => {
     expect(isUuid(log.id)).toBe(true);
     expect(log.workOrderId).toBe(workOrder?.id);
   });
-});
 
-describe('assetIdsOf', () => {
   it.each([
     { stored: 'more assets', assetIds: ['asset_2', 'asset_1'], expected: ['asset_1', 'asset_2'] },
     { stored: 'no list', assetIds: undefined, expected: ['asset_1'] },
   ])('#384 TC1 gives each asset of a schedule with $stored once', ({ assetIds, expected }) => {
-    expect(assetIdsOf({ ...DUE_SCHEDULE, assetIds })).toEqual(expected);
+    expect(engine.assetIdsOf({ ...DUE_SCHEDULE, assetIds })).toEqual(expected);
   });
 });

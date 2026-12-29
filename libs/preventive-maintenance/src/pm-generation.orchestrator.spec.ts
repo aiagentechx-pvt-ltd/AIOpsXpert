@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { validate as isUuid } from 'uuid';
 import {
+  EventBus,
   IntervalType,
   MaintenanceSchedule,
   PmCategory,
@@ -87,6 +88,13 @@ function pmStore(...dueSchedules: MaintenanceSchedule[]) {
   /** What happened, in order: the end of each unit of work and each event. */
   const steps: (string | PublishEventInput)[] = [];
 
+  const keepLog = async (log: PmExecutionLog) => {
+    const other = [...logs.values()].find((stored) => stored.idempotencyKey === log.idempotencyKey);
+    if (other && other.id !== log.id) throw new Error('duplicate key');
+    logs.set(log.id, { ...log });
+    return log;
+  };
+  const saveLog = vi.fn(keepLog);
   const saveSchedule = vi.fn(async (schedule: MaintenanceSchedule) => {
     schedules.set(schedule.id, { ...schedule });
     return schedule;
@@ -108,12 +116,7 @@ function pmStore(...dueSchedules: MaintenanceSchedule[]) {
     {
       findByIdempotencyKey: async (_tenantId: string, key: string) =>
         [...logs.values()].find((log) => log.idempotencyKey === key) ?? null,
-      save: async (log: PmExecutionLog) => {
-        const other = [...logs.values()].find((stored) => stored.idempotencyKey === log.idempotencyKey);
-        if (other && other.id !== log.id) throw new Error('duplicate key');
-        logs.set(log.id, { ...log });
-        return log;
-      },
+      save: saveLog,
     } as unknown as PmExecutionLogRepository,
     {
       findById: async (_tenantId: string, id: string) => workOrders.get(id) ?? null,
@@ -140,12 +143,11 @@ function pmStore(...dueSchedules: MaintenanceSchedule[]) {
     {
       publish: async (event: PublishEventInput) => {
         steps.push(event);
-        return { ...event } as never;
       },
-    },
+    } as unknown as EventBus,
   );
 
-  return { orchestrator, schedules, logs, workOrders, links, steps, saveSchedule, saveWorkOrder };
+  return { orchestrator, schedules, logs, workOrders, links, steps, keepLog, saveLog, saveSchedule, saveWorkOrder };
 }
 
 describe('PmGenerationOrchestrator with due schedules', () => {
@@ -221,6 +223,19 @@ describe('PmGenerationOrchestrator with due schedules', () => {
       expect(store.links).toHaveLength(2);
       expect([...store.logs.values()]).toEqual([expect.objectContaining({ status: 'generated', workOrderId: workOrder.id })]);
     });
+  });
+
+  it('#384 TC3 a cycle whose entry was stored moves on, although its schedule and the failure could not be saved', async () => {
+    const store = pmStore(DUE_SCHEDULE);
+    store.saveSchedule.mockRejectedValueOnce(new Error('no connection'));
+    store.saveLog.mockImplementationOnce(store.keepLog).mockRejectedValueOnce(new Error('no connection'));
+    await store.orchestrator.recoverMissedExecutions('tenant_a', NOW);
+    expect([...store.logs.values()]).toEqual([expect.objectContaining({ status: 'generated' })]);
+
+    await store.orchestrator.recoverMissedExecutions('tenant_a', NOW);
+
+    expect(store.workOrders.size).toBe(1);
+    expect(store.schedules.get('schedule_1')?.nextDueDate).toEqual(IN_SEVEN_DAYS);
   });
 
   it('#384 TC4 one failing schedule does not stop the others', async () => {
