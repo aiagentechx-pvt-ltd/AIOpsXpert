@@ -1,4 +1,4 @@
-import { Logger } from '@nestjs/common';
+import { ConflictException, Logger } from '@nestjs/common';
 import { PmScheduleEngine, RecurrenceEngine } from '@aiopsxpert/preventive-maintenance';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { validate as isUuid } from 'uuid';
@@ -9,6 +9,7 @@ import {
   WorkOrderStatus,
   IntervalType,
   PmCategory,
+  PmExecutionLog,
   ValidationError,
 } from '@aiopsxpert/domain';
 import dayjs from 'dayjs';
@@ -28,6 +29,7 @@ describe('PmService (Integration)', () => {
   const logRepo = {
     findInDateRange: vi.fn(),
     save: vi.fn(),
+    findByIdempotencyKey: vi.fn(),
     findByScheduleId: vi.fn(),
   };
   const woRepo = {
@@ -140,6 +142,80 @@ describe('PmService (Integration)', () => {
           nextDueDate: expect.any(Date),
         }),
       );
+    });
+
+    describe('#407 with the entry of the cycle', () => {
+      const DUE = new Date('2026-12-01T06:00:00.000Z');
+      const SCHEDULE = {
+        id: 's1',
+        tenantId: 't1',
+        name: 'Lubricate',
+        intervalType: IntervalType.Days,
+        intervalValue: 30,
+        nextDueDate: DUE,
+        autoCreateWorkOrder: true,
+      };
+      const KEY = new PmScheduleEngine(new RecurrenceEngine()).generateIdempotencyKey('t1', 's1', DUE);
+
+      /** Stores the entry that a run left for the cycle that is due, or none. */
+      function storeEntry(entry: Partial<PmExecutionLog> | null) {
+        logRepo.findByIdempotencyKey.mockImplementation(async (tenantId, key) =>
+          tenantId === 't1' && key === KEY ? entry : null,
+        );
+      }
+
+      beforeEach(() => {
+        const realEngine = new PmScheduleEngine(new RecurrenceEngine());
+        engine.prepareGeneration.mockImplementation(realEngine.prepareGeneration.bind(realEngine));
+        logRepo.save.mockImplementation(async (log) => log);
+        tenantConfigRepo.findByTenantId.mockResolvedValue({ defaultTimezone: 'UTC' });
+        service.getScheduleById = vi.fn().mockResolvedValue({ ...SCHEDULE });
+      });
+
+      it('#407 TC1 a failed cycle can be skipped', async () => {
+        storeEntry({ id: 'failed-entry', status: 'failed', failureReason: 'no connection', workOrderId: 'wo-1' });
+
+        const skipped = await service.skipSchedule('s1', 'Vacation', 'user1');
+
+        expect(logRepo.save).toHaveBeenCalledExactlyOnceWith(skipped);
+        expect(skipped).toMatchObject({
+          id: 'failed-entry',
+          idempotencyKey: KEY,
+          status: 'skipped',
+          skipReason: 'Vacation',
+          failureReason: 'no connection',
+          generatedBy: 'user1',
+          workOrderId: 'wo-1',
+        });
+        const [savedSchedule] = pmRepo.save.mock.calls[0];
+        expect(savedSchedule.nextDueDate.getTime()).toBeGreaterThan(Date.now());
+      });
+
+      it.each([{ status: 'generated' }, { status: 'skipped' }] as const)(
+        '#407 TC2 a finished cycle is not skipped: $status',
+        async ({ status }) => {
+          storeEntry({ id: 'finished-entry', status });
+
+          const refused = service.skipSchedule('s1', 'Vacation', 'user1');
+
+          await expect(refused).rejects.toThrow(new ConflictException(`This cycle is already ${status}`));
+          expect(logRepo.save).not.toHaveBeenCalled();
+          expect(pmRepo.save).not.toHaveBeenCalled();
+        },
+      );
+
+      it('#407 TC3 a cycle without an entry is skipped', async () => {
+        storeEntry(null);
+
+        const skipped = await service.skipSchedule('s1', 'Vacation', 'user1');
+
+        expect(logRepo.save).toHaveBeenCalledExactlyOnceWith(skipped);
+        expect(skipped).toMatchObject({ idempotencyKey: KEY, status: 'skipped', skipReason: 'Vacation' });
+        expect(isUuid(skipped.id)).toBe(true);
+        // Skipping creates no work order.
+        expect(skipped.workOrderId).toBeUndefined();
+        expect(pmRepo.save).toHaveBeenCalledOnce();
+      });
     });
   });
 
