@@ -93,7 +93,7 @@ export function CredentialsTab() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-white">Provider Credentials</h2>
+          <h2 className="text-lg font-semibold text-foreground">Provider Credentials</h2>
           <p className="text-xs text-muted-foreground">
             Keys are envelope-encrypted at rest. Plaintext is never returned by the API.
           </p>
@@ -134,7 +134,7 @@ export function CredentialsTab() {
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-semibold text-white">{providerLabel(c.provider)}</h3>
+                        <h3 className="font-semibold text-foreground">{providerLabel(c.provider)}</h3>
                         {c.accountLabel && <span className="text-xs text-muted-foreground">· {c.accountLabel}</span>}
                         {c.isByok && (
                           <Badge variant="secondary" className="text-[10px]">

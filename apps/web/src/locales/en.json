@@ -12,7 +12,9 @@
     "slaCompliance": "SLA Compliance",
     "assetMaster": "Asset Master",
     "siteMaster": "Site Master",
-    "takeAction": "TAKE ACTION"
+    "takeAction": "TAKE ACTION",
+    "oeeEmpty": "There are no equipment effectiveness figures yet.",
+    "oeeFailed": "The equipment effectiveness figures could not be loaded."
   },
   "menu": {
     "dashboard": "Dashboard",
@@ -157,6 +159,10 @@
     "create": "Create work order",
     "creating": "Creating…",
     "unconfirmed": "It could not be confirmed that the work order was created. Look in the list before you try again.",
+    "siteUnknown": "Site unknown",
+    "listFailed": "The work orders could not be loaded.",
+    "retry": "Try again",
+    "listEmpty": "There are no work orders yet.",
     "types": {
       "maintenance": "Maintenance",
       "breakdown": "Breakdown",
