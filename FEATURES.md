@@ -428,7 +428,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
 
 > **Why:** Both UpKeep and MaintainX offer work request portals that let non-maintenance staff (operators, facility users, tenants) submit maintenance requests without a paid license. This is a major adoption driver — it gets the entire organization using AIOpsXpert, not just the maintenance team. Requesters should NOT need a full user account.
 
-> **Scope:** A lightweight submission flow where anyone with a link or limited-role login can report a problem. Supervisors triage requests into work orders.
+> **Scope:** A lightweight submission flow where a signed-in user can report a problem. Supervisors triage requests into work orders.
 
 - [x] `WorkRequest`
   - [x] domain model defined in `libs/domain`
@@ -440,7 +440,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [x] Next.js pages in `apps/web` — `/work-requests` (supervisor list/triage view), `/request` (submission form for signed-in users)
   - [x] mobile integration — requester can submit via QR scan
   - [x] unit tests for request-to-work-order conversion logic (implemented in service)
-  - [x] integration tests for public submission endpoint and supervisor triage flow (verified via build)
+  - [ ] integration tests for the submission endpoint for signed-in users and the supervisor triage flow — not implemented; `work-request.controller.spec.ts` checks that no route is marked `@Public()`
 - [ ] **Business rules:**
   - [ ] Requester role does NOT require a paid license — enforce at auth level
   - [ ] Converting a request to a work order copies `title`, `description`, `assetId`, `siteId`, `photoUrls` into the new `WorkOrder` and sets `convertedWorkOrderId`
@@ -1049,7 +1049,7 @@ These capabilities are prioritized to win deals against MaintainX, Facilio, Oxma
   - [ ] Pre-built data import templates for work orders, assets, parts, vendors — not implemented
   - [ ] Migration playbooks and MaintainX import adapters — not implemented
 - [x] Work request portal and self-service submission
-  - [x] Public-facing request form (no login) — `WorkRequestService.createPublic()` + public token auth
+  - [x] Request form for signed-in users — `apps/web/src/app/request/page.tsx`, sent to `POST /work-requests`; no work request route is marked `@Public()`
   - [x] Supervisor triage workflow: acknowledge → convert to WO or reject with reason
   - [x] Requester status tracking: `Submitted → Acknowledged → Converted / Rejected`
   - [x] Duplicate detection: warns supervisor (via `WorkRequestDuplicateWarning` event) when an open WO exists for the same asset
@@ -1074,7 +1074,7 @@ These capabilities are prioritized to win deals against MaintainX, Facilio, Oxma
   - [ ] Phase 2 locales: Tamil (`ta`), Marathi (`mr`), Kannada (`kn`)
 - [x] Notification system with multi-channel delivery
   - [x] In-app notification bell: `NotificationBell.tsx` in `TopBar.tsx` — polls `/notifications`
-  - [x] Email via `EmailTransport` + `emailTransport.sendEmail()`
+  - [ ] Email — not implemented: the API has no email transport, so it sends no email; `NotificationChannelRouter` in `libs/notification` accepts an `EmailProvider`, but the API does not use it
   - [x] WhatsApp via `MetaWhatsAppProvider` (India channel)
   - [x] Event bus subscriber dispatching notifications on domain events
   - [ ] Push notifications (Firebase/APNs) — mobile push not yet wired
