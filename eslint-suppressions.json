@@ -994,9 +994,6 @@
   },
   "apps/web/src/app/api/proxy/iam/[...path]/route.ts": {
     "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    },
-    "sonarjs/cognitive-complexity": {
       "count": 1
     },
     "sonarjs/no-ignored-exceptions": {
@@ -3614,14 +3611,8 @@
     "@typescript-eslint/no-explicit-any": {
       "count": 5
     },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    },
     "sonarjs/prefer-specific-assertions": {
       "count": 1
-    },
-    "sonarjs/unused-import": {
-      "count": 2
     }
   },
   "libs/inventory/src/inventory.service.ts": {

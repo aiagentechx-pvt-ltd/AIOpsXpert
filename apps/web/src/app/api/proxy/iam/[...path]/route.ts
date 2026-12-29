@@ -1,10 +1,33 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { readUserId } from '../../../../../lib/token-user';
 
 // Define the IAM Base URL directly or get from env (not the proxy one)
 const IAM_BACKEND_URL = process.env.IAM_BACKEND_URL || 'http://localhost:8001';
 
 /** Shorter than the browser waits (see `lib/iam-client.ts`), so that the browser still gets the answer that deletes its cookies. */
 const SIGN_OUT_TIMEOUT_MS = 3_000;
+
+/** The last part of the paths that sign a user in, with a password and with a one-time password. */
+const SIGN_IN_ROUTES: ReadonlySet<string> = new Set(['login', 'otpValidationLogin']);
+
+const SESSION_COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'lax',
+  path: '/',
+  maxAge: 7 * 24 * 3600,
+} as const;
+
+/** The parts of the sign-in service's answer that are read here. Nothing checks them before `readNewSession` does. */
+interface SignInAnswer {
+  status?: unknown;
+  data?: { accessToken?: unknown; tenantId?: string; unitId?: string };
+}
+
+interface NewSession {
+  token: string;
+  tenantId?: string;
+}
 
 interface ProxyRouteContext {
   params: Promise<{ path: string[] }>;
@@ -39,18 +62,18 @@ async function handleProxy(req: NextRequest, pathArray: string[]) {
     try {
       const payloadBase64 = token.split('.')[1];
       const decodedPayload = JSON.parse(Buffer.from(payloadBase64, 'base64').toString('utf8'));
-      
+
       const user = {
         token, // we still return token in memory, but not stored in localStorage
-        userId: decodedPayload.sub || decodedPayload.user_id,
+        userId: readUserId(decodedPayload),
         tenantId: decodedPayload.tenant_id || decodedPayload.unitId || tenantId,
         appId: decodedPayload.appId || '',
         name: decodedPayload.name || decodedPayload.username || '',
         email: decodedPayload.email || '',
         roles: decodedPayload.roles || decodedPayload.realm_access?.roles || [],
-        permissions: decodedPayload.permissions || []
+        permissions: decodedPayload.permissions || [],
       };
-      
+
       return NextResponse.json({ authenticated: true, user });
     } catch (e) {
       return NextResponse.json({ authenticated: false }, { status: 401 });
@@ -58,7 +81,7 @@ async function handleProxy(req: NextRequest, pathArray: string[]) {
   }
 
   const url = `${IAM_BACKEND_URL}/${path}`;
-  
+
   const headers = new Headers();
   req.headers.forEach((value, key) => {
     if (key.toLowerCase() !== 'host' && key.toLowerCase() !== 'cookie') {
@@ -98,49 +121,40 @@ async function handleProxy(req: NextRequest, pathArray: string[]) {
 
   const text = await response.text();
 
-  // If this is a login request and it succeeded, we extract the token
-  if (path.endsWith('login') && response.ok) {
-    try {
-      const data = JSON.parse(text);
-      if (data.data?.accessToken) {
-        const nextResponse = new NextResponse(text, {
-          status: response.status,
-          statusText: response.statusText,
-          headers: responseHeaders,
-        });
-        
-        // Set secure HTTP-only cookies
-        nextResponse.cookies.set('mms_token', data.data.accessToken, {
-          httpOnly: true,
-          secure: process.env.NODE_ENV === 'production',
-          sameSite: 'lax',
-          path: '/',
-          maxAge: 7 * 24 * 3600, // 7 days
-        });
-
-        // Store tenantId in a cookie as well so the MMS proxy can access it
-        if (data.data.tenantId || data.data.unitId) {
-            nextResponse.cookies.set('mms_tenant_id', data.data.tenantId || data.data.unitId || '', {
-                httpOnly: true,
-                secure: process.env.NODE_ENV === 'production',
-                sameSite: 'lax',
-                path: '/',
-                maxAge: 7 * 24 * 3600,
-            });
-        }
-
-        return nextResponse;
-      }
-    } catch (e) {
-      // JSON parse failed, fall through
-    }
-  }
-
-  return new NextResponse(text, {
+  const nextResponse = new NextResponse(text, {
     status: response.status,
     statusText: response.statusText,
     headers: responseHeaders,
   });
+  if (isSignIn(pathArray) && response.ok) {
+    const session = readNewSession(text);
+    if (session) setSessionCookies(nextResponse, session);
+  }
+  return nextResponse;
+}
+
+function isSignIn(pathArray: string[]): boolean {
+  return SIGN_IN_ROUTES.has(pathArray[pathArray.length - 1]);
+}
+
+/** The session in the answer to a sign-in, or null when the browser refuses that answer too (see `context/AuthContext.tsx`). */
+function readNewSession(text: string): NewSession | null {
+  try {
+    const answer = JSON.parse(text) as SignInAnswer | null;
+    const token = answer?.data?.accessToken;
+    if (!answer?.status || typeof token !== 'string' || !token) return null;
+    return { token, tenantId: answer.data?.tenantId || answer.data?.unitId };
+  } catch {
+    // Not JSON, so there is no token in it. The browser gets the answer as it is.
+    return null;
+  }
+}
+
+function setSessionCookies(response: NextResponse, { token, tenantId }: NewSession): void {
+  response.cookies.set('mms_token', token, SESSION_COOKIE_OPTIONS);
+  // The MMS proxy reads the tenant from its own cookie, so that of an earlier user must not stay.
+  if (tenantId) response.cookies.set('mms_tenant_id', tenantId, SESSION_COOKIE_OPTIONS);
+  else response.cookies.delete('mms_tenant_id');
 }
 
 /** Ends the session at the sign-in service, and deletes this browser's session cookies whatever that service answers. */
