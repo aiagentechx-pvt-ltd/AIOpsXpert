@@ -89,7 +89,7 @@ export const MasterViewContainer: React.FC<MasterViewContainerProps> = ({
           />
         </div>
 
-        <div className="flex items-center gap-3 w-full md:w-auto">
+        <div className="flex items-center w-full md:w-auto">
           <div className="flex p-1 bg-input rounded-lg border border-border">
             <Button
               variant="ghost"
