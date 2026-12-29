@@ -42,7 +42,6 @@ export class CreateWorkOrderRequest extends BaseRequest {
   breakdownReasonId?: string;
 }
 
-
 export class GenerateTasksRequest extends BaseRequest {
   @IsString()
   @IsNotEmpty()
@@ -57,7 +56,6 @@ export class GenerateTasksRequest extends BaseRequest {
   @IsOptional()
   assetStrategy?: 'shared' | 'per_asset';
 }
-
 
 export class TransitionTaskRequest extends BaseRequest {
   @IsOptional()
@@ -110,7 +108,6 @@ export class PartsConsumedRequest {
   quantity!: number;
 }
 
-
 export class AssignTaskRequest extends BaseRequest {
   @IsBoolean()
   @IsOptional()
@@ -120,7 +117,6 @@ export class AssignTaskRequest extends BaseRequest {
   @IsOptional()
   allowCrossSkill?: boolean;
 }
-
 
 export class ReassignTaskRequest extends BaseRequest {
   @IsOptional()
@@ -152,7 +148,6 @@ export class ReassignTaskRequest extends BaseRequest {
   targetUserId?: string;
 }
 
-
 export class BulkReassignTasksRequest extends BaseRequest {
   @IsArray()
   @IsString({ each: true })
@@ -171,7 +166,6 @@ export class BulkReassignTasksRequest extends BaseRequest {
   @IsOptional()
   reason?: string;
 }
-
 
 export class ApproveWorkOrderRequest extends BaseRequest {
   @IsOptional()
@@ -217,7 +211,6 @@ export class ReopenWorkOrderRequest extends BaseRequest {
   reason!: string;
 }
 
-
 export class CreateInspectionRequest extends BaseRequest {
   @IsString()
   @IsNotEmpty()
@@ -255,7 +248,6 @@ export class InspectionItemRequest {
   status!: InspectionStatus;
 }
 
-
 export interface InspectionResponse {
   id: string;
   tenantId: string;
@@ -285,7 +277,6 @@ export class CreateAssetCategoryRequest extends BaseRequest {
   @IsOptional()
   criticalityDefault?: WorkOrderPriority;
 }
-
 
 export interface AssetCategoryResponse {
   id: string;
@@ -346,6 +337,7 @@ export * from './dto/breakdown-reason.dto';
 export * from './dto/ai-suggestion.dto';
 export * from './dto/breakdown-control-center.dto';
 export * from './dto/breakdown-sla-target.dto';
+export * from './dto/payout-account.dto';
 export * from './dto/work-request.dto';
 export * from './dto/spare-part.dto';
 export * from './dto/spare-part-usage.dto';

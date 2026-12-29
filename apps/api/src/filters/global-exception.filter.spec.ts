@@ -7,6 +7,7 @@ import {
   ContractCreditStatus,
   InsufficientStockError,
   InvalidStatusError,
+  PayoutConflictError,
 } from '@aiopsxpert/domain';
 import { GlobalExceptionFilter } from './global-exception.filter';
 
@@ -69,6 +70,17 @@ describe('GlobalExceptionFilter', () => {
           details: undefined,
         },
         intlCode: 'ERROR_AI_CREDENTIAL_UNREADABLE',
+      },
+    });
+  });
+
+  it('#287 TC7 a payout conflict becomes 409', () => {
+    expect(answerTo(new PayoutConflictError('Payout account account-1 still has the open payout payout-1'))).toMatchObject({
+      status: 409,
+      body: {
+        success: false,
+        error: { code: 'PAYOUT_CONFLICT', message: 'Payout account account-1 still has the open payout payout-1' },
+        intlCode: 'ERROR_PAYOUT_CONFLICT',
       },
     });
   });
