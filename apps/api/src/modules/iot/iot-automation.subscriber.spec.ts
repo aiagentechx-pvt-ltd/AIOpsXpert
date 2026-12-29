@@ -15,12 +15,12 @@ import { AutomationEngine, WorkflowEngine } from '@aiopsxpert/workflow';
 import { IotAutomationSubscriber } from './iot-automation.subscriber';
 
 describe('IotAutomationSubscriber', () => {
-  // A test double implements only the methods the path under test calls; the parameter it is passed to gives T.
+  // A test double has only what the path under test uses; T comes from the parameter it is passed to, or is written out.
   function stub<T>(implemented: Partial<NoInfer<T>> = {}): T {
     return implemented as T;
   }
 
-  const createWorkOrderRule: AutomationRule = {
+  const ruleThatCreatesWorkOrder: AutomationRule = {
     id: 'rule-1',
     tenantId: 'tenant-a',
     name: 'Too hot',
@@ -65,7 +65,7 @@ describe('IotAutomationSubscriber', () => {
     const saveWorkOrderAsset = vi.fn(async (link: WorkOrderAsset) => link);
     const subscriber = new IotAutomationSubscriber(
       stub(eventBus),
-      stub({ findByTenant: vi.fn().mockResolvedValue([createWorkOrderRule]) }),
+      stub({ findByTenant: vi.fn().mockResolvedValue([ruleThatCreatesWorkOrder]) }),
       stub({ saveWorkOrder, saveWorkOrderHistory: vi.fn(), saveWorkOrderAsset }),
       stub({ findById: findAsset }),
       new AutomationEngine(),
