@@ -22,7 +22,7 @@
     "migration:revert": "npm run typeorm -- migration:revert",
     "migration:show": "npm run typeorm -- migration:show",
     "depcruise": "depcruise --config .dependency-cruiser.cjs libs apps",
-    "depcruise:validate": "depcruise --config .dependency-cruiser.cjs --validate libs apps",
+    "depcruise:validate": "depcruise --config .dependency-cruiser.cjs libs apps",
     "gate:local": "npm run lint && npm run format:check:changed && npm run depcruise:validate && npm run quality:knip && npm run quality:jscpd && npm run quality:baselines && npm test && npm run build",
     "lint:hardcoded": "node scripts/check-hardcoded-identities.mjs",
     "quality:baselines": "node tools/quality/check-baselines.mjs",

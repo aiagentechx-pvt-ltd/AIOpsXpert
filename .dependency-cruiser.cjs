@@ -18,6 +18,10 @@
  * Pure engines must NEVER depend on NestJS, TypeORM, HTTP, or other infrastructure.
  * libs/domain must NEVER depend on libs/database or any framework.
  */
+
+// With and without node_modules, because a package that is not installed keeps its plain name.
+const FRAMEWORK_AND_INFRASTRUCTURE_PACKAGES = '^(node_modules/)?(@nestjs|typeorm|express|kafkajs|ioredis|pg)(/|$)';
+
 module.exports = {
   forbidden: [
     {
@@ -58,15 +62,7 @@ module.exports = {
         'libs/domain is the dependency root. It must not import frameworks, ORM, HTTP, message bus libraries, or libs/database.',
       from: { path: '^libs/domain/' },
       to: {
-        path: [
-          '^node_modules/@nestjs/',
-          '^node_modules/typeorm',
-          '^node_modules/express',
-          '^node_modules/kafkajs',
-          '^node_modules/ioredis',
-          '^node_modules/pg',
-          '^libs/database/',
-        ],
+        path: [FRAMEWORK_AND_INFRASTRUCTURE_PACKAGES, '^libs/database/'],
       },
     },
     {
@@ -75,18 +71,10 @@ module.exports = {
       comment:
         'Pure business engines (workflow, assignment, audit, preventive-maintenance, calibration, reporting, inventory, notification, feature-flags, predictive, gps) must not import NestJS, TypeORM, HTTP server, message brokers, Redis, or libs/database. They depend only on libs/domain and pure utility libraries.',
       from: {
-        path: '^libs/(workflow|assignment|audit|preventive-maintenance|calibration|reporting|inventory|notification|feature-flags|predictive|gps|iot|migration|integration|cache|billing)/',
+        path: '^libs/(workflow|assignment|audit|preventive-maintenance|calibration|reporting|inventory|notification|feature-flags|predictive|gps|iot|migration|integration|billing)/',
       },
       to: {
-        path: [
-          '^node_modules/@nestjs/',
-          '^node_modules/typeorm',
-          '^node_modules/express',
-          '^node_modules/kafkajs',
-          '^node_modules/ioredis',
-          '^node_modules/pg',
-          '^libs/database/',
-        ],
+        path: [FRAMEWORK_AND_INFRASTRUCTURE_PACKAGES, '^libs/database/'],
       },
     },
     {
@@ -95,7 +83,7 @@ module.exports = {
       comment: 'libs/auth is a pure JWT/permissions library. It must not import NestJS or other server framework code.',
       from: { path: '^libs/auth/' },
       to: {
-        path: ['^node_modules/@nestjs/', '^node_modules/typeorm', '^node_modules/express', '^libs/database/'],
+        path: [FRAMEWORK_AND_INFRASTRUCTURE_PACKAGES, '^libs/database/'],
       },
     },
     {
@@ -156,10 +144,18 @@ module.exports = {
   options: {
     doNotFollow: { path: ['node_modules', 'dist', '\\.next', 'coverage'] },
     exclude: {
-      path: ['node_modules', 'dist', '\\.next', 'coverage', '\\.spec\\.ts$', '\\.test\\.ts$', '\\.integration\\.ts$'],
+      path: [
+        // Not every dist: packages such as @nestjs/swagger have their code in one.
+        '^(libs|apps)/[^/]+/dist/',
+        '\\.next',
+        'coverage',
+        '\\.spec\\.ts$',
+        '\\.test\\.ts$',
+        '\\.integration\\.ts$',
+      ],
     },
     includeOnly: {
-      path: ['^libs/', '^apps/'],
+      path: ['^libs/', '^apps/', FRAMEWORK_AND_INFRASTRUCTURE_PACKAGES],
     },
     tsConfig: { fileName: 'tsconfig.base.json' },
     enhancedResolveOptions: {

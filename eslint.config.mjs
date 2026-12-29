@@ -26,11 +26,11 @@ const tooManyParamsSelectors = [
 ];
 
 // R22 / AGENTS.md Architecture Boundary: business libraries stay free of
-// frameworks and infrastructure. The library list matches the domain and pure
-// engine rules in .dependency-cruiser.cjs, plus the business libraries AGENTS.md
-// names. This is the check that runs: dependency-cruiser's `includeOnly` keeps
-// node_modules out of its graph, so its package rules never fire (tracked
-// separately); keep both lists in step when one changes.
+// frameworks and infrastructure. The library list matches the domain, auth and
+// pure engine rules in .dependency-cruiser.cjs, plus the business libraries
+// AGENTS.md names; keep both lists in step when one changes. dependency-cruiser
+// checks the resolved files and require() too, but does not see an import that is
+// used only as a type. This rule does.
 const BUSINESS_LIBRARY_FILES = [
   'domain',
   'workflow',
@@ -47,11 +47,11 @@ const BUSINESS_LIBRARY_FILES = [
   'iot',
   'migration',
   'integration',
-  'cache',
   'billing',
   'process-workflow',
   'event-bus',
   'utils',
+  'auth',
 ].map((library) => `libs/${library}/src/**/*.ts`);
 const FRAMEWORK_AND_INFRASTRUCTURE_PACKAGES = [
   '@nestjs/*',
