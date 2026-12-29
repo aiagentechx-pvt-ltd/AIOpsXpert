@@ -2,7 +2,7 @@
  * Tenant-scoped CRUD for LLM credentials and routing.
  *
  * Owns the lifecycle of:
- *   - The wrapped DEK per tenant (lazily generated on first credential save).
+ *   - The wrapped DEK per tenant: generated on the first credential save and kept in the database.
  *   - Encryption of the plaintext API key before storing.
  *   - The "test credential" call — a 1-token completion that validates the key works
  *     and returns latency + cost so the UI can show a green / red status.
@@ -11,29 +11,31 @@
  * never returned to the caller, never logged.
  */
 
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import {
   AiCredentialNotFoundError,
   AiFeatureKey,
   AiProviderName,
   TENANT_AI_CREDENTIAL_REPOSITORY,
   TENANT_AI_ROUTING_REPOSITORY,
+  TENANT_DEK_REPOSITORY,
   TenantAiCredential,
   TenantAiCredentialRepository,
   TenantAiFeatureRouting,
   TenantAiRoutingRepository,
+  TenantDekRepository,
 } from '@aiopsxpert/domain';
 import {
   EnvelopeCipher,
   KmsClient,
+  LlmProviderError,
   LlmProviderRegistry,
   assertSafeEndpointUrl,
   openCipher,
 } from '@aiopsxpert/ai';
 import { KMS_CLIENT, LLM_PROVIDER_REGISTRY } from './ai.tokens';
 
-/** In-memory cache of wrapped DEKs per tenant. Cleared on process restart. */
-const wrappedDekCache = new Map<string, Buffer>();
+const KEY_UNREADABLE = 'This key cannot be read. Enter it again.';
 
 export interface CreateCredentialInput {
   provider: AiProviderName;
@@ -54,31 +56,25 @@ export interface TestCredentialResult {
 
 @Injectable()
 export class AiCredentialService {
+  private readonly logger = new Logger(AiCredentialService.name);
+
   constructor(
     @Inject(TENANT_AI_CREDENTIAL_REPOSITORY)
     private readonly credentialRepo: TenantAiCredentialRepository,
     @Inject(TENANT_AI_ROUTING_REPOSITORY)
     private readonly routingRepo: TenantAiRoutingRepository,
+    @Inject(TENANT_DEK_REPOSITORY)
+    private readonly dekRepo: TenantDekRepository,
     @Inject(KMS_CLIENT)
     private readonly kms: KmsClient,
     @Inject(LLM_PROVIDER_REGISTRY)
     private readonly registry: LlmProviderRegistry,
   ) {}
 
-  /**
-   * Return the wrapped DEK for the tenant. Generates one on first call and caches it.
-   * In production this is preloaded at tenant creation; here we generate lazily so
-   * existing tenants Just Work. The wrapped DEK is safe to cache — it cannot be used
-   * without the KEK held by the KMS.
-   */
-  async resolveWrappedDek(tenantId: string): Promise<Buffer> {
-    const cached = wrappedDekCache.get(tenantId);
-    if (cached) return cached;
-    // Pilot: generate a fresh wrapped DEK per process. Production should persist this
-    // on the tenant_config row and load it from there. Marked TODO in
-    // [[project-ai-credential-architecture]].
-    const { wrappedDek } = await this.kms.generateDek();
-    wrappedDekCache.set(tenantId, wrappedDek);
+  /** The tenant's stored DEK, for reading. Never creates one: a new DEK could not open a saved key. */
+  async loadWrappedDek(tenantId: string): Promise<Buffer> {
+    const wrappedDek = await this.dekRepo.find(tenantId);
+    if (!wrappedDek) throw new Error(`Tenant ${tenantId} has no data encryption key`);
     return wrappedDek;
   }
 
@@ -94,7 +90,7 @@ export class AiCredentialService {
     if (input.endpointUrl) {
       assertSafeEndpointUrl(input.endpointUrl, process.env.NODE_ENV !== 'production');
     }
-    const cipher = await this.openCipherForTenant(tenantId);
+    const cipher = await this.openCipherForSaving(tenantId);
     const ciphertext = cipher.encrypt(input.plaintextApiKey);
 
     const saved = await this.credentialRepo.upsert({
@@ -117,7 +113,7 @@ export class AiCredentialService {
   async rotateCredential(tenantId: string, credentialId: string, plaintextApiKey: string): Promise<void> {
     const credential = await this.credentialRepo.findById(tenantId, credentialId);
     if (!credential) throw new AiCredentialNotFoundError(credentialId);
-    const cipher = await this.openCipherForTenant(tenantId);
+    const cipher = await this.openCipherForSaving(tenantId);
     const ciphertext = cipher.encrypt(plaintextApiKey);
     await this.credentialRepo.markRotated(tenantId, credentialId, ciphertext);
   }
@@ -127,16 +123,17 @@ export class AiCredentialService {
   }
 
   /**
-   * Fire a 1-token completion to verify a credential is usable. Catches all errors
-   * so the UI can show a clean status without exposing provider internals.
+   * Fire a 1-token completion to verify a credential is usable. A failed call becomes a short text of
+   * our own, because the provider's text or the error can repeat the key.
    */
   async testCredential(tenantId: string, credentialId: string, modelId: string): Promise<TestCredentialResult> {
     const credential = await this.credentialRepo.findById(tenantId, credentialId);
     if (!credential) return { ok: false, error: 'Credential not found' };
 
+    const apiKey = await this.openApiKey(credential);
+    if (!apiKey) return { ok: false, error: KEY_UNREADABLE };
+
     try {
-      const cipher = await this.openCipherForTenant(tenantId);
-      const apiKey = cipher.decryptToString(credential.apiKeyCiphertext);
       const provider = this.registry.get(credential.provider);
       const start = Date.now();
       const resp = await provider.complete(
@@ -153,10 +150,11 @@ export class AiCredentialService {
         costUsd: resp.usage.costUsd,
       };
     } catch (err) {
-      return {
-        ok: false,
-        error: err instanceof Error ? err.message : String(err),
-      };
+      const statusText = err instanceof LlmProviderError ? ` with status ${err.status}` : '';
+      const error = `The test call to ${credential.provider} failed${statusText}.`;
+      const errorName = err instanceof Error ? err.name : typeof err;
+      this.logger.warn(`AI credential ${credentialId} of tenant ${tenantId}: ${error} (${errorName})`);
+      return { ok: false, error };
     }
   }
 
@@ -181,8 +179,31 @@ export class AiCredentialService {
     await this.routingRepo.replaceChain(tenantId, featureKey, rows);
   }
 
-  private async openCipherForTenant(tenantId: string): Promise<EnvelopeCipher> {
-    const wrappedDek = await this.resolveWrappedDek(tenantId);
+  /** Null when the API key was not encrypted with the tenant's stored DEK, so only entering it again helps. */
+  private async openApiKey({ id, tenantId, apiKeyCiphertext }: TenantAiCredential): Promise<string | null> {
+    const wrappedDek = await this.dekRepo.find(tenantId);
+    if (!wrappedDek) {
+      this.logger.warn(`AI credential ${id} cannot be read: tenant ${tenantId} has no data encryption key`);
+      return null;
+    }
+
+    const cipher = await openCipher(this.kms, wrappedDek);
+    try {
+      return cipher.decryptToString(apiKeyCiphertext);
+    } catch {
+      this.logger.warn(`AI credential ${id} of tenant ${tenantId} cannot be read with the stored data encryption key`);
+      return null;
+    }
+  }
+
+  private async openCipherForSaving(tenantId: string): Promise<EnvelopeCipher> {
+    const wrappedDek = (await this.dekRepo.find(tenantId)) ?? (await this.createWrappedDek(tenantId));
     return openCipher(this.kms, wrappedDek);
+  }
+
+  private async createWrappedDek(tenantId: string): Promise<Buffer> {
+    const { wrappedDek } = await this.kms.generateDek();
+    // Another process may have stored its DEK first, so only the returned one is safe to encrypt with.
+    return this.dekRepo.createIfAbsent(tenantId, wrappedDek);
   }
 }

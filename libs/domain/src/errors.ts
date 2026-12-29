@@ -158,3 +158,10 @@ export class MigrationRollbackNotFoundError extends DomainError {
     );
   }
 }
+
+/** Another payout, or a change to the account it needs, got there first. The caller can look again and retry. Name the thing and its id. */
+export class PayoutConflictError extends DomainError {
+  constructor(message: string) {
+    super(message, 'PAYOUT_CONFLICT');
+  }
+}

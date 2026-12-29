@@ -7,14 +7,17 @@ function errorEnvelope(message: unknown, intlCode: string): string {
 }
 
 function clientWhoseApiAnswers(status: number, body: string): BaseApiClient {
-  vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => new Response(body, { status })));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockImplementation(async () => new Response(body, { status })),
+  );
   return new BaseApiClient('/api');
 }
 
 async function failureOf(request: Promise<unknown>): Promise<unknown> {
   return request.then(
     () => undefined,
-    (error: unknown) => error
+    (error: unknown) => error,
   );
 }
 
@@ -39,7 +42,7 @@ describe('BaseApiClient failures', () => {
 
     expect(failure).toMatchObject({
       status: 400,
-      message: 'name should not be empty; expectedVersion must be an integer number'
+      message: 'name should not be empty; expectedVersion must be an integer number',
     });
   });
 
@@ -49,7 +52,7 @@ describe('BaseApiClient failures', () => {
     ['null', 'null'],
     ['JSON without an error', '{"success":false}'],
     ['an empty list of messages', errorEnvelope([], 'ERROR_VALIDATION')],
-    ['a message that is not text', errorEnvelope({ field: 'name' }, 'ERROR_VALIDATION')]
+    ['a message that is not text', errorEnvelope({ field: 'name' }, 'ERROR_VALIDATION')],
   ])('#207 TC3 an unreadable error response still says its status (%s)', async (_bodyKind, body) => {
     const failure = await failureOf(clientWhoseApiAnswers(502, body).get('/assets'));
 
@@ -64,5 +67,24 @@ describe('BaseApiClient failures', () => {
 
     expect(failure).toBeInstanceOf(ApiRequestError);
     expect(failure).toMatchObject({ status: 403, intlCode: 'ERROR_FORBIDDEN', message: 'Missing permission' });
+  });
+});
+
+describe('BaseApiClient answers', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each([
+    ['204', new Response(null, { status: 204 })],
+    ['an empty 200', new Response('')],
+  ])('#308 TC2 a successful answer without a body is not an error: %s', async (_answerKind, answer) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(answer));
+
+    await expect(new BaseApiClient('/api').delete('/settings/ai/credentials/1')).resolves.toBeUndefined();
+  });
+
+  it('#308 a successful answer that is not JSON still fails', async () => {
+    const client = clientWhoseApiAnswers(200, '<html>Sign in to the network</html>');
+
+    await expect(client.get('/assets')).rejects.toBeInstanceOf(SyntaxError);
   });
 });
