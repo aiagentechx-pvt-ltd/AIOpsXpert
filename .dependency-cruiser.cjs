@@ -13,7 +13,8 @@
  *          libs/workflow, libs/assignment, libs/audit,
  *          libs/preventive-maintenance, libs/calibration,
  *          libs/reporting, libs/inventory, libs/notification,
- *          libs/feature-flags, libs/predictive  (pure business engines)
+ *          libs/feature-flags, libs/predictive and the other libraries
+ *          that pure-engines-no-infra names  (pure business engines)
  *
  * Pure engines must NEVER depend on NestJS, TypeORM, HTTP, or other infrastructure.
  * libs/domain must NEVER depend on libs/database or any framework.
@@ -69,9 +70,9 @@ module.exports = {
       name: 'pure-engines-no-infra',
       severity: 'error',
       comment:
-        'Pure business engines (workflow, assignment, audit, preventive-maintenance, calibration, reporting, inventory, notification, feature-flags, predictive, gps) must not import NestJS, TypeORM, HTTP server, message brokers, Redis, or libs/database. They depend only on libs/domain and pure utility libraries. libs/cache is not one of them: it is an infrastructure adapter (ADR-0002).',
+        'Pure business engines (the libraries this rule names, the same as in eslint.config.mjs) must not import NestJS, TypeORM, HTTP server, message brokers, Redis, or libs/database. They depend only on libs/domain and pure utility libraries. libs/cache is not one of them: it is an infrastructure adapter (ADR-0002).',
       from: {
-        path: '^libs/(workflow|assignment|audit|preventive-maintenance|calibration|reporting|inventory|notification|feature-flags|predictive|gps|iot|migration|integration|billing)/',
+        path: '^libs/(workflow|assignment|audit|preventive-maintenance|calibration|reporting|inventory|notification|feature-flags|predictive|gps|iot|migration|integration|billing|process-workflow|event-bus|utils|evidence|esignature|ai)/',
       },
       to: {
         path: [FRAMEWORK_AND_INFRASTRUCTURE_PACKAGES, '^libs/database/'],
