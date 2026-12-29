@@ -20,7 +20,7 @@ describe('IoTIngestionService', () => {
     criticalValue: 90,
     operator: ConditionOperator.GreaterThan,
     sustainedDurationMinutes: 0,
-    action: AlertAction.CreateWo,
+    action: AlertAction.CreateWorkOrder,
   };
 
   const readingOverThreshold: SensorReading = {
