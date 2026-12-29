@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
 import React from 'react';
-import { Sidebar } from "./Sidebar";
-import { TopBar } from "./TopBar";
-import { cn } from "@/lib/utils";
-import { useLayout } from "./LayoutProvider";
+import { Sidebar } from './Sidebar';
+import { TopBar } from './TopBar';
+import { cn } from '@/lib/utils';
+import { useLayout } from './LayoutProvider';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { hasSignInCookie, useAuth } from '@/context/AuthContext';
-import { OnboardingWizard } from "./OnboardingWizard";
+import { OnboardingWizard } from './OnboardingWizard';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -31,11 +31,7 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
   }
 
   if (!mounted) {
-    return (
-      <div className="flex min-h-screen bg-background opacity-0">
-        {/* Placeholder to maintain layout during load */}
-      </div>
-    );
+    return <div className="flex min-h-screen bg-background opacity-0">{/* Placeholder to maintain layout during load */}</div>;
   }
 
   // At the end of a sign-out the page is still open for a moment before the login page appears.
@@ -46,10 +42,7 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
   return (
     <div className="flex min-h-screen bg-background transition-colors duration-500">
       <Sidebar />
-      <div className={cn(
-        "flex flex-col flex-1 min-w-0 transition-all duration-300",
-        sidebarOpen ? "lg:ml-64" : "lg:ml-0"
-      )}>
+      <div className={cn('flex flex-col flex-1 min-w-0 transition-all duration-300', sidebarOpen ? 'lg:ml-64' : 'lg:ml-0')}>
         <TopBar />
         <main className="flex-1 overflow-y-auto">
           {canShowPage ? (
