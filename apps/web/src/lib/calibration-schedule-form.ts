@@ -1,0 +1,28 @@
+import type { AssetResponseDto } from '@aiopsxpert/api-contracts';
+import { CalibrationIntervalType } from '@aiopsxpert/domain';
+import * as z from 'zod';
+
+const INTERVAL_MESSAGE = 'Interval must be a whole number of at least 1';
+
+/** The rules of the form. A number field gives the text that was typed, so the interval is read from text. */
+export const calibrationScheduleSchema = z.object({
+  assetId: z.string().min(1, 'Asset is required'),
+  intervalType: z.nativeEnum(CalibrationIntervalType),
+  intervalValue: z.coerce.number<string | number>(INTERVAL_MESSAGE).int(INTERVAL_MESSAGE).min(1, INTERVAL_MESSAGE),
+  standardReference: z.string().min(2, 'Standard reference is required'),
+  responsibleRole: z.string().min(2, 'Responsible role is required'),
+  tolerance: z.string().optional(),
+  autoCreateWorkOrder: z.boolean(),
+});
+
+export type CalibrationScheduleValues = z.output<typeof calibrationScheduleSchema>;
+
+/** The API sends its result inside `data`, but the asset and calibration clients type the whole answer as the result. */
+export function readAnswer<Result>(answer: Result & { data?: Result }): Result | undefined {
+  return answer.data;
+}
+
+export function readCalibrationAssets(answer: AssetResponseDto[]): AssetResponseDto[] {
+  const assets = readAnswer(answer) ?? [];
+  return assets.filter((asset) => asset.requiresCalibration);
+}
