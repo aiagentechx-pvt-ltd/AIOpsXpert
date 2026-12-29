@@ -6,14 +6,7 @@ export interface TenantScoped {
   tenantId: string;
 }
 
-export type JsonValue =
-  | string
-  | number
-  | boolean
-  | null
-  | Date
-  | JsonValue[]
-  | { [key: string]: JsonValue };
+export type JsonValue = string | number | boolean | null | Date | JsonValue[] | { [key: string]: JsonValue };
 
 export type JsonObject = { [key: string]: JsonValue };
 
@@ -34,7 +27,7 @@ export enum AssetOwnership {
   Rented = 'rented',
   Leased = 'leased',
   Franchised = 'franchised',
-  Amc = 'amc'
+  Amc = 'amc',
 }
 
 export enum AssetStatus {
@@ -42,14 +35,14 @@ export enum AssetStatus {
   Active = 'active',
   Maintenance = 'maintenance',
   Disposed = 'disposed',
-  Decommissioned = 'decommissioned'
+  Decommissioned = 'decommissioned',
 }
 
 export enum AssetTransferStatus {
   Initiated = 'initiated',
   InTransit = 'in_transit',
   Received = 'received',
-  Cancelled = 'cancelled'
+  Cancelled = 'cancelled',
 }
 
 export enum AssetType {
@@ -60,7 +53,7 @@ export enum AssetType {
   Infrastructure = 'infrastructure',
   Instrument = 'instrument',
   Furniture = 'furniture',
-  General = 'general'
+  General = 'general',
 }
 
 export enum AssignmentStatus {
@@ -68,7 +61,7 @@ export enum AssignmentStatus {
   InProgress = 'in_progress',
   Paused = 'paused',
   Completed = 'completed',
-  Reassigned = 'reassigned'
+  Reassigned = 'reassigned',
 }
 
 export enum AssignmentStrategyType {
@@ -105,7 +98,7 @@ export enum ContractCoverageType {
   Full = 'full',
   PartsOnly = 'parts_only',
   LaborOnly = 'labor_only',
-  PartsAndLabor = 'parts_and_labor'
+  PartsAndLabor = 'parts_and_labor',
 }
 
 /**
@@ -117,7 +110,7 @@ export enum ContractCreditModel {
   ProRataHours = 'pro_rata_hours',
   DailyCreditAmount = 'daily_credit_amount',
   PercentOfMonthly = 'percent_of_monthly',
-  FixedPerBreach = 'fixed_per_breach'
+  FixedPerBreach = 'fixed_per_breach',
 }
 
 /** Lifecycle status of a ContractCreditEvent row. */
@@ -126,14 +119,14 @@ export enum ContractCreditStatus {
   Claimed = 'claimed',
   AppliedToInvoice = 'applied_to_invoice',
   Disputed = 'disputed',
-  Void = 'void'
+  Void = 'void',
 }
 
 /** What triggered a credit event. */
 export enum ContractCreditTrigger {
   SlaBreached = 'sla_breached',
   DowntimeExtended = 'downtime_extended',
-  Manual = 'manual'
+  Manual = 'manual',
 }
 
 export enum DataImportStatus {
@@ -159,7 +152,7 @@ export enum DowntimeCauseCategory {
   WaitingForParts = 'waiting_for_parts',
   External = 'external',
   Calibration = 'calibration',
-  Unknown = 'unknown'
+  Unknown = 'unknown',
 }
 
 export enum DowntimeReason {
@@ -174,7 +167,7 @@ export enum EdgeSyncStatus {
   Pending = 'pending',
   Synced = 'synced',
   Conflict = 'conflict',
-  Failed = 'failed'
+  Failed = 'failed',
 }
 
 export enum EscalationActionType {
@@ -211,7 +204,7 @@ export enum IndustryType {
 export enum InspectionStatus {
   Pending = 'pending',
   Passed = 'passed',
-  Failed = 'failed'
+  Failed = 'failed',
 }
 
 export enum IntegrationAuthType {
@@ -219,14 +212,14 @@ export enum IntegrationAuthType {
   OAuth2 = 'oauth2',
   SAML = 'saml',
   Certificate = 'certificate',
-  None = 'none'
+  None = 'none',
 }
 
 export enum IntegrationProtocol {
   Rest = 'REST',
   Webhook = 'webhook',
   Mqtt = 'MQTT',
-  File = 'file'
+  File = 'file',
 }
 
 export enum IntegrationStatus {
@@ -234,7 +227,7 @@ export enum IntegrationStatus {
   Processing = 'processing',
   Success = 'success',
   Failure = 'failure',
-  Retrying = 'retrying'
+  Retrying = 'retrying',
 }
 
 export enum IntervalType {
@@ -244,7 +237,7 @@ export enum IntervalType {
   UsageCount = 'usage_count',
   OdometerKm = 'odometer_km',
   OdometerMiles = 'odometer_miles',
-  RuntimeHours = 'runtime_hours'
+  RuntimeHours = 'runtime_hours',
 }
 
 export enum NotificationChannel {
@@ -276,6 +269,7 @@ export enum NotificationType {
   Geofence = 'geofence',
   Transfer = 'transfer',
   RequestStatus = 'request_status',
+  WorkOrderCreated = 'work_order_created',
 }
 
 export enum PmCategory {
@@ -349,7 +343,7 @@ export enum ServiceContractType {
   Amc = 'amc',
   ExtendedWarranty = 'extended_warranty',
   Insurance = 'insurance',
-  RentalService = 'rental_service'
+  RentalService = 'rental_service',
 }
 
 export enum SiteType {
@@ -361,7 +355,7 @@ export enum SiteType {
   Remote = 'remote',
   Retail = 'retail',
   Garage = 'garage',
-  Depot = 'depot'
+  Depot = 'depot',
 }
 
 export enum StandardEventType {
@@ -393,7 +387,7 @@ export enum UserRole {
   Supervisor = 'supervisor',
   Admin = 'admin',
   Driver = 'driver',
-  FleetMechanic = 'fleet_mechanic'
+  FleetMechanic = 'fleet_mechanic',
 }
 
 export enum WoTaskStatus {
@@ -402,20 +396,20 @@ export enum WoTaskStatus {
   InProgress = 'in_progress',
   Paused = 'paused',
   UnableToFix = 'unable_to_fix',
-  Completed = 'completed'
+  Completed = 'completed',
 }
 
 export enum WorkerSessionStatus {
   Active = 'active',
   Break = 'break',
-  CheckedOut = 'checked_out'
+  CheckedOut = 'checked_out',
 }
 
 export enum WorkOrderPriority {
   Low = 'low',
   Medium = 'medium',
   High = 'high',
-  Critical = 'critical'
+  Critical = 'critical',
 }
 
 export enum WorkOrderStatus {
@@ -427,7 +421,7 @@ export enum WorkOrderStatus {
   Completed = 'completed',
   Approved = 'approved',
   Cancelled = 'cancelled',
-  Reopened = 'reopened'
+  Reopened = 'reopened',
 }
 
 export enum WorkOrderType {
@@ -839,13 +833,7 @@ export interface EscalationRule extends TenantScoped {
   isActive: boolean;
 }
 
-export type IncidentStatus =
-  | 'triggered'
-  | 'acknowledged'
-  | 'dispatched'
-  | 'contained'
-  | 'resolved'
-  | 'reviewed';
+export type IncidentStatus = 'triggered' | 'acknowledged' | 'dispatched' | 'contained' | 'resolved' | 'reviewed';
 
 export interface Incident extends TenantScoped {
   id: string;
@@ -1387,9 +1375,9 @@ export interface ServiceContract extends TenantScoped {
   // Credit policy — controls how vendor SLA breaches convert to tenant credits.
   // Defaults: creditModel = 'none'. See docs/architecture/contract-credit-engine.md.
   creditModel: ContractCreditModel;
-  creditUnitAmount?: number;       // ₹/day, ₹ flat, or % depending on creditModel
-  creditCapPerMonth?: number;      // optional max credit per billing period
-  gracePeriodMinutes?: number;     // breach must exceed this before credit accrues
+  creditUnitAmount?: number; // ₹/day, ₹ flat, or % depending on creditModel
+  creditCapPerMonth?: number; // optional max credit per billing period
+  gracePeriodMinutes?: number; // breach must exceed this before credit accrues
 }
 
 export interface ShutdownWindow extends TenantScoped {
@@ -1543,6 +1531,8 @@ export interface User extends TenantScoped {
   skills: string[];
   skillLevel: number;
   deviceToken?: string;
+  /** An empty list means every site, as in `hasSiteAccess` of `libs/auth`. A user saved without a list keeps the stored one. */
+  siteIds?: string[];
 }
 
 export interface UserSkill extends TenantScoped {
@@ -1820,11 +1810,7 @@ export interface ContractCreditEventRepository {
    * Idempotency key for the engine — at most one credit row per
    * (tenant, contract, work order) pair. Used to drive the recompute path.
    */
-  findOpenForWorkOrder(
-    tenantId: string,
-    contractId: string,
-    workOrderId: string,
-  ): Promise<ContractCreditEvent | null>;
+  findOpenForWorkOrder(tenantId: string, contractId: string, workOrderId: string): Promise<ContractCreditEvent | null>;
 
   listByContract(
     tenantId: string,
@@ -1838,12 +1824,7 @@ export interface ContractCreditEventRepository {
    * Sum of `creditAmount` for credits earned within the billing window —
    * used by the engine to enforce `creditCapPerMonth`.
    */
-  sumEarnedInWindow(
-    tenantId: string,
-    contractId: string,
-    windowStart: Date,
-    windowEnd: Date,
-  ): Promise<number>;
+  sumEarnedInWindow(tenantId: string, contractId: string, windowStart: Date, windowEnd: Date): Promise<number>;
 
   updateStatus(
     tenantId: string,
@@ -1877,22 +1858,10 @@ export interface ContractCreditEventRepository {
 // Multi-provider abstraction; BYOK supported. See docs/roadmap/months-4-9.md.
 // ============================================================================
 
-export type AiProviderName =
-  | 'claude'
-  | 'openai'
-  | 'gemini'
-  | 'qwen'
-  | 'mistral'
-  | 'azure-openai'
-  | 'self-hosted';
+export type AiProviderName = 'claude' | 'openai' | 'gemini' | 'qwen' | 'mistral' | 'azure-openai' | 'self-hosted';
 
 export type AiFeatureKey =
-  | 'wo_drafting'
-  | 'parts_recommendation'
-  | 'wo_summary'
-  | 'summary'
-  | 'anomaly_explanation'
-  | 'embedding';
+  'wo_drafting' | 'parts_recommendation' | 'wo_summary' | 'summary' | 'anomaly_explanation' | 'embedding';
 
 export type AiUsageStatus = 'success' | 'rate_limited' | 'cost_capped' | 'error';
 
@@ -1981,12 +1950,12 @@ export type AiModelModality = 'chat' | 'embedding';
 export interface ProviderMaster {
   id: AiProviderName;
   displayName: string;
-  adapterClass: string;            // 'ClaudeProvider' — looked up by the registry
+  adapterClass: string; // 'ClaudeProvider' — looked up by the registry
   defaultEndpoint?: string;
   supportsStreaming: boolean;
   supportsTools: boolean;
   supportsEmbeddings: boolean;
-  requiresEndpoint: boolean;       // true for azure-openai, self-hosted
+  requiresEndpoint: boolean; // true for azure-openai, self-hosted
   docUrl?: string;
   logoUrl?: string;
   sortOrder: number;
@@ -1996,7 +1965,7 @@ export interface ProviderMaster {
 }
 
 export interface ModelMaster {
-  id: string;                      // 'claude-sonnet-4-6'
+  id: string; // 'claude-sonnet-4-6'
   providerId: AiProviderName;
   displayName: string;
   inputPer1mUsd: number;
