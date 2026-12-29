@@ -119,13 +119,16 @@ describe('LlmRouter', () => {
       (error: unknown) => error,
     );
 
+  function expectNoTextOfTheProvider(error: unknown) {
+    const everythingItSays = [inspect(error, { showHidden: true, depth: null }), JSON.stringify(error)].join('\n');
+    expect(everythingItSays).not.toContain(PART_OF_KEY);
+    expect(everythingItSays).not.toContain(PROVIDER_TEXT);
+  }
+
   function expectOnlyOurText(error: unknown, expected: { message: string; status: number; retryable: boolean }) {
     expect(error).toMatchObject({ name: 'LlmProviderError', provider: 'self-hosted', ...expected });
     expect(error).toHaveProperty('cause', undefined);
-    const everythingItSays = [inspect(error, { showHidden: true, depth: null }), JSON.stringify(error)].join('\n');
-    expect(everythingItSays).toContain(expected.message);
-    expect(everythingItSays).not.toContain(PART_OF_KEY);
-    expect(everythingItSays).not.toContain(PROVIDER_TEXT);
+    expectNoTextOfTheProvider(error);
   }
 
   const withStatus = (status: number) => `The call to self-hosted failed with status ${status}.`;
@@ -207,6 +210,16 @@ describe('LlmRouter', () => {
       expect(fetchStandIn).toHaveBeenCalledTimes(1);
     }
     expect(loggedStatuses).toEqual(goesOn ? ['error', 'success'] : ['error']);
+  });
+
+  it('#306 TC4 embed answers with its own general error when the last step fails with a retryable status', async () => {
+    fetchStandIn.mockImplementation(refusal(500));
+
+    const error = await errorOf(embed(await routerWith('self-hosted')));
+
+    expect(fetchStandIn).toHaveBeenCalledTimes(1);
+    expect(error).toEqual(new Error('No embedding-capable provider available for embedding'));
+    expectNoTextOfTheProvider(error);
   });
 
   it.each([
