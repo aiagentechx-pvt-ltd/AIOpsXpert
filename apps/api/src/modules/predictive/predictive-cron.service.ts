@@ -15,12 +15,7 @@ import {
 import { TrendAnalysisService } from './trend-analysis.service';
 import { DistributedLockService, type LockHandle } from '@aiopsxpert/database';
 import { MetricsService } from '../../common/metrics/metrics.service';
-import {
-  JOB,
-  QUEUE_MAINTENANCE,
-  isBullDriver,
-  tenantJobPriority,
-} from '../../scheduler/scheduler.constants';
+import { JOB, QUEUE_MAINTENANCE, isBullDriver, tenantJobPriority } from '../../scheduler/scheduler.constants';
 import { injectTraceContext } from '../../scheduler/tracing-helpers';
 
 const LOCK_KEY = 'predictive-risk-global';
@@ -137,9 +132,7 @@ export class PredictiveCronService {
     }
 
     if (risk && risk.probabilityOfFailure > 0.7) {
-      this.logger.warn(
-        `High failure risk detected for Asset ${assetId}: ${Math.round(risk.probabilityOfFailure * 100)}%`,
-      );
+      this.logger.warn(`High failure risk detected for Asset ${assetId}: ${Math.round(risk.probabilityOfFailure * 100)}%`);
 
       await this.eventBus.publish({
         tenantId,
