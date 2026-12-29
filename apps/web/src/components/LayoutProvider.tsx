@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
@@ -63,8 +63,7 @@ export const LayoutProvider = ({ children }: { children: React.ReactNode }) => {
   // Toggle Full Screen Logic
   const toggleFullScreen = () => {
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(err => {
-      });
+      document.documentElement.requestFullscreen().catch((err) => {});
     } else {
       if (document.exitFullscreen) {
         document.exitFullscreen();
@@ -95,17 +94,19 @@ export const LayoutProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   return (
-    <LayoutContext.Provider value={{ 
-      sidebarOpen, 
-      setSidebarOpen, 
-      topBarVisible, 
-      setTopBarVisible, 
-      isFullScreen, 
-      toggleFullScreen,
-      locale,
-      setLocale,
-      tenantConfig 
-    }}>
+    <LayoutContext.Provider
+      value={{
+        sidebarOpen,
+        setSidebarOpen,
+        topBarVisible,
+        setTopBarVisible,
+        isFullScreen,
+        toggleFullScreen,
+        locale,
+        setLocale,
+        tenantConfig,
+      }}
+    >
       {children}
     </LayoutContext.Provider>
   );

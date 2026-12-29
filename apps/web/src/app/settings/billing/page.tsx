@@ -1,4 +1,4 @@
-﻿"use client";
+﻿'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -61,7 +61,7 @@ function UpgradeModal({
   const [upgrading, setUpgrading] = useState<string | null>(null);
 
   const tiers = ['starter', 'growth', 'pro', 'enterprise'];
-  const paidPlans = plans.filter(p => p.tier !== 'free').sort((a, b) => tiers.indexOf(a.tier) - tiers.indexOf(b.tier));
+  const paidPlans = plans.filter((p) => p.tier !== 'free').sort((a, b) => tiers.indexOf(a.tier) - tiers.indexOf(b.tier));
 
   const handleUpgrade = async (planId: string) => {
     setUpgrading(planId);
@@ -101,7 +101,8 @@ function UpgradeModal({
                 <div>
                   <p className="font-bold text-gray-900 dark:text-white capitalize">{plan.tier}</p>
                   <p className="text-2xl font-bold mt-1 text-gray-900 dark:text-white">
-                    ₹{plan.monthlyPrice.toLocaleString()}<span className="text-sm font-normal text-gray-500">/mo</span>
+                    ₹{plan.monthlyPrice.toLocaleString()}
+                    <span className="text-sm font-normal text-gray-500">/mo</span>
                   </p>
                 </div>
                 <ul className="space-y-1.5 flex-1">
@@ -135,7 +136,10 @@ function UpgradeModal({
 
         <div className="px-6 pb-6 flex items-start gap-2 text-xs text-gray-400">
           <AlertCircle size={12} className="shrink-0 mt-0.5" />
-          <span>Clicking "Upgrade" creates a Razorpay subscription and redirects you to complete UPI Autopay mandate. You can cancel anytime.</span>
+          <span>
+            Clicking "Upgrade" creates a Razorpay subscription and redirects you to complete UPI Autopay mandate. You can cancel
+            anytime.
+          </span>
         </div>
       </div>
     </div>
@@ -188,7 +192,9 @@ export default function BillingPage() {
     }
   }, []);
 
-  useEffect(() => { fetchData(); }, [fetchData]);
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
 
   const handleUpgrade = async (planId: string) => {
     try {
@@ -221,7 +227,11 @@ export default function BillingPage() {
 
   const tier = usageData?.tier ?? 'free';
   const isFree = tier === 'free';
-  const usersNearLimit = !!(usageData?.usage.users && usageData.usage.users.limit !== -1 && usageData.usage.users.used >= usageData.usage.users.limit - 1);
+  const usersNearLimit = !!(
+    usageData?.usage.users &&
+    usageData.usage.users.limit !== -1 &&
+    usageData.usage.users.used >= usageData.usage.users.limit - 1
+  );
 
   return (
     <div className="p-8 max-w-6xl mx-auto space-y-8 animate-in fade-in duration-500">
@@ -242,7 +252,8 @@ export default function BillingPage() {
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-amber-900 dark:text-amber-200">You're on the Free plan</p>
             <p className="text-sm text-amber-700 dark:text-amber-400">
-              Limited to 3 users and 1 site. Upgrade to unlock unlimited assets, WhatsApp notifications, calibration certificates, and more.
+              Limited to 3 users and 1 site. Upgrade to unlock unlimited assets, WhatsApp notifications, calibration certificates,
+              and more.
             </p>
           </div>
           <Button onClick={() => setShowUpgradeModal(true)} className="bg-amber-600 hover:bg-amber-700 text-white shrink-0">
@@ -258,8 +269,8 @@ export default function BillingPage() {
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-red-900 dark:text-red-300">User limit almost reached</p>
             <p className="text-sm text-red-700 dark:text-red-400">
-              You've used {usageData?.usage.users.used} of {usageData?.usage.users.limit} user seats.
-              Adding more users will be blocked until you upgrade.
+              You've used {usageData?.usage.users.used} of {usageData?.usage.users.limit} user seats. Adding more users will be
+              blocked until you upgrade.
             </p>
           </div>
           <Button onClick={() => setShowUpgradeModal(true)} variant="outline" className="border-red-300 text-red-700 shrink-0">
@@ -301,14 +312,22 @@ export default function BillingPage() {
           {!isFree && !subData?.cancelAtPeriodEnd && (
             <CardFooter className="border-t dark:border-gray-800 pt-4 gap-4">
               {!cancelConfirm ? (
-                <Button variant="ghost" className="text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 text-sm" onClick={() => setCancelConfirm(true)}>
+                <Button
+                  variant="ghost"
+                  className="text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 text-sm"
+                  onClick={() => setCancelConfirm(true)}
+                >
                   Cancel subscription
                 </Button>
               ) : (
                 <div className="flex items-center gap-3 w-full">
                   <span className="text-sm text-gray-600 dark:text-gray-400">Cancel at period end?</span>
-                  <Button size="sm" variant="destructive" onClick={handleCancel}>Confirm</Button>
-                  <Button size="sm" variant="ghost" onClick={() => setCancelConfirm(false)}>Keep plan</Button>
+                  <Button size="sm" variant="destructive" onClick={handleCancel}>
+                    Confirm
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => setCancelConfirm(false)}>
+                    Keep plan
+                  </Button>
                 </div>
               )}
             </CardFooter>
@@ -365,7 +384,8 @@ export default function BillingPage() {
                   </div>
                   <div className="flex items-center gap-4">
                     <p className="font-bold text-sm flex items-center gap-0.5 text-gray-900 dark:text-white">
-                      <IndianRupee size={13} />{inv.amount?.toLocaleString()}
+                      <IndianRupee size={13} />
+                      {inv.amount?.toLocaleString()}
                     </p>
                     <Badge className="bg-green-100 text-green-700 text-xs">{inv.status}</Badge>
                   </div>
