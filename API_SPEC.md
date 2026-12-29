@@ -616,6 +616,45 @@ Reject a proposed suggestion. The request body, response and errors are those of
 
 ---
 
+# Invoice Decision Endpoints
+
+**Auth:** `invoice:approve` permission required
+
+---
+
+## POST /invoices/:id/approve
+
+Approve a submitted invoice. The approver is the user of the token, never someone named in the request. The approval is written to the audit log.
+
+**Request Body:** may be empty.
+
+**Response:** `201 Created` with the invoice; `status` is `approved`, and `approvedBy` and `approvedAt` are set.
+
+**Errors:**
+
+- `400` with `intlCode: "ERROR_INVALID_TRANSITION"`: the invoice is not in status `submitted`. Nothing is saved.
+- `401` with `intlCode: "ERROR_UNAUTHORIZED"`: the token carries no user id.
+- `403` with `intlCode: "ERROR_FORBIDDEN"`: the user lacks `invoice:approve`.
+- `404` with `intlCode: "ERROR_NOT_FOUND"`: the tenant has no invoice with this id.
+
+---
+
+## POST /invoices/:id/reject
+
+Reject a submitted invoice. The rejection is written to the audit log, and `approvedBy` stays empty. The errors are those of approve, and `400` with `intlCode: "ERROR_VALIDATION"` when the reason is missing.
+
+**Request Body:**
+
+```json
+{ "reason": "The amount does not match the contract" }
+```
+
+- `reason`: required.
+
+**Response:** `201 Created` with the invoice; `status` is `rejected`.
+
+---
+
 # 📱 QR / Mobile Endpoints
 
 ---

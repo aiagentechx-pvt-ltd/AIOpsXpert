@@ -7,10 +7,21 @@ import {
   INVOICE_REPOSITORY,
   TenantContext,
   EntityNotFoundError,
-  InvalidStatusError
+  InvalidStatusError,
+  UnauthorizedError,
 } from '@aiopsxpert/domain';
 import { CreateInvoiceRequest, SubmitInvoiceRequest, ApproveInvoiceRequest, RejectInvoiceRequest } from '@aiopsxpert/api-contracts';
 import { v4 as uuid } from 'uuid';
+import { AppAuditService } from '../audit/app-audit.service';
+
+const AUDIT_ENTITY_TYPE = 'INVOICE';
+
+interface InvoiceDecision {
+  action: 'APPROVED' | 'REJECTED';
+  byUserId: string;
+  before: Invoice;
+  after: Invoice;
+}
 
 @Injectable({ scope: Scope.REQUEST })
 export class InvoiceService {
@@ -18,7 +29,8 @@ export class InvoiceService {
 
   constructor(
     @Inject(INVOICE_REPOSITORY) private readonly invoiceRepo: InvoiceRepository,
-    private readonly tenantContext: TenantContext
+    private readonly auditService: AppAuditService,
+    private readonly tenantContext: TenantContext,
   ) {
     this.tenantId = tenantContext.tenantId;
   }
@@ -86,33 +98,78 @@ export class InvoiceService {
     return this.invoiceRepo.save(invoice);
   }
 
+  /** Approves a submitted invoice in the name of the signed-in user and writes one audit entry. */
   async approveInvoice(id: string, input: ApproveInvoiceRequest): Promise<Invoice> {
+    const byUserId = this.signedInUserId();
     const invoice = await this.getInvoice(id);
 
     if (invoice.status !== InvoiceStatus.Submitted) {
       throw new InvalidStatusError('Invoice', invoice.status, 'approve');
     }
 
-    invoice.status = InvoiceStatus.Approved;
-    invoice.approvedAt = new Date();
-    invoice.updatedAt = new Date();
-    invoice.updatedBy = this.tenantContext.userId || '';
-
-    return this.invoiceRepo.save(invoice);
+    const now = new Date();
+    return this.saveDecision({
+      action: 'APPROVED',
+      byUserId,
+      before: invoice,
+      after: {
+        ...invoice,
+        status: InvoiceStatus.Approved,
+        approvedAt: now,
+        approvedBy: byUserId,
+        updatedAt: now,
+        updatedBy: byUserId,
+      },
+    });
   }
 
+  /** Rejects a submitted invoice in the name of the signed-in user and writes one audit entry. */
   async rejectInvoice(id: string, input: RejectInvoiceRequest): Promise<Invoice> {
+    const byUserId = this.signedInUserId();
     const invoice = await this.getInvoice(id);
 
     if (invoice.status !== InvoiceStatus.Submitted) {
       throw new InvalidStatusError('Invoice', invoice.status, 'reject');
     }
 
-    invoice.status = InvoiceStatus.Rejected;
-    invoice.rejectionReason = input.reason;
-    invoice.updatedAt = new Date();
-    invoice.updatedBy = this.tenantContext.userId || '';
+    return this.saveDecision({
+      action: 'REJECTED',
+      byUserId,
+      before: invoice,
+      after: {
+        ...invoice,
+        status: InvoiceStatus.Rejected,
+        rejectionReason: input.reason,
+        updatedAt: new Date(),
+        updatedBy: byUserId,
+      },
+    });
+  }
 
-    return this.invoiceRepo.save(invoice);
+  private signedInUserId(): string {
+    const userId = this.tenantContext.userId;
+    if (!userId) {
+      throw new UnauthorizedError('Deciding an invoice needs a signed-in user: the token carries no user id');
+    }
+    return userId;
+  }
+
+  private async saveDecision(decision: InvoiceDecision): Promise<Invoice> {
+    const saved = await this.invoiceRepo.save(decision.after);
+    await this.auditService.record({
+      entityType: AUDIT_ENTITY_TYPE,
+      entityId: decision.after.id,
+      action: decision.action,
+      oldValue: { status: decision.before.status },
+      newValue: { status: decision.after.status },
+      context: {
+        tenantId: this.tenantId,
+        performedBy: decision.byUserId,
+        requestId: this.tenantContext.requestId,
+        correlationId: this.tenantContext.correlationId,
+        traceId: this.tenantContext.traceId,
+      },
+    });
+    return saved;
   }
 }
