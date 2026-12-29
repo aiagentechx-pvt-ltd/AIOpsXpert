@@ -446,7 +446,17 @@ describe('WorkOrderService rows it saves', () => {
         .map(([history]) => history)
         .filter((history) => history.eventType === BREAKDOWN_REASON_RECORDED);
     const reasonAuditRows = () => auditLogRepo.saved.filter((row) => row.action === 'BREAKDOWN_REASON_RECORDED');
-    return { service, auditLogRepo, saveWorkOrder, saveWorkOrderHistory, saveTask, consumePart, publish, reasonHistory, reasonAuditRows };
+    return {
+      service,
+      auditLogRepo,
+      saveWorkOrder,
+      saveWorkOrderHistory,
+      saveTask,
+      consumePart,
+      publish,
+      reasonHistory,
+      reasonAuditRows,
+    };
   }
 
   const raiseWorkOrder = (service: WorkOrderService, breakdownReasonId: string, type = WorkOrderType.Breakdown) =>

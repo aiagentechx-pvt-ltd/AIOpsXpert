@@ -8,7 +8,7 @@ import {
   TenantContext,
   WorkforceRepository,
   WorkOrderRepository,
-  WoTypePolicyRepository
+  WoTypePolicyRepository,
 } from '@aiopsxpert/domain';
 import { InventoryService } from '@aiopsxpert/inventory';
 import { WorkflowEngine } from '@aiopsxpert/workflow';
@@ -54,6 +54,6 @@ export function serviceWith(doubles: {
     stub(doubles.woTypePolicyRepo),
     stub(doubles.downtimeRepo),
     stub(doubles.breakdownReasonRepo),
-    new TenantContext('tenant-a')
+    new TenantContext('tenant-a'),
   );
 }
