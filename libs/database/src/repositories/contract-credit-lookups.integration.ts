@@ -125,9 +125,10 @@ describe('Contract credit lookups', () => {
   });
 
   it('#391 assets read by id include one saved in the same unit of work', async () => {
-    const assets = await new TypeOrmUnitOfWork(AppDataSource).runInTransaction(async () =>
-      assetRepo.findByIds(TENANT_A, [await storedAssetId()]),
-    );
+    const assets = await new TypeOrmUnitOfWork(AppDataSource).runInTransaction(async () => {
+      const assetId = await storedAssetId();
+      return assetRepo.findByIds(TENANT_A, [assetId]);
+    });
 
     expect(assets).toHaveLength(1);
   });
