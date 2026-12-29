@@ -15,8 +15,14 @@ const SESSION_COOKIE_OPTIONS = {
   secure: process.env.NODE_ENV === 'production',
   sameSite: 'lax',
   path: '/',
-  maxAge: 7 * 24 * 3600, // 7 days
+  maxAge: 7 * 24 * 3600,
 } as const;
+
+/** The parts of the sign-in service's answer that are read here. Nothing checks them before `readNewSession` does. */
+interface SignInAnswer {
+  status?: unknown;
+  data?: { accessToken?: unknown; tenantId?: string; unitId?: string };
+}
 
 interface NewSession {
   token: string;
@@ -120,8 +126,10 @@ async function handleProxy(req: NextRequest, pathArray: string[]) {
     statusText: response.statusText,
     headers: responseHeaders,
   });
-  const session = isSignIn(pathArray) && response.ok ? readNewSession(text) : null;
-  if (session) setSessionCookies(nextResponse, session);
+  if (isSignIn(pathArray) && response.ok) {
+    const session = readNewSession(text);
+    if (session) setSessionCookies(nextResponse, session);
+  }
   return nextResponse;
 }
 
@@ -132,9 +140,10 @@ function isSignIn(pathArray: string[]): boolean {
 /** The session in the answer to a sign-in, or null when the browser refuses that answer too (see `context/AuthContext.tsx`). */
 function readNewSession(text: string): NewSession | null {
   try {
-    const answer = JSON.parse(text);
-    if (!answer?.status || !answer.data?.accessToken) return null;
-    return { token: answer.data.accessToken, tenantId: answer.data.tenantId || answer.data.unitId };
+    const answer = JSON.parse(text) as SignInAnswer | null;
+    const token = answer?.data?.accessToken;
+    if (!answer?.status || typeof token !== 'string' || !token) return null;
+    return { token, tenantId: answer.data?.tenantId || answer.data?.unitId };
   } catch {
     // Not JSON, so there is no token in it. The browser gets the answer as it is.
     return null;

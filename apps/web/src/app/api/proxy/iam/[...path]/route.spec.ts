@@ -132,6 +132,15 @@ describe('signing in through the sign-in proxy', () => {
     }
   });
 
+  it('#401 TC3 a refused sign-in changes no cookie: content that is not JSON', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<html></html>', { status: 200 })));
+
+    const response = await signIn('login');
+
+    expect(await response.text()).toBe('<html></html>');
+    expect(response.headers.getSetCookie()).toEqual([]);
+  });
+
   it.each([
     { claims: { sub: 'from-sub', id: 'from-id', user_id: 'from-user-id' }, userId: 'from-user-id' },
     { claims: { sub: 'from-sub', id: 'from-id', user_id: '' }, userId: 'from-id' },
