@@ -203,6 +203,21 @@ export class TypeOrmAssetRiskRepository implements AssetRiskRepository {
   constructor(private readonly repo: Repository<AssetRiskScoreEntity>) {}
 
   async upsert(risk: AssetRiskScore): Promise<AssetRiskScore> {
+    // An asset can have several rows from earlier runs. The one that changed last is updated each time.
+    // The older rows stay, and `countHighRisk` still counts them.
+    const existingScore = await this.repo.findOne({
+      where: { tenantId: risk.tenantId, assetId: risk.assetId, isDeleted: false },
+      order: { updatedAt: 'DESC' }
+    });
+    if (existingScore) {
+      existingScore.probabilityOfFailure = risk.probabilityOfFailure;
+      // Null, because TypeORM leaves a column alone when it is given undefined.
+      existingScore.estimatedTimeUntilFailureHours = risk.estimatedTimeUntilFailureHours ?? null;
+      existingScore.criticalityScore = risk.criticalityScore;
+      existingScore.totalRiskScore = risk.totalRiskScore;
+      return this.toDomain(await this.repo.save(existingScore));
+    }
+
     const entity = this.repo.create(risk as any) as unknown as AssetRiskScoreEntity;
     const saved = await this.repo.save(entity);
     return this.toDomain(saved);
