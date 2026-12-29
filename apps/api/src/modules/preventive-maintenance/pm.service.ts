@@ -1,4 +1,5 @@
 import { isTimeZone } from 'class-validator';
+import { maxIntervalValue } from '@aiopsxpert/api-contracts';
 import { Injectable, Inject, Logger } from '@nestjs/common';
 import {
   PmScheduleRepository,
@@ -133,6 +134,7 @@ export class PmService {
 
   async updateSchedule(id: string, updates: Partial<MaintenanceSchedule>, userId: string): Promise<MaintenanceSchedule> {
     const existing = await this.getScheduleById(id);
+    assertIntervalFits(existing, updates);
 
     // Check if we should create a new revision
     const criticalFields: (keyof MaintenanceSchedule)[] = [
@@ -486,5 +488,16 @@ export class PmService {
     }
 
     return { totalLaborHours, skillRequirements: skillMap, partsNeeded: partMap };
+  }
+}
+
+/** Checks the interval with its type as both would be stored, because a change can send only one of them. */
+function assertIntervalFits(existing: MaintenanceSchedule, updates: Partial<MaintenanceSchedule>): void {
+  if (updates.intervalValue === undefined && updates.intervalType === undefined) return;
+  const intervalType = updates.intervalType ?? existing.intervalType;
+  const intervalValue = updates.intervalValue ?? existing.intervalValue;
+  const limit = maxIntervalValue(intervalType);
+  if (intervalValue > limit) {
+    throw new ValidationError(`intervalValue ${intervalValue} must not be greater than ${limit} for the type ${intervalType}`);
   }
 }
