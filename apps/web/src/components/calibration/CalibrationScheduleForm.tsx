@@ -22,7 +22,7 @@ interface CalibrationScheduleFormProps {
   initialValues: CalibrationScheduleValues;
   /** Shows the asset: a field of this form, or fixed text. */
   assetField: ReactNode;
-  texts: { asset: string; save: string; saving: string; saved: string; notSaved: string };
+  texts: { assetHeading: string; save: string; saving: string; saved: string; notSaved: string };
   onSave: (values: CalibrationScheduleValues) => Promise<unknown>;
 }
 
@@ -55,7 +55,7 @@ export function CalibrationScheduleForm({ initialValues, assetField, texts, onSa
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
           <div className="space-y-6">
             <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
-              <ShieldCheck className="text-primary h-5 w-5" /> {texts.asset}
+              <ShieldCheck className="text-primary h-5 w-5" /> {texts.assetHeading}
             </h3>
 
             {assetField}

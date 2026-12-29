@@ -13,7 +13,7 @@ import { findSchedule, readAnswer, readScheduleValues, toScheduleChange } from '
 type LoadState = 'loading' | 'ready' | 'unknown' | 'loadFailed';
 
 const TEXTS = {
-  asset: 'Asset',
+  assetHeading: 'Asset',
   save: 'Save Changes',
   saving: 'Saving...',
   saved: 'Calibration schedule changed successfully',
