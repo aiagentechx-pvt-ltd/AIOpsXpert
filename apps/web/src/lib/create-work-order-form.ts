@@ -29,13 +29,13 @@ export interface Choice {
   name: string;
 }
 
-/** The sites or assets a select offers. */
-export interface Choices {
+/** The records a form offers, such as sites or assets. */
+export interface Choices<Option extends Choice = Choice> {
   state: 'loading' | 'ready' | 'failed';
-  options: Choice[];
+  options: Option[];
 }
 
-export const LOADING_CHOICES: Choices = { state: 'loading', options: [] };
+export const LOADING_CHOICES: Choices<never> = { state: 'loading', options: [] };
 
 export function missingFields(form: WorkOrderForm): RequiredField[] {
   const missing: RequiredField[] = [];
@@ -57,7 +57,9 @@ export function toCreateWorkOrderRequest(form: WorkOrderForm & { type: WorkOrder
 }
 
 /** The API sends a list inside `data`, although the client types the answer as the list itself. */
-export async function loadChoices(request: Promise<Choice[] & { data?: Choice[] }>): Promise<Choices> {
+export async function loadChoices<Option extends Choice>(
+  request: Promise<Option[] & { data?: Option[] }>,
+): Promise<Choices<Option>> {
   try {
     const { data } = await request;
     return data ? { state: 'ready', options: data } : { state: 'failed', options: [] };
@@ -67,7 +69,7 @@ export async function loadChoices(request: Promise<Choice[] & { data?: Choice[] 
   }
 }
 
-/** The API's message when it refused the request; `null` when the work order may have been saved all the same. */
+/** The API's message when it refused the request; `null` when the record may have been saved all the same. */
 export function readRefusal(error: unknown): string | null {
   return error instanceof ApiRequestError && error.status < 500 ? error.message : null;
 }

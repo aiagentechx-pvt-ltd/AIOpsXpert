@@ -1,17 +1,18 @@
 import React from 'react';
 import type { AssetResponseDto } from '@aiopsxpert/api-contracts';
 import { AssetOwnership } from '@aiopsxpert/domain';
-import type { CoveredAssets, LoadedAssets } from '@/lib/contract-credit-form';
+import { toAssetLabel, type CoveredAssets } from '@/lib/contract-asset-links';
+import type { Choices } from '@/lib/create-work-order-form';
 
 interface ContractAssetListProps {
-  assets: LoadedAssets;
+  assets: Choices<AssetResponseDto>;
   /** Absent for a contract that is not saved yet. */
   contractId?: string;
   covered: CoveredAssets;
   onChange: (covered: CoveredAssets) => void;
 }
 
-/** The ownerships that can have a contract. */
+/** The ownerships that can earn a credit, as in libs/billing/src/contract-credit.engine.ts. Change both together. */
 const OWNERSHIPS = [
   { value: AssetOwnership.Amc, label: 'AMC' },
   { value: AssetOwnership.Rented, label: 'Rented' },
@@ -45,7 +46,7 @@ export const ContractAssetList: React.FC<ContractAssetListProps> = ({ assets, co
                 className="h-4 w-4 shrink-0 accent-primary"
               />
               <span>
-                {asset.name}
+                {toAssetLabel(asset)}
                 {asset.ownershipContractRef && asset.ownershipContractRef !== contractId && (
                   <span className="block text-xs text-muted-foreground">Another contract covers it now</span>
                 )}
@@ -53,9 +54,12 @@ export const ContractAssetList: React.FC<ContractAssetListProps> = ({ assets, co
             </label>
             {covered.has(asset.id) && (
               <select
-                aria-label={`Ownership of ${asset.name}`}
+                aria-label={`Ownership of ${toAssetLabel(asset)}`}
                 value={covered.get(asset.id)}
-                onChange={(event) => setOwnership(asset.id, event.target.value as AssetOwnership)}
+                onChange={(event) => {
+                  const chosen = OWNERSHIPS.find(({ value }) => value === event.target.value);
+                  if (chosen) setOwnership(asset.id, chosen.value);
+                }}
                 className="h-11 rounded-md border border-border bg-background px-3 text-sm text-foreground"
               >
                 {OWNERSHIPS.map(({ value, label }) => (

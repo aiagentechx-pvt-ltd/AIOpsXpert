@@ -14,7 +14,7 @@ Customers running rented, leased, or AMC-covered equipment expect the **lessor /
 Today MMS:
 
 - Tracks `Asset.ownership` (owned / rented / leased / franchised / amc) at [`libs/domain/src/interfaces.ts:32-38`](../../libs/domain/src/interfaces.ts).
-- Stores `Contract.responseSlaMinutes` and `Contract.resolutionSlaMinutes` at [`apps/web/src/components/contracts/ContractModal.tsx:48-64`](../../apps/web/src/components/contracts/ContractModal.tsx).
+- Stores `Contract.responseSlaMinutes` and `Contract.resolutionSlaMinutes` at [`apps/web/src/components/contracts/ContractModal.tsx`](../../apps/web/src/components/contracts/ContractModal.tsx).
 - Fires `sla.breached` events from the SLA engine at [`libs/workflow/src/sla.engine.ts`](../../libs/workflow/src/sla.engine.ts).
 - Logs downtime events through the OEE module at [`apps/web/src/app/oee/downtime/page.tsx`](../../apps/web/src/app/oee/downtime/page.tsx).
 

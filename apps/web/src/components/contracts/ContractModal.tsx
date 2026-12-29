@@ -3,24 +3,22 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import type { AssetResponseDto } from '@aiopsxpert/api-contracts';
 import { ContractAssetList } from '@/components/contracts/ContractAssetList';
 import { ContractCreditFields } from '@/components/contracts/ContractCreditFields';
 import { useAuth } from '@/context/AuthContext';
 import { assetClient, procurementClient } from '@/lib/api';
 import {
-  EMPTY_CREDIT_FORM,
   findChangedLinks,
-  findCreditProblems,
-  LOADING_ASSETS,
-  loadAssets,
+  listCoveredFirst,
   readCoveredAssets,
   saveLinks,
-  toCreditForm,
-  toCreditTerms,
+  toAssetLabel,
   type CoveredAssets,
   type LinkFailure,
-} from '@/lib/contract-credit-form';
-import { readRefusal } from '@/lib/create-work-order-form';
+} from '@/lib/contract-asset-links';
+import { EMPTY_CREDIT_FORM, findCreditProblems, toCreditForm, toCreditTerms } from '@/lib/contract-credit-form';
+import { LOADING_CHOICES, loadChoices, readRefusal, type Choices } from '@/lib/create-work-order-form';
 
 interface ContractModalProps {
   isOpen: boolean;
@@ -70,7 +68,7 @@ export const ContractModal: React.FC<ContractModalProps> = ({ isOpen, onClose, c
   });
   const { loading: signInLoading } = useAuth();
   const [credit, setCredit] = useState(EMPTY_CREDIT_FORM);
-  const [assets, setAssets] = useState(LOADING_ASSETS);
+  const [assets, setAssets] = useState<Choices<AssetResponseDto>>(LOADING_CHOICES);
   const [covered, setCovered] = useState<CoveredAssets>(new Map());
   /** Set once this form has saved the contract, although an asset may still be missing. */
   const [savedContractId, setSavedContractId] = useState<string>();
@@ -129,14 +127,15 @@ export const ContractModal: React.FC<ContractModalProps> = ({ isOpen, onClose, c
   // The API client has no token until the sign-in is read, so an earlier request would be refused.
   useEffect(() => {
     if (!isOpen || signInLoading) return;
-    setAssets(LOADING_ASSETS);
+    setAssets(LOADING_CHOICES);
     setCovered(new Map());
     // The form can be opened for another contract before the answer comes.
     let isReplaced = false;
-    void loadAssets(assetClient.listAssets()).then((loaded) => {
+    void loadChoices(assetClient.listAssets()).then((loaded) => {
       if (isReplaced) return;
-      setAssets(loaded);
-      setCovered(readCoveredAssets(loaded.options, contractToEdit?.id));
+      const loadedCovered = readCoveredAssets(loaded.options, contractToEdit?.id);
+      setAssets({ ...loaded, options: listCoveredFirst(loaded.options, loadedCovered) });
+      setCovered(loadedCovered);
     });
     return () => {
       isReplaced = true;
@@ -181,7 +180,12 @@ export const ContractModal: React.FC<ContractModalProps> = ({ isOpen, onClose, c
       const saved = await saveLinks(assets.options, links, (id, request) => assetClient.linkContract(id, request));
       setAssets({ ...assets, options: saved.assets });
       setLinkFailures(saved.failures);
-      if (saved.failures.length > 0) return;
+      if (saved.failures.length > 0) {
+        // A link can be saved although its answer was lost, so the next try starts from what the API holds.
+        const reloaded = await loadChoices(assetClient.listAssets());
+        if (reloaded.state === 'ready') setAssets({ ...reloaded, options: listCoveredFirst(reloaded.options, covered) });
+        return;
+      }
       onSaved();
       onClose();
     } catch (err: any) {
@@ -191,12 +195,17 @@ export const ContractModal: React.FC<ContractModalProps> = ({ isOpen, onClose, c
     }
   };
 
-  /** Closing while a request runs would hide its answer. `onSaved` takes this form away, so it waits until here. */
+  /**
+   * Closing while a request runs would hide its answer.
+   * After a partly failed save, `onSaved` waits until here, because it takes this form and its failures away.
+   */
   const close = () => {
     if (loading) return;
     if (savedContractId) onSaved();
     onClose();
   };
+
+  const saveLabel = contractToEdit || savedContractId ? 'Update Contract' : 'Create Contract';
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && close()}>
@@ -425,11 +434,11 @@ export const ContractModal: React.FC<ContractModalProps> = ({ isOpen, onClose, c
               role="alert"
               className="mb-4 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-300"
             >
-              <p>The contract is saved, but not for these assets. Save again to try only these.</p>
+              <p>The contract is saved, but the change to these assets is not confirmed. Save again to try only these.</p>
               <ul className="mt-1 list-disc pl-5">
-                {linkFailures.map(({ assetName, error: failure }) => (
-                  <li key={assetName}>
-                    {assetName}: {readRefusal(failure) ?? 'no confirmation came back'}
+                {linkFailures.map(({ asset, error: failure }) => (
+                  <li key={asset.id}>
+                    {toAssetLabel(asset)}: {readRefusal(failure) ?? 'no confirmation came back'}
                   </li>
                 ))}
               </ul>
@@ -447,7 +456,7 @@ export const ContractModal: React.FC<ContractModalProps> = ({ isOpen, onClose, c
               Cancel
             </Button>
             <Button type="submit" disabled={loading || assets.state === 'loading'} className="btn-premium">
-              {loading ? 'Saving...' : contractToEdit || savedContractId ? 'Update Contract' : 'Create Contract'}
+              {loading ? 'Saving...' : saveLabel}
             </Button>
           </DialogFooter>
         </form>

@@ -28,10 +28,13 @@ export const ContractCreditFields: React.FC<ContractCreditFieldsProps> = ({ form
       <select
         id="creditModel"
         value={form.creditModel}
-        onChange={(event) => onChange({ creditModel: event.target.value as ContractCreditModel })}
+        onChange={(event) => {
+          const chosen = CREDIT_MODELS.find(({ value }) => value === event.target.value);
+          if (chosen) onChange({ creditModel: chosen.value });
+        }}
         aria-invalid={problems.includes('creditModel')}
         aria-describedby={problems.includes('creditModel') ? 'creditModel-problem' : undefined}
-        className="h-11 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground aria-[invalid=true]:border-red-600"
+        className="h-11 w-full scroll-mb-12 rounded-md border border-border bg-background px-3 text-sm text-foreground aria-[invalid=true]:border-red-600"
       >
         {CREDIT_MODELS.map(({ value, label }) => (
           <option key={value} value={value}>
@@ -84,7 +87,8 @@ function amountLabel(model: ContractCreditModel, currencyCode: string): string {
 }
 
 interface NumberFieldProps {
-  id: string;
+  /** The field's own name: the form puts the focus on the first wrong field by it. */
+  id: CreditField;
   label: string;
   help?: string;
   value: string;
@@ -105,10 +109,14 @@ const NumberField: React.FC<NumberFieldProps> = ({ id, label, help, value, isReq
       onChange={(event) => onChange(event.target.value)}
       aria-required={isRequired}
       aria-invalid={problem !== null}
-      aria-describedby={problem ? `${id}-problem` : undefined}
-      className="h-11 border-border bg-background text-foreground aria-[invalid=true]:border-red-600"
+      aria-describedby={`${id}-help ${id}-problem`}
+      className="h-11 scroll-mb-12 border-border bg-background text-foreground aria-[invalid=true]:border-red-600"
     />
-    {help && <p className="text-xs text-muted-foreground">{help}</p>}
+    {help && (
+      <p id={`${id}-help`} className="text-xs text-muted-foreground">
+        {help}
+      </p>
+    )}
     {problem && <Problem id={`${id}-problem`}>{problem}</Problem>}
   </div>
 );
