@@ -169,9 +169,6 @@
     }
   },
   "apps/api/src/modules/assets/asset-identification.service.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
     "sonarjs/cognitive-complexity": {
       "count": 1
     }

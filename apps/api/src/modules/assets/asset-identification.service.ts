@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { isUUID } from 'class-validator';
 import {
   ASSET_REPOSITORY,
   AssetRepository,
@@ -38,7 +39,7 @@ export class AssetIdentificationService {
    *   2. MedicalEquipmentProfile.rfidTag
    *   3. Asset.nfcTag (base asset field) or MedicalEquipmentProfile.nfcTag
    *   4. Asset.serialNumber (catch-all for barcode)
-   *   5. Asset.id (direct lookup)
+   *   5. Asset.id (direct lookup), only for a code with the form of a uuid
    *
    * Returns the asset + its newest active work orders so the mobile scan resolution
    * screen can display actionable context in one round-trip.
@@ -50,12 +51,16 @@ export class AssetIdentificationService {
   }> {
     const { tenantId } = this;
     const { code, modality, scannedBy, scannedAt } = event;
+    // Most assets have no QR code or tag, so an empty code must not match one of them.
+    if (!code) throw new EntityNotFoundError('Asset');
+
     let assetId: string | null = null;
     let resolvedVia: AssetScanResolution['resolvedVia'] = modality;
 
     // 1. Try base asset qrCode field (all modalities can carry a QR value)
-    const byQr = await this.assetRepo.findBySerialNumber(tenantId, code);
-    if (byQr && (byQr as any).qrCode === code) {
+    const allAssets = await this.assetRepo.listAllByTenant(tenantId);
+    const byQr = allAssets.find((asset) => asset.qrCode === code);
+    if (byQr) {
       assetId = byQr.id;
       resolvedVia = 'qr';
     }
@@ -71,7 +76,6 @@ export class AssetIdentificationService {
 
     // 3. NFC tag on base asset or MedicalEquipmentProfile
     if (!assetId && modality === 'nfc') {
-      const allAssets = await this.assetRepo.listAllByTenant(tenantId);
       const byNfc = allAssets.find((asset) => asset.nfcTag === code);
       if (byNfc) {
         assetId = byNfc.id;
@@ -94,8 +98,9 @@ export class AssetIdentificationService {
       }
     }
 
-    // 5. Direct asset ID
-    if (!assetId) {
+    // 5. Direct asset ID. The database refuses what is not a uuid. 'loose' does not check the
+    // version digit, because the ids of the demo data have no valid one.
+    if (!assetId && isUUID(code, 'loose')) {
       const byId = await this.assetRepo.findById(tenantId, code);
       if (byId) {
         assetId = byId.id;
