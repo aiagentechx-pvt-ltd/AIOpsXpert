@@ -16,6 +16,7 @@ import {
   StandardEventType,
   JsonObject,
 } from '@aiopsxpert/domain';
+import { createId } from '@aiopsxpert/utils';
 import { AutomationEngine, WorkflowEngine } from '@aiopsxpert/workflow';
 
 /**
@@ -55,9 +56,7 @@ export class IotAutomationSubscriber implements OnModuleInit {
       const tenantId = event.tenantId;
       const rules = await this.rules.findByTenant(tenantId);
 
-      const candidate = rules.filter(
-        (rule) => rule.isActive && rule.triggerEvent === AutomationTriggerEvent.IotThresholdBreach,
-      );
+      const candidate = rules.filter((rule) => rule.isActive && rule.triggerEvent === AutomationTriggerEvent.IotThresholdBreach);
       if (candidate.length === 0) return;
 
       // Build a flat evaluation context so rule authors can write conditions like
@@ -74,9 +73,7 @@ export class IotAutomationSubscriber implements OnModuleInit {
         rawPayload: event.payload,
       };
 
-      const matched = candidate.filter((rule) =>
-        this.automationEngine.evaluateConditions(rule.conditions, evalContext),
-      );
+      const matched = candidate.filter((rule) => this.automationEngine.evaluateConditions(rule.conditions, evalContext));
       if (matched.length === 0) return;
 
       for (const rule of matched) {
@@ -111,9 +108,7 @@ export class IotAutomationSubscriber implements OnModuleInit {
     const bundle = this.workflowEngine.createWorkOrder({
       tenantId,
       siteId: asset.siteId ?? (config['siteId'] as string),
-      title:
-        (config['title'] as string) ??
-        `IoT Threshold Breach — ${ctx['readingType'] ?? 'sensor'} ${ctx['value'] ?? ''}`,
+      title: (config['title'] as string) ?? `IoT Threshold Breach — ${ctx['readingType'] ?? 'sensor'} ${ctx['value'] ?? ''}`,
       description:
         (config['description'] as string) ??
         `Auto-created by rule "${rule.name}" after a ${severity} threshold breach. ` +
@@ -128,7 +123,8 @@ export class IotAutomationSubscriber implements OnModuleInit {
     await this.workOrders.saveWorkOrder(bundle.workOrder);
     await this.workOrders.saveWorkOrderHistory(bundle.history);
     await this.workOrders.saveWorkOrderAsset({
-      id: `${bundle.workOrder.id}:${assetId}`,
+      // Ids are plain uuids, never createId('<prefix>'): the work_order_asset table stores id as uuid.
+      id: createId(),
       tenantId,
       workOrderId: bundle.workOrder.id,
       assetId,
@@ -148,8 +144,6 @@ export class IotAutomationSubscriber implements OnModuleInit {
       },
     });
 
-    this.logger.log(
-      `IoT rule '${rule.name}' auto-created work order ${bundle.workOrder.id} for asset ${assetId}`,
-    );
+    this.logger.log(`IoT rule '${rule.name}' auto-created work order ${bundle.workOrder.id} for asset ${assetId}`);
   }
 }
