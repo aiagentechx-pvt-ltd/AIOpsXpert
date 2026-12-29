@@ -37,3 +37,12 @@ Git also sees a rename when a file is deleted and a similar one is added. Review
 ## Take a baseline again
 
 Only the owner does this, and on purpose, for example when a new lint rule is added. The check fails on that pull request, and the owner decides to merge it anyway. Never take a baseline again to pass a failing check.
+
+## Licences of the dependencies
+
+`npm run quality:licenses` fails when a package has a licence that `quality/license-policy.json` does not allow. CI runs it. Run it yourself when you add or update a package.
+
+- `allowedLicenses` holds the licences any package may have.
+- `exceptions` holds packages with another licence, each with that licence and the reason. A name may end with `*` for the packages of each platform.
+
+When it fails, use another package, or ask the owner. Only the owner adds a licence or an exception. The check cannot see who changed the file, so reviewers: look at every change to `quality/license-policy.json`.
