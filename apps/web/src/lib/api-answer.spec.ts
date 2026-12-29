@@ -3,24 +3,29 @@ import { readAnswer, readAuditLogs, readList, readPmDates, readReports } from '.
 
 const rows = [{ id: 'row-1' }, { id: 'row-2' }];
 
-/** The API puts every result into this frame. */
+/** The API puts every result into this envelope. */
 function answerWith(data?: unknown) {
   return { success: true, data, intlCode: 'SUCCESS_OK' };
 }
 
 describe('the lists in the answers of the API', () => {
   it.each([
-    { case: 'a list', answer: answerWith(rows), result: rows },
-    { case: 'an empty list', answer: answerWith([]), result: [] },
-    { case: 'without a result', answer: answerWith(), result: 'a failure' },
-    { case: 'an object', answer: answerWith({ id: 'row-1' }), result: 'a failure' },
-    { case: 'a list without its frame', answer: rows, result: 'a failure' },
-    { case: 'nothing', answer: undefined, result: 'a failure' },
-  ])('#511 TC1 an answer that is $case gives $result', ({ answer, result }) => {
-    if (result === 'a failure') expect(() => readList(answer)).toThrow('no list');
-    else expect(readList(answer)).toEqual(result);
+    { case: 'a list', data: rows, result: 'its rows' },
+    { case: 'an empty list', data: [], result: 'no rows' },
+  ])('#511 TC1 an answer that is $case gives $result', ({ data }) => {
+    expect(readList(answerWith(data))).toEqual(data);
   });
 
+  it.each([
+    { case: 'an envelope without a result', answer: answerWith() },
+    { case: 'an object', answer: answerWith({ id: 'row-1' }) },
+    { case: 'a list without its envelope', answer: rows },
+    { case: 'nothing', answer: undefined },
+  ])('#511 TC1 an answer that is $case gives a failure', ({ answer }) => {
+    expect(() => readList(answer)).toThrow('no list');
+  });
+
+  // This proves how each page's answer is read. The pages themselves are opened by hand (TC3).
   it.each([
     { page: '/audit', read: readAuditLogs, wrap: (list: unknown) => ({ items: list, total: 2 }) },
     { page: '/automations', read: readList, wrap: (list: unknown) => list },
@@ -44,7 +49,7 @@ describe('the lists in the answers of the API', () => {
     expect(() => read(answerWith())).toThrow('no list');
   });
 
-  it('#511 a single result is read from its frame', () => {
+  it('#511 a single result is read from its envelope', () => {
     expect(readAnswer(answerWith({ id: 'row-1' }))).toEqual({ id: 'row-1' });
   });
 });

@@ -43,6 +43,7 @@
     "delete": "মুছে ফেলুন",
     "loading": "লোড হচ্ছে...",
     "loadFailed": "ডেটা লোড করা যায়নি।",
+    "selectAssetForTrend": "প্রবণতা দেখতে একটি সম্পদ নির্বাচন করুন।",
     "noData": "কোনো ডেটা উপলব্ধ নেই"
   },
   "fieldService": {

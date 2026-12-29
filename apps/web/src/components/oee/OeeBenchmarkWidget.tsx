@@ -38,9 +38,9 @@ export const OeeBenchmarkWidget = () => {
     async () => readList<BenchmarkRow>(await oeeClient.getBenchmark(groupBy, days)),
     [groupBy, days],
   );
-  const { state, rows: data } = useApiList(loadBenchmark);
+  const { state, rows: benchmarkRows } = useApiList(loadBenchmark);
 
-  const maxOee = data.length ? Math.max(...data.map((d) => d.avgOee), 1) : 100;
+  const maxOee = benchmarkRows.length ? Math.max(...benchmarkRows.map((row) => row.avgOee), 1) : 100;
 
   return (
     <Card className="glass border-border bg-black/20">
@@ -75,11 +75,11 @@ export const OeeBenchmarkWidget = () => {
       </CardHeader>
 
       <CardContent>
-        {data.length === 0 ? (
+        {benchmarkRows.length === 0 ? (
           <ListMessage state={state} />
         ) : (
           <div className="space-y-4">
-            {data.map((row) => (
+            {benchmarkRows.map((row) => (
               <div key={row.group} className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-foreground font-medium truncate max-w-[140px]">{row.group}</span>

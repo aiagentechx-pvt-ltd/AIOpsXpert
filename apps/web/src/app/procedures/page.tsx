@@ -17,6 +17,14 @@ import { useApiList } from '@/lib/use-api-list';
 
 const loadProcedures = async () => readList<Procedure>(await procedureClient.listProcedures());
 
+/** The API's list has no number of steps. */
+const UNKNOWN_STEP_COUNT = '—';
+
+/** The API saves 0 when no time was given. */
+function formatDuration(minutes?: number): string {
+  return minutes ? `${minutes} min` : '—';
+}
+
 export default function ProceduresPage() {
   const router = useRouter();
   const { state, rows: procedures } = useApiList(loadProcedures);
@@ -61,13 +69,13 @@ export default function ProceduresPage() {
                       <TableCell>
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           <Layers size={12} />
-                          {/* The list's answer has no number of steps. */}—
+                          {UNKNOWN_STEP_COUNT}
                         </div>
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           <Clock size={12} />
-                          {proc.estimatedDurationMinutes === undefined ? '—' : `${proc.estimatedDurationMinutes} min`}
+                          {formatDuration(proc.estimatedDurationMinutes)}
                         </div>
                       </TableCell>
                       <TableCell>
@@ -124,14 +132,13 @@ export default function ProceduresPage() {
                       <div>
                         <p className="text-[10px] uppercase text-muted-foreground mb-1">Steps</p>
                         <p className="text-xs font-bold flex items-center gap-1">
-                          <Layers size={12} /> —
+                          <Layers size={12} /> {UNKNOWN_STEP_COUNT}
                         </p>
                       </div>
                       <div>
                         <p className="text-[10px] uppercase text-muted-foreground mb-1">Est. Time</p>
                         <p className="text-xs font-bold flex items-center gap-1">
-                          <Clock size={12} />{' '}
-                          {proc.estimatedDurationMinutes === undefined ? '—' : `${proc.estimatedDurationMinutes} min`}
+                          <Clock size={12} /> {formatDuration(proc.estimatedDurationMinutes)}
                         </p>
                       </div>
                     </div>

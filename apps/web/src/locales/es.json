@@ -43,6 +43,7 @@
     "delete": "Eliminar",
     "loading": "Cargando...",
     "loadFailed": "No se pudieron cargar los datos.",
+    "selectAssetForTrend": "Seleccione un activo para ver su tendencia.",
     "noData": "Sin datos disponibles"
   },
   "fieldService": {

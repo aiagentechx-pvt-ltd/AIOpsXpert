@@ -40,6 +40,7 @@ export function useApiList<Row>(load: () => Promise<Row[]>): ApiList<Row> {
     return () => {
       isReplaced = true;
     };
+    // The effect does not read the token or the count: a change of either loads the list again.
   }, [load, isSignInLoading, token, reloadCount]);
 
   const reload = useCallback(() => setReloadCount((count) => count + 1), []);

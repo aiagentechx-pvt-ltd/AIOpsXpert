@@ -136,76 +136,73 @@ export default function ReportsPage() {
         </div>
 
         {state !== 'ready' && <ListMessage state={state} />}
-        {state === 'ready' &&
-          (reports.length === 0 ? (
-            <div className="relative group">
-              <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 to-secondary/20 rounded-3xl blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
-              <Card className="glass border-dashed border-border p-20 text-center relative">
-                <div className="mx-auto w-24 h-24 rounded-3xl bg-background flex items-center justify-center text-muted-foreground mb-8 border border-border animate-pulse">
-                  <LayoutDashboard size={40} />
-                </div>
-                <h3 className="text-2xl font-bold text-foreground">No custom dashboards yet</h3>
-                <p className="text-muted-foreground mt-3 text-lg max-w-md mx-auto">
-                  Combine metrics, charts, and maps into a single unified view tailored for your team.
-                </p>
-                <Link href="/reports/builder" className="mt-10 inline-block">
-                  <Button className="h-12 px-8 bg-white text-black hover:bg-white/90 font-bold rounded-xl transition-all hover:scale-105 active:scale-95">
-                    Start Building Your View
-                  </Button>
-                </Link>
-              </Card>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {reports.map((report) => (
-                <Link key={report.id} href={`/reports/${report.id}`}>
-                  <Card className="glass border-border hover:border-secondary/50 transition-all group overflow-hidden shadow-xl hover:-translate-y-1">
-                    <CardHeader className="p-6">
-                      <div className="flex justify-between items-start">
-                        <Badge
-                          variant="outline"
-                          className="bg-secondary/10 text-secondary border-secondary/20 px-3 py-1 font-bold"
-                        >
-                          CUSTOM
-                        </Badge>
-                        <div className="flex gap-3">
-                          {report.isShared && <Share2 size={16} className="text-muted-foreground" />}
-                          <Settings2
-                            size={16}
-                            className="text-muted-foreground hover:text-white cursor-pointer transition-colors"
-                          />
-                        </div>
+        {state === 'ready' && reports.length === 0 && (
+          <div className="relative group">
+            <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 to-secondary/20 rounded-3xl blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
+            <Card className="glass border-dashed border-border p-20 text-center relative">
+              <div className="mx-auto w-24 h-24 rounded-3xl bg-background flex items-center justify-center text-muted-foreground mb-8 border border-border animate-pulse">
+                <LayoutDashboard size={40} />
+              </div>
+              <h3 className="text-2xl font-bold text-foreground">No custom dashboards yet</h3>
+              <p className="text-muted-foreground mt-3 text-lg max-w-md mx-auto">
+                Combine metrics, charts, and maps into a single unified view tailored for your team.
+              </p>
+              <Link href="/reports/builder" className="mt-10 inline-block">
+                <Button className="h-12 px-8 bg-white text-black hover:bg-white/90 font-bold rounded-xl transition-all hover:scale-105 active:scale-95">
+                  Start Building Your View
+                </Button>
+              </Link>
+            </Card>
+          </div>
+        )}
+        {reports.length > 0 && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {reports.map((report) => (
+              <Link key={report.id} href={`/reports/${report.id}`}>
+                <Card className="glass border-border hover:border-secondary/50 transition-all group overflow-hidden shadow-xl hover:-translate-y-1">
+                  <CardHeader className="p-6">
+                    <div className="flex justify-between items-start">
+                      <Badge variant="outline" className="bg-secondary/10 text-secondary border-secondary/20 px-3 py-1 font-bold">
+                        CUSTOM
+                      </Badge>
+                      <div className="flex gap-3">
+                        {report.isShared && <Share2 size={16} className="text-muted-foreground" />}
+                        <Settings2
+                          size={16}
+                          className="text-muted-foreground hover:text-white cursor-pointer transition-colors"
+                        />
                       </div>
-                      <CardTitle className="text-xl text-foreground mt-6 group-hover:text-secondary transition-colors font-heading">
-                        {report.name}
-                      </CardTitle>
-                      <div className="flex items-center gap-3 mt-3">
-                        <div className="w-6 h-6 rounded-full bg-background flex items-center justify-center border border-border">
-                          <span className="text-[10px] text-white font-bold">{report.createdBy?.charAt(0) || 'S'}</span>
-                        </div>
-                        <span className="text-xs text-muted-foreground">Created by {report.createdBy || 'System Admin'}</span>
+                    </div>
+                    <CardTitle className="text-xl text-foreground mt-6 group-hover:text-secondary transition-colors font-heading">
+                      {report.name}
+                    </CardTitle>
+                    <div className="flex items-center gap-3 mt-3">
+                      <div className="w-6 h-6 rounded-full bg-background flex items-center justify-center border border-border">
+                        <span className="text-[10px] text-white font-bold">{report.createdBy?.charAt(0) || 'S'}</span>
                       </div>
-                    </CardHeader>
-                    <CardContent className="px-6 pb-6 pt-2">
-                      <div className="h-32 bg-black/40 rounded-xl border border-border flex flex-col items-center justify-center gap-3 group-hover:bg-black/60 transition-all overflow-hidden relative">
-                        <div className="flex gap-2">
-                          <div className="w-8 h-8 rounded bg-background border border-border"></div>
-                          <div className="w-12 h-8 rounded bg-background border border-border"></div>
-                          <div className="w-8 h-8 rounded bg-background border border-border"></div>
-                        </div>
-                        <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">
-                          {Object.keys(report.config?.widgets || {}).length || 0} Dynamic Widgets
-                        </span>
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-4">
-                          <span className="text-[10px] font-bold text-secondary uppercase tracking-widest">Open Dashboard</span>
-                        </div>
+                      <span className="text-xs text-muted-foreground">Created by {report.createdBy || 'System Admin'}</span>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="px-6 pb-6 pt-2">
+                    <div className="h-32 bg-black/40 rounded-xl border border-border flex flex-col items-center justify-center gap-3 group-hover:bg-black/60 transition-all overflow-hidden relative">
+                      <div className="flex gap-2">
+                        <div className="w-8 h-8 rounded bg-background border border-border"></div>
+                        <div className="w-12 h-8 rounded bg-background border border-border"></div>
+                        <div className="w-8 h-8 rounded bg-background border border-border"></div>
                       </div>
-                    </CardContent>
-                  </Card>
-                </Link>
-              ))}
-            </div>
-          ))}
+                      <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">
+                        {Object.keys(report.config?.widgets || {}).length || 0} Dynamic Widgets
+                      </span>
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-4">
+                        <span className="text-[10px] font-bold text-secondary uppercase tracking-widest">Open Dashboard</span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -43,6 +43,7 @@
     "delete": "Supprimer",
     "loading": "Chargement...",
     "loadFailed": "Les données n'ont pas pu être chargées.",
+    "selectAssetForTrend": "Sélectionnez un équipement pour voir sa tendance.",
     "noData": "Aucune donnée disponible"
   },
   "fieldService": {

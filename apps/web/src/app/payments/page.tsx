@@ -131,7 +131,11 @@ export default function PaymentsPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              <p className="text-muted-foreground p-4">Card view available.</p>
+              {payments.length === 0 ? (
+                <ListMessage state={state} />
+              ) : (
+                <p className="text-muted-foreground p-4">Card view available.</p>
+              )}
             </div>
           )
         }

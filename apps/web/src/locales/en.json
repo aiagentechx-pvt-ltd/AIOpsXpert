@@ -47,6 +47,7 @@
     "delete": "Delete",
     "loading": "Loading...",
     "loadFailed": "The data could not be loaded.",
+    "selectAssetForTrend": "Select an asset to see its trend.",
     "noData": "No data available",
     "id": "ID",
     "status": "Status",

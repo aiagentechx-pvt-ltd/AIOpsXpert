@@ -1,9 +1,15 @@
-/** The API sends its result inside `data`, but several clients type the whole answer as the result. */
+/**
+ * The single result of an answer. For a list use `readList`, which also notices that there is none.
+ * The API sends its result inside `data`, but several clients type the whole answer as the result.
+ */
 export function readAnswer<Result>(answer: Result & { data?: Result }): Result | undefined {
   return answer.data;
 }
 
-/** The rows of an answer whose result is a list. Fails for any other result, so that it is not taken for an empty list. */
+/**
+ * The rows of an answer whose result is a list. Fails for any other result, so that it is not taken for an empty list.
+ * Only the list is checked, not the fields of its rows.
+ */
 export function readList<Row>(answer: unknown): Row[] {
   return requireList(readResult(answer));
 }
@@ -14,7 +20,7 @@ export function readAuditLogs<Row>(answer: unknown): Row[] {
   return requireList(part?.items);
 }
 
-/** The route for reports puts its list into a second frame. */
+/** The route for reports puts its list into a second envelope. */
 export function readReports<Row>(answer: unknown): Row[] {
   return readList(readResult(answer));
 }
@@ -30,6 +36,6 @@ function readResult(answer: unknown): unknown {
 }
 
 function requireList<Row>(value: unknown): Row[] {
-  if (!Array.isArray(value)) throw new Error('The answer of the API has no list');
+  if (!Array.isArray(value)) throw new Error(`The answer of the API has no list but ${typeof value}`);
   return value;
 }

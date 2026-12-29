@@ -4,6 +4,7 @@ import React, { useCallback, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import type { AssetResponseDto } from '@aiopsxpert/api-contracts';
 import type { OeeRecord } from '@aiopsxpert/domain';
+import { useTranslations } from 'next-intl';
 import { oeeClient, assetClient } from '@/lib/api';
 import { ListMessage } from '@/components/ListMessage';
 import { readList } from '@/lib/api-answer';
@@ -16,17 +17,20 @@ type TrendPoint = Pick<OeeRecord, 'oee' | 'availability' | 'performance' | 'qual
 const loadAssets = async () => readList<AssetResponseDto>(await assetClient.listAssets());
 
 export const OeeTrendChart: React.FC = () => {
+  const t = useTranslations('common');
   const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly'>('daily');
   const [days, setDays] = useState('30');
   const [selectedAsset, setSelectedAsset] = useState('');
 
   const { state: assetState, rows: assets } = useApiList(loadAssets);
-  const loadTrend = useCallback(
-    async () =>
-      selectedAsset ? readList<TrendPoint>(await oeeClient.getOeeTrend(selectedAsset, period, parseInt(days, 10))) : [],
-    [selectedAsset, period, days],
-  );
+  const loadTrend = useCallback(async () => {
+    // The API gives a trend for one asset only, so there is nothing to ask for before the choice.
+    if (!selectedAsset) return [];
+    return readList<TrendPoint>(await oeeClient.getOeeTrend(selectedAsset, period, parseInt(days, 10)));
+  }, [selectedAsset, period, days]);
   const { state: trendState, rows: trend } = useApiList(loadTrend);
+  const mustSelectAsset = assets.length > 0 && !selectedAsset;
+  const chartState = assetState === 'ready' ? trendState : assetState;
 
   return (
     <Card className="glass border-border shadow-xl">
@@ -41,9 +45,9 @@ export const OeeTrendChart: React.FC = () => {
               <SelectValue placeholder="Select Asset" />
             </SelectTrigger>
             <SelectContent>
-              {assets.map((a) => (
-                <SelectItem key={a.id} value={a.id}>
-                  {a.name}
+              {assets.map((asset) => (
+                <SelectItem key={asset.id} value={asset.id}>
+                  {asset.name}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -71,9 +75,9 @@ export const OeeTrendChart: React.FC = () => {
         </div>
       </CardHeader>
       <CardContent className="pt-6 h-[400px]">
-        {trend.length === 0 ? (
-          <ListMessage state={assetState === 'ready' ? trendState : assetState} />
-        ) : (
+        {mustSelectAsset && <p className="py-8 text-center text-sm text-foreground">{t('selectAssetForTrend')}</p>}
+        {!mustSelectAsset && trend.length === 0 && <ListMessage state={chartState} />}
+        {trend.length > 0 && (
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={trend} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />

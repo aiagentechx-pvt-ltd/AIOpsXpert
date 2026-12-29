@@ -46,8 +46,8 @@ export default function PmCalendarPage() {
     }
 
     for (let i = 1; i <= daysInMonth; i++) {
-      const day = new Date(year, monthIndex, i).toDateString();
-      const dayPmDates = pmDates.filter(({ date }) => new Date(date).toDateString() === day);
+      const dateText = new Date(year, monthIndex, i).toDateString();
+      const dayPmDates = pmDates.filter(({ date }) => new Date(date).toDateString() === dateText);
       days.push(
         <div key={i} className="h-32 border-border border p-2 hover:bg-white/[0.02] transition-colors relative group">
           <span className="text-xs font-bold text-muted-foreground group-hover:text-white transition-colors">{i}</span>
