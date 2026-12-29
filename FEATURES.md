@@ -205,7 +205,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] `ContractCreditEvent` domain model — full ledger row with breach, credit, status, claim, and audit fields
     - [x] `CreateContractCreditEventInput` DTO
     - [x] `CONTRACT_CREDIT_EVENT_REPOSITORY` DI token (Symbol)
-    - [x] `ContractCreditEventRepository` interface — `create`, `findById`, `findOpenForWorkOrder`, `listByContract`, `listByAsset`, `sumEarnedInWindow`, `updateStatus`, `updateForRecompute`
+    - [x] `ContractCreditEventRepository` interface — `create`, `findById`, `findOpenForWorkOrder`, `listByContract`, `listByAsset`, `sumEarnedInWindow`, `updateStatus`, `updateForRecompute`, `updateEarnedForRecompute`
     - [x] 6 new `StandardEventType` entries — `ContractCreditEarned`, `ContractCreditRecomputed`, `ContractCreditClaimed`, `ContractCreditApplied`, `ContractCreditDisputed`, `ContractCreditVoid`
   - [x] **Infrastructure layer** (`libs/database`)
     - [x] `ServiceContractEntity` extended with 4 credit-policy columns (`credit_model`, `credit_unit_amount`, `credit_cap_per_month`, `grace_period_minutes`)
@@ -234,7 +234,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [x] **Application service** (`apps/api/src/modules/contracts/contract-credit.service.ts`)
     - [x] `ContractCreditService` — `OnModuleInit` subscribes to `SlaBreached`; loads asset + contract; runs engine; persists; publishes `ContractCreditEarned`
     - [x] Idempotency: `findOpenForWorkOrder` check before create — re-routes to recompute path on duplicate; a credit that is no longer `earned` stays unchanged
-    - [x] Recompute path: re-runs engine, calls `updateForRecompute`, publishes `ContractCreditRecomputed`
+    - [x] Recompute path: re-runs engine, calls `updateEarnedForRecompute`, which saves only while the credit is still earned (#421), publishes `ContractCreditRecomputed`
     - [x] Status transitions: `claim()`, `dispute()`, `voidCredit()` — validate current status, update, publish event
     - [x] `manualRecompute()` — admin/test path for updating breach duration post-hoc
     - [x] Wired in `app.module.ts` — `ContractCreditService` provider + `CONTRACT_CREDIT_EVENT_REPOSITORY` useFactory
