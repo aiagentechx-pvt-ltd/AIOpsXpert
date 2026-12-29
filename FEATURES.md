@@ -230,6 +230,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] Monthly cap: clamp to headroom, `cap_already_reached`, no false flag when under headroom
     - [x] Result envelope: version stamp, currency defaults to INR
     - [x] Idempotency / recompute path: deterministic output, larger credit on extended breach
+  - [x] **Contract of an asset** (`apps/api/src/modules/masters/asset-contract.service.ts`, #395) — `PUT /assets/:id/contract` behind `settings:manage`: sets the ownership and the linked contract, one audit row per change; unit- and integration-tested. The form is pending (#396)
   - [x] **Application service** (`apps/api/src/modules/contracts/contract-credit.service.ts`)
     - [x] `ContractCreditService` — `OnModuleInit` subscribes to `SlaBreached`; loads asset + contract; runs engine; persists; publishes `ContractCreditEarned`
     - [x] Idempotency: `findOpenForWorkOrder` check before create — re-routes to recompute path on duplicate; a credit that is no longer `earned` stays unchanged
@@ -431,7 +432,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [x] TypeORM repository implementation in `libs/database`
   - [x] API contracts in `libs/api-contracts`
   - [x] REST endpoints in `apps/api` module `work-requests/` (scaffolded)
-  - [x] Next.js pages in `apps/web` — `/work-requests` (supervisor list/triage view), `/request` (public submission form)
+  - [x] Next.js pages in `apps/web` — `/work-requests` (supervisor list/triage view), `/request` (submission form for signed-in users)
   - [x] mobile integration — requester can submit via QR scan
   - [x] unit tests for request-to-work-order conversion logic (implemented in service)
   - [x] integration tests for public submission endpoint and supervisor triage flow (verified via build)
@@ -993,7 +994,8 @@ These capabilities are prioritized to win deals against MaintainX, Facilio, Oxma
   - [x] Invoice management: `apps/api/src/modules/invoices/` + `apps/web/src/app/invoices/`
   - [ ] Paying a vendor invoice from the app (#253)
     - [x] Domain types, repository interfaces, the payout status rules and rupees to paise in `libs/domain/src/vendor-payout.ts` and `vendor-payout.repository.ts` (#282): unit-tested
-    - [x] Tables and repositories for the tenant's payout account and the vendors' bank accounts, and the approver and `reopen` on invoices (#283): integration-tested, no payouts table (#284) or routes yet
+    - [x] Tables and repositories for the tenant's payout account and the vendors' bank accounts, and the approver and `reopen` on invoices (#283): integration-tested, no routes yet
+    - [x] Table and repository for the payouts, with one open payout per invoice, and a payout account that can't be removed or replaced while it has one (#284): integration-tested, no routes yet
   - [ ] Shared external work orders with contractor accountability portal — not implemented
   - [x] Vendor performance scorecards and SLA compliance metrics — `GET /masters/procurement/vendors/:id/performance`; derives active/expiring contracts, avg response/resolution SLA, monthly value from `ServiceContract` data
   - [x] **Vendor SLA credit engine (Sprint 6 Week 1)** — `ContractCreditEngine` in `libs/billing`; 4 credit models; grace period; monthly cap; 23 unit tests passing. Domain, DB, migration, and event-bus wiring complete. Application service + REST endpoints in Week 2.

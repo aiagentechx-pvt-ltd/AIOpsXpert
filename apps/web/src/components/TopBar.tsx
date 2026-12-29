@@ -38,7 +38,8 @@ export const TopBar = () => {
     setLocale
   } = useLayout();
 
-  const { theme, setTheme } = useTheme();
+  // The theme on the screen: the saved choice can be "system".
+  const { resolvedTheme, setTheme } = useTheme();
   const t = useTranslations();
   const { user, logout } = useAuth();
   const [mounted, setMounted] = React.useState(false);
@@ -50,12 +51,16 @@ export const TopBar = () => {
   
   if (!topBarVisible) return null;
 
+  const isDarkTheme = resolvedTheme === 'dark';
+  const accountName = user?.fullName || user?.email || t('topBar.account');
+
   return (
     <header className="h-16 border-b bg-card/80 backdrop-blur-md sticky top-0 z-40 px-6 flex items-center justify-between transition-all">
       <div className="flex items-center gap-4">
         <Button 
           variant="ghost" 
           size="icon" 
+          aria-label={sidebarOpen ? t('topBar.closeSidebar') : t('topBar.openSidebar')}
           onClick={() => setSidebarOpen(!sidebarOpen)}
           className="text-muted-foreground hover:text-foreground"
         >
@@ -94,6 +99,7 @@ export const TopBar = () => {
         <Button 
           variant="ghost" 
           size="icon" 
+          aria-label={isFullScreen ? t('topBar.leaveFullScreen') : t('topBar.enterFullScreen')}
           onClick={toggleFullScreen}
           className="text-muted-foreground hover:text-foreground hidden sm:flex"
         >
@@ -103,10 +109,11 @@ export const TopBar = () => {
         <Button 
           variant="ghost" 
           size="icon" 
-          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          aria-label={isDarkTheme ? t('topBar.useLightTheme') : t('topBar.useDarkTheme')}
+          onClick={() => setTheme(isDarkTheme ? 'light' : 'dark')}
           className="text-muted-foreground hover:text-foreground"
         >
-          {mounted && (theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />)}
+          {mounted && (isDarkTheme ? <Sun size={20} /> : <Moon size={20} />)}
           {!mounted && <div className="w-5 h-5" />}
         </Button>
 
@@ -117,14 +124,14 @@ export const TopBar = () => {
         {/* User menu */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="sm" className="gap-2 h-9 px-2">
+            <Button variant="ghost" size="sm" className="gap-2 h-9 px-2" aria-label={accountName}>
               <div className="w-7 h-7 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center">
                 <span className="text-xs font-bold text-primary">
                   {user?.fullName ? user.fullName[0].toUpperCase() : <User size={14} />}
                 </span>
               </div>
               <span className="hidden sm:block text-xs font-medium max-w-[120px] truncate">
-                {user?.fullName || user?.email || 'Account'}
+                {accountName}
               </span>
             </Button>
           </DropdownMenuTrigger>

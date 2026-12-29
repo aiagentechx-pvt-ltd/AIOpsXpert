@@ -1,6 +1,6 @@
 import { WorkOrderService } from './work-order.service';
 import { serviceWith } from './work-order-service.test';
-import { 
+import {
   TenantContext,
   WORK_ORDER_REPOSITORY,
   TASK_REPOSITORY,
@@ -33,7 +33,7 @@ import {
   ValidationError,
   WoTask,
   WoTaskStatus,
-  WorkOrderHistory
+  WorkOrderHistory,
 } from '@aiopsxpert/domain';
 import { AuditEngine } from '@aiopsxpert/audit';
 import { AppAuditService } from '../audit/app-audit.service';
@@ -48,7 +48,7 @@ const noBreakdownReasons: BreakdownReasonRepository = {
   listActiveByTenant: async () => [],
   findById: async () => null,
   findByIds: async () => [],
-  save: async (reason) => reason
+  save: async (reason) => reason,
 };
 
 describe('WorkOrderService Tenant Isolation', () => {
@@ -65,12 +65,12 @@ describe('WorkOrderService Tenant Isolation', () => {
       countActiveWorkOrders: vi.fn(),
       countSlaWarnings: vi.fn(),
       listActiveWorkOrdersForDashboard: vi.fn(),
-      listWorkOrderHistory: vi.fn().mockResolvedValue([])
+      listHistoryByWorkOrders: vi.fn().mockResolvedValue([]),
     };
 
     taskRepo = {
       findTaskById: vi.fn(),
-      listTasksByWorkOrder: vi.fn()
+      listTasksByWorkOrders: vi.fn().mockResolvedValue([]),
     };
 
     tenantContext = new TenantContext('tenant-a');
@@ -94,7 +94,7 @@ describe('WorkOrderService Tenant Isolation', () => {
       {} as any, // woTypePolicyRepo
       {} as any, // downtimeRepo
       noBreakdownReasons,
-      tenantContext
+      tenantContext,
     );
   });
 
@@ -124,11 +124,25 @@ describe('WorkOrderService Tenant Isolation', () => {
 
   it('publishes task and work order names with AssignmentPerformed on reassignment', async () => {
     const publish = vi.fn();
-    const task = { id: 't-1', tenantId: 'tenant-a', workOrderId: 'wo-1', name: 'Replace belt', assetId: 'asset-7', version: 1, assignedRole: 'mechanic' };
+    const task = {
+      id: 't-1',
+      tenantId: 'tenant-a',
+      workOrderId: 'wo-1',
+      name: 'Replace belt',
+      assetId: 'asset-7',
+      version: 1,
+      assignedRole: 'mechanic',
+    };
     taskRepo.findTaskById.mockResolvedValue(task);
     taskRepo.saveTask = vi.fn();
     taskRepo.saveAssignment = vi.fn();
-    workOrderRepo.findById.mockResolvedValue({ id: 'wo-1', tenantId: 'tenant-a', title: 'Loom 4', reassignmentCount: 0, version: 1 });
+    workOrderRepo.findById.mockResolvedValue({
+      id: 'wo-1',
+      tenantId: 'tenant-a',
+      title: 'Loom 4',
+      reassignmentCount: 0,
+      version: 1,
+    });
     workOrderRepo.saveWorkOrderHistory = vi.fn();
     service = new WorkOrderService(
       workOrderRepo,
@@ -138,32 +152,42 @@ describe('WorkOrderService Tenant Isolation', () => {
       { publish } as any,
       taskRepo,
       { findUserById: vi.fn().mockResolvedValue({ id: 'iam-user-2' }) } as any,
-      {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any,
+      {} as any,
+      {} as any,
+      {} as any,
+      {} as any,
+      {} as any,
+      {} as any,
+      {} as any,
+      {} as any,
+      {} as any,
+      {} as any,
       noBreakdownReasons,
-      tenantContext
+      tenantContext,
     );
 
     await service.reassignTask('t-1', { targetUserId: 'iam-user-2', byUserId: 'iam-user-0', cause: 'manual' } as any);
 
-    expect(publish).toHaveBeenCalledWith(expect.objectContaining({
-      eventType: 'AssignmentPerformed',
-      payload: expect.objectContaining({
-        taskId: 't-1',
-        selectedUserId: 'iam-user-2',
-        taskName: 'Replace belt',
-        workOrderTitle: 'Loom 4',
-        assetId: 'asset-7',
+    expect(publish).toHaveBeenCalledWith(
+      expect.objectContaining({
+        eventType: 'AssignmentPerformed',
+        payload: expect.objectContaining({
+          taskId: 't-1',
+          selectedUserId: 'iam-user-2',
+          taskName: 'Replace belt',
+          workOrderTitle: 'Loom 4',
+          assetId: 'asset-7',
+        }),
       }),
-    }));
+    );
   });
 
   it('should throw NotFound if work order belongs to another tenant', async () => {
     // Current tenant is tenant-a, but repository returns nothing for tenant-a
     workOrderRepo.findById.mockResolvedValue(null);
 
-    await expect(service.getWorkOrderById('wo-other-tenant'))
-      .rejects.toThrow(NotFoundException);
-    
+    await expect(service.getWorkOrderById('wo-other-tenant')).rejects.toThrow(NotFoundException);
+
     expect(workOrderRepo.findById).toHaveBeenCalledWith('tenant-a', 'wo-other-tenant');
   });
 });
@@ -181,17 +205,21 @@ describe('WorkOrderService rows it saves', () => {
     createdAt: new Date(),
     reassignmentCount: 0,
     progressPercentage: 0,
-    version: 1
+    version: 1,
   };
 
   it('#139 TC2 work-order module rows get uuid ids: asset link and downtime of a new breakdown', async () => {
     const saveWorkOrderAsset = vi.fn(async (link: WorkOrderAsset) => link);
     const saveDowntime = vi.fn(async (record: DowntimeRecord) => record);
     const service = serviceWith({
-      workOrderRepo: { saveWorkOrder: vi.fn(async (workOrder: WorkOrder) => workOrder), saveWorkOrderAsset, saveWorkOrderHistory: vi.fn() },
+      workOrderRepo: {
+        saveWorkOrder: vi.fn(async (workOrder: WorkOrder) => workOrder),
+        saveWorkOrderAsset,
+        saveWorkOrderHistory: vi.fn(),
+      },
       downtimeRepo: { findActiveByAssetId: vi.fn().mockResolvedValue(null), save: saveDowntime },
       procurementRepo: { findContractsByAsset: vi.fn().mockResolvedValue([]) },
-      woTypePolicyRepo: { findByTenantAndType: vi.fn().mockResolvedValue({ autoCloseDowntime: true }) }
+      woTypePolicyRepo: { findByTenantAndType: vi.fn().mockResolvedValue({ autoCloseDowntime: true }) },
     });
 
     await service.createWorkOrder({
@@ -199,7 +227,7 @@ describe('WorkOrderService rows it saves', () => {
       type: WorkOrderType.Breakdown,
       priority: WorkOrderPriority.High,
       createdBy: 'user-1',
-      assetIds: ['asset-7']
+      assetIds: ['asset-7'],
     });
 
     expect(isUuid(saveWorkOrderAsset.mock.calls[0][0].id)).toBe(true);
@@ -209,16 +237,27 @@ describe('WorkOrderService rows it saves', () => {
   it('#139 TC2 work-order module rows get uuid ids: assignment from a manual reassignment', async () => {
     const saveAssignment = vi.fn(async (assignment: WoTaskAssignment) => assignment);
     const service = serviceWith({
-      workOrderRepo: { findById: vi.fn().mockResolvedValue({ ...existingWorkOrder }), saveWorkOrder: vi.fn(), saveWorkOrderHistory: vi.fn() },
-      taskRepo: {
-        findTaskById: vi.fn().mockResolvedValue({ id: 't-1', tenantId: 'tenant-a', workOrderId: 'wo-1', version: 1, assignedRole: 'mechanic' }),
-        saveTask: vi.fn(),
-        saveAssignment
+      workOrderRepo: {
+        findById: vi.fn().mockResolvedValue({ ...existingWorkOrder }),
+        saveWorkOrder: vi.fn(),
+        saveWorkOrderHistory: vi.fn(),
       },
-      workforceRepo: { findUserById: vi.fn().mockResolvedValue({ id: 'iam-user-2' }) }
+      taskRepo: {
+        findTaskById: vi
+          .fn()
+          .mockResolvedValue({ id: 't-1', tenantId: 'tenant-a', workOrderId: 'wo-1', version: 1, assignedRole: 'mechanic' }),
+        saveTask: vi.fn(),
+        saveAssignment,
+      },
+      workforceRepo: { findUserById: vi.fn().mockResolvedValue({ id: 'iam-user-2' }) },
     });
 
-    await service.reassignTask('t-1', { targetUserId: 'iam-user-2', byUserId: 'iam-user-0', cause: 'unable_to_fix', expectedVersion: 1 });
+    await service.reassignTask('t-1', {
+      targetUserId: 'iam-user-2',
+      byUserId: 'iam-user-0',
+      cause: 'unable_to_fix',
+      expectedVersion: 1,
+    });
 
     expect(isUuid(saveAssignment.mock.calls[0][0].id)).toBe(true);
   });
@@ -226,7 +265,11 @@ describe('WorkOrderService rows it saves', () => {
   it('#139 TC2 work-order module rows get uuid ids: inspection and its items', async () => {
     const saveInspection = vi.fn(async (inspection: Inspection, items: InspectionItem[]) => ({ inspection, items }));
     const service = serviceWith({
-      workOrderRepo: { findById: vi.fn().mockResolvedValue({ ...existingWorkOrder }), saveInspection, saveWorkOrderHistory: vi.fn() }
+      workOrderRepo: {
+        findById: vi.fn().mockResolvedValue({ ...existingWorkOrder }),
+        saveInspection,
+        saveWorkOrderHistory: vi.fn(),
+      },
     });
 
     await service.createInspection('wo-1', {
@@ -234,7 +277,7 @@ describe('WorkOrderService rows it saves', () => {
       assetId: 'asset-7',
       inspectorId: 'user-1',
       status: InspectionStatus.Passed,
-      items: [{ name: 'Belt tension', status: InspectionStatus.Passed }]
+      items: [{ name: 'Belt tension', status: InspectionStatus.Passed }],
     });
 
     const [inspection, items] = saveInspection.mock.calls[0];
@@ -261,39 +304,50 @@ describe('WorkOrderService rows it saves', () => {
       action: 'CREATED',
       statusBefore: WorkOrderStatus.Created,
       change: (service) =>
-        service.createWorkOrder({ siteId: 'site-1', type: WorkOrderType.Breakdown, priority: WorkOrderPriority.High, createdBy: 'user-1' })
+        service.createWorkOrder({
+          siteId: 'site-1',
+          type: WorkOrderType.Breakdown,
+          priority: WorkOrderPriority.High,
+          createdBy: 'user-1',
+        }),
     },
     {
       entityType: 'WORK_ORDER',
       action: 'APPROVED',
       statusBefore: WorkOrderStatus.Completed,
-      change: (service) => service.approveWorkOrder('wo-1', { byUserId: 'user-1' })
+      change: (service) => service.approveWorkOrder('wo-1', { byUserId: 'user-1' }),
     },
     {
       entityType: 'WORK_ORDER',
       action: 'CANCELLED',
       statusBefore: WorkOrderStatus.Assigned,
-      change: (service) => service.cancelWorkOrder('wo-1', { byUserId: 'user-1' })
+      change: (service) => service.cancelWorkOrder('wo-1', { byUserId: 'user-1' }),
     },
     {
       entityType: 'WORK_ORDER',
       action: 'REVIEWED',
       statusBefore: WorkOrderStatus.Approved,
-      change: (service) => service.reviewWorkOrder('wo-1', { byUserId: 'user-1', rating: 4 })
+      change: (service) => service.reviewWorkOrder('wo-1', { byUserId: 'user-1', rating: 4 }),
     },
     {
       entityType: 'WORK_ORDER',
       action: 'REOPENED',
       statusBefore: WorkOrderStatus.Completed,
-      change: (service) => service.reopenWorkOrder('wo-1', { byUserId: 'user-1', reason: 'Belt slipped again' })
+      change: (service) => service.reopenWorkOrder('wo-1', { byUserId: 'user-1', reason: 'Belt slipped again' }),
     },
     {
       entityType: 'INSPECTION',
       action: 'CREATED',
       statusBefore: WorkOrderStatus.Completed,
       change: (service) =>
-        service.createInspection('wo-1', { workOrderId: 'wo-1', assetId: 'asset-7', inspectorId: 'user-1', status: InspectionStatus.Passed, items: [] })
-    }
+        service.createInspection('wo-1', {
+          workOrderId: 'wo-1',
+          assetId: 'asset-7',
+          inspectorId: 'user-1',
+          status: InspectionStatus.Passed,
+          items: [],
+        }),
+    },
   ];
 
   function serviceAuditingTo(auditLogRepo: AuditLogRepository, statusBefore: WorkOrderStatus): WorkOrderService {
@@ -302,35 +356,41 @@ describe('WorkOrderService rows it saves', () => {
         findById: vi.fn().mockResolvedValue({ ...existingWorkOrder, status: statusBefore }),
         saveWorkOrder: vi.fn(async (workOrder: WorkOrder) => workOrder),
         saveWorkOrderHistory: vi.fn(),
-        saveInspection: vi.fn(async (inspection: Inspection, items: InspectionItem[]) => ({ inspection, items }))
+        saveInspection: vi.fn(async (inspection: Inspection, items: InspectionItem[]) => ({ inspection, items })),
       },
       taskRepo: { listTasksByWorkOrder: vi.fn().mockResolvedValue([]) },
       woTypePolicyRepo: { findByTenantAndType: vi.fn().mockResolvedValue(null) },
-      audit: new AppAuditService(auditLogRepo, new NoSignatures(), new AuditEngine())
+      audit: new AppAuditService(auditLogRepo, new NoSignatures(), new AuditEngine()),
     });
   }
 
-  it.each(auditedChanges)('#73 TC1 a work order change fails when its audit row cannot be saved: $entityType $action', async ({ statusBefore, change }) => {
-    const service = serviceAuditingTo(new UnreachableAuditLogRepository(), statusBefore);
+  it.each(auditedChanges)(
+    '#73 TC1 a work order change fails when its audit row cannot be saved: $entityType $action',
+    async ({ statusBefore, change }) => {
+      const service = serviceAuditingTo(new UnreachableAuditLogRepository(), statusBefore);
 
-    await expect(change(service)).rejects.toThrow('audit store unreachable');
-  });
+      await expect(change(service)).rejects.toThrow('audit store unreachable');
+    },
+  );
 
-  it.each(auditedChanges)('#73 TC2 a work order change saves its audit row for the signed-in tenant: $entityType $action', async ({ entityType, action, statusBefore, change }) => {
-    const auditLogRepo = new InMemoryAuditLogRepository();
-    const service = serviceAuditingTo(auditLogRepo, statusBefore);
+  it.each(auditedChanges)(
+    '#73 TC2 a work order change saves its audit row for the signed-in tenant: $entityType $action',
+    async ({ entityType, action, statusBefore, change }) => {
+      const auditLogRepo = new InMemoryAuditLogRepository();
+      const service = serviceAuditingTo(auditLogRepo, statusBefore);
 
-    await change(service);
+      await change(service);
 
-    expect(auditLogRepo.saved).toHaveLength(1);
-    expect(auditLogRepo.saved[0]).toMatchObject({ tenantId: 'tenant-a', userId: 'user-1', entityType, action });
-  });
+      expect(auditLogRepo.saved).toHaveLength(1);
+      expect(auditLogRepo.saved[0]).toMatchObject({ tenantId: 'tenant-a', userId: 'user-1', entityType, action });
+    },
+  );
 
   const breakdownReasons: BreakdownReason[] = [
     { id: 'reason-belt', tenantId: 'tenant-a', name: 'Belt snapped', isActive: true, version: 1 },
     { id: 'reason-motor', tenantId: 'tenant-a', name: 'Motor failure', isActive: true, version: 1 },
     { id: 'reason-sensor', tenantId: 'tenant-a', name: 'Old sensor fault', isActive: false, version: 2 },
-    { id: 'reason-b-gearbox', tenantId: 'tenant-b', name: 'Gearbox jammed', isActive: true, version: 1 }
+    { id: 'reason-b-gearbox', tenantId: 'tenant-b', name: 'Gearbox jammed', isActive: true, version: 1 },
   ];
 
   const taskInProgress: WoTask = {
@@ -348,7 +408,7 @@ describe('WorkOrderService rows it saves', () => {
     pauseCount: 0,
     requiresLoto: false,
     lotoStatus: 'pending',
-    version: 1
+    version: 1,
   };
 
   /** A service whose repositories hold one work order (by default a breakdown in progress) and tenant-a's reasons, recording what it saves. */
@@ -366,20 +426,22 @@ describe('WorkOrderService rows it saves', () => {
         saveWorkOrder,
         saveWorkOrderHistory,
         listWorkOrderHistory: vi.fn().mockResolvedValue([]),
-        listWorkOrderAssetsByWorkOrderId: vi.fn().mockResolvedValue([])
+        listWorkOrderAssetsByWorkOrderId: vi.fn().mockResolvedValue([]),
       },
       taskRepo: {
         findTaskById: vi.fn().mockResolvedValue({ ...taskInProgress }),
         saveTask,
-        listTasksByWorkOrder: vi.fn().mockResolvedValue([{ ...taskInProgress, status: WoTaskStatus.Completed }])
+        listTasksByWorkOrder: vi.fn().mockResolvedValue([{ ...taskInProgress, status: WoTaskStatus.Completed }]),
       },
       woTypePolicyRepo: { findByTenantAndType: vi.fn().mockResolvedValue(null) },
       breakdownReasonRepo: { findById: findReason },
       inventoryService: { consumePart },
-      audit: new AppAuditService(auditLogRepo, new NoSignatures(), new AuditEngine())
+      audit: new AppAuditService(auditLogRepo, new NoSignatures(), new AuditEngine()),
     });
     const reasonHistory = () =>
-      saveWorkOrderHistory.mock.calls.map(([history]) => history).filter((history) => history.eventType === BREAKDOWN_REASON_RECORDED);
+      saveWorkOrderHistory.mock.calls
+        .map(([history]) => history)
+        .filter((history) => history.eventType === BREAKDOWN_REASON_RECORDED);
     const reasonAuditRows = () => auditLogRepo.saved.filter((row) => row.action === 'BREAKDOWN_REASON_RECORDED');
     return { service, auditLogRepo, saveWorkOrder, saveWorkOrderHistory, saveTask, consumePart, reasonHistory, reasonAuditRows };
   }
@@ -390,7 +452,12 @@ describe('WorkOrderService rows it saves', () => {
   // A completion photo is required on breakdowns, so every completion carries one; the spare part shows
   // whether stock was taken.
   const completeTask = (service: WorkOrderService, breakdownReasonId?: string) =>
-    service.completeTask('t-1', { byUserId: 'user-1', photoUrls: ['photo-1'], partsConsumed: [{ partId: 'part-belt', quantity: 1 }], breakdownReasonId });
+    service.completeTask('t-1', {
+      byUserId: 'user-1',
+      photoUrls: ['photo-1'],
+      partsConsumed: [{ partId: 'part-belt', quantity: 1 }],
+      breakdownReasonId,
+    });
 
   it('#83 TC1 a breakdown raised with a reason keeps it', async () => {
     const { service, saveWorkOrder, reasonHistory, reasonAuditRows } = serviceWithBreakdownReasons();
@@ -404,13 +471,13 @@ describe('WorkOrderService rows it saves', () => {
     expect(reasonAuditRows()[0]).toMatchObject({
       tenantId: 'tenant-a',
       userId: 'user-1',
-      changes: { old: { breakdownReasonId: null }, new: { breakdownReasonId: 'reason-belt' } }
+      changes: { old: { breakdownReasonId: null }, new: { breakdownReasonId: 'reason-belt' } },
     });
   });
 
   it.each([
     { reasonId: 'reason-b-gearbox', from: 'another tenant' },
-    { reasonId: 'reason-unknown', from: 'nowhere' }
+    { reasonId: 'reason-unknown', from: 'nowhere' },
   ])('#83 TC2 a reason from $from is not found, and nothing is saved', async ({ reasonId }) => {
     const raising = serviceWithBreakdownReasons();
     await expect(raiseWorkOrder(raising.service, reasonId)).rejects.toThrow(EntityNotFoundError);
@@ -434,7 +501,9 @@ describe('WorkOrderService rows it saves', () => {
     expect(deactivated.auditLogRepo.saved).toHaveLength(0);
 
     const maintenanceRaised = serviceWithBreakdownReasons();
-    await expect(raiseWorkOrder(maintenanceRaised.service, 'reason-belt', WorkOrderType.Maintenance)).rejects.toThrow(ValidationError);
+    await expect(raiseWorkOrder(maintenanceRaised.service, 'reason-belt', WorkOrderType.Maintenance)).rejects.toThrow(
+      ValidationError,
+    );
     expect(maintenanceRaised.saveWorkOrder).not.toHaveBeenCalled();
     expect(maintenanceRaised.auditLogRepo.saved).toHaveLength(0);
 
@@ -447,7 +516,9 @@ describe('WorkOrderService rows it saves', () => {
   });
 
   it('#83 TC4 the reason can be changed at completion', async () => {
-    const { service, saveWorkOrder, reasonHistory, reasonAuditRows } = serviceWithBreakdownReasons({ breakdownReasonId: 'reason-belt' });
+    const { service, saveWorkOrder, reasonHistory, reasonAuditRows } = serviceWithBreakdownReasons({
+      breakdownReasonId: 'reason-belt',
+    });
 
     await completeTask(service, 'reason-motor');
 
@@ -455,7 +526,10 @@ describe('WorkOrderService rows it saves', () => {
     expect(reasonHistory()).toHaveLength(1);
     expect(reasonHistory()[0].metadata).toEqual({ previousBreakdownReasonId: 'reason-belt', breakdownReasonId: 'reason-motor' });
     expect(reasonAuditRows()).toHaveLength(1);
-    expect(reasonAuditRows()[0].changes).toEqual({ old: { breakdownReasonId: 'reason-belt' }, new: { breakdownReasonId: 'reason-motor' } });
+    expect(reasonAuditRows()[0].changes).toEqual({
+      old: { breakdownReasonId: 'reason-belt' },
+      new: { breakdownReasonId: 'reason-motor' },
+    });
   });
 
   it('#83 TC5 a reason picked when raised satisfies the completion policy', async () => {
@@ -483,5 +557,115 @@ describe('WorkOrderService rows it saves', () => {
     const unspecified = serviceWithBreakdownReasons();
     const unspecifiedDetail = await unspecified.service.getWorkOrderById('wo-1');
     expect(unspecifiedDetail).not.toHaveProperty('breakdownReasonName');
+  });
+});
+
+describe('WorkOrderService lists', () => {
+  const LISTS = [
+    { list: 'all', load: (service: WorkOrderService) => service.listWorkOrders() },
+    { list: 'of a creator', load: (service: WorkOrderService) => service.listWorkOrdersByCreator('user-1') },
+    { list: 'of an asset', load: (service: WorkOrderService) => service.listWorkOrdersByAsset('asset-1') },
+  ];
+
+  const workOrder = (id: string): WorkOrder => ({
+    id,
+    tenantId: 'tenant-a',
+    siteId: 'site-1',
+    type: WorkOrderType.Breakdown,
+    priority: WorkOrderPriority.High,
+    status: WorkOrderStatus.Created,
+    createdBy: 'user-1',
+    createdAt: new Date('2026-12-01T08:00:00Z'),
+    reassignmentCount: 0,
+    progressPercentage: 0,
+    version: 1,
+  });
+
+  const task = (id: string, workOrderId: string): WoTask => ({
+    id,
+    tenantId: 'tenant-a',
+    workOrderId,
+    taskTemplateId: 'template-1',
+    name: `Task ${id}`,
+    status: WoTaskStatus.Assigned,
+    slaMinutes: 60,
+    assignedRole: UserRole.Mechanic,
+    estimatedDurationMinutes: 30,
+    slaBreached: false,
+    isPaused: false,
+    pauseCount: 0,
+    requiresLoto: false,
+    lotoStatus: 'pending',
+    version: 1,
+  });
+
+  const historyRow = (id: string, workOrderId: string): WorkOrderHistory => ({
+    id,
+    tenantId: 'tenant-a',
+    workOrderId,
+    eventType: 'TasksGenerated',
+    metadata: {},
+    timestamp: new Date('2026-12-01T09:00:00Z'),
+  });
+
+  /** All three lists return these work orders. */
+  function serviceListing(workOrders: WorkOrder[], tasks: WoTask[] = [], history: WorkOrderHistory[] = []) {
+    const listWorkOrders = vi.fn().mockResolvedValue(workOrders);
+    const workOrderRepo = {
+      listWorkOrders,
+      findByCreatedBy: listWorkOrders,
+      findByAsset: listWorkOrders,
+      listHistoryByWorkOrders: vi.fn().mockResolvedValue(history),
+      listWorkOrderHistory: vi.fn().mockResolvedValue([]),
+    };
+    const taskRepo = {
+      listTasksByWorkOrders: vi.fn().mockResolvedValue(tasks),
+      listTasksByWorkOrder: vi.fn().mockResolvedValue([]),
+    };
+    return { service: serviceWith({ workOrderRepo, taskRepo }), workOrderRepo, taskRepo };
+  }
+
+  it.each(
+    LISTS.flatMap((list) => [
+      { ...list, size: 1 },
+      { ...list, size: 50 },
+    ]),
+  )('#322 TC1 the number of repository calls does not grow with the list: $list, $size', async ({ load, size }) => {
+    const workOrders = Array.from({ length: size }, (_, index) => workOrder(`wo-${index}`));
+    const { service, workOrderRepo, taskRepo } = serviceListing(workOrders);
+
+    expect(await load(service)).toHaveLength(size);
+
+    expect(taskRepo.listTasksByWorkOrders).toHaveBeenCalledTimes(1);
+    expect(workOrderRepo.listHistoryByWorkOrders).toHaveBeenCalledTimes(1);
+    expect(taskRepo.listTasksByWorkOrder).not.toHaveBeenCalled();
+    expect(workOrderRepo.listWorkOrderHistory).not.toHaveBeenCalled();
+  });
+
+  it.each(LISTS)('#322 TC2 each work order keeps its own tasks and history: $list', async ({ load }) => {
+    const [pump, idle, fan] = [workOrder('wo-pump'), workOrder('wo-idle'), workOrder('wo-fan')];
+    const tasks = [task('t-2', pump.id), task('t-3', fan.id), task('t-1', pump.id)];
+    const history = [historyRow('h-2', fan.id), historyRow('h-3', pump.id), historyRow('h-1', fan.id)];
+    const { service } = serviceListing([pump, idle, fan], tasks, history);
+
+    expect(await load(service)).toEqual([
+      { ...pump, tasks: [tasks[0], tasks[2]], history: [history[1]] },
+      { ...idle, tasks: [], history: [] },
+      { ...fan, tasks: [tasks[1]], history: [history[0], history[2]] },
+    ]);
+  });
+
+  it.each(LISTS)('#322 TC3 an empty list stays empty: $list', async ({ load }) => {
+    expect(await load(serviceListing([]).service)).toEqual([]);
+  });
+
+  it.each(LISTS)('#322 TC4 the lists read only the signed-in tenant: $list', async ({ load }) => {
+    const { service, workOrderRepo, taskRepo } = serviceListing([workOrder('wo-1'), workOrder('wo-2')]);
+
+    await load(service);
+
+    expect(workOrderRepo.listWorkOrders.mock.calls.map(([tenantId]) => tenantId)).toEqual(['tenant-a']);
+    expect(taskRepo.listTasksByWorkOrders).toHaveBeenCalledWith('tenant-a', ['wo-1', 'wo-2']);
+    expect(workOrderRepo.listHistoryByWorkOrders).toHaveBeenCalledWith('tenant-a', ['wo-1', 'wo-2']);
   });
 });

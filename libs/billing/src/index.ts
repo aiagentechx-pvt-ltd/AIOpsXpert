@@ -4,6 +4,7 @@ export {
   ContractCreditEngine,
   CONTRACT_CREDIT_ENGINE_VERSION,
   AVG_HOURS_PER_MONTH,
+  assertOwnershipAllowsContract,
   InvalidCreditConfigError,
   type ContractCreditAssetSnapshot,
   type ContractCreditBreachInput,
