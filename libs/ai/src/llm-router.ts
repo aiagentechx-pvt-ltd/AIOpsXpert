@@ -273,7 +273,13 @@ export class LlmRouter {
   }
 }
 
-/** Runs the call to a provider. When it fails, the error holds only our own text. */
+/** The status of a failure that came without an HTTP answer. */
+const NO_HTTP_STATUS = 0;
+
+/**
+ * Runs the call to a provider. When it fails, the error holds only our own text.
+ * Wrap only that call: an error of the database or of reading the key must stay as it is.
+ */
 async function withSafeErrors<T>(provider: AiProviderName, callProvider: () => Promise<T>): Promise<T> {
   try {
     return await callProvider();
@@ -282,9 +288,12 @@ async function withSafeErrors<T>(provider: AiProviderName, callProvider: () => P
   }
 }
 
-/** The first error is left out, also as `cause`: no filter knows every form of a key. */
+/**
+ * Keeps only `status` and `retryable`. Never pass on the provider's text, also not as `cause`:
+ * it can hold secrets, and no filter catches every form of one.
+ */
 function toSafeProviderError(provider: AiProviderName, error: unknown): LlmProviderError {
-  const { status, retryable } = error instanceof LlmProviderError ? error : { status: 0, retryable: false };
-  const statusText = status ? ` with status ${status}` : '';
+  const { status, retryable } = error instanceof LlmProviderError ? error : { status: NO_HTTP_STATUS, retryable: false };
+  const statusText = status === NO_HTTP_STATUS ? '' : ` with status ${status}`;
   return new LlmProviderError(`The call to ${provider} failed${statusText}.`, provider, status, retryable);
 }

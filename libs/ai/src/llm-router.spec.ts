@@ -149,16 +149,16 @@ describe('LlmRouter', () => {
   });
 
   const STATUSES = [
-    { status: 408, goesOn: true, logged: 'error' },
-    { status: 429, goesOn: true, logged: 'rate_limited' },
-    { status: 500, goesOn: true, logged: 'error' },
-    { status: 503, goesOn: true, logged: 'error' },
-    { status: 400, goesOn: false, logged: 'error' },
-    { status: 401, goesOn: false, logged: 'error' },
-    { status: 404, goesOn: false, logged: 'error' },
+    { status: 408, goesOn: true, loggedStatus: 'error' },
+    { status: 429, goesOn: true, loggedStatus: 'rate_limited' },
+    { status: 500, goesOn: true, loggedStatus: 'error' },
+    { status: 503, goesOn: true, loggedStatus: 'error' },
+    { status: 400, goesOn: false, loggedStatus: 'error' },
+    { status: 401, goesOn: false, loggedStatus: 'error' },
+    { status: 404, goesOn: false, loggedStatus: 'error' },
   ];
 
-  it.each(STATUSES)('#306 TC3 status $status goes on to the next step: $goesOn', async ({ status, goesOn, logged }) => {
+  it.each(STATUSES)('#306 TC3 status $status goes on to the next step: $goesOn', async ({ status, goesOn, loggedStatus }) => {
     fetchStandIn.mockImplementationOnce(refusal(status)).mockImplementation(async () => Response.json(OK_ANSWER));
 
     const call = complete(await routerWith('self-hosted', 'openai'));
@@ -170,7 +170,7 @@ describe('LlmRouter', () => {
       await expect(call).rejects.toMatchObject({ provider: 'self-hosted', status });
       expect(fetchStandIn).toHaveBeenCalledTimes(1);
     }
-    expect(loggedStatuses).toEqual(goesOn ? [logged, 'success'] : [logged]);
+    expect(loggedStatuses).toEqual(goesOn ? [loggedStatus, 'success'] : [loggedStatus]);
   });
 
   it('#306 TC3 a failure without a status does not go on to the next step', async () => {
@@ -194,13 +194,19 @@ describe('LlmRouter', () => {
     },
   );
 
-  it('#306 TC4 embed goes on to the next step after a retryable failure', async () => {
-    fetchStandIn.mockImplementationOnce(refusal(500)).mockImplementation(async () => Response.json(OK_ANSWER));
+  it.each(STATUSES)('#306 TC4 embed with status $status goes on to the next step: $goesOn', async ({ status, goesOn }) => {
+    fetchStandIn.mockImplementationOnce(refusal(status)).mockImplementation(async () => Response.json(OK_ANSWER));
 
-    expect(await embed(await routerWith('self-hosted', 'openai'))).toEqual([0.5]);
+    const call = embed(await routerWith('self-hosted', 'openai'));
 
-    expect(fetchStandIn).toHaveBeenLastCalledWith('https://openai.test/v1/embeddings', expect.anything());
-    expect(loggedStatuses).toEqual(['error', 'success']);
+    if (goesOn) {
+      await expect(call).resolves.toEqual([0.5]);
+      expect(fetchStandIn).toHaveBeenLastCalledWith('https://openai.test/v1/embeddings', expect.anything());
+    } else {
+      await expect(call).rejects.toMatchObject({ provider: 'self-hosted', status });
+      expect(fetchStandIn).toHaveBeenCalledTimes(1);
+    }
+    expect(loggedStatuses).toEqual(goesOn ? ['error', 'success'] : ['error']);
   });
 
   it.each([
