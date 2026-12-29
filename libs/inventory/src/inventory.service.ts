@@ -10,6 +10,12 @@ import {
 } from '@aiopsxpert/domain';
 import { createId } from '@aiopsxpert/utils';
 
+/**
+ * A sum keeps this many digits. Numbers here are exact to 15, so this drops the error of an addition and nothing else:
+ * 0.1 + 0.2 is a little more than 0.3 and would be refused with 0.3 in stock.
+ */
+const QUANTITY_DIGITS = 12;
+
 interface ConsumedPart {
   partId: string;
   quantity: number;
@@ -70,7 +76,7 @@ export class InventoryService {
     if (takenPart) return takenPart;
 
     const part = await this.partRepo.findById(tenantId, partId);
-    // A deleted part is still found, but its stock cannot be taken.
+    // `takeStock` also refuses a deleted part, which `findById` still returns. So enough stock here means deleted.
     const isDeleted = part !== null && part.currentStock >= quantity;
     if (!part || isDeleted) throw new EntityNotFoundError('SparePart', partId);
     throw new InsufficientStockError(part.name, quantity, part.currentStock);
@@ -100,17 +106,20 @@ export class InventoryService {
   }
 }
 
-/** Each part once, in the order of the ids, so that two tasks that take the same parts never wait for each other. */
+/** Each part once, with the sum of its quantities, in the order of the ids. */
 function sumByPart(parts: ConsumedPart[]): ConsumedPart[] {
   const quantityByPart = new Map<string, number>();
   for (const { partId, quantity } of parts) {
+    // The request class only checks that it is a number.
     if (!Number.isFinite(quantity) || quantity <= 0) {
       throw new ValidationError(`The quantity of part ${partId} must be above 0`);
     }
     // The database finds a part whatever the case of its id.
     const id = partId.toLowerCase();
-    // Rounded, because 0.1 + 0.2 is a little more than 0.3 and would be refused with 0.3 in stock.
-    quantityByPart.set(id, Number(((quantityByPart.get(id) ?? 0) + quantity).toPrecision(12)));
+    const sum = (quantityByPart.get(id) ?? 0) + quantity;
+    quantityByPart.set(id, Number(sum.toPrecision(QUANTITY_DIGITS)));
   }
-  return [...quantityByPart].map(([partId, quantity]) => ({ partId, quantity })).sort((a, b) => (a.partId < b.partId ? -1 : 1));
+  const summedParts = [...quantityByPart].map(([partId, quantity]) => ({ partId, quantity }));
+  // One order for everyone, so that two tasks that take the same parts never wait for each other.
+  return summedParts.sort((a, b) => (a.partId < b.partId ? -1 : 1));
 }
