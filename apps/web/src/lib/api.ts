@@ -93,6 +93,11 @@ export function setWebAuth(tenantId: string, token: string): void {
   ALL_CLIENTS.forEach(c => { c.setTenantId(tenantId); c.setAuthToken(token); });
 }
 
+/** Call at sign-out: removes the tenant and the token from all shared clients. */
+export function clearWebAuth(): void {
+  ALL_CLIENTS.forEach(c => { c.setTenantId(''); c.setAuthToken(undefined); });
+}
+
 // Dev-only: seed auth from env vars so pages render without a full IAM login flow.
 if (process.env.NEXT_PUBLIC_DEV_TENANT_ID) {
   ALL_CLIENTS.forEach(c => c.setTenantId(process.env.NEXT_PUBLIC_DEV_TENANT_ID!));

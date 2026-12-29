@@ -23,7 +23,8 @@ export class BaseApiClient {
     this.tenantId = tenantId;
   }
 
-  setAuthToken(token: string) {
+  /** Without a token, requests carry no `Authorization` header. */
+  setAuthToken(token: string | undefined) {
     this.authToken = token;
   }
 
