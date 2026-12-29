@@ -230,6 +230,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] Monthly cap: clamp to headroom, `cap_already_reached`, no false flag when under headroom
     - [x] Result envelope: version stamp, currency defaults to INR
     - [x] Idempotency / recompute path: deterministic output, larger credit on extended breach
+  - [x] **Contract of an asset** (`apps/api/src/modules/masters/asset-contract.service.ts`, #395) — `PUT /assets/:id/contract` behind `settings:manage`: sets the ownership and the linked contract, one audit row per change; unit- and integration-tested. The form is pending (#396)
   - [x] **Application service** (`apps/api/src/modules/contracts/contract-credit.service.ts`)
     - [x] `ContractCreditService` — `OnModuleInit` subscribes to `SlaBreached`; loads asset + contract; runs engine; persists; publishes `ContractCreditEarned`
     - [x] Idempotency: `findOpenForWorkOrder` check before create — re-routes to recompute path on duplicate; a credit that is no longer `earned` stays unchanged

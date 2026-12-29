@@ -351,6 +351,7 @@ export class AssetService {
       categoryId: asset.categoryId,
       status: asset.status,
       ownership: asset.ownership,
+      ownershipContractRef: asset.ownershipContractRef,
       requiresCalibration: asset.requiresCalibration,
       currencyCode: asset.currencyCode,
       vehicleProfile: vehicle,

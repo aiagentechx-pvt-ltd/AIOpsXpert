@@ -3,6 +3,7 @@ import {
   ContractCreditModel,
   ContractCreditTrigger,
   ServiceContract,
+  ValidationError,
 } from '@aiopsxpert/domain';
 
 /**
@@ -21,6 +22,13 @@ export const ELIGIBLE_OWNERSHIPS: ReadonlySet<AssetOwnership> = new Set([
   AssetOwnership.Leased,
   AssetOwnership.Amc,
 ]);
+
+/** Refuses a contract for an asset that the tenant owns or franchises. */
+export function assertOwnershipAllowsContract(ownership: AssetOwnership): void {
+  if (!ELIGIBLE_OWNERSHIPS.has(ownership)) {
+    throw new ValidationError(`An asset with the ownership "${ownership}" cannot have a contract`);
+  }
+}
 
 export class InvalidCreditConfigError extends Error {
   constructor(contractId: string, reason: string) {

@@ -1,7 +1,8 @@
-import { Body, Controller, Delete, Get, Param, Post, Headers, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Headers, Query, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { PlanEnforcementGuard, RequirePlanLimit } from '../pricing/plan-enforcement.guard';
 import { AssetService } from './asset.service';
+import { AssetContractService } from './asset-contract.service';
 import { AssetDependencyService, CreateDependencyDto } from './asset-dependency.service';
 import {
   CreateAssetCategoryRequest,
@@ -11,9 +12,12 @@ import {
   ReportDowntimeDto,
   ResolveDowntimeDto,
   InitiateAssetDecisionDto,
+  LinkAssetContractRequest,
 } from '@aiopsxpert/api-contracts';
 import { CAPABILITY } from '@aiopsxpert/domain';
 import { RequiresCapability } from '../../common/decorators/requires-capability.decorator';
+import { UuidParam } from '../../common/decorators/uuid-param.decorator';
+import { RequirePermissions } from '../../common/guards/auth.guard';
 
 @ApiTags('Assets')
 @ApiBearerAuth('JWT')
@@ -22,6 +26,7 @@ export class AssetController {
   constructor(
     private readonly assetService: AssetService,
     private readonly dependencyService: AssetDependencyService,
+    private readonly contractService: AssetContractService,
   ) {}
 
   @Post()
@@ -46,6 +51,12 @@ export class AssetController {
     return this.assetService.getAssetByQr(qrCode);
   }
 
+
+  @Put(':id/contract')
+  @RequirePermissions('settings:manage')
+  linkContract(@UuidParam('id') id: string, @Body() body: LinkAssetContractRequest) {
+    return this.contractService.link(id, body);
+  }
 
   // --- Transfer Endpoints ---
 
