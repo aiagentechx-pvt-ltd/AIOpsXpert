@@ -1,50 +1,22 @@
 ﻿'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { MasterViewContainer } from '@/components/MasterViewContainer';
+import type { EscalationRule } from '@aiopsxpert/domain';
 import { escalationClient } from '@/lib/api';
+import { ListMessage } from '@/components/ListMessage';
+import { readList } from '@/lib/api-answer';
+import { useApiList } from '@/lib/use-api-list';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Plus, Settings2, Bell, RefreshCw } from 'lucide-react';
 
+const loadRules = async () => readList<EscalationRule>(await escalationClient.getRules());
+
 export default function EscalationMatrixPage() {
-  const [rules, setRules] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetchRules();
-  }, []);
-
-  const fetchRules = async () => {
-    try {
-      const data = await escalationClient.getRules();
-      setRules(data || []);
-    } catch (e) {
-      // Fallback
-      setRules([
-        {
-          id: '1',
-          name: 'High Priority SLA Breach',
-          triggerCondition: 'sla_breach',
-          delayMinutes: 15,
-          escalationAction: 'notify_plant_manager',
-          isActive: true,
-        },
-        {
-          id: '2',
-          name: 'Unassigned Emergency',
-          triggerCondition: 'task_not_started',
-          delayMinutes: 10,
-          escalationAction: 'reassign',
-          isActive: true,
-        },
-      ]);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { state, rows: rules } = useApiList(loadRules);
 
   const formatCondition = (condition: string) => {
     return condition.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
@@ -62,34 +34,24 @@ export default function EscalationMatrixPage() {
           </Button>
         }
       >
-        {() => (
-          <div className="table-wrapper glass border-border overflow-hidden">
-            <Table>
-              <TableHeader className="bg-white/[0.02]">
-                <TableRow className="border-border">
-                  <TableHead className="text-white">Rule Name</TableHead>
-                  <TableHead className="text-white">Condition</TableHead>
-                  <TableHead className="text-white">Delay</TableHead>
-                  <TableHead className="text-white">Action</TableHead>
-                  <TableHead className="text-white">Status</TableHead>
-                  <TableHead className="text-right text-white">Manage</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {loading ? (
-                  <TableRow>
-                    <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                      Loading escalation rules...
-                    </TableCell>
+        {() =>
+          rules.length === 0 ? (
+            <ListMessage state={state} />
+          ) : (
+            <div className="table-wrapper glass border-border overflow-hidden">
+              <Table>
+                <TableHeader className="bg-white/[0.02]">
+                  <TableRow className="border-border">
+                    <TableHead className="text-white">Rule Name</TableHead>
+                    <TableHead className="text-white">Condition</TableHead>
+                    <TableHead className="text-white">Delay</TableHead>
+                    <TableHead className="text-white">Action</TableHead>
+                    <TableHead className="text-white">Status</TableHead>
+                    <TableHead className="text-right text-white">Manage</TableHead>
                   </TableRow>
-                ) : rules.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                      No escalation rules configured
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  rules.map((r) => (
+                </TableHeader>
+                <TableBody>
+                  {rules.map((r) => (
                     <TableRow key={r.id} className="border-border hover:bg-white/[0.02]">
                       <TableCell className="font-medium text-white">{r.name}</TableCell>
                       <TableCell>
@@ -121,12 +83,12 @@ export default function EscalationMatrixPage() {
                         </Button>
                       </TableCell>
                     </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        )}
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )
+        }
       </MasterViewContainer>
     </div>
   );

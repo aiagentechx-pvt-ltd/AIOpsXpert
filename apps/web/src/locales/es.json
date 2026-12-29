@@ -42,6 +42,7 @@
     "cancel": "Cancelar",
     "delete": "Eliminar",
     "loading": "Cargando...",
+    "loadFailed": "No se pudieron cargar los datos.",
     "noData": "Sin datos disponibles"
   },
   "fieldService": {

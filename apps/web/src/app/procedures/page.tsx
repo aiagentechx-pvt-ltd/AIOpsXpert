@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { useRouter } from 'next/navigation';
 import { MasterViewContainer } from '@/components/MasterViewContainer';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -9,33 +9,24 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { BookOpen, ChevronRight, Clock, Layers } from 'lucide-react';
 
-import { useEffect } from 'react';
+import type { Procedure } from '@aiopsxpert/domain';
 import { procedureClient } from '@/lib/api';
+import { ListMessage } from '@/components/ListMessage';
+import { readList } from '@/lib/api-answer';
+import { useApiList } from '@/lib/use-api-list';
+
+const loadProcedures = async () => readList<Procedure>(await procedureClient.listProcedures());
 
 export default function ProceduresPage() {
   const router = useRouter();
-  const [procedures, setProcedures] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchProcedures = async () => {
-      try {
-        const data = await procedureClient.listProcedures();
-        setProcedures(data);
-      } catch (error) {
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProcedures();
-  }, []);
+  const { state, rows: procedures } = useApiList(loadProcedures);
 
   return (
     <div className="page-container space-y-8 animate-in fade-in duration-700">
       <MasterViewContainer title="Procedure Hub" onSearch={() => {}} onAdd={() => router.push('/procedures/new')}>
-        {(viewMode) =>
-          viewMode === 'table' ? (
+        {(viewMode) => {
+          if (procedures.length === 0) return <ListMessage state={state} />;
+          return viewMode === 'table' ? (
             <div className="table-wrapper glass border-border overflow-hidden">
               <Table>
                 <TableHeader className="bg-muted/50">
@@ -70,13 +61,13 @@ export default function ProceduresPage() {
                       <TableCell>
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           <Layers size={12} />
-                          {proc.stepCount}
+                          {/* The list's answer has no number of steps. */}—
                         </div>
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           <Clock size={12} />
-                          {proc.estimatedMinutes} min
+                          {proc.estimatedDurationMinutes === undefined ? '—' : `${proc.estimatedDurationMinutes} min`}
                         </div>
                       </TableCell>
                       <TableCell>
@@ -133,13 +124,14 @@ export default function ProceduresPage() {
                       <div>
                         <p className="text-[10px] uppercase text-muted-foreground mb-1">Steps</p>
                         <p className="text-xs font-bold flex items-center gap-1">
-                          <Layers size={12} /> {proc.stepCount}
+                          <Layers size={12} /> —
                         </p>
                       </div>
                       <div>
                         <p className="text-[10px] uppercase text-muted-foreground mb-1">Est. Time</p>
                         <p className="text-xs font-bold flex items-center gap-1">
-                          <Clock size={12} /> {proc.estimatedMinutes} min
+                          <Clock size={12} />{' '}
+                          {proc.estimatedDurationMinutes === undefined ? '—' : `${proc.estimatedDurationMinutes} min`}
                         </p>
                       </div>
                     </div>
@@ -157,8 +149,8 @@ export default function ProceduresPage() {
                 </Card>
               ))}
             </div>
-          )
-        }
+          );
+        }}
       </MasterViewContainer>
     </div>
   );

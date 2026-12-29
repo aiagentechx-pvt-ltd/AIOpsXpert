@@ -2,12 +2,8 @@ import { ApiRequestError } from '@aiopsxpert/api-client';
 import type { AssetResponseDto } from '@aiopsxpert/api-contracts';
 import { CalibrationIntervalType, type CalibrationSchedule } from '@aiopsxpert/domain';
 import { describe, expect, it } from 'vitest';
-import {
-  calibrationScheduleSchema,
-  readAnswer,
-  readCalibrationAssets,
-  readScheduleSaveMessage,
-} from './calibration-schedule-form';
+import { readAnswer } from './api-answer';
+import { calibrationScheduleSchema, readCalibrationAssets, readScheduleSaveMessage } from './calibration-schedule-form';
 
 /** The API's answer, which the clients type as the bare result. */
 function answerWith<Result>(data?: Result): Result {

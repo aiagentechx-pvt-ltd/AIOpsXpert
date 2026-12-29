@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { OeeDashboardWidget } from '@/components/oee/OeeDashboardWidget';
 import { dashboardClient, siteClient } from '@/lib/api';
-import { readAnswer } from '@/lib/calibration-schedule-form';
+import { readAnswer } from '@/lib/api-answer';
 import { EscalationAlertBanner } from '@/components/escalation/EscalationAlertBanner';
 
 import { useTranslations } from 'next-intl';

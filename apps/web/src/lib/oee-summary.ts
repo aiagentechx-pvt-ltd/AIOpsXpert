@@ -1,5 +1,5 @@
 import type { OeeRecord } from '@aiopsxpert/domain';
-import { readAnswer } from './calibration-schedule-form';
+import { readAnswer } from './api-answer';
 
 export interface OeeSummary {
   state: 'loading' | 'ready' | 'loadFailed';

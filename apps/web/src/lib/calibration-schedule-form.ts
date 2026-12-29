@@ -2,6 +2,7 @@ import { ApiRequestError } from '@aiopsxpert/api-client';
 import type { AssetResponseDto } from '@aiopsxpert/api-contracts';
 import { CalibrationIntervalType } from '@aiopsxpert/domain';
 import * as z from 'zod';
+import { readAnswer } from './api-answer';
 
 const INTERVAL_MESSAGE = 'Interval must be a whole number of at least 1';
 
@@ -17,11 +18,6 @@ export const calibrationScheduleSchema = z.object({
 });
 
 export type CalibrationScheduleValues = z.output<typeof calibrationScheduleSchema>;
-
-/** The API sends its result inside `data`, but several clients type the whole answer as the result. Other pages use this too. */
-export function readAnswer<Result>(answer: Result & { data?: Result }): Result | undefined {
-  return answer.data;
-}
 
 export function readCalibrationAssets(answer: AssetResponseDto[]): AssetResponseDto[] {
   const assets = readAnswer(answer) ?? [];

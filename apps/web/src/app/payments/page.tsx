@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { MasterViewContainer } from '@/components/MasterViewContainer';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -8,27 +8,18 @@ import { Button } from '@/components/ui/button';
 import { CreditCard, Banknote, RefreshCw } from 'lucide-react';
 import { format } from 'date-fns';
 import { useSearchParams } from 'next/navigation';
+import type { Payment } from '@aiopsxpert/domain';
 import { paymentClient } from '@/lib/api';
+import { ListMessage } from '@/components/ListMessage';
+import { readList } from '@/lib/api-answer';
+import { useApiList } from '@/lib/use-api-list';
+
+const loadPayments = async () => readList<Payment>(await paymentClient.listPayments());
 
 export default function PaymentsPage() {
-  const [payments, setPayments] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { state, rows: payments, reload } = useApiList(loadPayments);
   const searchParams = useSearchParams()!;
   const invoiceId = searchParams.get('invoiceId');
-
-  useEffect(() => {
-    fetchPayments();
-  }, []);
-
-  const fetchPayments = async () => {
-    try {
-      const data = await paymentClient.listPayments();
-      setPayments(data);
-    } catch (e) {
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const processPayment = async (invId: string, amount: number, currency: string) => {
     try {
@@ -41,7 +32,7 @@ export default function PaymentsPage() {
         currency,
         paymentMethod: method as any,
       });
-      fetchPayments();
+      reload();
     } catch (e) {}
   };
 
@@ -98,33 +89,23 @@ export default function PaymentsPage() {
                   </Button>
                 </div>
               )}
-              <Table>
-                <TableHeader className="bg-muted/50">
-                  <TableRow className="border-border">
-                    <TableHead className="text-foreground">Payment ID</TableHead>
-                    <TableHead className="text-foreground">Invoice ID</TableHead>
-                    <TableHead className="text-foreground">Method</TableHead>
-                    <TableHead className="text-foreground">Status</TableHead>
-                    <TableHead className="text-foreground">Amount</TableHead>
-                    <TableHead className="text-foreground">Reference</TableHead>
-                    <TableHead className="text-foreground">Date</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {loading ? (
-                    <TableRow>
-                      <TableCell colSpan={7} className="text-center">
-                        Loading...
-                      </TableCell>
+              {payments.length === 0 ? (
+                <ListMessage state={state} />
+              ) : (
+                <Table>
+                  <TableHeader className="bg-muted/50">
+                    <TableRow className="border-border">
+                      <TableHead className="text-foreground">Payment ID</TableHead>
+                      <TableHead className="text-foreground">Invoice ID</TableHead>
+                      <TableHead className="text-foreground">Method</TableHead>
+                      <TableHead className="text-foreground">Status</TableHead>
+                      <TableHead className="text-foreground">Amount</TableHead>
+                      <TableHead className="text-foreground">Reference</TableHead>
+                      <TableHead className="text-foreground">Date</TableHead>
                     </TableRow>
-                  ) : payments.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={7} className="text-center text-muted-foreground">
-                        No payments found
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    payments.map((pay) => (
+                  </TableHeader>
+                  <TableBody>
+                    {payments.map((pay) => (
                       <TableRow key={pay.id} className="border-border hover:bg-muted/30 transition-colors">
                         <TableCell>
                           <div className="flex items-center gap-3">
@@ -143,10 +124,10 @@ export default function PaymentsPage() {
                         <TableCell className="font-mono text-xs">{pay.referenceNumber || '-'}</TableCell>
                         <TableCell className="text-xs text-muted-foreground">{format(new Date(pay.createdAt), 'PP p')}</TableCell>
                       </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">

@@ -1,47 +1,32 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import type { AssetResponseDto } from '@aiopsxpert/api-contracts';
+import type { OeeRecord } from '@aiopsxpert/domain';
 import { oeeClient, assetClient } from '@/lib/api';
+import { ListMessage } from '@/components/ListMessage';
+import { readList } from '@/lib/api-answer';
+import { useApiList } from '@/lib/use-api-list';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Loader2 } from 'lucide-react';
 
-interface OeeTrendChartProps {
-  assetId?: string;
-}
+type TrendPoint = Pick<OeeRecord, 'oee' | 'availability' | 'performance' | 'quality'> & { date: string };
 
-export const OeeTrendChart: React.FC<OeeTrendChartProps> = ({ assetId }) => {
-  const [data, setData] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
+const loadAssets = async () => readList<AssetResponseDto>(await assetClient.listAssets());
+
+export const OeeTrendChart: React.FC = () => {
   const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly'>('daily');
   const [days, setDays] = useState('30');
-  const [selectedAsset, setSelectedAsset] = useState<string>(assetId || '');
-  const [assets, setAssets] = useState<any[]>([]);
+  const [selectedAsset, setSelectedAsset] = useState('');
 
-  useEffect(() => {
-    assetClient
-      .listAssets()
-      .then((d) => setAssets(Array.isArray(d) ? d : ((d as any)?.data ?? [])))
-      .catch(() => setAssets([]));
-  }, []);
-
-  useEffect(() => {
-    if (!selectedAsset) return;
-    fetchTrendData();
-  }, [selectedAsset, period, days]);
-
-  const fetchTrendData = async () => {
-    setLoading(true);
-    try {
-      const trendData = await oeeClient.getOeeTrend(selectedAsset, period, parseInt(days, 10));
-      setData(trendData || []);
-    } catch (error) {
-      setData([]); // Or mock data if needed for display
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { state: assetState, rows: assets } = useApiList(loadAssets);
+  const loadTrend = useCallback(
+    async () =>
+      selectedAsset ? readList<TrendPoint>(await oeeClient.getOeeTrend(selectedAsset, period, parseInt(days, 10))) : [],
+    [selectedAsset, period, days],
+  );
+  const { state: trendState, rows: trend } = useApiList(loadTrend);
 
   return (
     <Card className="glass border-border shadow-xl">
@@ -56,16 +41,11 @@ export const OeeTrendChart: React.FC<OeeTrendChartProps> = ({ assetId }) => {
               <SelectValue placeholder="Select Asset" />
             </SelectTrigger>
             <SelectContent>
-              {assets.map((a: any) => (
+              {assets.map((a) => (
                 <SelectItem key={a.id} value={a.id}>
-                  {a.name ?? a.id}
+                  {a.name}
                 </SelectItem>
               ))}
-              {assets.length === 0 && (
-                <SelectItem value="" disabled>
-                  No assets found
-                </SelectItem>
-              )}
             </SelectContent>
           </Select>
           <Select value={period} onValueChange={(val: any) => setPeriod(val)}>
@@ -91,17 +71,11 @@ export const OeeTrendChart: React.FC<OeeTrendChartProps> = ({ assetId }) => {
         </div>
       </CardHeader>
       <CardContent className="pt-6 h-[400px]">
-        {loading ? (
-          <div className="flex items-center justify-center h-full">
-            <Loader2 className="animate-spin text-primary" size={32} />
-          </div>
-        ) : data.length === 0 ? (
-          <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
-            No trend data available for the selected criteria.
-          </div>
+        {trend.length === 0 ? (
+          <ListMessage state={assetState === 'ready' ? trendState : assetState} />
         ) : (
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={data} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+            <LineChart data={trend} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
               <XAxis dataKey="date" stroke="rgba(255,255,255,0.5)" tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 12 }} />
               <YAxis stroke="rgba(255,255,255,0.5)" tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 12 }} domain={[0, 100]} />

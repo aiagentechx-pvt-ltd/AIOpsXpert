@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { useRouter } from 'next/navigation';
 import { MasterViewContainer } from '@/components/MasterViewContainer';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -9,29 +9,19 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { BarChart2, ChevronRight, TrendingDown, TrendingUp, AlertTriangle } from 'lucide-react';
 
-import { useEffect } from 'react';
+import type { OeeRecord } from '@aiopsxpert/domain';
 import { oeeClient } from '@/lib/api';
+import { ListMessage } from '@/components/ListMessage';
+import { readList } from '@/lib/api-answer';
+import { useApiList } from '@/lib/use-api-list';
 import { OeeTrendChart } from '@/components/oee/OeeTrendChart';
 import { OeeBenchmarkWidget } from '@/components/oee/OeeBenchmarkWidget';
 
+const loadOeeRecords = async () => readList<OeeRecord>(await oeeClient.getOeeSummary());
+
 export default function OEEPage() {
   const router = useRouter();
-  const [oeeRecords, setOeeRecords] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchOee = async () => {
-      try {
-        const data = await oeeClient.getOeeSummary();
-        setOeeRecords(data);
-      } catch (error) {
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchOee();
-  }, []);
+  const { state, rows: oeeRecords } = useApiList(loadOeeRecords);
 
   const formatDate = (date: any) => {
     if (!date) return 'N/A';
@@ -40,7 +30,7 @@ export default function OEEPage() {
 
   return (
     <div className="page-container space-y-8 animate-in fade-in duration-700">
-      <OeeTrendChart assetId="asset-1" />
+      <OeeTrendChart />
 
       <OeeBenchmarkWidget />
 
@@ -54,8 +44,9 @@ export default function OEEPage() {
           </Button>
         }
       >
-        {(viewMode) =>
-          viewMode === 'table' ? (
+        {(viewMode) => {
+          if (oeeRecords.length === 0) return <ListMessage state={state} />;
+          return viewMode === 'table' ? (
             <div className="table-wrapper glass border-border overflow-hidden">
               <Table>
                 <TableHeader className="bg-muted/50">
@@ -111,7 +102,7 @@ export default function OEEPage() {
               {oeeRecords.map((record) => (
                 <Card
                   key={record.id}
-                  className={`glass border-border transition-all group overflow-hidden ${record.status === 'critical' ? 'hover:border-rose-500/50 border-rose-500/20' : 'hover:border-primary/50'}`}
+                  className="glass border-border transition-all group overflow-hidden hover:border-primary/50"
                 >
                   <CardHeader className="pb-4">
                     <div className="flex justify-between items-start">
@@ -155,7 +146,7 @@ export default function OEEPage() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className={`h-8 text-[10px] uppercase font-bold ${record.status === 'critical' ? 'text-rose-500 hover:text-rose-500 hover:bg-rose-500/10' : 'text-primary hover:text-primary hover:bg-primary/10'}`}
+                        className="h-8 text-[10px] uppercase font-bold text-primary hover:text-primary hover:bg-primary/10"
                         onClick={() => router.push(`/oee/${record.id}`)}
                       >
                         View Details <ChevronRight size={14} className="ml-1" />
@@ -165,8 +156,8 @@ export default function OEEPage() {
                 </Card>
               ))}
             </div>
-          )
-        }
+          );
+        }}
       </MasterViewContainer>
     </div>
   );

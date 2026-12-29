@@ -1,30 +1,39 @@
 ﻿'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { pmClient } from '@/lib/api';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ListMessage } from '@/components/ListMessage';
+import { readPmDates } from '@/lib/api-answer';
+import { useApiList } from '@/lib/use-api-list';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ChevronLeft, ChevronRight, Plus, Wrench, Truck, Activity, Filter } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Wrench, Filter } from 'lucide-react';
+
+/** One day on which the maintenance of a schedule is due. */
+interface PmDate {
+  date: string;
+  scheduleId: string;
+  name: string;
+}
 
 export default function PmCalendarPage() {
   const router = useRouter();
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [events, setEvents] = useState<any[]>([]);
-
-  useEffect(() => {
-    pmClient
-      .getCalendarData(currentDate.getFullYear(), currentDate.getMonth() + 1)
-      .then((data) => setEvents(Array.isArray(data) ? data : ((data as any)?.data ?? [])))
-      .catch(() => setEvents([]));
-  }, [currentDate]);
+  const year = currentDate.getFullYear();
+  const monthIndex = currentDate.getMonth();
+  // The API counts the months from 0, as `Date` does.
+  const loadPmDates = useCallback(
+    async () => readPmDates<PmDate>(await pmClient.getCalendarData(year, monthIndex)),
+    [year, monthIndex],
+  );
+  const { state, rows: pmDates } = useApiList(loadPmDates);
 
   const daysInMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate();
   const firstDayOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1).getDay();
 
   const monthName = currentDate.toLocaleString('default', { month: 'long' });
-  const year = currentDate.getFullYear();
 
   const prevMonth = () => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1));
   const nextMonth = () => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1));
@@ -37,30 +46,19 @@ export default function PmCalendarPage() {
     }
 
     for (let i = 1; i <= daysInMonth; i++) {
-      const dayEvents = events.filter((e) => e.day === i);
+      const day = new Date(year, monthIndex, i).toDateString();
+      const dayPmDates = pmDates.filter(({ date }) => new Date(date).toDateString() === day);
       days.push(
         <div key={i} className="h-32 border-border border p-2 hover:bg-white/[0.02] transition-colors relative group">
           <span className="text-xs font-bold text-muted-foreground group-hover:text-white transition-colors">{i}</span>
           <div className="mt-1 space-y-1">
-            {dayEvents.map((event) => (
+            {dayPmDates.map(({ scheduleId, date, name }) => (
               <div
-                key={event.id}
-                className={`text-[10px] p-1 rounded border truncate flex items-center gap-1 cursor-pointer transition-all hover:scale-105 ${
-                  event.priority === 'high'
-                    ? 'bg-rose-500/20 border-rose-500/30 text-rose-300'
-                    : event.priority === 'medium'
-                      ? 'bg-amber-500/20 border-amber-500/30 text-amber-300'
-                      : 'bg-emerald-500/20 border-emerald-500/30 text-emerald-300'
-                }`}
+                key={`${scheduleId}-${date}`}
+                className="text-[10px] p-1 rounded border truncate flex items-center gap-1 bg-emerald-500/20 border-emerald-500/30 text-foreground"
               >
-                {event.asset.toLowerCase().includes('machine') ? (
-                  <Wrench size={8} />
-                ) : event.asset.toLowerCase().includes('truck') ? (
-                  <Truck size={8} />
-                ) : (
-                  <Activity size={8} />
-                )}
-                {event.asset}
+                <Wrench size={8} />
+                {name}
               </div>
             ))}
           </div>
@@ -114,6 +112,7 @@ export default function PmCalendarPage() {
         </div>
       </div>
 
+      {pmDates.length === 0 && <ListMessage state={state} />}
       <Card className="glass border-border overflow-hidden">
         <CardHeader className="bg-white/[0.02] border-b border-border py-4">
           <div className="grid grid-cols-7 gap-0 text-center">
@@ -128,50 +127,6 @@ export default function PmCalendarPage() {
           <div className="grid grid-cols-7 gap-0 border-t border-border">{renderDays()}</div>
         </CardContent>
       </Card>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="glass border-border">
-          <CardHeader>
-            <CardTitle className="text-sm font-bold uppercase tracking-widest text-primary">Monthly Stats</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-muted-foreground">Total PMs</span>
-              <span className="text-lg font-bold text-white">12</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-muted-foreground">Completed</span>
-              <span className="text-lg font-bold text-emerald-400">8</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-muted-foreground">Pending</span>
-              <span className="text-lg font-bold text-amber-400">4</span>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="glass border-border md:col-span-2">
-          <CardHeader>
-            <CardTitle className="text-sm font-bold uppercase tracking-widest text-white">Legend</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-wrap gap-4">
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded bg-rose-500/20 border border-rose-500/30" />
-                <span className="text-xs text-muted-foreground italic">High Priority</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded bg-amber-500/20 border border-amber-500/30" />
-                <span className="text-xs text-muted-foreground italic">Medium Priority</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded bg-emerald-500/20 border border-emerald-500/30" />
-                <span className="text-xs text-muted-foreground italic">Low Priority</span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
     </div>
   );
 }

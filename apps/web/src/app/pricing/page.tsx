@@ -1,32 +1,24 @@
 ﻿'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Check, X, Zap, Shield, Globe, Award } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useTranslations } from 'next-intl';
 
+import type { SubscriptionPlan } from '@aiopsxpert/domain';
 import { billingClient } from '@/lib/api';
+import { ListMessage } from '@/components/ListMessage';
+import { readList } from '@/lib/api-answer';
+import { useApiList } from '@/lib/use-api-list';
+
+const loadPlans = async () => readList<SubscriptionPlan>(await billingClient.getPlans());
 
 export default function PricingPage() {
   const t = useTranslations('pricing');
-  const [plans, setPlans] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { state, rows: plans } = useApiList(loadPlans);
   const [submitting, setSubmitting] = useState<string | null>(null);
-
-  useEffect(() => {
-    async function fetchPlans() {
-      try {
-        const data = await billingClient.getPlans();
-        setPlans(data);
-      } catch (error) {
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchPlans();
-  }, []);
 
   const handleUpgrade = async (planId: string) => {
     setSubmitting(planId);
@@ -40,14 +32,6 @@ export default function PricingPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="p-20 flex items-center justify-center min-h-[400px]">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-      </div>
-    );
-  }
-
   return (
     <div className="page-container py-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="text-center max-w-3xl mx-auto mb-16">
@@ -60,6 +44,7 @@ export default function PricingPage() {
         </p>
       </div>
 
+      {plans.length === 0 && <ListMessage state={state} />}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
         {plans.map((plan, idx) => (
           <Card

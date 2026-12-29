@@ -1,7 +1,10 @@
 ﻿'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { oeeClient } from '@/lib/api';
+import { ListMessage } from '@/components/ListMessage';
+import { readList } from '@/lib/api-answer';
+import { useApiList } from '@/lib/use-api-list';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { BarChart2, TrendingUp } from 'lucide-react';
@@ -28,25 +31,14 @@ const OEE_TEXT = (oee: number) => {
 };
 
 export const OeeBenchmarkWidget = () => {
-  const [data, setData] = useState<BenchmarkRow[]>([]);
   const [groupBy, setGroupBy] = useState<'site' | 'assetType'>('site');
   const [days, setDays] = useState<number>(30);
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetch = async () => {
-      setLoading(true);
-      try {
-        const rows = await oeeClient.getBenchmark(groupBy, days);
-        setData(rows ?? []);
-      } catch {
-        setData([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetch();
-  }, [groupBy, days]);
+  const loadBenchmark = useCallback(
+    async () => readList<BenchmarkRow>(await oeeClient.getBenchmark(groupBy, days)),
+    [groupBy, days],
+  );
+  const { state, rows: data } = useApiList(loadBenchmark);
 
   const maxOee = data.length ? Math.max(...data.map((d) => d.avgOee), 1) : 100;
 
@@ -83,14 +75,8 @@ export const OeeBenchmarkWidget = () => {
       </CardHeader>
 
       <CardContent>
-        {loading ? (
-          <div className="flex items-center justify-center h-40">
-            <div className="text-xs text-muted-foreground animate-pulse">Loading benchmark data...</div>
-          </div>
-        ) : data.length === 0 ? (
-          <div className="flex items-center justify-center h-40">
-            <p className="text-xs text-muted-foreground">No OEE data available for the selected period.</p>
-          </div>
+        {data.length === 0 ? (
+          <ListMessage state={state} />
         ) : (
           <div className="space-y-4">
             {data.map((row) => (

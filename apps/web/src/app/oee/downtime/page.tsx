@@ -9,15 +9,20 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 
+import type { AssetResponseDto } from '@aiopsxpert/api-contracts';
 import { oeeClient, assetClient } from '@/lib/api';
+import { ListMessage } from '@/components/ListMessage';
+import { readList } from '@/lib/api-answer';
+import { useApiList } from '@/lib/use-api-list';
 import { DowntimeCauseCategory } from '@aiopsxpert/domain';
-import { useEffect } from 'react';
+
+const loadAssets = async () => readList<AssetResponseDto>(await assetClient.listAssets());
 
 export default function DowntimeTracker() {
   const router = useRouter();
   const { user } = useAuth();
 
-  const [assets, setAssets] = useState<any[]>([]);
+  const { state, rows: assets } = useApiList(loadAssets);
   const [selectedAsset, setSelectedAsset] = useState('');
   const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
   const [startTime, setStartTime] = useState(new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
@@ -27,16 +32,6 @@ export default function DowntimeTracker() {
   const [description, setDescription] = useState('');
   const [createWO, setCreateWO] = useState(true);
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    const fetchAssets = async () => {
-      try {
-        const data = await assetClient.listAssets();
-        setAssets(data);
-      } catch (error) {}
-    };
-    fetchAssets();
-  }, []);
 
   const handleSave = async () => {
     if (!selectedAsset) return alert('Please select an asset');
@@ -111,6 +106,7 @@ export default function DowntimeTracker() {
                     </option>
                   ))}
                 </select>
+                {assets.length === 0 && <ListMessage state={state} />}
               </div>
             </div>
           </div>

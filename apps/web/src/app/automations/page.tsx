@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { useRouter } from 'next/navigation';
 import { MasterViewContainer } from '@/components/MasterViewContainer';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -9,26 +9,17 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Settings, ChevronRight, Activity } from 'lucide-react';
 
+import type { AutomationRule } from '@aiopsxpert/domain';
 import { automationClient } from '@/lib/api';
+import { ListMessage } from '@/components/ListMessage';
+import { readList } from '@/lib/api-answer';
+import { useApiList } from '@/lib/use-api-list';
+
+const loadAutomations = async () => readList<AutomationRule>(await automationClient.listRules());
 
 export default function AutomationsPage() {
   const router = useRouter();
-  const [automations, setAutomations] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchAutomations = async () => {
-      try {
-        const data = await automationClient.listRules();
-        setAutomations(data);
-      } catch (error) {
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchAutomations();
-  }, []);
+  const { state, rows: automations } = useApiList(loadAutomations);
 
   const formatTrigger = (trigger: string) => {
     return trigger.replace(/([A-Z])/g, ' $1').trim();
@@ -43,8 +34,9 @@ export default function AutomationsPage() {
   return (
     <div className="page-container space-y-8 animate-in fade-in duration-700">
       <MasterViewContainer title="Automations" onSearch={() => {}} onAdd={() => router.push('/automations/new')}>
-        {(viewMode) =>
-          viewMode === 'table' ? (
+        {(viewMode) => {
+          if (automations.length === 0) return <ListMessage state={state} />;
+          return viewMode === 'table' ? (
             <div className="table-wrapper glass border-border overflow-hidden">
               <Table>
                 <TableHeader className="bg-muted/50">
@@ -142,8 +134,8 @@ export default function AutomationsPage() {
                 </Card>
               ))}
             </div>
-          )
-        }
+          );
+        }}
       </MasterViewContainer>
     </div>
   );
