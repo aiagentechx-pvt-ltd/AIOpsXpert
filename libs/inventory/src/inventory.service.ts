@@ -1,27 +1,16 @@
-import { 
-  SparePart, 
-  SparePartRepository, 
-  SparePartUsage, 
-  SparePartUsageRepository
-} from '@aiopsxpert/domain';
+import { SparePart, SparePartRepository, SparePartUsage, SparePartUsageRepository } from '@aiopsxpert/domain';
 import { createId } from '@aiopsxpert/utils';
 
 export class InventoryService {
   constructor(
     private readonly partRepo: SparePartRepository,
-    private readonly usageRepo: SparePartUsageRepository
+    private readonly usageRepo: SparePartUsageRepository,
   ) {}
 
   /**
    * Records part usage for a task and deducts stock.
    */
-  async consumePart(
-    tenantId: string, 
-    taskId: string, 
-    partId: string, 
-    quantity: number, 
-    usedBy: string
-  ): Promise<SparePartUsage> {
+  async consumePart(tenantId: string, taskId: string, partId: string, quantity: number, usedBy: string): Promise<SparePartUsage> {
     const part = await this.partRepo.findById(tenantId, partId);
     if (!part) throw new Error(`Part ${partId} not found`);
 
@@ -43,7 +32,7 @@ export class InventoryService {
       unitCostAtTimeOfUse: part.unitCost,
       totalCost: part.unitCost * quantity,
       usedBy,
-      usedAt: new Date()
+      usedAt: new Date(),
     };
 
     return this.usageRepo.logUsage(usage);
@@ -54,7 +43,7 @@ export class InventoryService {
    */
   async getReorderAlerts(tenantId: string): Promise<SparePart[]> {
     const parts = await this.partRepo.findByTenant(tenantId);
-    return parts.filter(p => p.isActive && p.currentStock <= p.reorderPoint);
+    return parts.filter((p) => p.isActive && p.currentStock <= p.reorderPoint);
   }
 
   /**

@@ -67,7 +67,7 @@ describe('InventoryService', () => {
 
       const alerts = await service.getReorderAlerts('t1');
       expect(alerts.length).toBe(2);
-      expect(alerts.map(a => a.id)).toEqual(['p2', 'p3']);
+      expect(alerts.map((a) => a.id)).toEqual(['p2', 'p3']);
     });
   });
 
