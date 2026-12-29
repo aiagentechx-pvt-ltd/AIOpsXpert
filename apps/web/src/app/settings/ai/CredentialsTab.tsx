@@ -1,4 +1,4 @@
-﻿"use client";
+﻿'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,16 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import {
-  AlertCircle,
-  CheckCircle2,
-  Key,
-  Loader2,
-  Plus,
-  RefreshCw,
-  Trash2,
-  Zap,
-} from 'lucide-react';
+import { AlertCircle, CheckCircle2, Key, Loader2, Plus, RefreshCw, Trash2, Zap } from 'lucide-react';
 import { aiSettingsClient } from '@/lib/api';
 import type {
   AiCredentialSummary,
@@ -39,10 +30,7 @@ export function CredentialsTab() {
   const [rotating, setRotating] = useState<AiCredentialSummary | null>(null);
   const [testResults, setTestResults] = useState<Record<string, TestCredentialResult & { testing?: boolean }>>({});
 
-  const providerLabel = useCallback(
-    (id: AiProviderName) => providers.find((p) => p.id === id)?.displayName ?? id,
-    [providers],
-  );
+  const providerLabel = useCallback((id: AiProviderName) => providers.find((p) => p.id === id)?.displayName ?? id, [providers]);
 
   const defaultTestModel = useCallback(
     (id: AiProviderName) => {
@@ -146,26 +134,24 @@ export function CredentialsTab() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="font-semibold text-white">{providerLabel(c.provider)}</h3>
-                        {c.accountLabel && (
-                          <span className="text-xs text-muted-foreground">· {c.accountLabel}</span>
-                        )}
+                        {c.accountLabel && <span className="text-xs text-muted-foreground">· {c.accountLabel}</span>}
                         {c.isByok && (
-                          <Badge variant="secondary" className="text-[10px]">BYOK</Badge>
+                          <Badge variant="secondary" className="text-[10px]">
+                            BYOK
+                          </Badge>
                         )}
                         {!c.isActive && (
-                          <Badge variant="destructive" className="text-[10px]">Disabled</Badge>
+                          <Badge variant="destructive" className="text-[10px]">
+                            Disabled
+                          </Badge>
                         )}
                       </div>
                       <div className="text-xs text-muted-foreground font-mono mt-1">{c.keyMasked}</div>
                       {c.endpointUrl && (
-                        <div className="text-xs text-muted-foreground mt-0.5 truncate">
-                          Endpoint: {c.endpointUrl}
-                        </div>
+                        <div className="text-xs text-muted-foreground mt-0.5 truncate">Endpoint: {c.endpointUrl}</div>
                       )}
                       {c.costCapMonthly != null && (
-                        <div className="text-xs text-muted-foreground mt-0.5">
-                          Cap: ${c.costCapMonthly}/mo
-                        </div>
+                        <div className="text-xs text-muted-foreground mt-0.5">Cap: ${c.costCapMonthly}/mo</div>
                       )}
                     </div>
 
@@ -285,10 +271,7 @@ function AddCredentialDialog({
         <div className="space-y-4 py-2">
           <div className="space-y-1.5">
             <Label>Provider</Label>
-            <Select
-              value={form.provider}
-              onValueChange={(v) => setForm((f) => ({ ...f, provider: v as AiProviderName }))}
-            >
+            <Select value={form.provider} onValueChange={(v) => setForm((f) => ({ ...f, provider: v as AiProviderName }))}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
@@ -319,9 +302,7 @@ function AddCredentialDialog({
               value={form.accountLabel ?? ''}
               onChange={(e) => setForm((f) => ({ ...f, accountLabel: e.target.value || undefined }))}
             />
-            <p className="text-xs text-muted-foreground">
-              Lets you keep multiple accounts for the same provider.
-            </p>
+            <p className="text-xs text-muted-foreground">Lets you keep multiple accounts for the same provider.</p>
           </div>
 
           <div className="space-y-1.5">
@@ -340,9 +321,7 @@ function AddCredentialDialog({
               <Label>Endpoint URL</Label>
               <Input
                 placeholder={
-                  form.provider === 'azure-openai'
-                    ? 'https://<resource>.openai.azure.com'
-                    : 'http://localhost:11434/v1'
+                  form.provider === 'azure-openai' ? 'https://<resource>.openai.azure.com' : 'http://localhost:11434/v1'
                 }
                 value={form.endpointUrl ?? ''}
                 onChange={(e) => setForm((f) => ({ ...f, endpointUrl: e.target.value || undefined }))}
@@ -368,10 +347,7 @@ function AddCredentialDialog({
                 When off, charges accrue against the platform&apos;s billing account.
               </p>
             </div>
-            <Switch
-              checked={form.isByok ?? false}
-              onCheckedChange={(v) => setForm((f) => ({ ...f, isByok: v }))}
-            />
+            <Switch checked={form.isByok ?? false} onCheckedChange={(v) => setForm((f) => ({ ...f, isByok: v }))} />
           </div>
 
           <div className="space-y-1.5">
