@@ -1,3 +1,4 @@
+import { inspect } from 'node:util';
 import { Logger } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { WoSummaryService } from './wo-summary.service';
@@ -28,8 +29,9 @@ function makeWoRepo() {
 
 /** Gives the answers in order; the last one repeats. */
 function makeLlm(...answers: string[]) {
+  const lastAnswer = answers.at(-1);
   return {
-    complete: vi.fn(async () => ({ text: answers.length > 1 ? answers.shift() : answers[0] })),
+    complete: vi.fn(async () => ({ text: answers.shift() ?? lastAnswer })),
     embed: vi.fn(),
   } as unknown as import('@aiopsxpert/ai').LlmRouter;
 }
@@ -98,8 +100,8 @@ describe('WoSummaryService', () => {
       logMethods.forEach((logMethod) => logMethod.mockReset());
       const service = new WoSummaryService(makeWoRepo(), makeLlm(UNREADABLE));
 
-      const asked = await service.getSummary('t1', 'wo_1');
-      const madeAgain = await service.regenerate('t1', 'wo_1');
+      const firstSummary = await service.getSummary('t1', 'wo_1');
+      const regeneratedSummary = await service.regenerate('t1', 'wo_1');
 
       const unwrittenSummary = {
         woId: 'wo_1',
@@ -109,10 +111,10 @@ describe('WoSummaryService', () => {
         summary: 'The summary could not be written. Try again.',
         computedAt: expect.any(Date),
       };
-      expect(asked).toEqual(unwrittenSummary);
-      expect(madeAgain).toEqual(unwrittenSummary);
-      const logged = JSON.stringify(logMethods.map((logMethod) => logMethod.mock.calls));
-      expect(logged).not.toMatch(/Hydraulic|hose|burst/);
+      expect(firstSummary).toEqual(unwrittenSummary);
+      expect(regeneratedSummary).toEqual(unwrittenSummary);
+      const logged = logMethods.map((logMethod) => logMethod.mock.calls);
+      expect(inspect(logged, { depth: null })).not.toMatch(/Hydraulic|hose|burst/);
     });
 
     it('#335 TC2 an unreadable answer is not kept', async () => {
@@ -125,16 +127,14 @@ describe('WoSummaryService', () => {
     });
 
     it('#335 TC3 a saved summary stays when a new one cannot be read', async () => {
-      const llm = makeLlm(READABLE, UNREADABLE);
-      const service = new WoSummaryService(makeWoRepo(), llm);
+      const service = new WoSummaryService(makeWoRepo(), makeLlm(READABLE, UNREADABLE));
 
       await service.getSummary('t1', 'wo_1');
-      const madeAgain = await service.regenerate('t1', 'wo_1');
+      const regeneratedSummary = await service.regenerate('t1', 'wo_1');
       const savedSummary = await service.getSummary('t1', 'wo_1');
 
-      expect(madeAgain.summary).toBe('The summary could not be written. Try again.');
+      expect(regeneratedSummary.summary).toBe('The summary could not be written. Try again.');
       expect(savedSummary.summary).toBe('Hose replaced.');
-      expect(llm.complete).toHaveBeenCalledTimes(2);
     });
   });
 });

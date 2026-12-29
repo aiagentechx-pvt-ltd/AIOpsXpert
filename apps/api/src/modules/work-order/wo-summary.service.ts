@@ -38,19 +38,20 @@ export class WoSummaryService {
     const cached = await this.cache.get<WoSummaryResult>(cacheKey);
     if (cached) return cached;
 
-    return this.writeSummary(tenantId, wo);
+    return this.computeAndCacheSummary(tenantId, wo);
   }
 
   async regenerate(tenantId: string, woId: string, feedback?: string): Promise<WoSummaryResult> {
     const wo = await this.woRepo.findById(tenantId, woId);
     if (!wo) throw new NotFoundException(`Work order ${woId} not found`);
 
-    return this.writeSummary(tenantId, wo, feedback);
+    return this.computeAndCacheSummary(tenantId, wo, feedback);
   }
 
-  private async writeSummary(tenantId: string, wo: WorkOrder, feedback?: string): Promise<WoSummaryResult> {
+  private async computeAndCacheSummary(tenantId: string, wo: WorkOrder, feedback?: string): Promise<WoSummaryResult> {
     const summary = await this.computeSummary(tenantId, wo as unknown as Record<string, unknown>, feedback);
     if (!summary) {
+      // Not cached, so the next request asks the model again.
       return {
         woId: wo.id,
         inferredRootCause: 'Unknown',
@@ -91,7 +92,7 @@ export class WoSummaryService {
       },
     });
 
-    return this.parseSummary(resp.text, wo as { id: string });
+    return this.parseSummary(tenantId, resp.text, wo as { id: string });
   }
 
   private buildPrompt(wo: Record<string, unknown>, feedback?: string): string {
@@ -118,7 +119,7 @@ export class WoSummaryService {
     return bits.join('\n\n');
   }
 
-  private parseSummary(text: string, wo: { id: string }): WoSummaryResult | null {
+  private parseSummary(tenantId: string, text: string, wo: { id: string }): WoSummaryResult | null {
     let body = text.trim();
     if (body.startsWith('```'))
       body = body
@@ -129,8 +130,8 @@ export class WoSummaryService {
     try {
       raw = JSON.parse(body) as RawSummary;
     } catch {
-      // Not cached and not shown: the caller answers with a fixed sentence, and the next request asks the model again.
-      this.logger.warn(`The AI summary of work order ${wo.id} is not valid JSON.`);
+      // The parse error quotes the answer, so it is not logged.
+      this.logger.warn(`The AI summary of work order ${wo.id} for tenant ${tenantId} is not valid JSON.`);
       return null;
     }
     return {
