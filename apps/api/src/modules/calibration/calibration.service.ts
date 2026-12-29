@@ -14,6 +14,7 @@ import {
   AssetRepository,
   TENANT_CONFIG_REPOSITORY,
   TenantConfigRepository,
+  CalibrationIntervalType,
   CalibrationStatus,
   EntityNotFoundError,
 } from '@aiopsxpert/domain';
@@ -84,7 +85,8 @@ export class CalibrationService {
 
   async updateSchedule(tenantId: string, id: string, dto: UpdateCalibrationScheduleDto): Promise<CalibrationSchedule> {
     const schedule = await this.getSchedule(tenantId, id);
-    
+    const { intervalType: previousType, intervalValue: previousValue } = schedule;
+
     if (dto.intervalType !== undefined) schedule.intervalType = dto.intervalType;
     if (dto.intervalValue !== undefined) schedule.intervalValue = dto.intervalValue;
     if (dto.standardReference !== undefined) schedule.standardReference = dto.standardReference;
@@ -92,6 +94,12 @@ export class CalibrationService {
     if (dto.responsibleRole !== undefined) schedule.responsibleRole = dto.responsibleRole;
     if (dto.tolerance !== undefined) schedule.tolerance = dto.tolerance;
     if (dto.isActive !== undefined) schedule.isActive = dto.isActive;
+
+    const intervalChanged = schedule.intervalType !== previousType || schedule.intervalValue !== previousValue;
+    // Usage hours and cycles have no rule for a due date, so the date stays as it is.
+    if (intervalChanged && schedule.intervalType === CalibrationIntervalType.Days) {
+      schedule.nextDueDate = calculateNextDueDate(schedule, schedule.lastCalibrationDate ?? new Date());
+    }
 
     return this.scheduleRepo.save(schedule);
   }
