@@ -14,7 +14,10 @@ import { readRefusal } from '@/lib/payout-account-form';
 type LoadState = 'loading' | 'ready' | 'noAccess' | 'loadFailed';
 type CurrentAccount = PayoutAccountResponse | NoPayoutAccountResponse;
 
-/** Kept apart from the account, because no later answer about the account holds the secret. */
+/**
+ * Kept apart from the account, because no later answer about the account holds the secret.
+ * The id keeps it from being shown with another account, which a reload can bring.
+ */
 interface NewWebhookSecret {
   accountId: string;
   value: string;
@@ -47,7 +50,7 @@ export default function PayoutAccountPage() {
     if (!signInLoading) void loadPage();
   }, [signInLoading, user?.token, loadPage]);
 
-  /** Returns nothing when the account cannot be loaded either, and then leaves the page as it is. */
+  /** Returns `null` when this fails too: the user must hear about the failed change, not about a second failure. */
   const reloadAccount = async (): Promise<CurrentAccount | null> => {
     try {
       const current = await payoutClient.findAccount();
@@ -99,11 +102,10 @@ export default function PayoutAccountPage() {
     runChange(
       async () => {
         await payoutClient.removeAccount();
-        setNewSecret(null);
-        setAccount(await payoutClient.findAccount());
         setSuccess(t('removed'));
+        await loadPage();
       },
-      () => t('removeUnconfirmed'),
+      (current) => t(current?.connected === false ? 'removed' : 'removeUnconfirmed'),
     );
 
   return (

@@ -1,7 +1,7 @@
 import { ApiRequestError } from '@aiopsxpert/api-client';
 import type { ConnectPayoutAccountRequest } from '@aiopsxpert/api-contracts';
 
-export type PayoutAccountField = keyof ConnectPayoutAccountRequest;
+type PayoutAccountField = keyof ConnectPayoutAccountRequest;
 
 /**
  * The same rules as in `libs/api-contracts`, whose request classes a browser cannot load: their decorators need

@@ -94,7 +94,7 @@ interface AccountFieldProps {
   id: string;
   label: string;
   text: string;
-  /** Hides the text, and keeps the browser from filling in or offering to save a password. */
+  /** Hides the text, and keeps the browser from filling in a saved password. */
   isSecret?: boolean;
   /** Shown under the field; absent while the text is fine or has not been checked. */
   error?: string;

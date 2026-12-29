@@ -27,7 +27,10 @@ interface PayoutAccountDetailsProps {
   onRemove: () => Promise<void>;
 }
 
-/** Shows the connected account, and tests or removes it. */
+/**
+ * Shows the connected account, and tests or removes it. While a request runs, the buttons are `aria-disabled` and not
+ * `disabled`, which would take the keyboard focus from them; the page ignores a second request.
+ */
 export const PayoutAccountDetails: React.FC<PayoutAccountDetailsProps> = ({
   account,
   webhookSecret,
@@ -39,6 +42,7 @@ export const PayoutAccountDetails: React.FC<PayoutAccountDetailsProps> = ({
   const t = useTranslations('payoutAccount');
   const locale = useLocale();
 
+  // The contract types it as a `Date`, but JSON brings it as a text.
   const testedAt = account.testedAt
     ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(account.testedAt))
     : t('notTested');
