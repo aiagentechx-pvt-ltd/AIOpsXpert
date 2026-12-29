@@ -3,17 +3,25 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { QueryFailedError } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
 import type { EncryptedValue, Invoice, PayoutAccount, VendorBankAccount } from '@aiopsxpert/domain';
-import { EntityNotFoundError, InvoiceStatus, PayoutConflictError, VendorBankAccountStatus } from '@aiopsxpert/domain';
+import {
+  EntityNotFoundError,
+  InvoiceStatus,
+  PayoutConflictError,
+  VendorBankAccountStatus,
+  VendorPayoutStatus,
+} from '@aiopsxpert/domain';
 import { AppDataSource } from '../data-source';
 import { VendorEntity } from '../entities/contract.entity';
 import { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import { InvoiceEntity } from '../entities/invoice.entity';
 import { TenantPayoutAccountEntity } from '../entities/tenant-payout-account.entity';
 import { VendorBankAccountEntity } from '../entities/vendor-bank-account.entity';
+import { VendorPayoutEntity } from '../entities/vendor-payout.entity';
 import { TypeOrmUnitOfWork } from '../typeorm-unit-of-work';
 import { TypeOrmInvoiceRepository } from './typeorm-invoice.repository';
 import { TypeOrmPayoutAccountRepository } from './typeorm-payout-account.repository';
 import { TypeOrmVendorBankAccountRepository } from './typeorm-vendor-bank-account.repository';
+import { TypeOrmVendorPayoutRepository } from './typeorm-vendor-payout.repository';
 
 /** Two calls started together can still run one after the other, so each race is run several times. */
 const RACE_ROUNDS = 10;
@@ -29,6 +37,7 @@ describe('Tenant Isolation Integration (Vendor payment)', () => {
   let payoutAccountRepo: TypeOrmPayoutAccountRepository;
   let bankAccountRepo: TypeOrmVendorBankAccountRepository;
   let invoiceRepo: TypeOrmInvoiceRepository;
+  let payoutRepo: TypeOrmVendorPayoutRepository;
 
   beforeAll(async () => {
     if (!AppDataSource.isInitialized) {
@@ -36,6 +45,7 @@ describe('Tenant Isolation Integration (Vendor payment)', () => {
     }
     payoutAccountRepo = new TypeOrmPayoutAccountRepository(AppDataSource.getRepository(TenantPayoutAccountEntity));
     bankAccountRepo = new TypeOrmVendorBankAccountRepository(AppDataSource.getRepository(VendorBankAccountEntity));
+    payoutRepo = new TypeOrmVendorPayoutRepository(AppDataSource.getRepository(VendorPayoutEntity));
     invoiceRepo = new TypeOrmInvoiceRepository(
       AppDataSource.getRepository(InvoiceEntity),
       AppDataSource.getRepository(InvoiceLineItemEntity),
@@ -46,19 +56,20 @@ describe('Tenant Isolation Integration (Vendor payment)', () => {
     ]);
   });
 
-  beforeEach(deleteAccountsAndInvoices);
+  beforeEach(deletePayoutsAccountsAndInvoices);
 
   afterAll(async () => {
     if (!AppDataSource.isInitialized) return;
-    await deleteAccountsAndInvoices();
+    await deletePayoutsAccountsAndInvoices();
     for (const tenantId of [TENANT_A, TENANT_B]) {
       await AppDataSource.getRepository(VendorEntity).delete({ tenantId });
     }
     await AppDataSource.destroy();
   });
 
-  async function deleteAccountsAndInvoices(): Promise<void> {
+  async function deletePayoutsAccountsAndInvoices(): Promise<void> {
     for (const tenantId of [TENANT_A, TENANT_B]) {
+      await AppDataSource.getRepository(VendorPayoutEntity).delete({ tenantId });
       await AppDataSource.getRepository(TenantPayoutAccountEntity).delete({ tenantId });
       await AppDataSource.getRepository(VendorBankAccountEntity).delete({ tenantId });
       await AppDataSource.getRepository(InvoiceEntity).delete({ tenantId });
@@ -170,6 +181,55 @@ describe('Tenant Isolation Integration (Vendor payment)', () => {
       expect((await invoiceRepo.findById(TENANT_A, invoice.id))?.status).toBe(InvoiceStatus.Paid);
     });
   });
+
+  it('#284 TC4 a tenant reads only its own payouts', async () => {
+    const payoutAccountOfA = await payoutAccountRepo.connect(payoutAccountFor(TENANT_A));
+    const payoutAccountOfB = await payoutAccountRepo.connect(payoutAccountFor(TENANT_B));
+    const bankAccountOfA = await activeBankAccountFor(TENANT_A, VENDOR_OF_A);
+    const invoiceOfA = await storedInvoice(InvoiceStatus.Approved);
+    const payout = {
+      id: uuidv4(),
+      tenantId: TENANT_A,
+      invoiceId: invoiceOfA.id,
+      vendorId: VENDOR_OF_A,
+      vendorBankAccountId: bankAccountOfA.id,
+      payoutAccountId: payoutAccountOfA.id,
+      amountPaise: 100_000,
+      currency: 'INR',
+      status: VendorPayoutStatus.Requested,
+      releasedBy: 'admin-3',
+      releasedAt: new Date('2026-12-20T06:00:00Z'),
+    };
+
+    await payoutRepo.create(payout);
+
+    expect(await payoutRepo.findById(TENANT_B, payout.id)).toBeNull();
+    expect(await payoutRepo.listByInvoice(TENANT_B, invoiceOfA.id)).toEqual([]);
+    const change = { from: VendorPayoutStatus.Requested, to: VendorPayoutStatus.Failed };
+    expect(await payoutRepo.changeStatus(TENANT_B, payout.id, change)).toBe(false);
+    expect(await payoutRepo.findById(TENANT_A, payout.id)).toEqual(payout);
+
+    // Tenant B gets one step further each time: with its own payout account, and then with its own bank account.
+    const payoutOfB = { ...payout, id: uuidv4(), tenantId: TENANT_B };
+    await expect(payoutRepo.create(payoutOfB)).rejects.toThrow(`Payout account ${payoutAccountOfA.id}`);
+    payoutOfB.payoutAccountId = payoutAccountOfB.id;
+    await expect(payoutRepo.create(payoutOfB)).rejects.toThrow(`Vendor bank account ${bankAccountOfA.id}`);
+    payoutOfB.vendorBankAccountId = await bankAccountOfBForVendorOfA();
+    await expect(payoutRepo.create(payoutOfB)).rejects.toThrow(EntityNotFoundError);
+  });
+
+  /** The repository refuses another tenant's vendor, so the row is stored without it. */
+  async function bankAccountOfBForVendorOfA(): Promise<string> {
+    const { id, accountNumber, ...account } = bankAccountFor(TENANT_B, VENDOR_OF_A);
+    await AppDataSource.getRepository(VendorBankAccountEntity).insert({
+      ...account,
+      id,
+      accountNumber: accountNumber.ciphertext,
+      accountNumberWrappedKey: accountNumber.wrappedKey,
+      status: VendorBankAccountStatus.Active,
+    });
+    return id;
+  }
 
   describe('vendor bank account', () => {
     it('#283 TC2 two confirmations at the same time leave one active bank account', async () => {
