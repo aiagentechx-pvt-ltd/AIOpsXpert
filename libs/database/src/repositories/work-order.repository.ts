@@ -5,18 +5,11 @@ import type {
   WorkOrder,
   WorkOrderAsset,
   WorkOrderHistory,
-  WorkOrderRepository
+  WorkOrderRepository,
 } from '@aiopsxpert/domain';
 import { WorkOrderPriority } from '@aiopsxpert/domain';
-import {
-  InspectionEntity,
-  InspectionItemEntity
-} from '../entities/inspection.entity';
-import {
-  WorkOrderAssetEntity,
-  WorkOrderEntity,
-  WorkOrderHistoryEntity
-} from '../entities/work-order.entity';
+import { InspectionEntity, InspectionItemEntity } from '../entities/inspection.entity';
+import { WorkOrderAssetEntity, WorkOrderEntity, WorkOrderHistoryEntity } from '../entities/work-order.entity';
 
 export class TypeOrmWorkOrderRepository implements WorkOrderRepository {
   constructor(
@@ -24,7 +17,7 @@ export class TypeOrmWorkOrderRepository implements WorkOrderRepository {
     private readonly workOrderAssetRepo: Repository<WorkOrderAssetEntity>,
     private readonly workOrderHistoryRepo: Repository<WorkOrderHistoryEntity>,
     private readonly inspectionRepo: Repository<InspectionEntity>,
-    private readonly inspectionItemRepo: Repository<InspectionItemEntity>
+    private readonly inspectionItemRepo: Repository<InspectionItemEntity>,
   ) {}
 
   async saveWorkOrder(workOrder: WorkOrder): Promise<WorkOrder> {
@@ -62,7 +55,7 @@ export class TypeOrmWorkOrderRepository implements WorkOrderRepository {
   async saveWorkOrderHistory(history: WorkOrderHistory): Promise<WorkOrderHistory> {
     const entity = this.workOrderHistoryRepo.create({
       ...history,
-      createdAt: history.timestamp
+      createdAt: history.timestamp,
     } as Partial<WorkOrderHistoryEntity>);
     const saved = await this.workOrderHistoryRepo.save(entity);
     return this.toDomainWorkOrderHistory(saved);
@@ -85,26 +78,26 @@ export class TypeOrmWorkOrderRepository implements WorkOrderRepository {
 
   async saveInspection(
     inspection: Inspection,
-    items: InspectionItem[]
+    items: InspectionItem[],
   ): Promise<{ inspection: Inspection; items: InspectionItem[] }> {
     const inspectionEntity = this.inspectionRepo.create({
       ...inspection,
-      createdAt: inspection.inspectedAt
+      createdAt: inspection.inspectedAt,
     } as Partial<InspectionEntity>);
     const savedInspection = await this.inspectionRepo.save(inspectionEntity);
 
     const itemEntities = items.map((item) =>
       this.inspectionItemRepo.create({
         ...item,
-        inspectionId: savedInspection.id
-      } as Partial<InspectionItemEntity>)
+        inspectionId: savedInspection.id,
+      } as Partial<InspectionItemEntity>),
     );
 
     const savedItems = await this.inspectionItemRepo.save(itemEntities);
 
     return {
       inspection: this.toDomainInspection(savedInspection),
-      items: savedItems.map((item) => this.toDomainInspectionItem(item))
+      items: savedItems.map((item) => this.toDomainInspectionItem(item)),
     };
   }
 
@@ -116,9 +109,9 @@ export class TypeOrmWorkOrderRepository implements WorkOrderRepository {
 
     const inspectionIds = inspections.map((inspection) => inspection.id);
     const items = await this.inspectionItemRepo.find({ where: { tenantId, inspectionId: In(inspectionIds) } });
-    
+
     const itemsByInspection = new Map<string, InspectionItem[]>();
-    items.forEach(item => {
+    items.forEach((item) => {
       const list = itemsByInspection.get(item.inspectionId) || [];
       list.push(this.toDomainInspectionItem(item));
       itemsByInspection.set(item.inspectionId, list);
@@ -126,7 +119,7 @@ export class TypeOrmWorkOrderRepository implements WorkOrderRepository {
 
     return inspections.map((inspection) => ({
       ...this.toDomainInspection(inspection),
-      items: itemsByInspection.get(inspection.id) ?? []
+      items: itemsByInspection.get(inspection.id) ?? [],
     }));
   }
 
@@ -134,7 +127,7 @@ export class TypeOrmWorkOrderRepository implements WorkOrderRepository {
     const entities = await this.workOrderHistoryRepo.find({
       where: { tenantId },
       order: { createdAt: 'DESC' },
-      take: limit
+      take: limit,
     });
     return entities.map((entity) => this.toDomainWorkOrderHistory(entity));
   }
@@ -144,8 +137,8 @@ export class TypeOrmWorkOrderRepository implements WorkOrderRepository {
     return this.workOrderRepo.count({
       where: {
         tenantId,
-        status: In(statuses)
-      }
+        status: In(statuses),
+      },
     });
   }
 
@@ -156,8 +149,8 @@ export class TypeOrmWorkOrderRepository implements WorkOrderRepository {
       where: {
         tenantId,
         priority: WorkOrderPriority.Critical,
-        status: In(['created', 'assigned', 'in_progress'])
-      }
+        status: In(['created', 'assigned', 'in_progress']),
+      },
     });
   }
 
@@ -165,17 +158,20 @@ export class TypeOrmWorkOrderRepository implements WorkOrderRepository {
     return this.saveWorkOrder(workOrder);
   }
 
-  async findByTenant(tenantId: string, options?: { skip?: number; take?: number }): Promise<{ items: WorkOrder[]; total: number }> {
+  async findByTenant(
+    tenantId: string,
+    options?: { skip?: number; take?: number },
+  ): Promise<{ items: WorkOrder[]; total: number }> {
     const [entities, total] = await this.workOrderRepo.findAndCount({
       where: { tenantId },
       take: options?.take ?? 20,
       skip: options?.skip ?? 0,
-      order: { createdAt: 'DESC' }
+      order: { createdAt: 'DESC' },
     });
 
     return {
-      items: entities.map(e => this.toDomainWorkOrder(e)),
-      total
+      items: entities.map((e) => this.toDomainWorkOrder(e)),
+      total,
     };
   }
 
@@ -183,7 +179,7 @@ export class TypeOrmWorkOrderRepository implements WorkOrderRepository {
     const where: any = { tenantId, status: In(['completed', 'approved']) };
     // In a real implementation we would filter by date range
     const totalCompleted = await this.workOrderRepo.count({ where });
-    
+
     return { totalCompleted };
   }
 
@@ -192,37 +188,37 @@ export class TypeOrmWorkOrderRepository implements WorkOrderRepository {
     const entities = await this.workOrderRepo.find({
       where: {
         tenantId,
-        status: In(statuses)
+        status: In(statuses),
       },
       order: { priority: 'DESC', createdAt: 'DESC' },
-      take: limit
+      take: limit,
     });
-    return entities.map(e => this.toDomainWorkOrder(e));
+    return entities.map((e) => this.toDomainWorkOrder(e));
   }
 
   async findByCreatedBy(tenantId: string, userId: string): Promise<WorkOrder[]> {
     const entities = await this.workOrderRepo.find({
       where: { tenantId, createdBy: userId },
-      order: { createdAt: 'DESC' }
+      order: { createdAt: 'DESC' },
     });
-    return entities.map(e => this.toDomainWorkOrder(e));
+    return entities.map((e) => this.toDomainWorkOrder(e));
   }
 
   async findByAsset(tenantId: string, assetId: string): Promise<WorkOrder[]> {
     const assetEntities = await this.workOrderAssetRepo.find({
       where: { tenantId, assetId },
-      select: ['workOrderId']
+      select: ['workOrderId'],
     });
-    
+
     if (assetEntities.length === 0) return [];
     const workOrderIds = assetEntities.map((a: WorkOrderAssetEntity) => a.workOrderId);
-    
+
     const entities = await this.workOrderRepo.find({
       where: { tenantId, id: In(workOrderIds) },
-      order: { createdAt: 'DESC' }
+      order: { createdAt: 'DESC' },
     });
-    
-    return entities.map(e => this.toDomainWorkOrder(e));
+
+    return entities.map((e) => this.toDomainWorkOrder(e));
   }
 
   private toDomainWorkOrder(entity: WorkOrderEntity): WorkOrder {
@@ -252,7 +248,7 @@ export class TypeOrmWorkOrderRepository implements WorkOrderRepository {
       reviewComment: entity.reviewComment,
       reviewedBy: entity.reviewedBy,
       reviewedAt: entity.reviewedAt,
-      version: entity.version
+      version: entity.version,
     };
   }
 
@@ -261,7 +257,7 @@ export class TypeOrmWorkOrderRepository implements WorkOrderRepository {
       id: entity.id,
       tenantId: entity.tenantId,
       workOrderId: entity.workOrderId,
-      assetId: entity.assetId
+      assetId: entity.assetId,
     };
   }
 
@@ -275,7 +271,7 @@ export class TypeOrmWorkOrderRepository implements WorkOrderRepository {
       toUserId: entity.toUserId,
       reason: entity.reason,
       timestamp: entity.createdAt,
-      metadata: entity.metadata as any
+      metadata: entity.metadata as any,
     };
   }
 
@@ -289,7 +285,7 @@ export class TypeOrmWorkOrderRepository implements WorkOrderRepository {
       inspectedAt: entity.createdAt ?? new Date(),
       status: entity.status,
       remarks: entity.remarks,
-      items: [] // Will be populated by the caller if needed
+      items: [], // Will be populated by the caller if needed
     };
   }
 
@@ -299,7 +295,7 @@ export class TypeOrmWorkOrderRepository implements WorkOrderRepository {
       tenantId: entity.tenantId,
       inspectionId: entity.inspectionId,
       name: entity.name,
-      status: entity.status
+      status: entity.status,
     };
   }
 }

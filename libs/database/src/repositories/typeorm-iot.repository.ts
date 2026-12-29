@@ -1,10 +1,25 @@
 import { Repository, Between, MoreThan } from 'typeorm';
-import { 
-  SensorDevice, SensorReading, AssetHealthScore, ConditionThreshold, SensorAlert, AssetRiskScore,
-  SensorDeviceRepository, SensorReadingRepository, AssetHealthRepository, ConditionThresholdRepository, SensorAlertRepository, AssetRiskRepository
+import {
+  SensorDevice,
+  SensorReading,
+  AssetHealthScore,
+  ConditionThreshold,
+  SensorAlert,
+  AssetRiskScore,
+  SensorDeviceRepository,
+  SensorReadingRepository,
+  AssetHealthRepository,
+  ConditionThresholdRepository,
+  SensorAlertRepository,
+  AssetRiskRepository,
 } from '@aiopsxpert/domain';
-import { 
-  SensorDeviceEntity, SensorReadingEntity, AssetHealthScoreEntity, ConditionThresholdEntity, SensorAlertEntity, AssetRiskScoreEntity 
+import {
+  SensorDeviceEntity,
+  SensorReadingEntity,
+  AssetHealthScoreEntity,
+  ConditionThresholdEntity,
+  SensorAlertEntity,
+  AssetRiskScoreEntity,
 } from '../entities';
 
 export class TypeOrmSensorDeviceRepository implements SensorDeviceRepository {
@@ -17,12 +32,12 @@ export class TypeOrmSensorDeviceRepository implements SensorDeviceRepository {
 
   async findByAsset(tenantId: string, assetId: string): Promise<SensorDevice[]> {
     const entities = await this.repo.find({ where: { tenantId, assetId, isDeleted: false } });
-    return entities.map(e => this.mapToDomain(e));
+    return entities.map((e) => this.mapToDomain(e));
   }
 
   async findByTenant(tenantId: string): Promise<SensorDevice[]> {
     const entities = await this.repo.find({ where: { tenantId, isDeleted: false } });
-    return entities.map(e => this.mapToDomain(e));
+    return entities.map((e) => this.mapToDomain(e));
   }
 
   async updateHeartbeat(tenantId: string, deviceId: string, heartbeat: Date): Promise<void> {
@@ -43,7 +58,7 @@ export class TypeOrmSensorDeviceRepository implements SensorDeviceRepository {
       protocol: entity.protocol,
       status: entity.status,
       credentials: entity.credentials,
-      lastHeartbeat: entity.lastHeartbeat
+      lastHeartbeat: entity.lastHeartbeat,
     };
   }
 }
@@ -59,15 +74,15 @@ export class TypeOrmSensorReadingRepository implements SensorReadingRepository {
   async findByAsset(tenantId: string, assetId: string, from: Date, to: Date): Promise<SensorReading[]> {
     const entities = await this.repo.find({
       where: { tenantId, assetId, timestamp: Between(from, to) },
-      order: { timestamp: 'ASC' }
+      order: { timestamp: 'ASC' },
     });
-    return entities.map(e => this.mapToDomain(e));
+    return entities.map((e) => this.mapToDomain(e));
   }
 
   async findLatest(tenantId: string, deviceId: string): Promise<SensorReading | null> {
     const entity = await this.repo.findOne({
       where: { tenantId, deviceId },
-      order: { timestamp: 'DESC' }
+      order: { timestamp: 'DESC' },
     });
     return entity ? this.mapToDomain(entity) : null;
   }
@@ -84,13 +99,21 @@ export class TypeOrmSensorReadingRepository implements SensorReadingRepository {
       timestamp: entity.timestamp,
       quality: entity.quality,
       idempotencyKey: entity.idempotencyKey,
-      eventVersion: entity.eventVersion
+      eventVersion: entity.eventVersion,
     };
   }
 
-  async getAggregates(tenantId: string, assetId: string, readingType: string, from: Date, to: Date, interval: string): Promise<any[]> {
+  async getAggregates(
+    tenantId: string,
+    assetId: string,
+    readingType: string,
+    from: Date,
+    to: Date,
+    interval: string,
+  ): Promise<any[]> {
     // TimescaleDB specific query for time_bucket aggregates
-    const query = this.repo.createQueryBuilder('sr')
+    const query = this.repo
+      .createQueryBuilder('sr')
       .select(`time_bucket('${interval}', sr.timestamp)`, 'bucket')
       .addSelect('AVG(sr.value)', 'avg_value')
       .addSelect('MAX(sr.value)', 'max_value')
@@ -118,7 +141,8 @@ export class TypeOrmSensorReadingRepository implements SensorReadingRepository {
     to: Date,
     limit: number,
   ): Promise<Array<{ assetId: string; avgValue: number; sampleCount: number }>> {
-    const rows = await this.repo.createQueryBuilder('sr')
+    const rows = await this.repo
+      .createQueryBuilder('sr')
       .select('sr.asset_id', 'asset_id')
       .addSelect('AVG(sr.value)', 'avg_value')
       .addSelect('COUNT(*)', 'sample_count')
@@ -138,7 +162,6 @@ export class TypeOrmSensorReadingRepository implements SensorReadingRepository {
   }
 }
 
-
 export class TypeOrmConditionThresholdRepository implements ConditionThresholdRepository {
   constructor(private readonly repo: Repository<ConditionThresholdEntity>) {}
 
@@ -149,12 +172,12 @@ export class TypeOrmConditionThresholdRepository implements ConditionThresholdRe
 
   async findByAsset(tenantId: string, assetId: string): Promise<ConditionThreshold[]> {
     const entities = await this.repo.find({ where: { tenantId, assetId, isDeleted: false } });
-    return entities.map(e => this.mapToDomain(e));
+    return entities.map((e) => this.mapToDomain(e));
   }
 
   async findByReadingType(tenantId: string, readingType: string): Promise<ConditionThreshold[]> {
     const entities = await this.repo.find({ where: { tenantId, readingType, isDeleted: false } });
-    return entities.map(e => this.mapToDomain(e));
+    return entities.map((e) => this.mapToDomain(e));
   }
 
   private mapToDomain(entity: ConditionThresholdEntity): ConditionThreshold {
@@ -167,7 +190,7 @@ export class TypeOrmConditionThresholdRepository implements ConditionThresholdRe
       criticalValue: Number(entity.criticalValue),
       operator: entity.operator as any,
       sustainedDurationMinutes: entity.sustainedDurationMinutes,
-      action: entity.action as any
+      action: entity.action as any,
     };
   }
 
@@ -207,7 +230,7 @@ export class TypeOrmAssetRiskRepository implements AssetRiskRepository {
     // The older rows stay, and `countHighRisk` still counts them.
     const existingScore = await this.repo.findOne({
       where: { tenantId: risk.tenantId, assetId: risk.assetId, isDeleted: false },
-      order: { updatedAt: 'DESC' }
+      order: { updatedAt: 'DESC' },
     });
     if (existingScore) {
       existingScore.probabilityOfFailure = risk.probabilityOfFailure;
@@ -232,8 +255,8 @@ export class TypeOrmAssetRiskRepository implements AssetRiskRepository {
     return await this.repo.count({
       where: {
         tenantId,
-        probabilityOfFailure: MoreThan(0.7)
-      }
+        probabilityOfFailure: MoreThan(0.7),
+      },
     });
   }
 
@@ -250,8 +273,7 @@ export class TypeOrmAssetRiskRepository implements AssetRiskRepository {
       estimatedTimeUntilFailureHours: entity.estimatedTimeUntilFailureHours,
       criticalityScore: entity.criticalityScore,
       totalRiskScore: entity.totalRiskScore,
-      updatedAt: entity.updatedAt
+      updatedAt: entity.updatedAt,
     };
   }
 }
-

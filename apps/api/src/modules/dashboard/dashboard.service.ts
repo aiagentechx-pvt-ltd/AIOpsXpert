@@ -84,7 +84,7 @@ export class DashboardService {
     ]);
 
     if (siteId) {
-      activeWorkOrders = activeWorkOrders.filter(wo => wo.siteId === siteId);
+      activeWorkOrders = activeWorkOrders.filter((wo) => wo.siteId === siteId);
       activeCount = activeWorkOrders.length;
     }
 
@@ -93,11 +93,10 @@ export class DashboardService {
     const activeStatuses = new Set<WorkOrderStatus>([WorkOrderStatus.Assigned, WorkOrderStatus.InProgress]);
     const now = new Date();
     const totalDowntimeHours = activeWorkOrders
-      .filter(wo => breakdownTypes.has(wo.type) && activeStatuses.has(wo.status))
+      .filter((wo) => breakdownTypes.has(wo.type) && activeStatuses.has(wo.status))
       .reduce((sum, wo) => sum + (now.getTime() - wo.createdAt.getTime()) / 3_600_000, 0);
-    const currentDowntime = totalDowntimeHours < 1
-      ? `${Math.round(totalDowntimeHours * 60)}m`
-      : `${totalDowntimeHours.toFixed(1)}h`;
+    const currentDowntime =
+      totalDowntimeHours < 1 ? `${Math.round(totalDowntimeHours * 60)}m` : `${totalDowntimeHours.toFixed(1)}h`;
 
     // SLA compliance: active WOs that are NOT in warning / breach state.
     // Uses live data: slaWarningCount / activeCount. Historical SLA rate requires slaDeadline
@@ -111,7 +110,7 @@ export class DashboardService {
     for (const u of users) {
       loadByUser[u.id] = this.assignmentEngine.calculateLoadScore(u.id, workerLoadItems);
     }
-    const idleSessionUserIds = new Set(sessions.map(s => s.userId));
+    const idleSessionUserIds = new Set(sessions.map((s) => s.userId));
 
     const totalPeriodMinutes = 30 * 24 * 60;
     const mttrMinutes = Math.round(calculateMTTR(recentDowntime));
@@ -132,14 +131,14 @@ export class DashboardService {
         mtbfMinutes,
         totalMonthlyAssetCost,
       },
-      workerLoad: users.slice(0, 5).map(u => ({
+      workerLoad: users.slice(0, 5).map((u) => ({
         userId: u.id,
         name: u.name,
         role: u.role,
         loadScore: loadByUser[u.id] ?? 0,
         isIdle: !idleSessionUserIds.has(u.id),
       })),
-      activeWorkOrders: activeWorkOrders.slice(0, 10).map(wo => ({
+      activeWorkOrders: activeWorkOrders.slice(0, 10).map((wo) => ({
         id: wo.id,
         type: wo.type,
         priority: wo.priority,

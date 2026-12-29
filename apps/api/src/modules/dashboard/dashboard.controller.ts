@@ -10,7 +10,7 @@ import { BaseResponse } from '@aiopsxpert/api-contracts';
 export class DashboardController {
   constructor(
     private readonly workOrderService: WorkOrderService,
-    private readonly dashboardService: DashboardService
+    private readonly dashboardService: DashboardService,
   ) {}
 
   @Get('dashboard')

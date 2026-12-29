@@ -14,7 +14,7 @@ export interface WorkOrderRepository {
   saveInspection(inspection: Inspection, items: InspectionItem[]): Promise<{ inspection: Inspection; items: InspectionItem[] }>;
   listInspections(tenantId: string, workOrderId: string): Promise<Array<Inspection & { items: InspectionItem[] }>>;
   listRecentHistory(tenantId: string, limit: number): Promise<WorkOrderHistory[]>;
-  
+
   // Dashboard & Metrics
   countActiveWorkOrders(tenantId: string): Promise<number>;
   countSlaWarnings(tenantId: string): Promise<number>;
@@ -25,4 +25,3 @@ export interface WorkOrderRepository {
   save(workOrder: WorkOrder): Promise<WorkOrder>;
   findByTenant(tenantId: string, options?: { skip?: number; take?: number }): Promise<{ items: WorkOrder[]; total: number }>;
 }
-

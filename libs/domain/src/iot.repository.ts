@@ -1,9 +1,4 @@
-import {
-  SensorDevice,
-  SensorReading,
-  ConditionThreshold,
-  SensorAlert
-} from './iot.interfaces';
+import { SensorDevice, SensorReading, ConditionThreshold, SensorAlert } from './iot.interfaces';
 import { AssetHealthScore } from './asset-health';
 import { AssetRiskScore } from './interfaces';
 
@@ -21,8 +16,6 @@ export interface SensorReadingRepository {
   findLatest(tenantId: string, deviceId: string): Promise<SensorReading | null>;
   getAggregates(tenantId: string, assetId: string, readingType: string, from: Date, to: Date, interval: string): Promise<any[]>;
 }
-
-
 
 export interface ConditionThresholdRepository {
   save(threshold: ConditionThreshold): Promise<ConditionThreshold>;
