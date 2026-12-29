@@ -133,6 +133,7 @@ import {
   TypeOrmBreakdownReasonRepository,
   BreakdownSlaTargetEntity,
   TypeOrmBreakdownSlaTargetRepository,
+  TypeOrmBreakdownAnalyticsRepository,
   CalibrationScheduleEntity,
   CalibrationRecordEntity,
   CalibrationCertificateEntity,
@@ -220,6 +221,7 @@ import {
   WO_TYPE_POLICY_REPOSITORY,
   BREAKDOWN_REASON_REPOSITORY,
   BREAKDOWN_SLA_TARGET_REPOSITORY,
+  BREAKDOWN_ANALYTICS_REPOSITORY,
   TRAVEL_LOG_REPOSITORY,
   AUDIT_LOG_REPOSITORY,
   ELECTRONIC_SIGNATURE_REPOSITORY,
@@ -255,6 +257,7 @@ import { WorkflowEngine, AutomationEngine, EscalationEngine, AssetTransferEngine
 import { AssignmentEngine } from '@aiopsxpert/assignment';
 import { AuditEngine } from '@aiopsxpert/audit';
 import { InventoryService } from '@aiopsxpert/inventory';
+import { systemClock } from '@aiopsxpert/utils';
 import type { EventBus } from '@aiopsxpert/domain';
 import { IotAutomationSubscriber } from './modules/iot/iot-automation.subscriber';
 import { NotificationSubscriber, MetaWhatsAppProvider, FirebasePushProvider } from '@aiopsxpert/notification';
@@ -285,6 +288,11 @@ import {
 import { BreakdownReasonService } from './modules/breakdown-reason/breakdown-reason.service';
 import { BreakdownSlaController } from './modules/breakdown-sla/breakdown-sla.controller';
 import { BreakdownSlaService } from './modules/breakdown-sla/breakdown-sla.service';
+import { BreakdownControlCenterController } from './modules/breakdown-control-center/breakdown-control-center.controller';
+import {
+  BreakdownControlCenterService,
+  SERVER_CLOCK
+} from './modules/breakdown-control-center/breakdown-control-center.service';
 import { PmController } from './modules/preventive-maintenance/pm.controller';
 import { PmService } from './modules/preventive-maintenance/pm.service';
 import { PmScheduleEngine, RecurrenceEngine, PmGenerationOrchestrator, PmLifecycleEngine, PmNumberingEngine, PmRecoveryEngine } from '@aiopsxpert/preventive-maintenance';
@@ -436,6 +444,7 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
     BreakdownReasonPickerController,
     BreakdownReasonSettingsController,
     BreakdownSlaController,
+    BreakdownControlCenterController,
     PmController,
     AdminController,
     EscalationController,
@@ -519,6 +528,7 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
     SettingsService,
     BreakdownReasonService,
     BreakdownSlaService,
+    BreakdownControlCenterService,
     PmService,
     PmCronService,
     AdminService,
@@ -803,6 +813,15 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
     {
       provide: BREAKDOWN_SLA_TARGET_REPOSITORY,
       useFactory: () => new TypeOrmBreakdownSlaTargetRepository(AppDataSource.getRepository(BreakdownSlaTargetEntity))
+    },
+    {
+      provide: BREAKDOWN_ANALYTICS_REPOSITORY,
+      useFactory: () => new TypeOrmBreakdownAnalyticsRepository(AppDataSource.getRepository(WorkOrderEntity))
+    },
+    {
+      // useValue injects the function itself. Nest would call a useFactory once and inject that one time for good.
+      provide: SERVER_CLOCK,
+      useValue: systemClock
     },
     {
       provide: CALIBRATION_SCHEDULE_REPOSITORY,
