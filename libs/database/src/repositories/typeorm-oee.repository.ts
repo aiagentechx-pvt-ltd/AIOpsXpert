@@ -93,8 +93,10 @@ export class TypeOrmOeeRepository implements OeeRepository {
 }
 
 /**
- * Midnight UTC of the day in the database. TypeORM stores the local day of the date it is given, so a record
- * that was just saved goes through the same function as TypeORM uses. Text from the database passes unchanged.
+ * Midnight UTC of the day in the database. After a read, `date` is text. After a save it is still the caller's Date:
+ * TypeORM stored its local day, so its own conversion gives the same day.
+ *
+ * Where the process runs behind UTC, do not pass the result back to `save` or to a filter: its local day is the day before.
  */
 function startOfStoredDay(date: string | Date): Date {
   return new Date(`${DateUtils.mixedDateToDateString(date)}T00:00:00.000Z`);

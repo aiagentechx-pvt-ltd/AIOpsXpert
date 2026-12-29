@@ -33,9 +33,9 @@ describe('Dates of OEE records', () => {
     }
   });
 
-  /** The start of a day in December 2026 in the time zone of the process, as the daily run gives it. */
-  function startOfDay(day: number): Date {
-    return new Date(2026, 11, day);
+  /** 1 December in the time zone of the process, as the daily run gives it. A function, because a test changes that zone. */
+  function startOfFirstDecember(): Date {
+    return new Date(2026, 11, 1);
   }
 
   function savedRecord(date: Date): Promise<OeeRecord> {
@@ -61,16 +61,16 @@ describe('Dates of OEE records', () => {
     { method: 'findById', read: async (id: string) => [await repo.findById(id, TENANT)] },
     {
       method: 'findByAssetAndDate',
-      read: async () => [await repo.findByAssetAndDate(ASSET_ID, startOfDay(1), TENANT)],
+      read: async () => [await repo.findByAssetAndDate(ASSET_ID, startOfFirstDecember(), TENANT)],
     },
     { method: 'findLatestForAsset', read: async () => [await repo.findLatestForAsset(ASSET_ID, TENANT)] },
     { method: 'listByAsset', read: () => repo.listByAsset(ASSET_ID, TENANT) },
-    { method: 'listBySite', read: () => repo.listBySite(SITE_ID, startOfDay(1), TENANT) },
+    { method: 'listBySite', read: () => repo.listBySite(SITE_ID, startOfFirstDecember(), TENANT) },
     { method: 'findSummary', read: () => repo.findSummary(TENANT) },
   ];
 
   it.each(readMethods)('#495 TC1 the date of a record read by $method is a Date', async ({ read }) => {
-    const { id } = await savedRecord(startOfDay(1));
+    const { id } = await savedRecord(startOfFirstDecember());
 
     const records = await read(id);
 
@@ -82,7 +82,7 @@ describe('Dates of OEE records', () => {
     async (timeZone) => {
       process.env.TZ = timeZone;
 
-      const saved = await savedRecord(startOfDay(1));
+      const saved = await savedRecord(startOfFirstDecember());
 
       expect(saved.date).toEqual(new Date('2026-12-01T00:00:00.000Z'));
       expect((await repo.findById(saved.id, TENANT))?.date).toEqual(saved.date);
