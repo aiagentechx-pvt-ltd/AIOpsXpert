@@ -76,8 +76,10 @@ export class KafkaBridgeService implements OnModuleInit {
       { ...data, ...traceCarrier, eventId: event.id, correlationId: event.correlationId },
       {
         // Deterministic jobId: Kafka may re-deliver after a rebalance; BullMQ
-        // refuses the duplicate and we keep exactly-once execution.
-        jobId: `${jobName}:${event.id}`,
+        // refuses the duplicate and we keep exactly-once execution. The id has no
+        // colon: BullMQ refuses a custom id with colons, except exactly two (kept
+        // for old repeatable jobs).
+        jobId: `${jobName}-${event.id}`,
         priority: opts.priority ?? 5,
         attempts: 3,
         backoff: { type: 'exponential', delay: 30_000 },

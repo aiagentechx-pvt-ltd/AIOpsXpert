@@ -70,7 +70,7 @@ Active mappings (Phase 3):
 | `WorkOrderCreated` | `notification.send` | 5 (default) | New WO triggers Slack/email notification |
 | `SlaBreached` | `escalation.notify` | 2 (urgent) | SLA breaches are time-critical |
 
-**Idempotency**: jobId = `<jobName>:<eventId>`. Re-delivery from Kafka (after a rebalance) hits BullMQ's deterministic-jobId dedupe → enqueued exactly once.
+**Idempotency**: jobId = `<jobName>-<eventId>`. Re-delivery from Kafka (after a rebalance) hits BullMQ's deterministic-jobId dedupe → enqueued exactly once.
 
 **Trace propagation**: bridge calls `injectTraceContext()` so the BullMQ worker span links back to the event-bus consumer span across the Redis hop. Single trace, two services.
 
