@@ -27,6 +27,8 @@ export interface CalibrationSchedule extends TenantScoped {
   intervalValue: number;
   lastCalibrationDate?: Date;
   nextDueDate: Date;
+  /** The due date that last got a work order. A schedule needs a new one when `nextDueDate` differs from it. */
+  lastWorkOrderDueDate?: Date;
   standardReference: string;
   autoCreateWorkOrder: boolean;
   responsibleRole: string;

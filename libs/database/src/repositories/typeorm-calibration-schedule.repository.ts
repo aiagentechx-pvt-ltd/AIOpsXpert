@@ -71,6 +71,10 @@ export class TypeOrmCalibrationScheduleRepository implements CalibrationSchedule
     }
   }
 
+  async markWorkOrderCreated(tenantId: string, id: string, dueDate: Date): Promise<void> {
+    await this.repository.update({ tenantId, id }, { lastWorkOrderDueDate: dueDate });
+  }
+
   async delete(tenantId: string, id: string): Promise<void> {
     await this.repository.update({ tenantId, id }, { isDeleted: true, deletedAt: new Date() });
   }
@@ -85,6 +89,7 @@ export class TypeOrmCalibrationScheduleRepository implements CalibrationSchedule
       intervalValue: entity.intervalValue,
       lastCalibrationDate: entity.lastCalibrationDate,
       nextDueDate: entity.nextDueDate,
+      lastWorkOrderDueDate: entity.lastWorkOrderDueDate,
       standardReference: entity.standardReference,
       autoCreateWorkOrder: entity.autoCreateWorkOrder,
       responsibleRole: entity.responsibleRole,
@@ -94,6 +99,10 @@ export class TypeOrmCalibrationScheduleRepository implements CalibrationSchedule
     };
   }
 
+  /**
+   * Leaves out `lastWorkOrderDueDate`, so that TypeORM keeps the stored date. A schedule that was read before
+   * the daily run and is saved after it would bring the old date back, and with it a second work order.
+   */
   private mapToEntity(domain: CalibrationSchedule): CalibrationScheduleEntity {
     const entity = new CalibrationScheduleEntity();
     entity.id = domain.id;

@@ -10,6 +10,7 @@ import {
   CalibrationScheduleRepository,
   ASSET_REPOSITORY,
   AssetRepository,
+  CalibrationSchedule,
   EVENT_BUS,
   WorkOrderType,
   WorkOrderPriority,
@@ -129,7 +130,7 @@ export class CalibrationCronService {
 
 
     for (const schedule of dueSchedules) {
-      if (schedule.autoCreateWorkOrder) {
+      if (schedule.autoCreateWorkOrder && !hasWorkOrderForDueDate(schedule)) {
         try {
           const asset = await this.assetRepo.findById(tenantId, schedule.assetId);
           if (!asset) {
@@ -137,8 +138,6 @@ export class CalibrationCronService {
             continue;
           }
 
-          // Check if a calibration WO already exists for this asset to avoid duplicates
-          // For now, we'll just create one
           await workOrderService.createWorkOrder({
             tenantId,
             siteId: asset.siteId || 'default-site',
@@ -149,6 +148,7 @@ export class CalibrationCronService {
             createdBy: 'system-calibration-cron',
             assetIds: [schedule.assetId],
           });
+          await this.scheduleRepo.markWorkOrderCreated(tenantId, schedule.id, schedule.nextDueDate);
 
           // Update asset status to Due
           asset.calibrationStatus = CalibrationStatus.Due;
@@ -168,4 +168,9 @@ export class CalibrationCronService {
     slot.setUTCHours(0, 0, 0, 0);
     return slot.toISOString().slice(0, 10); // YYYY-MM-DD
   }
+}
+
+/** True when this due date already has its work order. A schedule without a stored date never had one. */
+function hasWorkOrderForDueDate({ lastWorkOrderDueDate, nextDueDate }: CalibrationSchedule): boolean {
+  return lastWorkOrderDueDate?.getTime() === nextDueDate.getTime();
 }
