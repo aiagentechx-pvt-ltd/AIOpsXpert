@@ -34,10 +34,10 @@ describe('Numeric columns', () => {
   const NOON = new Date('2026-12-01T12:00:00.000Z');
   const NEXT_DAY = new Date('2026-12-02T00:00:00.000Z');
   // Exchange rates belong to no tenant, so a code that no currency has keeps this one apart.
-  const BASE_CURRENCY = '#47';
+  const BASE_CURRENCY = uuidv4().slice(0, 3);
 
-  /** The answers of the save and of every read, for one stored OEE record. */
-  async function oeeAnswers(): Promise<(OeeRecord | null)[]> {
+  /** One stored OEE record, as the save and each read give it back. */
+  async function savedAndReadOeeRecords(): Promise<(OeeRecord | null)[]> {
     const repo = new TypeOrmOeeRepository(AppDataSource.getRepository(OeeRecordEntity));
     const saved = await repo.save({
       id: uuidv4(),
@@ -66,7 +66,7 @@ describe('Numeric columns', () => {
     ];
   }
 
-  async function productionRunAnswers(): Promise<(ProductionRun | null)[]> {
+  async function savedAndReadProductionRuns(): Promise<(ProductionRun | null)[]> {
     const repo = new TypeOrmProductionRunRepository(AppDataSource.getRepository(ProductionRunEntity));
     const saved = await repo.save({
       id: uuidv4(),
@@ -90,7 +90,7 @@ describe('Numeric columns', () => {
     ];
   }
 
-  async function meterReadingAnswers(): Promise<(MeterReading | null)[]> {
+  async function savedAndReadMeterReadings(): Promise<(MeterReading | null)[]> {
     const repo = new TypeOrmMeterReadingRepository(AppDataSource.getRepository(MeterReadingEntity));
     const saved = await repo.save({
       id: uuidv4(),
@@ -109,7 +109,7 @@ describe('Numeric columns', () => {
     ];
   }
 
-  async function exchangeRateAnswers(): Promise<(ExchangeRate | null)[]> {
+  async function savedAndReadExchangeRates(): Promise<(ExchangeRate | null)[]> {
     const repo = new TypeOrmFinancialRepository(
       AppDataSource.getRepository(CurrencyMasterEntity),
       AppDataSource.getRepository(ExchangeRateEntity),
@@ -125,7 +125,7 @@ describe('Numeric columns', () => {
     return [saved, await repo.findLatestExchangeRate(BASE_CURRENCY, 'INR'), ...(await repo.findExchangeRates(BASE_CURRENCY))];
   }
 
-  async function maintenanceLogAnswers(meterValueAtExecution?: number): Promise<(PmExecutionLog | null)[]> {
+  async function savedAndReadMaintenanceLogs(meterValueAtExecution?: number): Promise<(PmExecutionLog | null)[]> {
     const repo = new TypeOrmPmExecutionLogRepository(AppDataSource.getRepository(PmExecutionLogEntity));
     const scheduleId = uuidv4();
     const saved = await repo.save({
@@ -143,7 +143,7 @@ describe('Numeric columns', () => {
     return [saved, await repo.findByIdempotencyKey(TENANT, scheduleId), ...(await repo.findByScheduleId(TENANT, scheduleId))];
   }
 
-  async function taskAnswers(measurementValue?: number): Promise<(WoTask | null)[]> {
+  async function savedAndReadTasks(measurementValue?: number): Promise<(WoTask | null)[]> {
     const repo = new TypeOrmTaskRepository(
       AppDataSource.getRepository(WoTaskEntity),
       AppDataSource.getRepository(WoTaskAssignmentEntity),
@@ -190,8 +190,8 @@ describe('Numeric columns', () => {
   it.each([
     {
       repository: 'OEE records',
-      answers: oeeAnswers,
-      answerCount: 7,
+      savedAndRead: savedAndReadOeeRecords,
+      recordCount: 7,
       figures: {
         plannedProductionTime: 480.5,
         actualRunTime: 400.25,
@@ -202,41 +202,51 @@ describe('Numeric columns', () => {
         oee: 76.49,
       },
     },
-    { repository: 'production runs', answers: productionRunAnswers, answerCount: 5, figures: { idealCycleTimeSeconds: 30.5 } },
-    { repository: 'meter readings', answers: meterReadingAnswers, answerCount: 3, figures: { value: 1250.75 } },
-    { repository: 'exchange rates', answers: exchangeRateAnswers, answerCount: 3, figures: { rate: 83.123456 } },
+    {
+      repository: 'production runs',
+      savedAndRead: savedAndReadProductionRuns,
+      recordCount: 5,
+      figures: { idealCycleTimeSeconds: 30.5 },
+    },
+    { repository: 'meter readings', savedAndRead: savedAndReadMeterReadings, recordCount: 3, figures: { value: 1250.75 } },
+    { repository: 'exchange rates', savedAndRead: savedAndReadExchangeRates, recordCount: 3, figures: { rate: 83.123456 } },
     {
       repository: 'maintenance logs',
-      answers: () => maintenanceLogAnswers(320.25),
-      answerCount: 3,
+      savedAndRead: () => savedAndReadMaintenanceLogs(320.25),
+      recordCount: 3,
       figures: { meterValueAtExecution: 320.25 },
     },
-    { repository: 'tasks', answers: () => taskAnswers(4.5), answerCount: 3, figures: { measurementValue: 4.5 } },
+    { repository: 'tasks', savedAndRead: () => savedAndReadTasks(4.5), recordCount: 3, figures: { measurementValue: 4.5 } },
     {
       repository: 'maintenance logs, a value of 0',
-      answers: () => maintenanceLogAnswers(0),
-      answerCount: 3,
+      savedAndRead: () => savedAndReadMaintenanceLogs(0),
+      recordCount: 3,
       figures: { meterValueAtExecution: 0 },
     },
-    { repository: 'tasks, a value of 0', answers: () => taskAnswers(0), answerCount: 3, figures: { measurementValue: 0 } },
-  ])('#472 TC1 a stored figure is read as a number: $repository', async ({ answers, answerCount, figures }) => {
-    const saveAndReads = await answers();
+    {
+      repository: 'tasks, a value of 0',
+      savedAndRead: () => savedAndReadTasks(0),
+      recordCount: 3,
+      figures: { measurementValue: 0 },
+    },
+  ])('#472 TC1 a stored figure is read as a number: $repository', async ({ savedAndRead, recordCount, figures }) => {
+    const records = await savedAndRead();
 
-    expect(saveAndReads).toHaveLength(answerCount);
-    for (const answer of saveAndReads) {
-      expect(answer).toMatchObject(figures);
+    expect(records).toHaveLength(recordCount);
+    for (const record of records) {
+      expect(record).toMatchObject(figures);
     }
   });
 
   it.each([
-    { repository: 'maintenance logs', answers: () => maintenanceLogAnswers(), field: 'meterValueAtExecution' },
-    { repository: 'tasks', answers: () => taskAnswers(), field: 'measurementValue' },
-  ])('#472 TC2 a missing value stays missing: $repository', async ({ answers, field }) => {
-    const saveAndReads = await answers();
+    { repository: 'maintenance logs', savedAndRead: () => savedAndReadMaintenanceLogs(), field: 'meterValueAtExecution' },
+    { repository: 'tasks', savedAndRead: () => savedAndReadTasks(), field: 'measurementValue' },
+  ])('#472 TC2 a missing value stays missing: $repository', async ({ savedAndRead, field }) => {
+    const records = await savedAndRead();
 
-    expect(saveAndReads).toHaveLength(3);
-    for (const answer of saveAndReads) {
-      expect(answer).toHaveProperty(field, null);
+    expect(records).toHaveLength(3);
+    for (const record of records) {
+      expect(record).toHaveProperty(field, null);
     }
   });
 });
