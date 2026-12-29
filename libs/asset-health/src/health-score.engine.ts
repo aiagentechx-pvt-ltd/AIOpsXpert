@@ -16,10 +16,7 @@ import type {
   HealthComponentName,
   HealthScoreWeights,
 } from '@aiopsxpert/domain';
-import {
-  DEFAULT_HEALTH_WEIGHTS,
-  HEALTH_SCORE_MODEL_VERSION,
-} from '@aiopsxpert/domain';
+import { DEFAULT_HEALTH_WEIGHTS, HEALTH_SCORE_MODEL_VERSION } from '@aiopsxpert/domain';
 import { createId } from '@aiopsxpert/utils';
 
 export interface HealthScoreInputs {
@@ -67,11 +64,7 @@ function band(score: number): HealthRiskBand {
   return 'red';
 }
 
-function pmComplianceComponent(
-  completed: number,
-  total: number,
-  weight: number,
-): AssetHealthComponent {
+function pmComplianceComponent(completed: number, total: number, weight: number): AssetHealthComponent {
   const normalizedValue = total === 0 ? 1 : clamp01(completed / total);
   return {
     name: 'pm_compliance',
@@ -85,10 +78,7 @@ function pmComplianceComponent(
   };
 }
 
-function downtimeFrequencyComponent(
-  count: number,
-  weight: number,
-): AssetHealthComponent {
+function downtimeFrequencyComponent(count: number, weight: number): AssetHealthComponent {
   const normalizedValue = clamp01(1 - count / 10); // 10+ events = 0
   return {
     name: 'downtime_frequency',
@@ -102,10 +92,7 @@ function downtimeFrequencyComponent(
   };
 }
 
-function failureRecurrenceComponent(
-  count: number,
-  weight: number,
-): AssetHealthComponent {
+function failureRecurrenceComponent(count: number, weight: number): AssetHealthComponent {
   const normalizedValue = clamp01(1 - count / 5); // 5+ recurrences = 0
   return {
     name: 'failure_recurrence',
@@ -183,9 +170,7 @@ function technicianConcernComponent(count: number, weight: number): AssetHealthC
     normalizedValue,
     rawValue: count,
     explanation:
-      count === 0
-        ? 'No technician concern notes'
-        : `${count} technician concern note${count === 1 ? '' : 's'} flagged`,
+      count === 0 ? 'No technician concern notes' : `${count} technician concern note${count === 1 ? '' : 's'} flagged`,
   };
 }
 
@@ -211,15 +196,13 @@ export function computeAssetHealthScore(inputs: HealthScoreInputs): AssetHealthS
   ].filter((c) => c.weight > 0);
 
   const totalWeight = components.reduce((sum, c) => sum + c.weight, 0);
-  const rawScore =
-    totalWeight > 0
-      ? components.reduce((sum, c) => sum + c.normalizedValue * c.weight, 0) / totalWeight
-      : 1;
+  const rawScore = totalWeight > 0 ? components.reduce((sum, c) => sum + c.normalizedValue * c.weight, 0) / totalWeight : 1;
 
   const score = Math.round(rawScore * 100);
 
   return {
-    id: createId('ahs'),
+    // Ids are plain uuids, never createId('<prefix>'): the asset_health_scores table stores id as uuid.
+    id: createId(),
     tenantId: inputs.tenantId,
     assetId: inputs.assetId,
     score,
