@@ -31,6 +31,7 @@ import {
   CALENDAR_REPOSITORY,
   PM_SCHEDULE_ENGINE,
   EntityNotFoundError,
+  ValidationError,
 } from '@aiopsxpert/domain';
 import {
   PmScheduleEngine,
@@ -81,10 +82,13 @@ export class PmService {
   }
 
   async createSchedule(schedule: MaintenanceSchedule): Promise<MaintenanceSchedule> {
+    if (schedule.timezone && !isTimeZone(schedule.timezone)) {
+      throw new ValidationError(`${schedule.timezone} is not a time zone`);
+    }
     const tenantConfig = await this.tenantConfigRepo.findByTenantId(this.tenantId);
-    if (!schedule.code && tenantConfig) {
-      const seq = await this.pmRepo.generateNextCode(this.tenantId, 'PM');
-      schedule.code = seq;
+    schedule.timezone = schedule.timezone || tenantConfig?.defaultTimezone || 'UTC';
+    if (!schedule.code) {
+      schedule.code = await this.pmRepo.generateNextCode(this.tenantId, 'PM');
     }
     schedule.tenantId = this.tenantId;
     schedule.id = schedule.id || createId();
@@ -114,7 +118,7 @@ export class PmService {
       schedule.nextDueDate = this.recurrenceEngine.calculateNextDueDate(
         schedule,
         null,
-        schedule.timezone || tenantConfig?.defaultTimezone || 'UTC',
+        schedule.timezone,
       );
     }
     return this.pmRepo.save(schedule);
@@ -485,5 +489,15 @@ export class PmService {
     }
 
     return { totalLaborHours, skillRequirements: skillMap, partsNeeded: partMap };
+  }
+}
+
+function isTimeZone(name: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: name });
+    return true;
+  } catch {
+    // The only way to ask: Intl throws a RangeError for a name it does not know.
+    return false;
   }
 }
