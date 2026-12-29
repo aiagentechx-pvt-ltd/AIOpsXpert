@@ -553,6 +553,83 @@ Each saved target writes one audit row with entity type `BREAKDOWN_SLA_TARGET`, 
 
 ---
 
+# Payout Account Endpoints
+
+The RazorpayX account that a tenant pays its vendors from. A tenant has at most one.
+
+**Auth:** `settings:manage` permission required for every route. The tenant comes from the token.
+
+No answer holds the key secret or the full account number. The webhook secret is in the answer to `POST /payouts/account` only.
+
+---
+
+## GET /payouts/account
+
+**Response:** `200 OK`
+
+```json
+{
+  "connected": true,
+  "id": "5b0f6d0e-3f0c-4a52-9c39-0f3c2a7f2f11",
+  "keyId": "rzp_test_AbC123",
+  "mode": "test",
+  "accountLastFour": "0316",
+  "testedAt": "2026-12-29T10:00:00Z",
+  "webhookPath": "/payouts/webhook/razorpay/5b0f6d0e-3f0c-4a52-9c39-0f3c2a7f2f11",
+  "serverAddresses": ["203.0.113.10"]
+}
+```
+
+- Without an account: `{ "connected": false, "serverAddresses": [...] }`.
+- `mode`: `test` or `live`, from the key id. No real money moves in test mode.
+- `serverAddresses`: from the setting `PAYOUT_SERVER_ADDRESSES`. The tenant adds them to the allowlist of its RazorpayX account before it connects.
+
+---
+
+## POST /payouts/account
+
+Connect an account. The keys are tried first, and nothing is stored when that fails. An earlier account is replaced.
+
+**Request Body:**
+
+```json
+{ "keyId": "rzp_test_AbC123", "keySecret": "...", "accountNumber": "7878780080310316" }
+```
+
+- `keyId`: starts with `rzp_test_` or `rzp_live_`.
+- `keySecret`: up to 255 characters, without spaces.
+- `accountNumber`: 5 to 35 letters or digits.
+
+**Response:** `201 Created` with the fields of `GET` and `webhookSecret`. Enter the secret and the webhook address in RazorpayX now: it is never shown again.
+
+An `X-Idempotency-Key` does not bring this answer back. A repeated request connects again, with a new id and a new webhook secret, so only the newest answer counts.
+
+**Errors:**
+
+- `400` with `intlCode: "ERROR_VALIDATION"`: a field is missing or malformed, or RazorpayX refused the account.
+- `409` with `intlCode: "ERROR_PAYOUT_CONFLICT"`: the earlier account has an open payout, or another account was connected at the same time.
+- `502` with `intlCode: "ERROR_GATEWAY"`: RazorpayX gave no clear answer. Try again.
+
+---
+
+## POST /payouts/account/test
+
+Try the stored keys again. **Response:** `200 OK` with the fields of `GET` and the new `testedAt`.
+
+**Errors:** `400` and `502` as above; the account stays connected and `testedAt` does not change. `404` with `intlCode: "ERROR_NOT_FOUND"`: no account is connected. `409` with `intlCode: "ERROR_PAYOUT_CONFLICT"`: the account was replaced during its test.
+
+---
+
+## DELETE /payouts/account
+
+Remove the account and erase its key secret. **Response:** `204 No Content`.
+
+**Errors:** `404`: no account is connected. `409` with `intlCode: "ERROR_PAYOUT_CONFLICT"`: the account has an open payout.
+
+Connecting, testing and removing each write one audit row with entity type `PAYOUT_ACCOUNT`, the user, the key id and the last four digits. The change and its audit row are saved together. A change needs a user id in the token, or the answer is `401`.
+
+---
+
 # Breakdown Control Center Endpoints
 
 **Auth:** `breakdown-control-center:read` permission required. The tenant and the sites a user may see come from the token; a `tenantId` parameter is ignored. A user without sites in the token sees all sites of the tenant.
