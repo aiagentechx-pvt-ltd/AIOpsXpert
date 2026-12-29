@@ -50,6 +50,7 @@ describe('HealthScoreCalculator', () => {
     const score = new HealthScoreCalculator().calculate(readings, [TEMPERATURE_THRESHOLD]);
 
     expect(isUuid(score.id)).toBe(true);
+    // 100 less 20 for one warning: a temperature of 71 is over 70.
     expect(score).toMatchObject({ tenantId: 'tenant-a', assetId: 'asset-7', score: 80 });
   });
 });
