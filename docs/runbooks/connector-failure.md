@@ -154,10 +154,28 @@ Both check the signature of every event with the same setting, `RAZORPAY_WEBHOOK
 
 6. **Manually activate subscription** if a pilot customer is blocked:
    ```sql
-   UPDATE subscriptions SET status = 'ACTIVE', plan_id = '<plan_id>' WHERE id = '<sub_id>';
-   UPDATE tenant_configs SET plan_tier = 'GROWTH' WHERE tenant_id = '<tenant_id>';
+   -- The plans to choose from
+   SELECT id, name, tier FROM subscription_plans WHERE is_active;
+
+   -- The API reads the first row
+   SELECT id, plan_id, status, current_period_end FROM tenant_subscriptions
+   WHERE tenant_id = '<tenant_id>' AND deleted_at IS NULL
+   ORDER BY current_period_end DESC;
    ```
-   File an incident note; revert if the webhook eventually arrives.
+   - **No plan:** stop here and report it to the development team.
+   - **No row:** ask the customer to open the billing page. That creates a row on the free plan. Then run the `SELECT` again.
+
+   Change the first row only. Run this with `ROLLBACK` first, and with `COMMIT` when the last `SELECT` shows what you want:
+   ```sql
+   BEGIN;
+   UPDATE tenant_subscriptions SET status = 'active', plan_id = '<plan_id>'
+   WHERE tenant_id = '<tenant_id>' AND id = '<subscription_id>';
+   SELECT id, plan_id, status, current_period_end FROM tenant_subscriptions
+   WHERE tenant_id = '<tenant_id>' AND deleted_at IS NULL
+   ORDER BY current_period_end DESC;
+   ROLLBACK;
+   ```
+   File an incident note with the old `plan_id` and `status`. An event that arrives later saves the plan again: run the second `SELECT` after it. If `plan_id` is not the plan you chose, repeat this step and report it to the development team.
 
 ---
 

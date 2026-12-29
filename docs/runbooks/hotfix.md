@@ -132,11 +132,39 @@ git cherry-pick <hotfix-commit-sha>
 
 ## Feature-flag kill-switch (alternative to hotfix)
 
-If the buggy code is behind a feature flag (`libs/feature-flags`), disable it instantly without a deploy:
+If the buggy code is behind a route with `@RequiresCapability`, switch that capability off without a deploy. This lists those routes; the values are in `libs/domain/src/capabilities.ts`:
 
-```sql
-UPDATE feature_flags SET enabled = false WHERE name = '<flag-name>';
+```bash
+grep -rn "@RequiresCapability(CAPABILITY" apps/api/src --include=*.controller.ts
 ```
 
-Redis cache TTL for `tenantConfig` is 5 min — the flag takes effect within one TTL window.  
+Look at the tenant's capabilities first, and note the `id`:
+
+```sql
+SELECT id, capabilities FROM tenant_config WHERE tenant_id = '<tenant_id>' AND is_deleted = false;
+```
+
+Then take the capability out, for example `oee`. Run this with `ROLLBACK` first, and with `COMMIT` when the last `SELECT` shows what you want. Repeat it for each affected tenant:
+
+```sql
+BEGIN;
+UPDATE tenant_config SET capabilities = capabilities - '<capability>'
+WHERE tenant_id = '<tenant_id>' AND id = '<tenant_config_id>';
+SELECT id, capabilities FROM tenant_config WHERE tenant_id = '<tenant_id>';
+ROLLBACK;
+```
+
+The API answers 404 on those routes from the next request. The web menu hides the page after a reload. Scheduled jobs do not check capabilities and keep running.
+
+After the fix is live, put the capability back in the same way, with this `UPDATE`:
+
+```sql
+BEGIN;
+SELECT id, capabilities FROM tenant_config WHERE tenant_id = '<tenant_id>';
+UPDATE tenant_config SET capabilities = capabilities || '["<capability>"]'
+WHERE tenant_id = '<tenant_id>' AND id = '<tenant_config_id>' AND NOT capabilities ? '<capability>';
+SELECT id, capabilities FROM tenant_config WHERE tenant_id = '<tenant_id>';
+ROLLBACK;
+```
+
 Use this as a first-response for non-security bugs while the proper fix is prepared.
