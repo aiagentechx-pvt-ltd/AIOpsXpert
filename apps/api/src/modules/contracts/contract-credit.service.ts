@@ -16,13 +16,16 @@ import {
   ProcurementRepository,
   ServiceContract,
   StandardEventType,
-  TenantContext,
 } from '@aiopsxpert/domain';
-import {
-  ContractCreditEngine,
-  type ContractCreditAssetSnapshot,
-} from '@aiopsxpert/billing';
+import { ContractCreditEngine, type ContractCreditAssetSnapshot } from '@aiopsxpert/billing';
 
+/**
+ * Keeps the credits a vendor owes when a contract's SLA is breached.
+ *
+ * It listens for breach events from start-up, before any request. So it must not inject the
+ * request-scoped TenantContext: Nest would then create it only for a request, and it would
+ * never subscribe. The tenant comes from the event, or from the caller.
+ */
 @Injectable()
 export class ContractCreditService implements OnModuleInit {
   private readonly logger = new Logger(ContractCreditService.name);
@@ -34,14 +37,10 @@ export class ContractCreditService implements OnModuleInit {
     @Inject(PROCUREMENT_REPOSITORY)
     private readonly procurementRepo: ProcurementRepository,
     @Inject(ASSET_REPOSITORY) private readonly assetRepo: AssetRepository,
-    private readonly tenantContext: TenantContext,
   ) {}
 
   onModuleInit() {
-    this.eventBus.subscribe(
-      StandardEventType.SlaBreached,
-      this.onSlaBreached.bind(this),
-    );
+    this.eventBus.subscribe(StandardEventType.SlaBreached, this.onSlaBreached.bind(this));
   }
 
   private async onSlaBreached(event: IntegrationEvent): Promise<void> {
@@ -51,12 +50,8 @@ export class ContractCreditService implements OnModuleInit {
     const assetId = p['assetId'] as string | undefined;
     const workOrderId = p['workOrderId'] as string | undefined;
     const breachMinutes = Number(p['breachMinutes'] ?? 0);
-    const breachStartedAt = p['breachStartedAt']
-      ? new Date(p['breachStartedAt'] as string)
-      : new Date();
-    const breachEndedAt = p['breachEndedAt']
-      ? new Date(p['breachEndedAt'] as string)
-      : undefined;
+    const breachStartedAt = p['breachStartedAt'] ? new Date(p['breachStartedAt'] as string) : new Date();
+    const breachEndedAt = p['breachEndedAt'] ? new Date(p['breachEndedAt'] as string) : undefined;
 
     if (!assetId || breachMinutes <= 0) return;
 
@@ -71,10 +66,7 @@ export class ContractCreditService implements OnModuleInit {
         breachMinutes,
       });
     } catch (err) {
-      this.logger.error(
-        `Failed to process SLA breach credit for asset ${assetId} (tenant ${tenantId})`,
-        err,
-      );
+      this.logger.error(`Failed to process SLA breach credit for asset ${assetId} (tenant ${tenantId})`, err);
     }
   }
 
@@ -92,18 +84,11 @@ export class ContractCreditService implements OnModuleInit {
     const asset = await this.assetRepo.findById(tenantId, assetId);
     if (!asset?.ownershipContractRef) return null;
 
-    const contract = await this.procurementRepo.findContractById(
-      tenantId,
-      asset.ownershipContractRef,
-    );
+    const contract = await this.procurementRepo.findContractById(tenantId, asset.ownershipContractRef);
     if (!contract?.isActive) return null;
 
     if (workOrderId) {
-      const existing = await this.creditRepo.findOpenForWorkOrder(
-        tenantId,
-        contract.id,
-        workOrderId,
-      );
+      const existing = await this.creditRepo.findOpenForWorkOrder(tenantId, contract.id, workOrderId);
       if (existing) {
         return this.recomputeExisting(tenantId, existing, contract, asset, input);
       }
@@ -112,12 +97,7 @@ export class ContractCreditService implements OnModuleInit {
     const now = new Date();
     const windowStart = new Date(now.getFullYear(), now.getMonth(), 1);
     const windowEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
-    const existingEarned = await this.creditRepo.sumEarnedInWindow(
-      tenantId,
-      contract.id,
-      windowStart,
-      windowEnd,
-    );
+    const existingEarned = await this.creditRepo.sumEarnedInWindow(tenantId, contract.id, windowStart, windowEnd);
 
     const result = ContractCreditEngine.computeCredit({
       tenantId,
@@ -133,9 +113,7 @@ export class ContractCreditService implements OnModuleInit {
     });
 
     if (!result.eligible) {
-      this.logger.debug(
-        `Credit ineligible for asset ${assetId}: ${result.reason}`,
-      );
+      this.logger.debug(`Credit ineligible for asset ${assetId}: ${result.reason}`);
       return null;
     }
 
@@ -191,12 +169,7 @@ export class ContractCreditService implements OnModuleInit {
     const now = new Date();
     const windowStart = new Date(now.getFullYear(), now.getMonth(), 1);
     const windowEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
-    const windowTotal = await this.creditRepo.sumEarnedInWindow(
-      tenantId,
-      contract.id,
-      windowStart,
-      windowEnd,
-    );
+    const windowTotal = await this.creditRepo.sumEarnedInWindow(tenantId, contract.id, windowStart, windowEnd);
     const existingEarned = Math.max(0, windowTotal - existing.creditAmount);
 
     const result = ContractCreditEngine.computeCredit({
@@ -245,10 +218,7 @@ export class ContractCreditService implements OnModuleInit {
     const asset = await this.assetRepo.findById(tenantId, existing.assetId);
     if (!asset) throw new EntityNotFoundError('Asset', existing.assetId);
 
-    const contract = await this.procurementRepo.findContractById(
-      tenantId,
-      existing.contractId,
-    );
+    const contract = await this.procurementRepo.findContractById(tenantId, existing.contractId);
     if (!contract) throw new EntityNotFoundError('ServiceContract', existing.contractId);
 
     return this.recomputeExisting(tenantId, existing, contract, asset, {
@@ -259,17 +229,11 @@ export class ContractCreditService implements OnModuleInit {
     });
   }
 
-  async claim(
-    tenantId: string,
-    creditId: string,
-    claimedBy: string,
-  ): Promise<ContractCreditEvent> {
+  async claim(tenantId: string, creditId: string, claimedBy: string): Promise<ContractCreditEvent> {
     const existing = await this.creditRepo.findById(tenantId, creditId);
     if (!existing) throw new EntityNotFoundError('ContractCreditEvent', creditId);
     if (existing.status !== ContractCreditStatus.Earned) {
-      throw new Error(
-        `Credit ${creditId} must be in 'earned' status to claim (current: ${existing.status})`,
-      );
+      throw new Error(`Credit ${creditId} must be in 'earned' status to claim (current: ${existing.status})`);
     }
     const updated = await this.creditRepo.updateStatus(tenantId, creditId, {
       status: ContractCreditStatus.Claimed,
@@ -285,11 +249,7 @@ export class ContractCreditService implements OnModuleInit {
     return updated;
   }
 
-  async dispute(
-    tenantId: string,
-    creditId: string,
-    notes: string,
-  ): Promise<ContractCreditEvent> {
+  async dispute(tenantId: string, creditId: string, notes: string): Promise<ContractCreditEvent> {
     const existing = await this.creditRepo.findById(tenantId, creditId);
     if (!existing) throw new EntityNotFoundError('ContractCreditEvent', creditId);
     const updated = await this.creditRepo.updateStatus(tenantId, creditId, {
@@ -305,11 +265,7 @@ export class ContractCreditService implements OnModuleInit {
     return updated;
   }
 
-  async voidCredit(
-    tenantId: string,
-    creditId: string,
-    notes?: string,
-  ): Promise<ContractCreditEvent> {
+  async voidCredit(tenantId: string, creditId: string, notes?: string): Promise<ContractCreditEvent> {
     const existing = await this.creditRepo.findById(tenantId, creditId);
     if (!existing) throw new EntityNotFoundError('ContractCreditEvent', creditId);
     if (existing.status === ContractCreditStatus.Void) {

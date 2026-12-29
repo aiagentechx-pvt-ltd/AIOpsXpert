@@ -96,6 +96,12 @@ export function withFilterToggled(params: URLSearchParams, field: BreakdownFilte
   return changed;
 }
 
+/** Whether any filter besides the period is set. */
+export function hasAnyFilter(query: BreakdownQuery): boolean {
+  // Every filter holds a list, and the fields of the period do not.
+  return Object.values(query).some((value) => Array.isArray(value) && value.length > 0);
+}
+
 /** Clears every filter and keeps the period. */
 export function withoutFilters(params: URLSearchParams): URLSearchParams {
   const changed = new URLSearchParams(params);

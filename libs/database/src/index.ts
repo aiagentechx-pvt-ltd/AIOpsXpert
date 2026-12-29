@@ -66,6 +66,8 @@ export * from './entities/wo-type-policy.entity';
 export * from './entities/breakdown-reason.entity';
 export * from './entities/breakdown-sla-target.entity';
 export * from './entities/tenant-dek.entity';
+export * from './entities/tenant-payout-account.entity';
+export * from './entities/vendor-bank-account.entity';
 export * from './entities/production-run.entity';
 
 export * from './repositories/typeorm-designation.repository';
@@ -96,6 +98,8 @@ export * from './repositories/typeorm-breakdown-reason.repository';
 export * from './repositories/typeorm-breakdown-sla-target.repository';
 export * from './repositories/typeorm-breakdown-analytics.repository';
 export * from './repositories/typeorm-tenant-dek.repository';
+export * from './repositories/typeorm-payout-account.repository';
+export * from './repositories/typeorm-vendor-bank-account.repository';
 export * from './repositories/typeorm-production-run.repository';
 export * from './entities/invoice.entity';
 export * from './entities/invoice-line-item.entity';

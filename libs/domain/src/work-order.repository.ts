@@ -9,6 +9,8 @@ export interface WorkOrderRepository {
   listWorkOrderAssetsByAssetId(tenantId: string, assetId: string): Promise<WorkOrderAsset[]>;
   saveWorkOrderHistory(history: WorkOrderHistory): Promise<WorkOrderHistory>;
   listWorkOrderHistory(tenantId: string, workOrderId: string): Promise<WorkOrderHistory[]>;
+  /** One flat list for all the work orders, in no set order. */
+  listHistoryByWorkOrders(tenantId: string, workOrderIds: string[]): Promise<WorkOrderHistory[]>;
   saveInspection(inspection: Inspection, items: InspectionItem[]): Promise<{ inspection: Inspection; items: InspectionItem[] }>;
   listInspections(tenantId: string, workOrderId: string): Promise<Array<Inspection & { items: InspectionItem[] }>>;
   listRecentHistory(tenantId: string, limit: number): Promise<WorkOrderHistory[]>;

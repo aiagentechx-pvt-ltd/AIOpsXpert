@@ -23,12 +23,14 @@ import {
   ShieldCheck,
   ClipboardCheck,
   Warehouse,
+  Siren,
 } from 'lucide-react';
 import { ROUTES } from '@/constants/routes';
 
 const allMenuItems = [
   { name: 'Dashboard', path: ROUTES.HOME, icon: LayoutDashboard },
   { name: 'Work Orders', path: ROUTES.WORK_ORDERS, icon: Wrench },
+  { name: 'Breakdown Control Center', path: ROUTES.BREAKDOWN_CONTROL_CENTER, icon: Siren },
   { name: 'Calibration', path: ROUTES.CALIBRATION, icon: Stethoscope },
   { name: 'Assets', path: ROUTES.ASSETS, icon: Package },
   { name: 'Sites', path: '/sites', icon: Building2 }, // Keep /sites as is if not in ROUTES
