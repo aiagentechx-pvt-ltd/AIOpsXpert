@@ -1,6 +1,13 @@
-import { QueryFailedError, Repository } from 'typeorm';
-import { EntityNotFoundError, PayoutAccount, PayoutAccountRepository, PayoutConflictError } from '@aiopsxpert/domain';
+import { EntityManager, In, QueryFailedError, Repository } from 'typeorm';
+import {
+  EntityNotFoundError,
+  OPEN_PAYOUT_STATUSES,
+  PayoutAccount,
+  PayoutAccountRepository,
+  PayoutConflictError,
+} from '@aiopsxpert/domain';
 import { TenantPayoutAccountEntity } from '../entities/tenant-payout-account.entity';
+import { VendorPayoutEntity } from '../entities/vendor-payout.entity';
 import { inUnitOfWork } from '../typeorm-unit-of-work';
 
 /** Unique index on tenant_id for the active account, created by the AddPayoutAndVendorBankAccounts migration. */
@@ -23,22 +30,35 @@ export class TypeOrmPayoutAccountRepository implements PayoutAccountRepository {
     return entity ? this.mapToDomain(entity) : null;
   }
 
-  // Does not refuse yet while the earlier account has an open payout: #284 adds that, with the table of payouts.
   async connect(account: PayoutAccount): Promise<PayoutAccount> {
     const stored = await inUnitOfWork(this.repository, (repository) => this.replaceActive(account, repository));
     return this.mapToDomain(stored);
   }
 
   async recordTest(tenantId: string, id: string, testedAt: Date): Promise<void> {
-    await this.updateAccount(tenantId, id, { testedAt });
+    const result = await inUnitOfWork(this.repository, (repository) =>
+      repository.update({ tenantId, id, isDeleted: false }, { testedAt }),
+    );
+    if (result.affected !== 1) throw new EntityNotFoundError('PayoutAccount', id);
   }
 
-  // Does not refuse yet while the account has an open payout: #284 adds that, with the table of payouts.
   async deactivate(tenantId: string, id: string): Promise<void> {
-    await this.updateAccount(tenantId, id, REMOVED_ACCOUNT_COLUMNS);
+    await inUnitOfWork(this.repository, (repository) =>
+      repository.manager.transaction(async (manager) => {
+        const account = await manager.getRepository(TenantPayoutAccountEntity).findOne({
+          where: { tenantId, id, isDeleted: false },
+          lock: { mode: 'pessimistic_write' },
+        });
+        if (!account) throw new EntityNotFoundError('PayoutAccount', id);
+        await this.removeLocked(account, manager);
+      }),
+    );
   }
 
-  /** Two callers at once both find no newer account to replace. The unique index then refuses the later one. */
+  /**
+   * Replaces only the account it has locked. An account that another caller connected in the meantime is not found
+   * by the lock, and the unique index then refuses this one.
+   */
   private async replaceActive(
     account: PayoutAccount,
     repository: Repository<TenantPayoutAccountEntity>,
@@ -47,10 +67,11 @@ export class TypeOrmPayoutAccountRepository implements PayoutAccountRepository {
       // Inside a unit of work this is a savepoint in its transaction.
       return await repository.manager.transaction(async (manager) => {
         const accounts = manager.getRepository(TenantPayoutAccountEntity);
-        await accounts.update(
-          { tenantId: account.tenantId, isActive: true },
-          { ...REMOVED_ACCOUNT_COLUMNS, updatedBy: account.createdBy },
-        );
+        const earlier = await accounts.findOne({
+          where: { tenantId: account.tenantId, isActive: true },
+          lock: { mode: 'pessimistic_write' },
+        });
+        if (earlier) await this.removeLocked(earlier, manager, account.createdBy);
         const entity = this.mapToNewEntity(account);
         // Not `save`, which would overwrite a stored account with this id. Fills in the times.
         await accounts.insert(entity);
@@ -66,15 +87,19 @@ export class TypeOrmPayoutAccountRepository implements PayoutAccountRepository {
     }
   }
 
-  private async updateAccount(
-    tenantId: string,
-    id: string,
-    change: Partial<Pick<TenantPayoutAccountEntity, 'testedAt' | keyof typeof REMOVED_ACCOUNT_COLUMNS>>,
-  ): Promise<void> {
-    const result = await inUnitOfWork(this.repository, (repository) =>
-      repository.update({ tenantId, id, isDeleted: false }, change),
-    );
-    if (result.affected !== 1) throw new EntityNotFoundError('PayoutAccount', id);
+  /**
+   * `account` must be locked: a release holds the account until its payout is stored, so the payouts read here
+   * are all there are.
+   */
+  private async removeLocked(account: TenantPayoutAccountEntity, manager: EntityManager, updatedBy?: string): Promise<void> {
+    const { tenantId, id } = account;
+    const openPayout = await manager
+      .getRepository(VendorPayoutEntity)
+      .findOneBy({ tenantId, payoutAccountId: id, status: In(OPEN_PAYOUT_STATUSES), isDeleted: false });
+    if (openPayout) throw new PayoutConflictError(`Payout account ${id} still has the open payout ${openPayout.id}`);
+
+    // TypeORM leaves a column alone when it is given undefined.
+    await manager.getRepository(TenantPayoutAccountEntity).update({ tenantId, id }, { ...REMOVED_ACCOUNT_COLUMNS, updatedBy });
   }
 
   private mapToDomain(entity: TenantPayoutAccountEntity): PayoutAccount {

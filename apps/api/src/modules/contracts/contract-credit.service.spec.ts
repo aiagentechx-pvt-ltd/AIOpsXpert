@@ -2,8 +2,10 @@ import {
   ASSET_REPOSITORY,
   AssetOwnership,
   CONTRACT_CREDIT_EVENT_REPOSITORY,
+  ContractCreditEvent,
   ContractCreditModel,
   ContractCreditStatus,
+  ContractCreditTrigger,
   CreateContractCreditEventInput,
   EVENT_BUS,
   IntegrationEvent,
@@ -13,7 +15,7 @@ import {
   StandardEventType,
   TenantContext,
 } from '@aiopsxpert/domain';
-import { INestApplicationContext, Module, Scope } from '@nestjs/common';
+import { INestApplicationContext, Logger, Module, Scope } from '@nestjs/common';
 import { NestFactory, REQUEST } from '@nestjs/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ContractCreditService } from './contract-credit.service';
@@ -25,18 +27,43 @@ const contract = {
   id: 'contract-1',
   tenantId: TENANT_A,
   isActive: true,
-  creditModel: ContractCreditModel.FixedPerBreach,
+  creditModel: ContractCreditModel.DailyCreditAmount,
   creditUnitAmount: 500,
   currencyCode: 'INR',
 };
 // Tenant B has a contract with the same id, so only the asset can stop a credit for tenant B.
 const contractOfTenantB = { ...contract, tenantId: TENANT_B };
+const WORK_ORDER_ID = 'work-order-1';
+const MINUTES_IN_TWO_DAYS = 2 * 24 * 60;
 const leasedAsset = {
   id: 'asset-1',
   tenantId: TENANT_A,
   ownership: AssetOwnership.Leased,
   ownershipContractRef: contract.id,
 };
+
+/** A credit for the first day of a breach. */
+function creditWithStatus(status: ContractCreditStatus): ContractCreditEvent {
+  const createdAt = new Date('2026-12-29T00:00:00Z');
+  return {
+    id: 'credit-1',
+    tenantId: TENANT_A,
+    contractId: contract.id,
+    assetId: leasedAsset.id,
+    workOrderId: WORK_ORDER_ID,
+    trigger: ContractCreditTrigger.SlaBreached,
+    breachStartedAt: createdAt,
+    breachMinutes: 120,
+    creditModel: contract.creditModel,
+    creditAmount: 500,
+    currencyCode: contract.currencyCode,
+    status,
+    computationVersion: 1,
+    computedAt: createdAt,
+    createdAt,
+    updatedAt: createdAt,
+  };
+}
 
 /** Unlike InMemoryEventBus, it lets a test wait until an event is handled. */
 class RecordingEventBus {
@@ -77,12 +104,21 @@ describe('ContractCreditService', () => {
   let app: INestApplicationContext;
   let eventBus: RecordingEventBus;
   let createCredit: ReturnType<typeof vi.fn>;
+  let updateCredit: ReturnType<typeof vi.fn>;
+  let storedCredit: ContractCreditEvent | null;
 
   beforeEach(async () => {
     eventBus = new RecordingEventBus();
     createCredit = vi.fn(async (credit: CreateContractCreditEventInput) => ({ id: 'credit-1', ...credit }));
+    storedCredit = null;
+    updateCredit = vi.fn(async (_tenantId: string, _id: string, patch: Partial<ContractCreditEvent>) => ({
+      ...storedCredit,
+      ...patch,
+    }));
     const creditRepository = {
-      findOpenForWorkOrder: async () => null,
+      findById: async () => storedCredit,
+      findOpenForWorkOrder: async () => storedCredit,
+      updateForRecompute: updateCredit,
       sumEarnedInWindow: async () => 0,
       create: createCredit,
     };
@@ -127,7 +163,7 @@ describe('ContractCreditService', () => {
   it('#389 TC2 a breach on a covered asset earns one credit', async () => {
     await eventBus.deliverSlaBreach(TENANT_A, {
       assetId: leasedAsset.id,
-      workOrderId: 'work-order-1',
+      workOrderId: WORK_ORDER_ID,
       breachMinutes: 120,
     });
 
@@ -137,7 +173,7 @@ describe('ContractCreditService', () => {
         tenantId: TENANT_A,
         contractId: contract.id,
         assetId: leasedAsset.id,
-        workOrderId: 'work-order-1',
+        workOrderId: WORK_ORDER_ID,
         breachMinutes: 120,
         creditAmount: 500,
         status: ContractCreditStatus.Earned,
@@ -164,5 +200,63 @@ describe('ContractCreditService', () => {
 
     expect(createCredit).not.toHaveBeenCalled();
     expect(eventBus.publish).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ContractCreditStatus.Claimed,
+    ContractCreditStatus.AppliedToInvoice,
+    ContractCreditStatus.Disputed,
+    ContractCreditStatus.Void,
+  ])('#390 TC1 a settled credit keeps its amount when the breach arrives again: %s', async (status) => {
+    const warn = vi.spyOn(Logger.prototype, 'warn');
+    storedCredit = creditWithStatus(status);
+
+    const credit = await app.get(ContractCreditService).processBreachCredit({
+      tenantId: TENANT_A,
+      assetId: leasedAsset.id,
+      workOrderId: WORK_ORDER_ID,
+      trigger: ContractCreditTrigger.SlaBreached,
+      breachStartedAt: storedCredit.breachStartedAt,
+      breachMinutes: MINUTES_IN_TWO_DAYS,
+    });
+
+    expect(credit).toEqual(creditWithStatus(status));
+    expect(updateCredit).not.toHaveBeenCalled();
+    expect(createCredit).not.toHaveBeenCalled();
+    expect(eventBus.publish).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining(`credit-1 (tenant ${TENANT_A}) is ${status}`));
+    warn.mockRestore();
+  });
+
+  it('#390 TC2 an earned credit follows a longer breach', async () => {
+    storedCredit = creditWithStatus(ContractCreditStatus.Earned);
+
+    await eventBus.deliverSlaBreach(TENANT_A, {
+      assetId: leasedAsset.id,
+      workOrderId: WORK_ORDER_ID,
+      breachMinutes: MINUTES_IN_TWO_DAYS,
+    });
+
+    expect(updateCredit).toHaveBeenCalledOnce();
+    expect(updateCredit).toHaveBeenCalledWith(
+      TENANT_A,
+      'credit-1',
+      expect.objectContaining({ breachMinutes: MINUTES_IN_TWO_DAYS, creditAmount: 1000 }),
+    );
+    expect(createCredit).not.toHaveBeenCalled();
+    expect(eventBus.publish).toHaveBeenCalledOnce();
+    expect(eventBus.publish).toHaveBeenCalledWith(
+      expect.objectContaining({ eventType: StandardEventType.ContractCreditRecomputed }),
+    );
+  });
+
+  it('#390 TC3 a manual recalculation still changes a claimed credit', async () => {
+    storedCredit = creditWithStatus(ContractCreditStatus.Claimed);
+
+    const credit = await app
+      .get(ContractCreditService)
+      .manualRecompute(TENANT_A, 'credit-1', { breachMinutes: MINUTES_IN_TWO_DAYS });
+
+    expect(credit).toMatchObject({ breachMinutes: MINUTES_IN_TWO_DAYS, creditAmount: 1000 });
   });
 });

@@ -1,7 +1,6 @@
 /**
  * Runs a Node command-line tool on only the files this branch changes, so a check
- * never reports, or rewrites, a file the change did not touch (R24). The tool is an
- * argument because the local gate (#43) will run other checks on the same files.
+ * never reports, or rewrites, a file the change did not touch (R24).
  *
  * Not `nx format`: it also rewrites nx.json and the root tsconfig, and formats the
  * whole repository when it cannot list the changed files.

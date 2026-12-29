@@ -10,7 +10,7 @@
  *        - Redact PII from prompts before invoking the provider.
  *        - Call the provider.
  *        - Log the call to tenant_ai_usage_log (success or failure).
- *      Stop at the first success. On a retryable failure, continue to the next step.
+ *      Stop at the first success. On a retryable failure or an unreadable key, continue to the next step.
  *   3. If the chain is exhausted, throw — the caller decides whether to surface
  *      a user-friendly error or downgrade silently.
  *
@@ -33,7 +33,12 @@ import type {
   TenantAiRoutingRepository,
   TenantAiUsageLogRepository,
 } from '@aiopsxpert/domain';
-import { AiAllProvidersExhaustedError, AiAirGappedError, AiRoutingNotConfiguredError } from '@aiopsxpert/domain';
+import {
+  AiAllProvidersExhaustedError,
+  AiAirGappedError,
+  AiCredentialUnreadableError,
+  AiRoutingNotConfiguredError,
+} from '@aiopsxpert/domain';
 import type { LlmProviderRegistry } from './provider-registry';
 import type { KmsClient } from './encryption';
 import { openCipher } from './encryption';
@@ -75,7 +80,8 @@ export class LlmRouter {
     private readonly routingRepo: TenantAiRoutingRepository,
     private readonly usageLogRepo: TenantAiUsageLogRepository,
     private readonly kms: KmsClient,
-    private readonly tenantDekResolver: (tenantId: string) => Promise<Buffer>,
+    /** The tenant's wrapped data encryption key, or null when none is stored. */
+    private readonly tenantDekResolver: (tenantId: string) => Promise<Buffer | null>,
     private readonly pricingResolver: PricingResolver = new FallbackPricingResolver(),
   ) {}
 
@@ -168,12 +174,10 @@ export class LlmRouter {
         return response;
       } catch (err) {
         const status = err instanceof LlmProviderError ? err.status : 0;
-        const retryable = err instanceof LlmProviderError ? err.retryable : false;
         const usageStatus = status === 429 ? 'rate_limited' : 'error';
         await this.logAttempt(tenantId, step, credential, usageStatus, undefined, undefined, options);
         lastError = err;
-        if (!retryable) throw err;
-        // retryable — continue to next priority
+        if (!canNextStepHelp(err)) throw err;
       }
     }
 
@@ -193,14 +197,20 @@ export class LlmRouter {
       throw new AiRoutingNotConfiguredError(tenantId, featureKey);
     }
 
+    // Set only while the last failed step had an unreadable key: as in `complete`, the last failure decides.
+    let unreadableKeyError: AiCredentialUnreadableError | undefined;
+
     for (const step of chain) {
       const credential = await this.credentialRepo.findById(tenantId, step.credentialId);
-      if (!credential || !credential.isActive) continue;
+      if (!credential || !credential.isActive) {
+        unreadableKeyError = undefined;
+        continue;
+      }
       const provider = this.registry.get(credential.provider);
       if (!provider.supportsEmbeddings) continue;
 
-      const apiKey = await this.decryptApiKey(tenantId, credential);
       try {
+        const apiKey = await this.decryptApiKey(tenantId, credential);
         const vector = await withSafeErrors(credential.provider, () =>
           provider.embed(text, step.modelId, {
             apiKey,
@@ -213,12 +223,12 @@ export class LlmRouter {
         return vector;
       } catch (err) {
         await this.logAttempt(tenantId, step, credential, 'error');
-        if (err instanceof LlmProviderError && err.retryable) continue;
-        throw err;
+        if (!canNextStepHelp(err)) throw err;
+        unreadableKeyError = err instanceof AiCredentialUnreadableError ? err : undefined;
       }
     }
 
-    throw new Error(`No embedding-capable provider available for ${featureKey}`);
+    throw unreadableKeyError ?? new Error(`No embedding-capable provider available for ${featureKey}`);
   }
 
   // ─── private ──────────────────────────────────────────────────────────────
@@ -235,8 +245,16 @@ export class LlmRouter {
 
   private async decryptApiKey(tenantId: string, credential: TenantAiCredential): Promise<string> {
     const wrappedDek = await this.tenantDekResolver(tenantId);
+    if (!wrappedDek) throw new AiCredentialUnreadableError(credential.provider);
+
+    // Outside the try: when the master key fails, entering the provider key again would not help.
     const cipher = await openCipher(this.kms, wrappedDek);
-    return cipher.decryptToString(credential.apiKeyCiphertext);
+    try {
+      return cipher.decryptToString(credential.apiKeyCiphertext);
+    } catch {
+      // The error of the cipher says nothing that helps, so it is left out on purpose.
+      throw new AiCredentialUnreadableError(credential.provider);
+    }
   }
 
   private async logAttempt(
@@ -271,6 +289,11 @@ export class LlmRouter {
       // Never let a logging failure mask the actual LLM error / success.
     }
   }
+}
+
+/** Another step has its own key and provider. After any other failure the call stops. */
+function canNextStepHelp(error: unknown): boolean {
+  return error instanceof AiCredentialUnreadableError || (error instanceof LlmProviderError && error.retryable);
 }
 
 /** The status of a failure that came without an HTTP answer. */

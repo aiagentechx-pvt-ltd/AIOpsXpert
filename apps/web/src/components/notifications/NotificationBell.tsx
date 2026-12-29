@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import React, { useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { Bell, Check, Clock, AlertTriangle, UserPlus, FileText, Settings } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
@@ -29,6 +30,7 @@ const markAllAsRead = async () => {
 };
 
 export const NotificationBell = () => {
+  const t = useTranslations('topBar');
   const [notifications, setNotifications] = useState<any[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -80,7 +82,12 @@ export const NotificationBell = () => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-foreground">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t('notifications', { count: unreadCount })}
+          className="relative text-muted-foreground hover:text-foreground"
+        >
           <Bell size={20} />
           {unreadCount > 0 && (
             <span className="absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 bg-rose-500 text-white text-[9px] font-bold rounded-full border-2 border-card flex items-center justify-center">

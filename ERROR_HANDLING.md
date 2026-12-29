@@ -71,6 +71,7 @@ All error responses use the `BaseResponse` envelope:
 | `IncidentTransitionError` | `400 Bad Request` | `INVALID_TRANSITION` | `ERROR_INVALID_TRANSITION` |
 | `CircularDependencyError` | `400 Bad Request` | `CIRCULAR_DEPENDENCY` | `ERROR_CIRCULAR_DEPENDENCY` |
 | `NoEligibleWorkerError` | `400 Bad Request` | `NO_ELIGIBLE_WORKER` | `ERROR_NO_ELIGIBLE_WORKER` |
+| `AiCredentialUnreadableError` | `422 Unprocessable Entity` | `AI_CREDENTIAL_UNREADABLE` | `ERROR_AI_CREDENTIAL_UNREADABLE` |
 
 ## Application-Level Errors
 

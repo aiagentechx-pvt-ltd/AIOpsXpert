@@ -78,8 +78,8 @@ export class AssetEntity extends BaseTenantEntity {
   @Column({ name: 'ownership_vendor', nullable: true })
   ownershipVendor?: string;
 
-  @Column({ name: 'ownership_contract_ref', nullable: true })
-  ownershipContractRef?: string;
+  @Column({ name: 'ownership_contract_ref', type: 'varchar', nullable: true })
+  ownershipContractRef?: string | null;
 
   @Column({ name: 'ownership_start_date', type: 'date', nullable: true })
   ownershipStartDate?: Date;

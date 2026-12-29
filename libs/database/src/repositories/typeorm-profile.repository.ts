@@ -29,6 +29,16 @@ export class TypeOrmProfileRepository implements ExtensionProfileRepository {
     return entity ? this.mapMachineToDomain(entity) : null;
   }
 
+  async findVehicleProfilesByTenant(tenantId: string): Promise<VehicleProfile[]> {
+    const entities = await this.vehicleRepo.find({ where: { tenantId } });
+    return entities.map((entity) => this.mapVehicleToDomain(entity));
+  }
+
+  async findMachineProfilesByTenant(tenantId: string): Promise<MachineProfile[]> {
+    const entities = await this.machineRepo.find({ where: { tenantId } });
+    return entities.map((entity) => this.mapMachineToDomain(entity));
+  }
+
   async saveVehicleProfile(profile: VehicleProfile): Promise<VehicleProfile> {
     const entity = this.mapVehicleToEntity(profile);
     const saved = await this.vehicleRepo.save(entity);

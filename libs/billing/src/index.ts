@@ -4,11 +4,14 @@ export {
   ContractCreditEngine,
   CONTRACT_CREDIT_ENGINE_VERSION,
   AVG_HOURS_PER_MONTH,
+  assertOwnershipAllowsContract,
   InvalidCreditConfigError,
   type ContractCreditAssetSnapshot,
   type ContractCreditBreachInput,
   type ContractCreditResult,
 } from './contract-credit.engine';
+
+export { findContractSlaBreaches, type ContractSlaBreach, type ContractSlaBreachInput } from './contract-sla-breach.rules';
 
 export class PlanLimitExceededError extends Error {
   constructor(public metric: string, public limit: number, public current: number) {

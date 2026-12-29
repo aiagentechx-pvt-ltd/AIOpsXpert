@@ -1,3 +1,4 @@
+import { validate as isUuid } from 'uuid';
 import { computeAssetHealthScore, HealthScoreInputs } from './health-score.engine';
 
 const baseInputs: HealthScoreInputs = {
@@ -30,6 +31,15 @@ describe('computeAssetHealthScore', () => {
       expect(result.score).toBeGreaterThanOrEqual(80);
       expect(result.riskBand).toBe('green');
     });
+  });
+
+  it('#386 TC1 a health score has a plain uuid', () => {
+    const firstScore = computeAssetHealthScore(baseInputs);
+    const secondScore = computeAssetHealthScore(baseInputs);
+
+    expect(isUuid(firstScore.id)).toBe(true);
+    expect(isUuid(secondScore.id)).toBe(true);
+    expect(secondScore.id).not.toBe(firstScore.id);
   });
 
   describe('risk band thresholds', () => {
