@@ -4,6 +4,7 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
 import {
   ASSET_REPOSITORY,
+  Asset,
   AssetRepository,
   EVENT_BUS,
   EventBus,
@@ -112,7 +113,7 @@ export class PredictiveCronService {
     let failedCount = 0;
     for (const asset of assets) {
       try {
-        await this.processAsset(tenantId, asset.id);
+        await this.processAsset(asset);
       } catch (err) {
         // One asset that fails must not stop the others.
         failedCount++;
@@ -124,7 +125,7 @@ export class PredictiveCronService {
     );
   }
 
-  private async processAsset(tenantId: string, assetId: string): Promise<void> {
+  private async processAsset({ id: assetId, tenantId, siteId }: Asset): Promise<void> {
     const { trend, risk } = await this.predictiveService.analyzeAsset(tenantId, assetId);
 
     if (risk) {
@@ -138,7 +139,7 @@ export class PredictiveCronService {
         tenantId,
         eventType: 'PredictiveRiskDetected',
         sourceSystem: 'PredictiveEngine',
-        payload: { assetId, risk: risk as any, trend: trend as any },
+        payload: { assetId, siteId, risk: risk as any, trend: trend as any },
       });
     }
   }

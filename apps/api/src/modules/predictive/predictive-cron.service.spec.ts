@@ -1,4 +1,4 @@
-import { Asset, AssetRepository, AssetRiskScore } from '@aiopsxpert/domain';
+import { Asset, AssetRepository, AssetRiskScore, EventBus, IntegrationEvent } from '@aiopsxpert/domain';
 import { Logger } from '@nestjs/common';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PredictiveCronService } from './predictive-cron.service';
@@ -18,12 +18,13 @@ function riskOf(assetId: string): AssetRiskScore {
 }
 
 function dailyRunOver(assetIds: string[]) {
-  const assets = assetIds.map((id) => stub<Asset>({ id, tenantId: TENANT_ID }));
+  const assets = assetIds.map((id) => stub<Asset>({ id, tenantId: TENANT_ID, siteId: `site-of-${id}` }));
   const analyzeAsset = vi.fn<TrendAnalysisService['analyzeAsset']>(async (_tenantId, assetId) => ({
     trend: null,
     risk: riskOf(assetId),
   }));
   const saveRisk = vi.fn(async (risk: AssetRiskScore) => risk);
+  const publish = vi.fn<EventBus['publish']>(async () => stub<IntegrationEvent>());
   const assetRepo: Partial<AssetRepository> = {
     // Limited, so that reading the assets with `findAll` again fails the test.
     findAll: async () => assets.slice(0, DEFAULT_LIMIT),
@@ -33,13 +34,13 @@ function dailyRunOver(assetIds: string[]) {
     stub(assetRepo),
     stub({ upsert: saveRisk }) /* riskRepo */,
     stub({ analyzeAsset }) /* predictiveService */,
-    stub() /* eventBus */,
+    stub({ publish }) /* eventBus */,
     stub() /* tenantRepo */,
     stub() /* lockService */,
     stub() /* metrics */,
     stub() /* maintenanceQueue */,
   );
-  return { service, analyzeAsset, saveRisk };
+  return { service, analyzeAsset, saveRisk, publish };
 }
 
 describe('PredictiveCronService', () => {
@@ -67,5 +68,15 @@ describe('PredictiveCronService', () => {
     expect(saveRisk.mock.calls).toEqual([[riskOf('asset-2')], [riskOf('asset-3')]]);
     expect(warn).toHaveBeenCalledOnce();
     expect(warn).toHaveBeenCalledWith(expect.stringMatching(/asset-1 .*tenant-a/), error);
+  });
+
+  it("#484 TC1 a reported risk holds the asset's site", async () => {
+    const { service, analyzeAsset, publish } = dailyRunOver(['asset-1']);
+    analyzeAsset.mockResolvedValueOnce({ trend: null, risk: { ...riskOf('asset-1'), probabilityOfFailure: 0.9 } });
+
+    await service.runOnceForTenant(TENANT_ID);
+
+    expect(publish).toHaveBeenCalledOnce();
+    expect(publish.mock.calls[0][0].payload).toMatchObject({ assetId: 'asset-1', siteId: 'site-of-asset-1' });
   });
 });
