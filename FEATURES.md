@@ -230,7 +230,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] Monthly cap: clamp to headroom, `cap_already_reached`, no false flag when under headroom
     - [x] Result envelope: version stamp, currency defaults to INR
     - [x] Idempotency / recompute path: deterministic output, larger credit on extended breach
-  - [x] **Contract of an asset** (`apps/api/src/modules/masters/asset-contract.service.ts`, #395) — `PUT /assets/:id/contract` behind `settings:manage`: sets the ownership and the linked contract, one audit row per change; unit- and integration-tested. The form is pending (#396)
+  - [x] **Contract of an asset** (`apps/api/src/modules/masters/asset-contract.service.ts`, #395) — `PUT /assets/:id/contract` behind `settings:manage`: sets the ownership and the linked contract, one audit row per change; unit- and integration-tested.
   - [x] **Application service** (`apps/api/src/modules/contracts/contract-credit.service.ts`)
     - [x] `ContractCreditService` — `OnModuleInit` subscribes to `SlaBreached`; loads asset + contract; runs engine; persists; publishes `ContractCreditEarned`
     - [x] Idempotency: `findOpenForWorkOrder` check before create — re-routes to recompute path on duplicate; a credit that is no longer `earned` stays unchanged
@@ -258,6 +258,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] Loads credits automatically on contract selection; refresh button
     - [x] Per-credit row: amount, status badge, breach duration, date
     - [x] "Claim" button on `earned` credits with immediate UI refresh
+    - [x] Contract form (`ContractModal.tsx`, #396) sets the credit terms and the covered assets, and tries only failed links again; helpers unit-tested, form checked by hand in a browser
   - [ ] Integration tests — idempotency + tenant isolation pending
 - [x] Work order system
   - [x] `WorkOrder`, `WorkOrderAsset`, `WorkOrderHistory` domain models defined

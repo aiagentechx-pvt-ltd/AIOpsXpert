@@ -17,6 +17,7 @@ import {
   missingFields,
   readRefusal,
   toCreateWorkOrderRequest,
+  type Choices,
   type WorkOrderForm,
 } from '@/lib/create-work-order-form';
 
@@ -32,8 +33,8 @@ export const CreateWorkOrderDialog: React.FC<Props> = ({ open, onClose, onSaved 
   const tCommon = useTranslations('common');
   const { loading: signInLoading } = useAuth();
   const [form, setForm] = useState(EMPTY_WORK_ORDER_FORM);
-  const [sites, setSites] = useState(LOADING_CHOICES);
-  const [assets, setAssets] = useState(LOADING_CHOICES);
+  const [sites, setSites] = useState<Choices>(LOADING_CHOICES);
+  const [assets, setAssets] = useState<Choices>(LOADING_CHOICES);
   const [showMissing, setShowMissing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
