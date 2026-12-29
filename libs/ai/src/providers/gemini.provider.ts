@@ -51,9 +51,8 @@ export class GeminiProvider implements LlmProvider {
     });
 
     if (!res.ok) {
-      const text = await res.text().catch(() => '');
       throw new LlmProviderError(
-        `Gemini API ${res.status}: ${text.slice(0, 500)}`,
+        `Gemini API ${res.status}`,
         'gemini',
         res.status,
         isRetryableStatus(res.status),
@@ -87,9 +86,8 @@ export class GeminiProvider implements LlmProvider {
       body: JSON.stringify({ content: { parts: [{ text }] } }),
     });
     if (!res.ok) {
-      const body = await res.text().catch(() => '');
       throw new LlmProviderError(
-        `Gemini embeddings ${res.status}: ${body.slice(0, 500)}`,
+        `Gemini embeddings ${res.status}`,
         'gemini',
         res.status,
         isRetryableStatus(res.status),

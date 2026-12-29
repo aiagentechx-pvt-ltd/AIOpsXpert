@@ -50,9 +50,8 @@ export class ClaudeProvider implements LlmProvider {
     });
 
     if (!res.ok) {
-      const text = await res.text().catch(() => '');
       throw new LlmProviderError(
-        `Claude API ${res.status}: ${text.slice(0, 500)}`,
+        `Claude API ${res.status}`,
         'claude',
         res.status,
         isRetryableStatus(res.status),

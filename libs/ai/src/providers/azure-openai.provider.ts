@@ -55,9 +55,8 @@ export class AzureOpenAiProvider implements LlmProvider {
     });
 
     if (!res.ok) {
-      const text = await res.text().catch(() => '');
       throw new LlmProviderError(
-        `Azure OpenAI ${res.status}: ${text.slice(0, 500)}`,
+        `Azure OpenAI ${res.status}`,
         'azure-openai',
         res.status,
         isRetryableStatus(res.status),
@@ -98,9 +97,8 @@ export class AzureOpenAiProvider implements LlmProvider {
       body: JSON.stringify({ input: text }),
     });
     if (!res.ok) {
-      const body = await res.text().catch(() => '');
       throw new LlmProviderError(
-        `Azure OpenAI embeddings ${res.status}: ${body.slice(0, 500)}`,
+        `Azure OpenAI embeddings ${res.status}`,
         'azure-openai',
         res.status,
         isRetryableStatus(res.status),

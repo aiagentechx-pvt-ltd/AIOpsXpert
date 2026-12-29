@@ -46,9 +46,8 @@ export class QwenProvider implements LlmProvider {
     });
 
     if (!res.ok) {
-      const text = await res.text().catch(() => '');
       throw new LlmProviderError(
-        `Qwen API ${res.status}: ${text.slice(0, 500)}`,
+        `Qwen API ${res.status}`,
         'qwen',
         res.status,
         isRetryableStatus(res.status),
@@ -82,9 +81,8 @@ export class QwenProvider implements LlmProvider {
       body: JSON.stringify({ model, input: text }),
     });
     if (!res.ok) {
-      const body = await res.text().catch(() => '');
       throw new LlmProviderError(
-        `Qwen embeddings ${res.status}: ${body.slice(0, 500)}`,
+        `Qwen embeddings ${res.status}`,
         'qwen',
         res.status,
         isRetryableStatus(res.status),

@@ -36,9 +36,8 @@ export class MistralProvider implements LlmProvider {
     });
 
     if (!res.ok) {
-      const text = await res.text().catch(() => '');
       throw new LlmProviderError(
-        `Mistral API ${res.status}: ${text.slice(0, 500)}`,
+        `Mistral API ${res.status}`,
         'mistral',
         res.status,
         isRetryableStatus(res.status),
@@ -72,9 +71,8 @@ export class MistralProvider implements LlmProvider {
       body: JSON.stringify({ model, input: [text] }),
     });
     if (!res.ok) {
-      const body = await res.text().catch(() => '');
       throw new LlmProviderError(
-        `Mistral embeddings ${res.status}: ${body.slice(0, 500)}`,
+        `Mistral embeddings ${res.status}`,
         'mistral',
         res.status,
         isRetryableStatus(res.status),

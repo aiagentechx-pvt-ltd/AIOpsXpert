@@ -26,6 +26,7 @@
 
 import type {
   AiFeatureKey,
+  AiProviderName,
   TenantAiCredential,
   TenantAiFeatureRouting,
   TenantAiCredentialRepository,
@@ -136,11 +137,13 @@ export class LlmRouter {
           temperature: step.temperature ?? redactedRequest.temperature,
         };
 
-        const response = await provider.complete(stepRequest, {
-          apiKey,
-          endpointUrl: credential.endpointUrl,
-          organizationId: credential.organizationId,
-        });
+        const response = await withSafeErrors(credential.provider, () =>
+          provider.complete(stepRequest, {
+            apiKey,
+            endpointUrl: credential.endpointUrl,
+            organizationId: credential.organizationId,
+          }),
+        );
 
         // Override the provider's fallback-priced cost with the authoritative
         // model_master cost before logging. Provider response keeps fallback price
@@ -192,11 +195,13 @@ export class LlmRouter {
 
       const apiKey = await this.decryptApiKey(tenantId, credential);
       try {
-        const vector = await provider.embed(text, step.modelId, {
-          apiKey,
-          endpointUrl: credential.endpointUrl,
-          organizationId: credential.organizationId,
-        });
+        const vector = await withSafeErrors(credential.provider, () =>
+          provider.embed(text, step.modelId, {
+            apiKey,
+            endpointUrl: credential.endpointUrl,
+            organizationId: credential.organizationId,
+          }),
+        );
         // Embedding cost is input-only by convention; log it.
         await this.logAttempt(tenantId, step, credential, 'success', text.length / 4, 0);
         return vector;
@@ -260,4 +265,20 @@ export class LlmRouter {
       // Never let a logging failure mask the actual LLM error / success.
     }
   }
+}
+
+/** Runs the call to a provider. When it fails, the error holds only our own text. */
+async function withSafeErrors<T>(provider: AiProviderName, callProvider: () => Promise<T>): Promise<T> {
+  try {
+    return await callProvider();
+  } catch (error) {
+    throw toSafeProviderError(provider, error);
+  }
+}
+
+/** The first error is left out, also as `cause`: no filter knows every form of a key. */
+function toSafeProviderError(provider: AiProviderName, error: unknown): LlmProviderError {
+  const { status, retryable } = error instanceof LlmProviderError ? error : { status: 0, retryable: false };
+  const statusText = status ? ` with status ${status}` : '';
+  return new LlmProviderError(`The call to ${provider} failed${statusText}.`, provider, status, retryable);
 }

@@ -40,9 +40,8 @@ export class OpenAiProvider implements LlmProvider {
     const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
 
     if (!res.ok) {
-      const text = await res.text().catch(() => '');
       throw new LlmProviderError(
-        `OpenAI API ${res.status}: ${text.slice(0, 500)}`,
+        `OpenAI API ${res.status}`,
         'openai',
         res.status,
         isRetryableStatus(res.status),
@@ -82,9 +81,8 @@ export class OpenAiProvider implements LlmProvider {
       body: JSON.stringify({ model, input: text }),
     });
     if (!res.ok) {
-      const body = await res.text().catch(() => '');
       throw new LlmProviderError(
-        `OpenAI embeddings ${res.status}: ${body.slice(0, 500)}`,
+        `OpenAI embeddings ${res.status}`,
         'openai',
         res.status,
         isRetryableStatus(res.status),
