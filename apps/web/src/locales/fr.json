@@ -156,6 +156,26 @@
     "reloadFailed": "Quelqu’un d’autre a modifié ce motif et les valeurs actuelles n’ont pas pu être chargées. Réessayez avant d’enregistrer."
   },
   "breakdownControlCenter": {
+    "title": "Centre de contrôle des pannes",
+    "description": "Chiffres des pannes pour la période et les filtres choisis.",
+    "figures": "Chiffres des pannes",
+    "period": "{period}, fuseau horaire {timeZone}",
+    "updating": "Mise à jour des chiffres...",
+    "noValue": "aucune valeur",
+    "loadFailed": "Impossible de charger les chiffres.",
+    "noAccess": "Vous n’avez pas accès aux chiffres des pannes. Adressez-vous à un administrateur.",
+    "invalidPeriod": "Aucun chiffre pour cette période. Choisissez-en une autre.",
+    "empty": "Aucune panne sur cette période. Essayez une autre période ou d’autres filtres.",
+    "kpi": {
+      "breakdownCount": "Pannes",
+      "totalDowntime": "Temps d’arrêt total (minutes)",
+      "averageDowntime": "Temps d’arrêt moyen (minutes)",
+      "meanTimeToRespond": "Temps moyen d’intervention (minutes)",
+      "meanTimeToRepair": "Temps moyen de réparation (minutes)",
+      "open": "Ouvertes actuellement",
+      "resolved": "Résolues : {count}",
+      "pastSla": "Hors SLA"
+    },
     "filters": {
       "title": "Filtres des pannes",
       "period": "Période",

@@ -9,6 +9,7 @@ import { useAuth } from '@/context/AuthContext';
 import { breakdownControlCenterClient } from '@/lib/api';
 import {
   type BreakdownFilterField,
+  hasAnyFilter,
   readBreakdownQuery,
   todayIn,
   withFilterToggled,
@@ -56,7 +57,6 @@ export function BreakdownFilterBar({ timeZone }: BreakdownFilterBarProps) {
       chosenIds: query.statuses,
     },
   ];
-  const hasFilters = filters.some((filter) => filter.chosenIds.length > 0);
 
   return (
     <section aria-label={t('title')} className="space-y-4 rounded-lg border border-border bg-card p-4 text-card-foreground">
@@ -76,7 +76,7 @@ export function BreakdownFilterBar({ timeZone }: BreakdownFilterBarProps) {
         ))}
         <Button
           variant="ghost"
-          disabled={!hasFilters}
+          disabled={!hasAnyFilter(query)}
           className="h-11 hover:bg-muted hover:text-foreground focus-visible:ring-2"
           onClick={() => updateAddressBar(withoutFilters)}
         >
@@ -118,7 +118,7 @@ function useFilterOptions() {
 }
 
 /** Starts from the live address, not from the last render, so that two quick choices are both kept. */
-function updateAddressBar(change: (params: URLSearchParams) => URLSearchParams): void {
+export function updateAddressBar(change: (params: URLSearchParams) => URLSearchParams): void {
   const { pathname, search, hash } = window.location;
   // Next.js updates `useSearchParams` when the history entry is replaced, without asking the server for the page again.
   window.history.replaceState(null, '', `${pathname}?${change(new URLSearchParams(search))}${hash}`);
