@@ -24,13 +24,15 @@ It compares your working copy with the commit where your branch left `origin/mai
 Fix the code first, then update the entry:
 
 - **`eslint-suppressions.json`:** run `npx eslint . --suppressions-location eslint-suppressions.json --prune-suppressions`.
-- **The other two:** run the check. It names the entry to remove, or the count to lower and its new value. Edit the file by hand.
+- **The other two:** run the check. It names the entry to remove, or the count to lower and its new value. Edit the file by hand. When you lower `copiedTokens`, also delete the `copies` lines of what you removed.
 
 ## Rename a file
 
-A renamed file keeps its entries. Rename it with `git mv`, then change its path in each baseline that has it and in `quality/baseline-files.txt`.
+A renamed file keeps its entries. Rename it with `git mv`. If a baseline has an entry of it, change its path there and in `quality/baseline-files.txt`.
 
 Git must see the rename, so change little else in the file in the same pull request. A new file that takes over part of an old one is not a rename: it must have no entry. The same goes for a file that moves and leaves an export behind at its old path.
+
+Git also sees a rename when a file is deleted and a similar one is added. Reviewers: when a path changes in `quality/baseline-files.txt`, check that it is the same file.
 
 ## Take a baseline again
 

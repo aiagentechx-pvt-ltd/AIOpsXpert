@@ -3,6 +3,7 @@ import {
   findAddedFiles,
   findEntriesOfUnlistedFiles,
   findGrownEntries,
+  keepListedRenames,
   listEslintEntries,
   listJscpdEntries,
   listKnipEntries,
@@ -136,5 +137,17 @@ describe('a renamed file', () => {
 
     expect(findAddedFiles([NEW_PATH, OTHER_FILE], earlierFiles)).toEqual([]);
     expect(findAddedFiles([FILE, NEW_PATH, OTHER_FILE], earlierFiles)).toEqual([FILE]);
+  });
+
+  it('#41 TC1 passes when the branch renamed a file and left the baselines and the list as they were', () => {
+    const listedFiles = [FILE, OTHER_FILE];
+    const listedRenames = keepListedRenames(newPathByOldPath, listedFiles);
+
+    expect(findAddedFiles(listedFiles, renameFiles(listedFiles, listedRenames))).toEqual([]);
+    expect(findGrownEntries(earlierEntries, renameFilesOfEntries(earlierEntries, listedRenames))).toEqual([]);
+  });
+
+  it('#41 TC4 follows a rename whose new path is in the list', () => {
+    expect(keepListedRenames(newPathByOldPath, [NEW_PATH])).toEqual(newPathByOldPath);
   });
 });

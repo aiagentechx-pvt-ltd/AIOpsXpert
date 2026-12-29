@@ -6,6 +6,7 @@
  * `{ file, name, count }`: the count of one rule, kind of unused code or copied tokens in
  * one file. An unused dependency belongs to no file, so its entry has none.
  */
+import { listAllowedCounts } from './knip-baseline.mjs';
 
 export function listEslintEntries(baseline) {
   return Object.entries(baseline).flatMap(([file, suppressionByRule]) =>
@@ -13,11 +14,11 @@ export function listEslintEntries(baseline) {
   );
 }
 
-export function listKnipEntries({ unusedCodeByFile, unusedDependencies }) {
-  const codeEntries = Object.entries(unusedCodeByFile).flatMap(([file, countByKind]) =>
-    Object.entries(countByKind).map(([kind, count]) => ({ file, name: kind, count })),
-  );
-  return [...codeEntries, ...unusedDependencies.map((dependency) => ({ name: dependency, count: 1 }))];
+export function listKnipEntries(baseline) {
+  return [
+    ...listAllowedCounts(baseline).map(({ file, kind, count }) => ({ file, name: kind, count })),
+    ...baseline.unusedDependencies.map((dependency) => ({ name: dependency, count: 1 })),
+  ];
 }
 
 export function listJscpdEntries(baseline) {
@@ -27,6 +28,15 @@ export function listJscpdEntries(baseline) {
 /** Splits quality/baseline-files.txt into paths. Git on Windows may check it out with \r\n. */
 export function readFileList(text) {
   return text.split(/\r?\n/).filter((line) => line !== '');
+}
+
+/**
+ * Keeps the renames whose new path is in quality/baseline-files.txt. Without that line the
+ * branch left the baselines as they were, which passes: a renamed file may have no entry.
+ */
+export function keepListedRenames(newPathByOldPath, listedFiles) {
+  const listed = new Set(listedFiles);
+  return new Map([...newPathByOldPath].filter(([, newPath]) => listed.has(newPath)));
 }
 
 /** Gives the entries of renamed files their new path, so that a renamed file keeps its entries. */
@@ -59,6 +69,7 @@ export function findAddedFiles(listedFiles, earlierListedFiles) {
   return listedFiles.filter((file) => !earlierListed.has(file));
 }
 
+/** `findGrownEntries` matches entries by this text, so it must be different for each file and name. */
 function describeEntry({ file = 'unusedDependencies', name }) {
   return `${file}: "${name}"`;
 }

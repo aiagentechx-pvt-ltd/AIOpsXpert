@@ -17,6 +17,7 @@ import {
   findAddedFiles,
   findEntriesOfUnlistedFiles,
   findGrownEntries,
+  keepListedRenames,
   listEslintEntries,
   listJscpdEntries,
   listKnipEntries,
@@ -66,27 +67,30 @@ function hasFileAt(commit, path) {
   return runGit(['ls-tree', '--name-only', commit, '--', path]) !== '';
 }
 
+/** Finds what is wrong with one baseline, compared with the commit where the branch started. */
+function checkBaseline({ path, listEntries }, { startOfBranch, newPathByOldPath, listedFiles }) {
+  const entries = listEntries(JSON.parse(readText(path)));
+  const earlierEntries = listEntries(JSON.parse(readTextAt(startOfBranch, path)));
+  return {
+    path,
+    grownEntries: findGrownEntries(entries, renameFilesOfEntries(earlierEntries, newPathByOldPath)),
+    unlistedEntries: findEntriesOfUnlistedFiles(entries, listedFiles),
+  };
+}
+
 function main() {
   const startOfBranch = runGit(['merge-base', 'origin/main', 'HEAD']).trim();
-  const newPathByOldPath = listRenames(startOfBranch);
   const listedFiles = readFileList(readText(FILE_LIST_PATH));
+  const newPathByOldPath = keepListedRenames(listRenames(startOfBranch), listedFiles);
   // A branch that started before the list was on main has nothing to compare it with.
   const earlierListedFiles = hasFileAt(startOfBranch, FILE_LIST_PATH)
     ? renameFiles(readFileList(readTextAt(startOfBranch, FILE_LIST_PATH)), newPathByOldPath)
     : listedFiles;
 
-  const comparisons = BASELINES.map(({ path, listEntries }) => {
-    const entries = listEntries(JSON.parse(readText(path)));
-    const earlierEntries = listEntries(JSON.parse(readTextAt(startOfBranch, path)));
-    return {
-      path,
-      grownEntries: findGrownEntries(entries, renameFilesOfEntries(earlierEntries, newPathByOldPath)),
-      unlistedEntries: findEntriesOfUnlistedFiles(entries, listedFiles),
-    };
-  });
+  const results = BASELINES.map((baseline) => checkBaseline(baseline, { startOfBranch, newPathByOldPath, listedFiles }));
   const addedFiles = findAddedFiles(listedFiles, earlierListedFiles);
 
-  for (const { path, grownEntries, unlistedEntries } of comparisons) {
+  for (const { path, grownEntries, unlistedEntries } of results) {
     printList(`${path} may only shrink. Fix the code instead of adding to it:`, grownEntries);
     printList(`${path} has entries of files that are not in ${FILE_LIST_PATH}. New files get no entry:`, unlistedEntries);
   }
@@ -94,7 +98,7 @@ function main() {
 
   const hasFindings =
     addedFiles.length > 0 ||
-    comparisons.some(({ grownEntries, unlistedEntries }) => grownEntries.length + unlistedEntries.length > 0);
+    results.some(({ grownEntries, unlistedEntries }) => grownEntries.length + unlistedEntries.length > 0);
   if (hasFindings) {
     process.stdout.write('If you renamed a file, see tools/quality/README.md.\n');
     process.exitCode = 1;
