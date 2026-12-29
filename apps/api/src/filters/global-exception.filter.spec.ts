@@ -100,6 +100,8 @@ describe('GlobalExceptionFilter', () => {
   });
 
   const errorWith = (marks: object) => Object.assign(new Error('of the application'), marks);
+  /** What an error has when the body parser could not unpack a body. */
+  const UNPACKING_MARKS = { errno: -3, code: 'Z_DATA_ERROR', status: 400, expose: true };
   const internalError = { status: 500, body: { error: { code: 'INTERNAL_ERROR' } } };
 
   it.each([
@@ -107,12 +109,11 @@ describe('GlobalExceptionFilter', () => {
     { case: 'status 415', error: errorWith({ status: 415, expose: true }), expected: internalError },
     { case: 'status 400', error: errorWith({ status: 400, expose: true }), expected: internalError },
     { case: 'a type of its own', error: errorWith({ type: 'StripeCardError', status: 400 }), expected: internalError },
-    { case: 'the marks of zlib', error: errorWith({ errno: -3, code: 'Z_DATA_ERROR' }), expected: internalError },
-    {
-      case: 'the marks of zlib and status 400',
-      error: errorWith({ errno: -3, code: 'Z_DATA_ERROR', status: 400 }),
-      expected: internalError,
-    },
+    { case: 'no status', error: errorWith({ ...UNPACKING_MARKS, status: undefined }), expected: internalError },
+    { case: 'no expose', error: errorWith({ ...UNPACKING_MARKS, expose: undefined }), expected: internalError },
+    { case: 'no errno', error: errorWith({ ...UNPACKING_MARKS, errno: undefined }), expected: internalError },
+    { case: 'no code', error: errorWith({ ...UNPACKING_MARKS, code: undefined }), expected: internalError },
+    { case: 'a type and every mark', error: errorWith({ ...UNPACKING_MARKS, type: 'own' }), expected: internalError },
     {
       case: 'the class for 413',
       error: new PayloadTooLargeException('The photo is too large'),

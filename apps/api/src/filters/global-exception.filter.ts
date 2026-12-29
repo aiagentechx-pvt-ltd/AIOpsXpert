@@ -21,6 +21,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     let intlCode = 'ERROR_INTERNAL';
     let details = undefined;
 
+    // Comes first, because these errors are not HttpExceptions and have no name of their own.
     const bodyParserAnswer = answerToBodyParserError(exception);
 
     if (bodyParserAnswer) {

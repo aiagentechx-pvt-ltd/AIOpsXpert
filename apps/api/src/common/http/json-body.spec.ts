@@ -55,7 +55,7 @@ describe('readJsonBodies', () => {
     logged.length = 0;
   });
 
-  async function post(path: string, body: string | Buffer, headers: Record<string, string> = {}) {
+  async function post(path: string, body: string | Uint8Array<ArrayBuffer>, headers: Record<string, string> = {}) {
     const response = await fetch(`${baseUrl}${path}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...headers },
@@ -100,13 +100,24 @@ describe('readJsonBodies', () => {
     expect(await post('/keys', sent)).toEqual({ status: 201, body: { rawBody: sent } });
   });
 
-  const TOO_LARGE = { status: 413, code: 'PAYLOAD_TOO_LARGE', message: 'The request body is too large' };
+  const TOO_LARGE = {
+    status: 413,
+    code: 'PAYLOAD_TOO_LARGE',
+    intlCode: 'ERROR_PAYLOAD_TOO_LARGE',
+    message: 'The request body is too large',
+  };
   const UNSUPPORTED = {
     status: 415,
     code: 'UNSUPPORTED_MEDIA_TYPE',
+    intlCode: 'ERROR_UNSUPPORTED_MEDIA_TYPE',
     message: 'The character set or encoding of the request body is not supported',
   };
-  const NOT_UNPACKED = { status: 400, code: 'VALIDATION_ERROR', message: 'The request body cannot be unpacked' };
+  const NOT_UNPACKED = {
+    status: 400,
+    code: 'VALIDATION_ERROR',
+    intlCode: 'ERROR_VALIDATION',
+    message: 'The request body cannot be unpacked',
+  };
   const JSON_BODY = JSON.stringify({ apiKey: SECRET });
   const LARGE_KEY = SECRET.repeat(20_000);
   const form = (charset = 'utf-8') => ({ 'Content-Type': `application/x-www-form-urlencoded; charset=${charset}` });
@@ -114,14 +125,14 @@ describe('readJsonBodies', () => {
 
   it.each([
     { case: 'too large', body: JSON.stringify({ apiKey: LARGE_KEY }), headers: {}, expected: TOO_LARGE },
-    { case: 'a form that is too large', body: `apiKey=${LARGE_KEY}`, headers: form(), expected: TOO_LARGE },
+    { case: 'too large, as a form', body: `apiKey=${LARGE_KEY}`, headers: form(), expected: TOO_LARGE },
     {
       case: 'in an unknown character set',
       body: JSON_BODY,
       headers: { 'Content-Type': 'application/json; charset=latin1' },
       expected: UNSUPPORTED,
     },
-    { case: 'a form in an unknown character set', body: `apiKey=${SECRET}`, headers: form('none'), expected: UNSUPPORTED },
+    { case: 'in an unknown character set, as a form', body: `apiKey=${SECRET}`, headers: form('none'), expected: UNSUPPORTED },
     { case: 'in an unknown encoding', body: JSON_BODY, headers: packedWith('none'), expected: UNSUPPORTED },
     { case: 'wrongly marked as gzip', body: JSON_BODY, headers: packedWith('gzip'), expected: NOT_UNPACKED },
     { case: 'wrongly marked as deflate', body: JSON_BODY, headers: packedWith('deflate'), expected: NOT_UNPACKED },
@@ -130,11 +141,17 @@ describe('readJsonBodies', () => {
       case: 'wrongly marked as zstd',
       body: JSON_BODY,
       headers: packedWith('zstd'),
+      // Only newer versions of Node can unpack zstd.
       expected: 'createZstdDecompress' in zlib ? NOT_UNPACKED : UNSUPPORTED,
     },
-    { case: 'cut off', body: zlib.gzipSync(JSON_BODY).subarray(0, 25), headers: packedWith('gzip'), expected: NOT_UNPACKED },
+    {
+      case: 'cut off',
+      body: Uint8Array.from(zlib.gzipSync(JSON_BODY).subarray(0, 25)),
+      headers: packedWith('gzip'),
+      expected: NOT_UNPACKED,
+    },
   ])('#499 TC1 a body that is $case gets $expected.status', async ({ body, headers, expected }) => {
-    const { status, code, message } = expected;
+    const { status, code, intlCode, message } = expected;
 
     expect(await post('/keys', body, headers)).toEqual({
       status,
@@ -142,7 +159,7 @@ describe('readJsonBodies', () => {
         success: false,
         data: null,
         error: { code, message },
-        intlCode: code === 'VALIDATION_ERROR' ? 'ERROR_VALIDATION' : `ERROR_${code}`,
+        intlCode,
       },
     });
     const log = JSON.stringify(logged);

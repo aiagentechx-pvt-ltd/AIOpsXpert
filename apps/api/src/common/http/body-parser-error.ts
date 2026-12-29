@@ -44,7 +44,7 @@ const NOT_UNPACKED: ErrorAnswer = {
   message: 'The request body cannot be unpacked',
 };
 
-/** The answer to a request whose body was refused before it was read. Undefined for every other error. */
+/** The answer to a request whose body was refused before it was parsed. Undefined for every other error. */
 export function answerToBodyParserError(error: BodyParserError): ErrorAnswer | undefined {
   return isUnpackingError(error) ? NOT_UNPACKED : ANSWER_BY_TYPE.get(error.type);
 }
