@@ -87,6 +87,7 @@ describe('ProcessWorkflowEngine — tenant isolation', () => {
       ctx,
     });
 
+    // Payload interfaces have no index signature, so they are not assignable to the JsonObject of DomainEvent; a spread copy is.
     const plainEvents = events.map((event) => ({ ...event, payload: { ...event.payload } }));
     const replayed = engine.replayAggregate(plainEvents, defVersionFor(TENANT_A));
     expect(replayed.tenantId).toBe(TENANT_A);

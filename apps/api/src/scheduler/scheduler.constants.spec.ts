@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   JOB,
   JOB_CRON,
+  JOB_DRIVER_ENV,
   JOB_PRIORITY,
   JOB_RETRY,
   JOB_TO_QUEUE,
@@ -63,6 +64,8 @@ describe('scheduler.constants', () => {
   });
 
   it('isBullDriver reads the per-job env var', () => {
+    expect(JOB_DRIVER_ENV[JOB.fxSync]).toBe('SCHEDULER_FX_DRIVER');
+
     process.env.SCHEDULER_FX_DRIVER = 'bull';
     expect(isBullDriver(JOB.fxSync)).toBe(true);
     process.env.SCHEDULER_FX_DRIVER = 'legacy';

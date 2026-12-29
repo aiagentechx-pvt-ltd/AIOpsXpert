@@ -179,6 +179,7 @@ describe('ProcessWorkflowEngine — happy path', () => {
       ctx: gateCtx,
     });
 
+    // Payload interfaces have no index signature, so they are not assignable to the JsonObject of DomainEvent; a spread copy is.
     const allEvents: DomainEvent[] = [...startEvents, ...gateEvents].map((event) => ({
       ...event,
       payload: { ...event.payload },

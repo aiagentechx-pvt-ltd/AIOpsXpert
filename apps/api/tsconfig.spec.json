@@ -4,5 +4,6 @@
     "noEmit": true,
     "types": ["node", "vitest/globals"]
   },
+  // Replaces the exclude of tsconfig.app.json, which leaves the specs out.
   "exclude": []
 }
