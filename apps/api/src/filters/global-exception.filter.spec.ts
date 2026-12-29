@@ -1,7 +1,7 @@
 import { ArgumentsHost, Logger } from '@nestjs/common';
 import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-host';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AiCredentialUnreadableError } from '@aiopsxpert/domain';
+import { AiCredentialUnreadableError, PayoutConflictError } from '@aiopsxpert/domain';
 import { GlobalExceptionFilter } from './global-exception.filter';
 
 const REQUEST = { method: 'POST', url: '/ai/draft', tenantContext: { tenantId: 'tenant-a', userId: 'user-1' } };
@@ -44,6 +44,17 @@ describe('GlobalExceptionFilter', () => {
           details: undefined,
         },
         intlCode: 'ERROR_AI_CREDENTIAL_UNREADABLE',
+      },
+    });
+  });
+
+  it('#287 TC7 a payout conflict becomes 409', () => {
+    expect(answerTo(new PayoutConflictError('Payout account account-1 still has the open payout payout-1'))).toMatchObject({
+      status: 409,
+      body: {
+        success: false,
+        error: { code: 'PAYOUT_CONFLICT', message: 'Payout account account-1 still has the open payout payout-1' },
+        intlCode: 'ERROR_PAYOUT_CONFLICT',
       },
     });
   });

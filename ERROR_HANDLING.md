@@ -66,6 +66,7 @@ All error responses use the `BaseResponse` envelope:
 | Domain Error Class | HTTP Status | Error Code | intlCode |
 |---|---|---|---|
 | `VersionConflictError` | `409 Conflict` | `VERSION_CONFLICT` | `ERROR_VERSION_CONFLICT` |
+| `PayoutConflictError` | `409 Conflict` | `PAYOUT_CONFLICT` | `ERROR_PAYOUT_CONFLICT` |
 | `InvalidTransitionError` | `400 Bad Request` | `INVALID_TRANSITION` | `ERROR_INVALID_TRANSITION` |
 | `IncidentTransitionError` | `400 Bad Request` | `INVALID_TRANSITION` | `ERROR_INVALID_TRANSITION` |
 | `CircularDependencyError` | `400 Bad Request` | `CIRCULAR_DEPENDENCY` | `ERROR_CIRCULAR_DEPENDENCY` |
