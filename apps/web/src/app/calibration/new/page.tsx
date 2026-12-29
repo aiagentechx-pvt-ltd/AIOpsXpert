@@ -23,7 +23,7 @@ import { ArrowLeft, ShieldCheck, ChevronRight } from 'lucide-react';
 
 type LoadState = 'loading' | 'ready' | 'loadFailed';
 
-/** The API does not send the serial number yet. */
+/** #332 adds the serial number to the API's answer. */
 type CalibrationAsset = AssetResponseDto & { serialNumber?: string };
 
 export default function NewCalibrationSchedulePage() {
@@ -51,7 +51,13 @@ export default function NewCalibrationSchedulePage() {
     <div className="page-container max-w-3xl mx-auto py-8">
       <div className="mb-8 flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full hover:bg-white/10">
+          <Button
+            aria-label="Back"
+            variant="ghost"
+            size="icon"
+            onClick={() => router.back()}
+            className="rounded-full hover:bg-white/10"
+          >
             <ArrowLeft className="h-5 w-5 text-foreground" />
           </Button>
           <div>

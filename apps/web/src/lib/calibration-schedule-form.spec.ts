@@ -23,7 +23,7 @@ describe('the calibration schedule form', () => {
     expect(readCalibrationAssets(answerWith<AssetResponseDto[]>(assets))).toEqual([]);
   });
 
-  it('#314 the schedules of an answer are read from its data', () => {
+  it('#314 the calibration list shows the schedules the API sent', () => {
     const schedules = [{ id: 'schedule-1' }] as CalibrationSchedule[];
 
     expect(readAnswer(answerWith(schedules))).toEqual(schedules);
