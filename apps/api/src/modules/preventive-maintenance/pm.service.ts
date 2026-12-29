@@ -1,5 +1,5 @@
 import { isTimeZone } from 'class-validator';
-import { Injectable, Inject, Logger } from '@nestjs/common';
+import { ConflictException, Injectable, Inject, Logger } from '@nestjs/common';
 import {
   PmScheduleRepository,
   MaintenanceSchedule,
@@ -350,6 +350,17 @@ export class PmService {
       new Date(),
     );
 
+    const existingLog = await this.logRepo.findByIdempotencyKey(tenantId, log.idempotencyKey);
+    if (existingLog && existingLog.status !== 'failed') {
+      const dueAt = log.scheduledDate.toISOString();
+      throw new ConflictException(`The cycle of PM schedule ${scheduleId} due at ${dueAt} is already ${existingLog.status}`);
+    }
+
+    // The key of a cycle is unique, so skipping updates the entry of a failed attempt. It keeps why the attempt failed.
+    log.id = existingLog?.id ?? log.id;
+    log.failureReason = existingLog?.failureReason;
+    // Skipping stores no work order, so the entry names only the one that a failed attempt may have stored.
+    log.workOrderId = existingLog?.workOrderId;
     log.status = 'skipped';
     log.skipReason = reason;
     log.generatedBy = userId;
