@@ -56,27 +56,29 @@ export class RecurrenceEngine {
   /**
    * The due time after a cycle that is done: the first planned time after `now`. Planned times count from the due time of
    * that cycle, so a late run does not move them, and those that passed in between are left out.
-   * A schedule without a due time counts from `now`.
+   * A schedule without a due time counts from `now`. To add one interval to a moment, use `calculateNextDueDate`.
    */
   calculateNextPlannedDate(schedule: MaintenanceSchedule, now: Date, tenantTimeZone: string): Date | undefined {
-    // A stored time zone may be older than the check on saving, and an unknown one must not stop the schedule.
-    const tz = isTimeZone(schedule.timezone) ? schedule.timezone : tenantTimeZone;
     const dueAt = schedule.nextDueDate ?? now;
 
     if (schedule.rrule) {
       // A cycle can be done before it is due.
       const after = dueAt > now ? dueAt : now;
-      const [nextOccurrence] = this.getNextOccurrences(withStart(schedule.rrule, toLocalClock(dueAt, tz)), after, tz, 1);
+      // Rules are read in the time zone of the tenant: an hour in a stored rule means that zone.
+      const rule = withStart(schedule.rrule, toLocalClock(dueAt, tenantTimeZone));
+      const [nextOccurrence] = this.getNextOccurrences(rule, after, tenantTimeZone, 1);
       return nextOccurrence;
     }
 
-    // Such an interval has no planned times.
+    // A stored time zone may be older than the check on saving, and an unknown one must not stop the schedule.
+    const tz = isTimeZone(schedule.timezone) ? schedule.timezone : tenantTimeZone;
+    // Steps of such an interval would never reach a later time.
     if (schedule.intervalValue < 1) return this.calculateNextDueDate(schedule, now, tz);
 
     if (schedule.intervalType === IntervalType.Hours) {
       return addIntervalsUntilAfter(dueAt, schedule.intervalValue * HOUR_IN_MS, now);
     }
-    // Days are added on the local clock, so that the clock time stays when the clocks change.
+    // The run plans only schedules in hours or days. Days are added on the local clock, so that the clock time stays when the clocks change.
     const localDueAt = addIntervalsUntilAfter(toLocalClock(dueAt, tz), schedule.intervalValue * DAY_IN_MS, toLocalClock(now, tz));
     return fromLocalClock(localDueAt, tz);
   }

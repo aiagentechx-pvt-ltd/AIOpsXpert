@@ -142,7 +142,8 @@ export class PmScheduleEngine {
     let nextDueRuntimeHours: number | undefined;
 
     if (schedule.rrule || schedule.intervalType === 'days' || schedule.intervalType === 'hours') {
-      // A meter reading can start a cycle long before its due time, so the next one counts from the run.
+      // A meter reading can start a cycle long before its due time, so the next one counts from the run:
+      // without a due time, the engine does that.
       const dueAt = currentMeterValue === undefined ? schedule.nextDueDate : undefined;
       nextDueDate = this.recurrenceEngine.calculateNextPlannedDate({ ...schedule, nextDueDate: dueAt }, now, tz);
     }

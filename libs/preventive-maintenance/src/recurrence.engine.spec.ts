@@ -173,9 +173,9 @@ describe('RecurrenceEngine', () => {
     });
 
     it.each([
-      { case: 'two of the day', run: '2026-12-10T23:10:00Z', next: '2026-12-11T06:00:00Z' },
+      { case: 'two of the same day', run: '2026-12-10T23:10:00Z', next: '2026-12-11T06:00:00Z' },
       { case: 'the run comes at a planned time', run: '2026-12-10T14:00:00Z', next: '2026-12-10T22:00:00Z' },
-      { case: 'those of a year', run: '2027-12-10T23:10:00Z', next: '2027-12-11T06:00:00Z' },
+      { case: 'a year of them', run: '2027-12-10T23:10:00Z', next: '2027-12-11T06:00:00Z' },
     ])('#471 TC2 missed times are passed over: $case', ({ run, next }) => {
       expect(engine.calculateNextPlannedDate(everyEightHours, new Date(run), 'UTC')).toEqual(new Date(next));
     });
@@ -190,8 +190,9 @@ describe('RecurrenceEngine', () => {
           const run = new Date(dueAt.getTime() + 40 * 60_000);
 
           expect(engine.calculateNextPlannedDate({ ...dailyInBerlin, nextDueDate: dueAt }, run, 'UTC')).toEqual(new Date(next));
+          // A rule is read in the time zone of the tenant.
           expect(
-            engine.calculateNextPlannedDate({ ...dailyInBerlin, nextDueDate: dueAt, rrule: 'FREQ=DAILY' }, run, 'UTC'),
+            engine.calculateNextPlannedDate({ ...everyEightHours, nextDueDate: dueAt, rrule: 'FREQ=DAILY' }, run, 'Europe/Berlin'),
           ).toEqual(new Date(next));
         });
       });

@@ -77,7 +77,7 @@ const DUE_SCHEDULE: MaintenanceSchedule = {
   isActive: true,
   version: 1,
 };
-const IN_SEVEN_DAYS = new Date('2026-06-07T08:00:00Z');
+const NEXT_PLANNED_TIME = new Date('2026-06-07T08:00:00Z');
 
 /** Stand-ins that keep what is saved. Like a database they hand out copies, and one cycle has at most one entry. */
 function pmStore(...dueSchedules: MaintenanceSchedule[]) {
@@ -171,7 +171,7 @@ describe('PmGenerationOrchestrator with due schedules', () => {
       { tenantId: 'tenant_a', workOrderId: workOrders[0].id, assetId: 'asset_1' },
       { tenantId: 'tenant_a', workOrderId: workOrders[0].id, assetId: 'asset_2' },
     ]);
-    expect(store.schedules.get('schedule_1')?.nextDueDate).toEqual(IN_SEVEN_DAYS);
+    expect(store.schedules.get('schedule_1')?.nextDueDate).toEqual(NEXT_PLANNED_TIME);
   });
 
   it('#384 TC2 the new work order is announced once', async () => {
@@ -207,7 +207,7 @@ describe('PmGenerationOrchestrator with due schedules', () => {
       expect([...store.logs.values()]).toEqual([
         expect.objectContaining({ id: failedLog.id, status: 'generated', workOrderId: workOrder.id }),
       ]);
-      expect(store.schedules.get('schedule_1')?.nextDueDate).toEqual(IN_SEVEN_DAYS);
+      expect(store.schedules.get('schedule_1')?.nextDueDate).toEqual(NEXT_PLANNED_TIME);
     });
 
     it('when its work order was stored and someone has started it', async () => {
@@ -235,7 +235,7 @@ describe('PmGenerationOrchestrator with due schedules', () => {
     await store.orchestrator.recoverMissedExecutions('tenant_a', NOW);
 
     expect(store.workOrders.size).toBe(1);
-    expect(store.schedules.get('schedule_1')?.nextDueDate).toEqual(IN_SEVEN_DAYS);
+    expect(store.schedules.get('schedule_1')?.nextDueDate).toEqual(NEXT_PLANNED_TIME);
   });
 
   it('#384 TC3 a done cycle of a schedule without a next due date is left alone', async () => {
@@ -291,7 +291,7 @@ describe('PmGenerationOrchestrator with due schedules', () => {
     await store.orchestrator.recoverMissedExecutions('tenant_a', NOW);
 
     expect([...store.logs.values()].map((log) => log.status)).toEqual(['skipped']);
-    expect(store.schedules.get('schedule_1')?.nextDueDate).toEqual(IN_SEVEN_DAYS);
+    expect(store.schedules.get('schedule_1')?.nextDueDate).toEqual(NEXT_PLANNED_TIME);
     expect(store.workOrders.size).toBe(0);
   });
 
