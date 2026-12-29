@@ -61,14 +61,14 @@ export const JOB_TO_QUEUE: Record<JobName, QueueName> = {
  * are enqueued ad-hoc and don't appear here.
  */
 export const JOB_CRON: Partial<Record<JobName, string>> = {
-  [JOB.pmGenerate]: '0 * * * *',          // hourly
+  [JOB.pmGenerate]: '0 * * * *', // hourly
   [JOB.calibrationGenerateWo]: '0 0 * * *', // midnight
-  [JOB.predictiveDailyRisk]: '0 0 * * *',   // midnight
-  [JOB.oeeDailyRollup]: '0 0 * * *',        // midnight
-  [JOB.escalationEvaluate]: '*/5 * * * *',  // every 5 min
-  [JOB.adminHealthScore]: '0 1 * * *',      // 01:00
-  [JOB.fxSync]: '0 0 * * *',                // midnight
-  [JOB.auditMirror]: '15 0 * * *',          // 00:15 — runs after the others have completed
+  [JOB.predictiveDailyRisk]: '0 0 * * *', // midnight
+  [JOB.oeeDailyRollup]: '0 0 * * *', // midnight
+  [JOB.escalationEvaluate]: '*/5 * * * *', // every 5 min
+  [JOB.adminHealthScore]: '0 1 * * *', // 01:00
+  [JOB.fxSync]: '0 0 * * *', // midnight
+  [JOB.auditMirror]: '15 0 * * *', // 00:15 — runs after the others have completed
 };
 
 /**
