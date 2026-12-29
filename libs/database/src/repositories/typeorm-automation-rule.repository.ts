@@ -3,12 +3,13 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AutomationRule, AutomationRuleRepository, AutomationTriggerEvent } from '@aiopsxpert/domain';
 import { AutomationRuleEntity } from '../entities/automation-rule.entity';
+import { updateKeepingIdentity } from './safe-updates';
 
 @Injectable()
 export class TypeOrmAutomationRuleRepository implements AutomationRuleRepository {
   constructor(
     @InjectRepository(AutomationRuleEntity)
-    private readonly repository: Repository<AutomationRuleEntity>
+    private readonly repository: Repository<AutomationRuleEntity>,
   ) {}
 
   private mapToDomain(entity: AutomationRuleEntity): AutomationRule {
@@ -35,12 +36,12 @@ export class TypeOrmAutomationRuleRepository implements AutomationRuleRepository
 
   async findByTenant(tenantId: string): Promise<AutomationRule[]> {
     const entities = await this.repository.find({ where: { tenantId } });
-    return entities.map(e => this.mapToDomain(e));
+    return entities.map((e) => this.mapToDomain(e));
   }
 
   async findByTriggerEvent(tenantId: string, event: AutomationTriggerEvent): Promise<AutomationRule[]> {
     const entities = await this.repository.find({ where: { tenantId, triggerEvent: event, isActive: true } });
-    return entities.map(e => this.mapToDomain(e));
+    return entities.map((e) => this.mapToDomain(e));
   }
 
   async findById(tenantId: string, id: string): Promise<AutomationRule | null> {
@@ -49,7 +50,7 @@ export class TypeOrmAutomationRuleRepository implements AutomationRuleRepository
   }
 
   async update(tenantId: string, id: string, updates: any): Promise<AutomationRule> {
-    await this.repository.update({ id, tenantId }, updates);
+    await updateKeepingIdentity(this.repository, { id, tenantId }, updates);
     const updated = await this.findById(tenantId, id);
     if (!updated) throw new Error('AutomationRule not found');
     return updated;

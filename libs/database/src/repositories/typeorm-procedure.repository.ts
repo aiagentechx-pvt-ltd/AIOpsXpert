@@ -4,6 +4,7 @@ import { Repository, In } from 'typeorm';
 import { Procedure, ProcedureStep, ProcedureRepository } from '@aiopsxpert/domain';
 import { ProcedureEntity } from '../entities/procedure.entity';
 import { ProcedureStepEntity } from '../entities/procedure-step.entity';
+import { updateKeepingIdentity } from './safe-updates';
 
 @Injectable()
 export class TypeOrmProcedureRepository implements ProcedureRepository {
@@ -11,7 +12,7 @@ export class TypeOrmProcedureRepository implements ProcedureRepository {
     @InjectRepository(ProcedureEntity)
     private readonly procedureRepository: Repository<ProcedureEntity>,
     @InjectRepository(ProcedureStepEntity)
-    private readonly stepRepository: Repository<ProcedureStepEntity>
+    private readonly stepRepository: Repository<ProcedureStepEntity>,
   ) {}
 
   private mapProcedureToDomain(entity: ProcedureEntity): Procedure {
@@ -62,7 +63,7 @@ export class TypeOrmProcedureRepository implements ProcedureRepository {
 
   async findByTenant(tenantId: string): Promise<Procedure[]> {
     const entities = await this.procedureRepository.find({ where: { tenantId } });
-    return entities.map(e => this.mapProcedureToDomain(e));
+    return entities.map((e) => this.mapProcedureToDomain(e));
   }
 
   async findById(tenantId: string, id: string): Promise<Procedure | null> {
@@ -72,7 +73,7 @@ export class TypeOrmProcedureRepository implements ProcedureRepository {
 
   async findByAssetCategory(tenantId: string, assetCategoryId: string): Promise<Procedure[]> {
     const entities = await this.procedureRepository.find({ where: { tenantId, assetCategoryId } });
-    return entities.map(e => this.mapProcedureToDomain(e));
+    return entities.map((e) => this.mapProcedureToDomain(e));
   }
 
   async findByTags(tenantId: string, tags: string[]): Promise<Procedure[]> {
@@ -82,14 +83,17 @@ export class TypeOrmProcedureRepository implements ProcedureRepository {
       .where('p.tenant_id = :tenantId', { tenantId })
       .andWhere('p.tags ?| :tags', { tags })
       .getMany();
-    return entities.map(e => this.mapProcedureToDomain(e));
+    return entities.map((e) => this.mapProcedureToDomain(e));
   }
 
   async publish(tenantId: string, id: string): Promise<Procedure> {
-    await this.procedureRepository.update({ id, tenantId }, { 
-      status: 'published' as any, 
-      publishedAt: new Date() 
-    });
+    await this.procedureRepository.update(
+      { id, tenantId },
+      {
+        status: 'published' as any,
+        publishedAt: new Date(),
+      },
+    );
     const updated = await this.findById(tenantId, id);
     if (!updated) throw new Error('Procedure not found');
     return updated;
@@ -115,7 +119,7 @@ export class TypeOrmProcedureRepository implements ProcedureRepository {
   }
 
   async update(tenantId: string, id: string, updates: Partial<Omit<Procedure, 'id' | 'tenantId'>>): Promise<Procedure> {
-    await this.procedureRepository.update({ id, tenantId }, updates);
+    await updateKeepingIdentity(this.procedureRepository, { id, tenantId }, updates);
     const updated = await this.findById(tenantId, id);
     if (!updated) throw new Error('Procedure not found');
     return updated;
@@ -129,14 +133,18 @@ export class TypeOrmProcedureRepository implements ProcedureRepository {
   }
 
   async findStepsByProcedure(tenantId: string, procedureId: string): Promise<ProcedureStep[]> {
-    const entities = await this.stepRepository.find({ 
+    const entities = await this.stepRepository.find({
       where: { tenantId, procedureId },
-      order: { sequenceOrder: 'ASC' }
+      order: { sequenceOrder: 'ASC' },
     });
-    return entities.map(e => this.mapStepToDomain(e));
+    return entities.map((e) => this.mapStepToDomain(e));
   }
 
-  async updateStep(tenantId: string, id: string, updates: Partial<Omit<ProcedureStep, 'id' | 'tenantId'>>): Promise<ProcedureStep> {
+  async updateStep(
+    tenantId: string,
+    id: string,
+    updates: Partial<Omit<ProcedureStep, 'id' | 'tenantId'>>,
+  ): Promise<ProcedureStep> {
     await this.stepRepository.update({ id, tenantId }, updates);
     const updated = await this.stepRepository.findOne({ where: { id, tenantId } });
     if (!updated) throw new Error('Step not found');
@@ -150,10 +158,7 @@ export class TypeOrmProcedureRepository implements ProcedureRepository {
   async reorderSteps(tenantId: string, procedureId: string, orderedIds: string[]): Promise<void> {
     // Sequential update of sequence_order
     for (let i = 0; i < orderedIds.length; i++) {
-      await this.stepRepository.update(
-        { id: orderedIds[i], tenantId, procedureId },
-        { sequenceOrder: i + 1 }
-      );
+      await this.stepRepository.update({ id: orderedIds[i], tenantId, procedureId }, { sequenceOrder: i + 1 });
     }
   }
 }

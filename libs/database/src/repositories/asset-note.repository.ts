@@ -1,10 +1,7 @@
 import { Repository } from 'typeorm';
-import {
-  AssetNote,
-  AssetNoteRepository,
-  EntityNotFoundError,
-} from '@aiopsxpert/domain';
+import { AssetNote, AssetNoteRepository, EntityNotFoundError } from '@aiopsxpert/domain';
 import { AssetNoteEntity } from '../entities/asset-note.entity';
+import { updateKeepingIdentity } from './safe-updates';
 
 function toDomain(entity: AssetNoteEntity): AssetNote {
   return {
@@ -74,11 +71,7 @@ export class TypeOrmAssetNoteRepository implements AssetNoteRepository {
       qb.andWhere('note.is_pinned = true');
     }
 
-    const entities = await qb
-      .orderBy('note.is_pinned', 'DESC')
-      .addOrderBy('note.created_at', 'DESC')
-      .limit(limit)
-      .getMany();
+    const entities = await qb.orderBy('note.is_pinned', 'DESC').addOrderBy('note.created_at', 'DESC').limit(limit).getMany();
 
     return entities.map(toDomain);
   }
@@ -123,8 +116,7 @@ export class TypeOrmAssetNoteRepository implements AssetNoteRepository {
   }
 
   async update(tenantId: string, id: string, updates: Partial<AssetNote>): Promise<AssetNote> {
-    const { id: _id, tenantId: _tid, createdAt: _cat, ...safeUpdates } = updates as any;
-    await this.repository.update({ id, tenantId, isDeleted: false }, safeUpdates);
+    await updateKeepingIdentity(this.repository, { id, tenantId, isDeleted: false }, updates);
     const updated = await this.findById(tenantId, id);
     if (!updated) {
       throw new EntityNotFoundError('AssetNote', id);

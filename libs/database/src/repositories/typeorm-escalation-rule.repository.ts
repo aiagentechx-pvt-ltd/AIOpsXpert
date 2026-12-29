@@ -3,12 +3,13 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { EscalationRule, EscalationRuleRepository } from '@aiopsxpert/domain';
 import { EscalationRuleEntity } from '../entities/escalation-rule.entity';
+import { updateKeepingIdentity } from './safe-updates';
 
 @Injectable()
 export class TypeOrmEscalationRuleRepository implements EscalationRuleRepository {
   constructor(
     @InjectRepository(EscalationRuleEntity)
-    private readonly repository: Repository<EscalationRuleEntity>
+    private readonly repository: Repository<EscalationRuleEntity>,
   ) {}
 
   private mapToDomain(entity: EscalationRuleEntity): EscalationRule {
@@ -33,12 +34,12 @@ export class TypeOrmEscalationRuleRepository implements EscalationRuleRepository
 
   async findByTenant(tenantId: string): Promise<EscalationRule[]> {
     const entities = await this.repository.find({ where: { tenantId } });
-    return entities.map(e => this.mapToDomain(e));
+    return entities.map((e) => this.mapToDomain(e));
   }
 
   async findActive(tenantId: string): Promise<EscalationRule[]> {
     const entities = await this.repository.find({ where: { tenantId, isActive: true } });
-    return entities.map(e => this.mapToDomain(e));
+    return entities.map((e) => this.mapToDomain(e));
   }
 
   async findById(tenantId: string, id: string): Promise<EscalationRule | null> {
@@ -47,7 +48,7 @@ export class TypeOrmEscalationRuleRepository implements EscalationRuleRepository
   }
 
   async update(tenantId: string, id: string, updates: Partial<Omit<EscalationRule, 'id' | 'tenantId'>>): Promise<EscalationRule> {
-    await this.repository.update({ id, tenantId }, updates);
+    await updateKeepingIdentity(this.repository, { id, tenantId }, updates);
     const updated = await this.findById(tenantId, id);
     if (!updated) throw new Error('EscalationRule not found');
     return updated;
