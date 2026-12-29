@@ -42,7 +42,6 @@ describe('AssetHealthService', () => {
     const healthScores: Partial<AssetHealthRepository> = { findLatest: async () => null, save: async (score) => score };
     const calculator = new AssetHealthCalculator(
       stub(healthScores),
-      stub({ findByAssetId: findsNothing }) /* pmScheduleRepo */,
       stub({ findInDateRange: findsNothing }) /* pmLogRepo */,
       stub({ findByAssetId: findsNothing }) /* downtimeRepo */,
       stub({ findByAssetId: findsNothing }) /* calibrationRecordRepo */,
