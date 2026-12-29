@@ -317,7 +317,8 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [x] API contract/endpoints completed
   - [x] UI/mobile workforce view — web workforce page + workforce service (7KB) + WorkerSession model
   - [x] Sites of a user and the notification type of a new work order stored in the database (#369, integration tests)
-  - [ ] Sites filled from the sign-in (#370); supervisors told about a new work order (#371)
+  - [x] Sites filled from the sign-in (#370): a new record holds them, and changed ones replace the stored ones. Validated by unit tests and by requests to a local API with PostgreSQL.
+  - [ ] Supervisors told about a new work order (#371)
 
 ## Assignment Engine
 

@@ -6,8 +6,8 @@ import { RoleType, User, UserRole } from '@aiopsxpert/domain';
  * Assignment picks from MMS workforce users, while every read path (assigned
  * tasks, notifications, device tokens) keys on the IAM user id from the JWT.
  * A workforce user is therefore keyed by the IAM user id. This decides which
- * IAM users are assignable and with which default MMS role; it is only used to
- * create a missing record, never to overwrite one (MMS owns role and skills).
+ * IAM users are assignable and with which default MMS role. It is only used to
+ * create a missing record: once there is one, MMS owns the role and the skills.
  *
  * Rule:
  *   executor          -> Mechanic   (does the hands-on work)
@@ -21,6 +21,8 @@ export interface IamWorkforceIdentity {
   userId: string;
   displayName?: string;
   roleTypes: readonly RoleType[];
+  /** An empty list means every site, as in `User.siteIds`. */
+  siteIds: readonly string[];
 }
 
 const DEFAULT_NAME = 'Technician';
@@ -44,5 +46,6 @@ export function buildWorkforceUserFromIdentity(identity: IamWorkforceIdentity): 
     role,
     skills: [],
     skillLevel: 1,
+    siteIds: [...identity.siteIds],
   };
 }

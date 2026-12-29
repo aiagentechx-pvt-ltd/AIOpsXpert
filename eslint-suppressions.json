@@ -869,7 +869,7 @@
   },
   "apps/api/src/modules/workforce/workforce-provisioning.service.spec.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 6
+      "count": 1
     }
   },
   "apps/api/src/modules/workforce/workforce.controller.ts": {
