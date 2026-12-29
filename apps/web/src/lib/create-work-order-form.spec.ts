@@ -74,7 +74,7 @@ describe('Create work order form', () => {
       state: 'failed',
       options: [],
     });
-    await expect(loadChoices(Promise.resolve([]))).resolves.toEqual({ state: 'ready', options: [] });
+    await expect(loadChoices(Promise.resolve(Object.assign([], { data: [] })))).resolves.toEqual({ state: 'ready', options: [] });
   });
 
   it("#311 only a refusal shows the API's message", () => {

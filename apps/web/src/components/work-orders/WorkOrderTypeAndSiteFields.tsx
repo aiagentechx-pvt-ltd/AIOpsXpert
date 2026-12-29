@@ -46,7 +46,7 @@ export const WorkOrderTypeAndSiteFields: React.FC<WorkOrderTypeAndSiteFieldsProp
         onChange={(chosen) => onTypeChange(types.find((id) => id === chosen))}
       />
       <RequiredSelect
-        id="wo-site"
+        id="wo-siteId"
         label={t('site')}
         placeholder={sites.state === 'loading' ? tCommon('loading') : t('sitePlaceholder')}
         value={siteId}

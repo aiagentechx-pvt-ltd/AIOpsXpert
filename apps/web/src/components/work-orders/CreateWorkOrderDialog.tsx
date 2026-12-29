@@ -61,8 +61,10 @@ export const CreateWorkOrderDialog: React.FC<Props> = ({ open, onClose, onSaved 
     event.preventDefault();
     if (saving) return;
     setShowMissing(true);
+    const [firstMissing] = missingFields(form);
     const { type } = form;
-    if (!type || missingFields(form).length > 0) return;
+    // `!type` is among the missing fields; it is repeated for the compiler.
+    if (firstMissing || !type) return document.getElementById(`wo-${firstMissing}`)?.focus();
 
     setSaving(true);
     setError('');
@@ -86,15 +88,6 @@ export const CreateWorkOrderDialog: React.FC<Props> = ({ open, onClose, onSaved 
             <DialogTitle className="text-lg font-semibold text-foreground">{t('title')}</DialogTitle>
           </DialogHeader>
 
-          {error && (
-            <p
-              role="alert"
-              className="mt-4 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-300"
-            >
-              {error}
-            </p>
-          )}
-
           <div className="mt-4 space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="wo-title">
@@ -108,7 +101,7 @@ export const CreateWorkOrderDialog: React.FC<Props> = ({ open, onClose, onSaved 
                 aria-required
                 aria-invalid={missing.includes('title')}
                 aria-describedby={missing.includes('title') ? 'wo-title-problem' : undefined}
-                className="border-border bg-background text-foreground focus-visible:ring-ring aria-[invalid=true]:border-red-600"
+                className="h-11 border-border bg-background text-foreground focus-visible:ring-ring aria-[invalid=true]:border-red-600"
               />
               {missing.includes('title') && (
                 <p id="wo-title-problem" role="alert" className="text-xs text-red-700 dark:text-red-400">
@@ -133,7 +126,7 @@ export const CreateWorkOrderDialog: React.FC<Props> = ({ open, onClose, onSaved 
                 value={form.description}
                 onChange={(event) => change({ description: event.target.value })}
                 placeholder={t('descriptionPlaceholder')}
-                className="border-border bg-background text-foreground focus-visible:ring-ring"
+                className="h-11 border-border bg-background text-foreground focus-visible:ring-ring"
               />
             </div>
 
@@ -168,7 +161,7 @@ export const CreateWorkOrderDialog: React.FC<Props> = ({ open, onClose, onSaved 
                     type="button"
                     aria-pressed={form.priority === priority}
                     onClick={() => change({ priority })}
-                    className={`py-2 rounded-lg border text-center text-xs font-bold uppercase transition-all ${
+                    className={`min-h-11 rounded-lg border text-center text-xs font-bold uppercase transition-all ${
                       form.priority === priority
                         ? 'bg-primary border-primary text-primary-foreground'
                         : 'bg-background border-border text-muted-foreground hover:border-primary/50'
@@ -181,12 +174,21 @@ export const CreateWorkOrderDialog: React.FC<Props> = ({ open, onClose, onSaved 
             </div>
           </div>
 
+          {error && (
+            <p
+              role="alert"
+              className="mt-4 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-300"
+            >
+              {error}
+            </p>
+          )}
+
           <DialogFooter className="mt-6 gap-2">
-            <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
+            <Button type="button" variant="outline" className="min-h-11" onClick={onClose} disabled={saving}>
               {tCommon('cancel')}
             </Button>
             {/* Not `disabled` while a request runs: the button would lose the keyboard focus. */}
-            <Button type="submit" className="aria-disabled:opacity-50" aria-disabled={saving}>
+            <Button type="submit" className="min-h-11 aria-disabled:opacity-50" aria-disabled={saving}>
               {saving ? t('creating') : t('create')}
             </Button>
           </DialogFooter>
