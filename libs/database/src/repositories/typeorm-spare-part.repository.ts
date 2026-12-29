@@ -1,6 +1,7 @@
 import { Repository } from 'typeorm';
-import { SparePart, SparePartRepository } from '@aiopsxpert/domain';
+import { SparePart, SparePartRepository, ValidationError } from '@aiopsxpert/domain';
 import { SparePartEntity } from '../entities/spare-part.entity';
+import { inUnitOfWork } from '../typeorm-unit-of-work';
 
 export class TypeOrmSparePartRepository implements SparePartRepository {
   constructor(
@@ -39,7 +40,7 @@ export class TypeOrmSparePartRepository implements SparePartRepository {
   }
 
   async findById(tenantId: string, id: string): Promise<SparePart | null> {
-    const entity = await this.repository.findOne({ where: { id, tenantId } });
+    const entity = await inUnitOfWork(this.repository, (repository) => repository.findOne({ where: { id, tenantId } }));
     return entity ? this.mapToDomain(entity) : null;
   }
 
@@ -58,17 +59,38 @@ export class TypeOrmSparePartRepository implements SparePartRepository {
     return entities.map(e => this.mapToDomain(e));
   }
 
+  async takeStock(tenantId: string, id: string, quantity: number): Promise<SparePart | null> {
+    const entity = await inUnitOfWork(this.repository, (repository) =>
+      // One transaction, so that nobody else changes the stock before it is read back.
+      repository.manager.transaction(async (manager) => {
+        const result = await manager
+          .createQueryBuilder()
+          .update(SparePartEntity)
+          .set({ currentStock: () => 'current_stock - :quantity' })
+          .where('id = :id AND tenant_id = :tenantId AND is_deleted = false', { id, tenantId })
+          .andWhere('current_stock >= :quantity', { quantity })
+          .execute();
+        return result.affected === 1 ? manager.findOneBy(SparePartEntity, { id, tenantId }) : null;
+      })
+    );
+    return entity ? this.mapToDomain(entity) : null;
+  }
+
   async adjustStock(tenantId: string, id: string, quantityDelta: number): Promise<SparePart> {
-    await this.repository
-      .createQueryBuilder()
-      .update(SparePartEntity)
-      .set({ currentStock: () => `current_stock + ${quantityDelta}` })
-      .where('id = :id AND tenant_id = :tenantId', { id, tenantId })
-      .execute();
-    
-    const updated = await this.findById(tenantId, id);
+    // The quantity can come from a request that was not checked, and the database would store NaN as the stock.
+    if (!Number.isFinite(quantityDelta)) throw new ValidationError(`Stock of part ${id} cannot change by ${quantityDelta}`);
+
+    const updated = await inUnitOfWork(this.repository, async (repository) => {
+      await repository
+        .createQueryBuilder()
+        .update(SparePartEntity)
+        .set({ currentStock: () => 'current_stock + :quantityDelta' })
+        .where('id = :id AND tenant_id = :tenantId', { id, tenantId, quantityDelta })
+        .execute();
+      return repository.findOneBy({ id, tenantId });
+    });
     if (!updated) throw new Error('SparePart not found');
-    return updated;
+    return this.mapToDomain(updated);
   }
 
   async update(tenantId: string, id: string, updates: Partial<Omit<SparePart, 'id' | 'tenantId'>>): Promise<SparePart> {

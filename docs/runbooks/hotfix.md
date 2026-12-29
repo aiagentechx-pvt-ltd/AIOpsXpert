@@ -20,7 +20,7 @@ For cosmetic bugs or minor UX issues, use the normal PR → staging → deploy f
 
 - [ ] Bug is confirmed reproducible in production (not just staging).
 - [ ] Root cause is understood (not guessed).
-- [ ] Fix is ≤ 50 lines of code. If larger, escalate to CTO — consider a feature-flag kill-switch instead.
+- [ ] Fix is ≤ 50 lines of code. If larger, escalate to CTO — consider the capability kill-switch below instead.
 - [ ] At least one other engineer has reviewed the fix (async OK, no waiting for sync review).
 
 ---
@@ -130,13 +130,41 @@ git cherry-pick <hotfix-commit-sha>
 
 ---
 
-## Feature-flag kill-switch (alternative to hotfix)
+## Capability kill-switch (alternative to hotfix)
 
-If the buggy code is behind a feature flag (`libs/feature-flags`), disable it instantly without a deploy:
+If the buggy code is behind a route with `@RequiresCapability`, switch that capability off without a deploy. This lists the controllers and their capabilities. In the SQL, use the value from `libs/domain/src/capabilities.ts`, for example `oee` for `CAPABILITY.OEE`:
 
-```sql
-UPDATE feature_flags SET enabled = false WHERE name = '<flag-name>';
+```bash
+grep -rn "@RequiresCapability(CAPABILITY" apps/api/src --include=*.controller.ts
 ```
 
-Redis cache TTL for `tenantConfig` is 5 min — the flag takes effect within one TTL window.  
+Look at the tenant's capabilities first, and note the `id`:
+
+```sql
+SELECT id, capabilities FROM tenant_config WHERE tenant_id = '<tenant_id>' AND is_deleted = false;
+```
+
+Then take the capability out. Run this with `ROLLBACK` first, and with `COMMIT` when the last `SELECT` shows what you want. Repeat it for each affected tenant:
+
+```sql
+BEGIN;
+UPDATE tenant_config SET capabilities = capabilities - '<capability>'
+WHERE tenant_id = '<tenant_id>' AND id = '<tenant_config_id>';
+SELECT id, capabilities FROM tenant_config WHERE tenant_id = '<tenant_id>' AND is_deleted = false;
+ROLLBACK;
+```
+
+The API answers 404 on those routes from the next request. The menu entry stays, so tell the customer that the page will not load. Scheduled jobs do not check capabilities and keep running.
+
+After the fix is live, put the capability back. Again, run this with `ROLLBACK` first and then with `COMMIT`:
+
+```sql
+BEGIN;
+SELECT id, capabilities FROM tenant_config WHERE tenant_id = '<tenant_id>' AND is_deleted = false;
+UPDATE tenant_config SET capabilities = capabilities || '["<capability>"]'
+WHERE tenant_id = '<tenant_id>' AND id = '<tenant_config_id>' AND NOT capabilities ? '<capability>';
+SELECT id, capabilities FROM tenant_config WHERE tenant_id = '<tenant_id>' AND is_deleted = false;
+ROLLBACK;
+```
+
 Use this as a first-response for non-security bugs while the proper fix is prepared.

@@ -3,6 +3,7 @@ import { SparePartUsage, SparePartUsageRepository } from '@aiopsxpert/domain';
 import { SparePartUsageEntity } from '../entities/spare-part-usage.entity';
 import { WoTaskEntity } from '../entities/task.entity';
 import { WorkOrderAssetEntity } from '../entities/work-order.entity';
+import { inUnitOfWork } from '../typeorm-unit-of-work';
 
 export class TypeOrmSparePartUsageRepository implements SparePartUsageRepository {
   constructor(
@@ -25,7 +26,7 @@ export class TypeOrmSparePartUsageRepository implements SparePartUsageRepository
 
   async logUsage(usage: SparePartUsage): Promise<SparePartUsage> {
     const entity = this.repository.create(usage);
-    const saved = await this.repository.save(entity);
+    const saved = await inUnitOfWork(this.repository, (repository) => repository.save(entity));
     return this.mapToDomain(saved);
   }
 
