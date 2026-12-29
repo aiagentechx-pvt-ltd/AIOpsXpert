@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { InventoryService } from './inventory.service';
 import { validate as isUuid } from 'uuid';
-import { SparePartRepository, SparePartUsageRepository, SparePart } from '@aiopsxpert/domain';
+import { EntityNotFoundError, InsufficientStockError, SparePart } from '@aiopsxpert/domain';
 
 describe('InventoryService', () => {
   let partRepo: any;
@@ -38,18 +38,26 @@ describe('InventoryService', () => {
       expect(loggedUsage).toMatchObject({ tenantId: 't1', woTaskId: 'task1', sparePartId: 'p1', quantity: 2 });
     });
 
-    it('#316 TC2 too little stock is refused and changes neither stock nor usage', async () => {
-      const mockPart: Partial<SparePart> = { id: 'p1', currentStock: 1, name: 'Widget' };
-      partRepo.findById.mockResolvedValue(mockPart);
+    it('#374 TC1 too little stock is refused with both numbers', async () => {
+      partRepo.findById.mockResolvedValue({ id: 'p1', currentStock: 2, name: 'Widget' });
 
-      await expect(service.consumePart('t1', 'task1', 'p1', 2, 'user1')).rejects.toThrow(/Insufficient stock/);
+      await expect(service.consumePart('t1', 'task1', 'p1', 3, 'user1')).rejects.toThrow(
+        new InsufficientStockError('Widget', 3, 2),
+      );
+
       expect(partRepo.adjustStock).not.toHaveBeenCalled();
       expect(usageRepo.logUsage).not.toHaveBeenCalled();
     });
 
-    it('throws error if part not found', async () => {
+    it('#374 TC2 an unknown part is refused as not found', async () => {
       partRepo.findById.mockResolvedValue(null);
-      await expect(service.consumePart('t1', 'task1', 'invalid', 2, 'user1')).rejects.toThrow(/not found/);
+
+      await expect(service.consumePart('t1', 'task1', 'p-unknown', 2, 'user1')).rejects.toThrow(
+        new EntityNotFoundError('SparePart', 'p-unknown'),
+      );
+
+      expect(partRepo.adjustStock).not.toHaveBeenCalled();
+      expect(usageRepo.logUsage).not.toHaveBeenCalled();
     });
   });
 
