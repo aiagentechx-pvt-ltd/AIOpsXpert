@@ -190,5 +190,40 @@ describe('RecurrenceEngine', () => {
       expect(dates[1].toISOString()).toBe('2026-05-21T00:00:00.000Z');
       expect(dates[2].toISOString()).toBe('2026-05-31T00:00:00.000Z');
     });
+
+    describe('when the stored interval is below 1', () => {
+      const from = new Date('2026-05-01T00:00:00Z');
+      const to = new Date('2026-05-03T00:00:00Z');
+      const storedSchedule: MaintenanceSchedule = {
+        id: 'pm1',
+        tenantId: 't1',
+        version: 1,
+        code: 'PM-1',
+        name: 'Oil change',
+        category: PmCategory.Mechanical,
+        assetId: 'a1',
+        siteId: 's1',
+        checklistTemplateId: 'c1',
+        intervalType: IntervalType.Days,
+        intervalValue: 0,
+        timezone: 'UTC',
+        dualTriggerMode: 'time_only',
+        requiresLoto: false,
+        requiresPermit: false,
+        status: PmScheduleStatus.Active,
+        autoCreateWorkOrder: true,
+        isActive: true,
+      };
+
+      it.each([0, -1])('#388 TC3 a stored interval below 1 gives no dates: %i', (intervalValue) => {
+        expect(engine.forecast({ ...storedSchedule, intervalValue }, from, to, 'UTC')).toEqual([]);
+      });
+
+      it('#388 the recurrence rule still gives its dates', () => {
+        const daily = { ...storedSchedule, rrule: 'DTSTART:20260501T000000Z\nRRULE:FREQ=DAILY' };
+
+        expect(engine.forecast(daily, from, to, 'UTC')).toHaveLength(3);
+      });
+    });
   });
 });
