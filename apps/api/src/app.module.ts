@@ -216,6 +216,7 @@ import {
   SparePartRepository,
   SparePartUsageRepository,
   UNIT_OF_WORK,
+  UnitOfWork,
   INVOICE_REPOSITORY,
   PAYMENT_REPOSITORY,
   WO_TYPE_POLICY_REPOSITORY,
@@ -954,9 +955,9 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
     { provide: AutomationEngine, useExisting: AUTOMATION_ENGINE },
     {
       provide: INVENTORY_SERVICE,
-      useFactory: (partRepo: SparePartRepository, usageRepo: SparePartUsageRepository) =>
-        new InventoryService(partRepo, usageRepo),
-      inject: [SPARE_PART_REPOSITORY, SPARE_PART_USAGE_REPOSITORY],
+      useFactory: (partRepo: SparePartRepository, usageRepo: SparePartUsageRepository, unitOfWork: UnitOfWork) =>
+        new InventoryService(partRepo, usageRepo, unitOfWork),
+      inject: [SPARE_PART_REPOSITORY, SPARE_PART_USAGE_REPOSITORY, UNIT_OF_WORK],
     },
     // EVENT_BUS is provided globally by EventBusModule.
     {

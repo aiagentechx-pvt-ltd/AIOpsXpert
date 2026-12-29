@@ -357,6 +357,8 @@ Complete an in-progress task.
 
 `expectedVersion` is required: the version of the task the user last saw. When it is not the stored version, the answer is `409` with `intlCode: "ERROR_VERSION_CONFLICT"`; no part is taken and nothing is saved.
 
+`partsConsumed` is optional: a list of `partId` and `quantity`. All parts are taken from stock or none, and a part that is named twice counts as the sum. When a part is refused, the task stays open: `409` with `intlCode: "ERROR_INSUFFICIENT_STOCK"` for too little stock, `404` with `intlCode: "ERROR_NOT_FOUND"` for an unknown part, `400` with `intlCode: "ERROR_VALIDATION"` for a quantity that is not above 0.
+
 ---
 
 ## POST /tasks/:taskId/reassign

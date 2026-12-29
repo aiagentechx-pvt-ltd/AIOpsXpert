@@ -460,9 +460,7 @@ export class WorkOrderService {
 
     // Inventory consumption
     if (input.partsConsumed && input.partsConsumed.length > 0) {
-      for (const part of input.partsConsumed) {
-        await this.inventoryService.consumePart(tenantId, taskId, part.partId, part.quantity, input.byUserId as string);
-      }
+      await this.inventoryService.consumeParts({ tenantId, taskId, parts: input.partsConsumed, usedBy: byUserId });
     }
 
     const updatedTask = await this.taskRepo.saveTask(result.task);
