@@ -993,7 +993,8 @@ These capabilities are prioritized to win deals against MaintainX, Facilio, Oxma
   - [x] Invoice management: `apps/api/src/modules/invoices/` + `apps/web/src/app/invoices/`
   - [ ] Paying a vendor invoice from the app (#253)
     - [x] Domain types, repository interfaces, the payout status rules and rupees to paise in `libs/domain/src/vendor-payout.ts` and `vendor-payout.repository.ts` (#282): unit-tested
-    - [x] Tables and repositories for the tenant's payout account and the vendors' bank accounts, and the approver and `reopen` on invoices (#283): integration-tested, no payouts table (#284) or routes yet
+    - [x] Tables and repositories for the tenant's payout account and the vendors' bank accounts, and the approver and `reopen` on invoices (#283): integration-tested, no routes yet
+    - [x] Table and repository for the payouts, with one open payout per invoice, and a payout account that can't be removed or replaced while it has one (#284): integration-tested, no routes yet
   - [ ] Shared external work orders with contractor accountability portal — not implemented
   - [x] Vendor performance scorecards and SLA compliance metrics — `GET /masters/procurement/vendors/:id/performance`; derives active/expiring contracts, avg response/resolution SLA, monthly value from `ServiceContract` data
   - [x] **Vendor SLA credit engine (Sprint 6 Week 1)** — `ContractCreditEngine` in `libs/billing`; 4 credit models; grace period; monthly cap; 23 unit tests passing. Domain, DB, migration, and event-bus wiring complete. Application service + REST endpoints in Week 2.
