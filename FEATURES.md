@@ -361,6 +361,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
 - [x] SLA alert thresholds
 - [x] Work order metrics: response time, start delay, MTTR
 - [x] Supervisor dashboard API — DashboardService now uses real repo queries (no stub zeros)
+  - [x] a chosen site shows the figures of its own assets and work orders (#497); unit- and integration-tested
 - [x] Supervisor dashboard web UI — implemented in `apps/web`
   - [x] shows only what the API reports, with a message when the OEE figures are missing or cannot be loaded (#470); unit-tested, tried in a browser
 - [x] `BusinessCalendar` & `Holiday` domain models defined

@@ -247,11 +247,6 @@
       "count": 1
     }
   },
-  "apps/api/src/modules/dashboard/dashboard.service.ts": {
-    "prefer-const": {
-      "count": 10
-    }
-  },
   "apps/api/src/modules/ehs/ehs.module.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1

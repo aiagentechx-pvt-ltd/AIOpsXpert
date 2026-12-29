@@ -355,6 +355,8 @@ Complete an in-progress task.
 
 `breakdownReasonId` is optional. When given, it replaces any reason already recorded on the breakdown, with the same history row, audit row and errors as on `POST /work-orders`; the history row keeps both the previous and the new reason id. When the work-order type requires a reason, a reason recorded earlier, for example when the breakdown was raised, is enough.
 
+`expectedVersion` is required: the version of the task the user last saw. When it is not the stored version, the answer is `409` with `intlCode: "ERROR_VERSION_CONFLICT"`; no part is taken and nothing is saved.
+
 ---
 
 ## POST /tasks/:taskId/reassign
@@ -760,6 +762,10 @@ Get the QR action view for an asset.
 ## GET /dashboard
 
 Get supervisor dashboard metrics.
+
+**Query:** `siteId` (uuid, optional). With a site, the figures count only that site's assets and work orders. The list of workers, `idleWorkers` and `slaWarnings` stay the tenant's, so `slaCompliance` does not hold for one site yet (#498).
+
+**Errors:** `404 ERROR_NOT_FOUND` when the site does not exist in the tenant. `400 ERROR_VALIDATION` when `siteId` is not a uuid.
 
 **Auth:** `dashboard:read` permission required
 
