@@ -72,7 +72,8 @@ Use CSS custom properties defined in `apps/web/src/app/globals.css`. Never use r
 2. **Never hard-code raw colors** (e.g., `text-white`, `text-black`, `bg-[#111c44]`, `border-white/10`). You are strictly FORBIDDEN from using these without dual-theme support.
 3. **Use Semantic Tokens First:** Exclusively use Tailwind semantic tokens (`text-foreground`, `bg-card`, `border-border`, `text-muted-foreground`) which automatically adapt to both themes via `globals.css`.
 4. **Mandatory Dual-Theme Variants:** If a raw color class is absolutely required, you MUST provide its Light theme counterpart and prefix the dark color with `dark:` (e.g., `bg-white dark:bg-[#111c44] text-slate-900 dark:text-white border-slate-200 dark:border-white/10`).
-5. **Tenant theming:** Primary and secondary colors may come from IAM JWT claims (`theme.primary_color`). Design tokens must be overridable at runtime.
+5. **Hover and focus on the accent:** Use `hover:bg-accent-pair` or `focus:bg-accent-pair`, which sets the background and its text together. A class that sets another background then replaces both.
+6. **Tenant theming:** Primary and secondary colors may come from IAM JWT claims (`theme.primary_color`). Design tokens must be overridable at runtime.
 
 ## Typography
 

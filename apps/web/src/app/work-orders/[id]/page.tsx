@@ -195,7 +195,7 @@ export default function WorkOrderDetailPage() {
             <RefreshCcw size={16} className={actionLoading ? 'animate-spin' : ''} /> Refresh
           </Button>
           {workOrder.status === 'completed' && (
-            <Button onClick={handleApprove} disabled={!!actionLoading} className="gap-2 bg-emerald-600 hover:bg-emerald-700">
+            <Button onClick={handleApprove} disabled={!!actionLoading} className="gap-2 bg-emerald-600 hover:bg-emerald-500">
               <CheckCircle2 size={16} /> Approve Work
             </Button>
           )}
@@ -281,7 +281,7 @@ export default function WorkOrderDetailPage() {
                 />
                 <div className="flex gap-3">
                   <Button
-                    className="flex-1 bg-emerald-600 hover:bg-emerald-700 gap-2"
+                    className="flex-1 bg-emerald-600 hover:bg-emerald-500 gap-2"
                     onClick={handleSubmitReview}
                     disabled={reviewRating === 0 || !!actionLoading}
                   >
@@ -306,7 +306,7 @@ export default function WorkOrderDetailPage() {
                       className="bg-background border-rose-500/20"
                     />
                     <Button
-                      className="w-full bg-rose-600 hover:bg-rose-700 gap-2"
+                      className="w-full bg-rose-600 text-white hover:bg-rose-700 gap-2"
                       onClick={handleReopen}
                       disabled={!reopenReason || !!actionLoading}
                     >

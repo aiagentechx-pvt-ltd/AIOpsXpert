@@ -120,6 +120,7 @@
     @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary;
   }
 
+  /* The text that suits the primary colour also suits the default secondary colour, where the gradient ends. */
   .btn-premium {
     @apply inline-flex items-center justify-center rounded-md px-4 py-2 font-medium transition-all hover:scale-[1.02] active:scale-[0.98] bg-gradient-to-br from-primary to-secondary text-primary-foreground shadow-lg shadow-primary/20;
   }

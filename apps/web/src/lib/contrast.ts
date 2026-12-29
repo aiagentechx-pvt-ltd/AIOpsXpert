@@ -1,13 +1,16 @@
 const BLACK = '#000000';
 const WHITE = '#ffffff';
 
+/** WCAG adds it to both luminances for the light that a screen reflects. */
+const REFLECTED_LIGHT = 0.05;
+
 /** How well two colours, written as `#rrggbb`, can be told apart: from 1 to 21, as WCAG 2 defines it. */
 export function contrastRatio(first: string, second: string): number {
   const luminances = [relativeLuminance(first), relativeLuminance(second)];
-  return (Math.max(...luminances) + 0.05) / (Math.min(...luminances) + 0.05);
+  return (Math.max(...luminances) + REFLECTED_LIGHT) / (Math.min(...luminances) + REFLECTED_LIGHT);
 }
 
-/** Black or white, whichever is easier to read on the background. One of them always has a contrast of at least 4.5. */
+/** Black or white, whichever is easier to read on the background, written as `#rrggbb`. One of them always has a contrast of at least 4.5. */
 export function readableTextOn(background: string): string {
   return contrastRatio(BLACK, background) >= contrastRatio(WHITE, background) ? BLACK : WHITE;
 }
