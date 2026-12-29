@@ -2,8 +2,7 @@
  * Demo seed — creates 3 industry tenants (Pharma, Textile, Hospital) with
  * real machine data, PM schedules, work orders, calibrations, and incidents.
  *
- * Usage:
- *   (from the repository root)
+ * Usage (from the repository root):
  *   npx ts-node -r tsconfig-paths/register apps/api/scripts/seed-demo-industries.ts
  *
  * Idempotent — safe to re-run.
