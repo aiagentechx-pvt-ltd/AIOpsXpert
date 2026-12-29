@@ -100,7 +100,7 @@ export class AssetHealthService {
 
     const [downtimes, allWos, spareUsages] = await Promise.all([
       this.downtimeRepo.findByAssetId(tenantId, assetId),
-      this.woRepo.listWorkOrders(tenantId),
+      this.woRepo.findByAsset(tenantId, assetId),
       this.spareUsageRepo.findByAsset(tenantId, assetId),
     ]);
 
@@ -155,7 +155,7 @@ export class AssetHealthService {
         this.calibrationRecordRepo.findByAssetId(tenantId, assetId),
         this.calibrationScheduleRepo.findByAssetId(tenantId, assetId),
         this.spareUsageRepo.findByAsset(tenantId, assetId),
-        this.woRepo.listWorkOrders(tenantId),
+        this.woRepo.findByAsset(tenantId, assetId),
       ]);
 
     const scheduleIds = new Set(schedules.map((s) => s.id));
