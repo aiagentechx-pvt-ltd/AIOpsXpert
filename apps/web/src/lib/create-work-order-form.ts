@@ -62,7 +62,7 @@ export async function loadChoices(request: Promise<Choice[] & { data?: Choice[] 
     const { data } = await request;
     return data ? { state: 'ready', options: data } : { state: 'failed', options: [] };
   } catch {
-    // The dialog says so at the select.
+    // The caller says so: the dialog at the select, the list with "Site unknown".
     return { state: 'failed', options: [] };
   }
 }

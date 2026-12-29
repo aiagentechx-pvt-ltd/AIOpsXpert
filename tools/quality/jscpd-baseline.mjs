@@ -34,10 +34,17 @@ export function summariseCopiedCode({ duplicates }, readLines) {
 }
 
 function seenFromBothPlaces({ firstFile, secondFile }) {
+  const firstPlace = withSlashes(firstFile);
+  const secondPlace = withSlashes(secondFile);
   return [
-    { place: firstFile, otherPlace: secondFile },
-    { place: secondFile, otherPlace: firstFile },
+    { place: firstPlace, otherPlace: secondPlace },
+    { place: secondPlace, otherPlace: firstPlace },
   ];
+}
+
+/** On Windows, jscpd names files with `\`. The baseline always uses `/`. */
+function withSlashes(place) {
+  return { ...place, name: place.name.replaceAll('\\', '/') };
 }
 
 /** Counts a line once, also when several clones cover it. */

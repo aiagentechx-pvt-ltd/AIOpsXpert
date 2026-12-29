@@ -1,10 +1,10 @@
-import { 
-  SensorReading, 
-  TrendAnalysis, 
-  TrendDirection, 
+import {
+  SensorReading,
+  TrendAnalysis,
+  TrendDirection,
   AssetRiskScore,
   AssetCriticality,
-  ModelReadiness
+  ModelReadiness,
 } from '@aiopsxpert/domain';
 import { createId } from '@aiopsxpert/utils';
 
@@ -20,7 +20,7 @@ export class TrendDetector {
     let sumX2 = 0;
 
     const firstTime = readings[0].timestamp.getTime();
-    
+
     readings.forEach((r, i) => {
       const x = (r.timestamp.getTime() - firstTime) / 3600000; // time in hours
       const y = r.value;
@@ -31,7 +31,7 @@ export class TrendDetector {
     });
 
     const slope = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
-    
+
     let direction = TrendDirection.Stable;
     if (slope > 0.05) direction = TrendDirection.Increasing;
     else if (slope < -0.05) direction = TrendDirection.Decreasing;
@@ -45,9 +45,18 @@ export class TrendDetector {
       slope,
       confidence: 0.8, // placeholder for R-squared
       periodStart: readings[0].timestamp,
-      periodEnd: readings[n-1].timestamp
+      periodEnd: readings[n - 1].timestamp,
     };
   }
+}
+
+/** The estimate assumes that an asset fails when its reading has risen to this level. */
+const FAILURE_LEVEL = 100;
+
+/** Whole hours, as the database stores them. Null when the reading is not rising, because then nothing can be estimated. */
+function estimateHoursUntilFailure({ direction, slope }: TrendAnalysis): number | null {
+  if (direction !== TrendDirection.Increasing) return null;
+  return Math.max(0, Math.round((FAILURE_LEVEL - slope) / slope));
 }
 
 export class RuleBasedPredictor {
@@ -56,13 +65,14 @@ export class RuleBasedPredictor {
 
     // Increase probability if trend is increasing for undesirable metrics (vibration, temp)
     if (trend.direction === TrendDirection.Increasing) {
-      probability = Math.min(0.9, 0.1 + (trend.slope * 2));
+      probability = Math.min(0.9, 0.1 + trend.slope * 2);
     }
 
     const impactScore = (criticality.productionImpact + criticality.safetyImpact + criticality.redundancyFactor) * 10;
 
     return {
-      id: createId('risk'),
+      // A plain uuid, never createId('<prefix>'): the asset_risk_scores table stores id as uuid.
+      id: createId(),
       tenantId: trend.tenantId,
       assetId: trend.assetId,
       score: probability * 100,
@@ -70,10 +80,10 @@ export class RuleBasedPredictor {
       factors: { trendDirection: trend.direction, slope: trend.slope },
       calculatedAt: new Date(),
       probabilityOfFailure: probability,
-      estimatedTimeUntilFailureHours: trend.slope > 0 ? (100 - trend.slope) / trend.slope : 0,
+      estimatedTimeUntilFailureHours: estimateHoursUntilFailure(trend),
       criticalityScore: impactScore,
       totalRiskScore: probability * impactScore,
-      updatedAt: new Date()
+      updatedAt: new Date(),
     };
   }
 }
@@ -86,7 +96,7 @@ export class DataSufficiencyChecker {
       readingType: readings[0]?.readingType || '',
       dataPointsCount: readings.length,
       isReady: readings.length >= requiredPoints,
-      requiredPoints
+      requiredPoints,
     };
   }
 }
@@ -101,7 +111,7 @@ export class AnomalyDetector {
 
     const zScore = Math.abs(reading - baseline.mean) / baseline.stdDev;
     const isAnomaly = zScore > 3; // 3 sigma rule
-    
+
     // Normalize score to 0-1 range (very rough)
     const score = Math.min(1, zScore / 10);
 
@@ -109,8 +119,7 @@ export class AnomalyDetector {
       isAnomaly,
       score,
       expectedValue: baseline.mean,
-      confidence: 0.9
+      confidence: 0.9,
     };
   }
 }
-

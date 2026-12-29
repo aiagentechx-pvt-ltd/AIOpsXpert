@@ -1,35 +1,38 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, LessThanOrEqual, LessThan } from 'typeorm';
-import { CalibrationSchedule, CalibrationScheduleRepository } from '@aiopsxpert/domain';
+import { QueryFailedError, Repository, LessThanOrEqual, LessThan } from 'typeorm';
+import { CalibrationSchedule, CalibrationScheduleRepository, ValidationError } from '@aiopsxpert/domain';
 import { CalibrationScheduleEntity } from '../entities/calibration-schedule.entity';
+
+/** Unique on (tenant_id, asset_id, standard_reference), deleted schedules included (#433). See the AddCalibrationTables migration. */
+const UNIQUE_STANDARD_CONSTRAINT = 'UQ_calibration_schedule_tenant_asset_standard';
 
 @Injectable()
 export class TypeOrmCalibrationScheduleRepository implements CalibrationScheduleRepository {
   constructor(
     @InjectRepository(CalibrationScheduleEntity)
-    private readonly repository: Repository<CalibrationScheduleEntity>
+    private readonly repository: Repository<CalibrationScheduleEntity>,
   ) {}
 
   async findById(tenantId: string, id: string): Promise<CalibrationSchedule | null> {
     const entity = await this.repository.findOne({
-      where: { tenantId, id, isDeleted: false }
+      where: { tenantId, id, isDeleted: false },
     });
     return entity ? this.mapToDomain(entity) : null;
   }
 
   async findByAssetId(tenantId: string, assetId: string): Promise<CalibrationSchedule[]> {
     const entities = await this.repository.find({
-      where: { tenantId, assetId, isDeleted: false }
+      where: { tenantId, assetId, isDeleted: false },
     });
-    return entities.map(entity => this.mapToDomain(entity));
+    return entities.map((entity) => this.mapToDomain(entity));
   }
 
   async findAllActive(tenantId: string): Promise<CalibrationSchedule[]> {
     const entities = await this.repository.find({
-      where: { tenantId, isActive: true, isDeleted: false }
+      where: { tenantId, isActive: true, isDeleted: false },
     });
-    return entities.map(entity => this.mapToDomain(entity));
+    return entities.map((entity) => this.mapToDomain(entity));
   }
 
   async findDue(tenantId: string, now: Date): Promise<CalibrationSchedule[]> {
@@ -38,10 +41,10 @@ export class TypeOrmCalibrationScheduleRepository implements CalibrationSchedule
         tenantId,
         isActive: true,
         isDeleted: false,
-        nextDueDate: LessThanOrEqual(now)
-      }
+        nextDueDate: LessThanOrEqual(now),
+      },
     });
-    return entities.map(entity => this.mapToDomain(entity));
+    return entities.map((entity) => this.mapToDomain(entity));
   }
 
   async findOverdue(tenantId: string, now: Date): Promise<CalibrationSchedule[]> {
@@ -50,23 +53,26 @@ export class TypeOrmCalibrationScheduleRepository implements CalibrationSchedule
         tenantId,
         isActive: true,
         isDeleted: false,
-        nextDueDate: LessThan(now)
-      }
+        nextDueDate: LessThan(now),
+      },
     });
-    return entities.map(entity => this.mapToDomain(entity));
+    return entities.map((entity) => this.mapToDomain(entity));
   }
 
   async save(schedule: CalibrationSchedule): Promise<CalibrationSchedule> {
-    const entity = this.mapToEntity(schedule);
-    const saved = await this.repository.save(entity);
-    return this.mapToDomain(saved);
+    try {
+      const saved = await this.repository.save(this.mapToEntity(schedule));
+      return this.mapToDomain(saved);
+    } catch (error) {
+      if (!isStandardTaken(error)) throw error;
+      throw new ValidationError(
+        `This asset already has a calibration schedule for the standard "${schedule.standardReference}".`,
+      );
+    }
   }
 
   async delete(tenantId: string, id: string): Promise<void> {
-    await this.repository.update(
-      { tenantId, id },
-      { isDeleted: true, deletedAt: new Date() }
-    );
+    await this.repository.update({ tenantId, id }, { isDeleted: true, deletedAt: new Date() });
   }
 
   private mapToDomain(entity: CalibrationScheduleEntity): CalibrationSchedule {
@@ -84,7 +90,7 @@ export class TypeOrmCalibrationScheduleRepository implements CalibrationSchedule
       responsibleRole: entity.responsibleRole,
       tolerance: entity.tolerance,
       isActive: entity.isActive,
-      version: entity.version
+      version: entity.version,
     };
   }
 
@@ -105,4 +111,12 @@ export class TypeOrmCalibrationScheduleRepository implements CalibrationSchedule
     entity.isActive = domain.isActive;
     return entity;
   }
+}
+
+function isStandardTaken(error: unknown): boolean {
+  return (
+    error instanceof QueryFailedError &&
+    'constraint' in error.driverError &&
+    error.driverError.constraint === UNIQUE_STANDARD_CONSTRAINT
+  );
 }

@@ -16,6 +16,7 @@ import { assetClient, calibrationClient } from '@/lib/api';
 import {
   calibrationScheduleSchema,
   readCalibrationAssets,
+  readScheduleSaveMessage,
   type CalibrationScheduleValues,
 } from '@/lib/calibration-schedule-form';
 import { CalibrationIntervalType } from '@aiopsxpert/domain';
@@ -110,8 +111,8 @@ function CalibrationScheduleForm({ assets }: { assets: CalibrationAsset[] }) {
       await calibrationClient.createSchedule(values);
       toast.success('Calibration schedule created successfully');
       router.push('/calibration');
-    } catch {
-      toast.error('Failed to create calibration schedule');
+    } catch (error) {
+      toast.error(readScheduleSaveMessage(error, 'Failed to create calibration schedule'));
     } finally {
       setSaving(false);
     }

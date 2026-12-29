@@ -1,4 +1,11 @@
-import { SparePart, SparePartRepository, SparePartUsage, SparePartUsageRepository } from '@aiopsxpert/domain';
+import {
+  EntityNotFoundError,
+  InsufficientStockError,
+  SparePart,
+  SparePartRepository,
+  SparePartUsage,
+  SparePartUsageRepository,
+} from '@aiopsxpert/domain';
 import { createId } from '@aiopsxpert/utils';
 
 export class InventoryService {
@@ -8,14 +15,14 @@ export class InventoryService {
   ) {}
 
   /**
-   * Records part usage for a task and deducts stock.
+   * Records part usage for a task and deducts stock. An unknown part or too little stock is refused before anything changes.
    */
   async consumePart(tenantId: string, taskId: string, partId: string, quantity: number, usedBy: string): Promise<SparePartUsage> {
     const part = await this.partRepo.findById(tenantId, partId);
-    if (!part) throw new Error(`Part ${partId} not found`);
+    if (!part) throw new EntityNotFoundError('SparePart', partId);
 
     if (part.currentStock < quantity) {
-      throw new Error(`Insufficient stock for part ${part.name}. Available: ${part.currentStock}, Requested: ${quantity}`);
+      throw new InsufficientStockError(part.name, quantity, part.currentStock);
     }
 
     // 1. Deduct stock
