@@ -68,14 +68,12 @@ export class AssetService {
     private readonly assetDecisionRepo: AssetDecisionRepository,
     private readonly tenantContext: TenantContext,
     private readonly engine: PlanEnforcementEngine,
-    private readonly transferEngine: AssetTransferEngine
+    private readonly transferEngine: AssetTransferEngine,
   ) {}
 
   private get tenantId(): string {
     return this.tenantContext.tenantId;
   }
-
-
 
   // --- Asset Methods ---
 
@@ -93,7 +91,7 @@ export class AssetService {
           totalAssets: subscription.usage.assetsCount,
           totalSites: subscription.usage.sitesCount,
           monthlyWorkOrderCount: subscription.usage.monthlyWorkOrderCount,
-          storageBytes: subscription.usage.storageBytes
+          storageBytes: subscription.usage.storageBytes,
         });
         if (!canAdd) {
           throw new PlanLimitExceededError('Asset', plan.name);
@@ -116,7 +114,7 @@ export class AssetService {
       requiresCalibration: dto.requiresCalibration ?? false,
       calibrationStatus: 'ok',
       gpsEnabled: false,
-      version: 1
+      version: 1,
     } as any);
 
     // 2. Create Profile if applicable
@@ -129,7 +127,7 @@ export class AssetService {
         id: uuidv4(),
         tenantId,
         assetId,
-        odometerUnit: dto.vehicleProfile.odometerUnit as any
+        odometerUnit: dto.vehicleProfile.odometerUnit as any,
       } as any);
     } else if (dto.machineProfile) {
       machineProfile = await this.profileRepository.saveMachineProfile({
@@ -137,14 +135,14 @@ export class AssetService {
         id: uuidv4(),
         tenantId,
         assetId,
-        requiresLockoutTagout: dto.machineProfile.requiresLockoutTagout ?? false
+        requiresLockoutTagout: dto.machineProfile.requiresLockoutTagout ?? false,
       } as any);
     }
 
     // --- Update Usage ---
     if (subscription) {
-      await this.subscriptionRepo.updateUsage(tenantId, { 
-        assetsCount: (subscription.usage.assetsCount || 0) + 1 
+      await this.subscriptionRepo.updateUsage(tenantId, {
+        assetsCount: (subscription.usage.assetsCount || 0) + 1,
       });
     }
     // --------------------
@@ -177,7 +175,6 @@ export class AssetService {
     return this.toAssetResponse(asset, vehicleProfile, machineProfile);
   }
 
-
   async listAssets(): Promise<AssetResponseDto[]> {
     const tenantId = this.tenantId;
     const [assets, vehicleProfiles, machineProfiles] = await Promise.all([
@@ -189,11 +186,7 @@ export class AssetService {
     const machineProfileByAsset = new Map(machineProfiles.map((profile) => [profile.assetId, profile]));
 
     return assets.map((asset) =>
-      this.toAssetResponse(
-        asset,
-        vehicleProfileByAsset.get(asset.id) ?? null,
-        machineProfileByAsset.get(asset.id) ?? null,
-      ),
+      this.toAssetResponse(asset, vehicleProfileByAsset.get(asset.id) ?? null, machineProfileByAsset.get(asset.id) ?? null),
     );
   }
 
@@ -208,7 +201,7 @@ export class AssetService {
     if (active) throw new ValidationError('Asset already has an active transfer in progress');
 
     if (!this.transferEngine.canInitiate()) {
-       throw new ValidationError('Cannot initiate a transfer based on the current state');
+      throw new ValidationError('Cannot initiate a transfer based on the current state');
     }
 
     const log = await this.transferLogRepository.save({
@@ -221,7 +214,7 @@ export class AssetService {
       transferredAt: new Date(),
       reason: dto.reason,
       status: AssetTransferStatus.Initiated,
-      notes: dto.notes
+      notes: dto.notes,
     } as any);
 
     return this.toTransferResponse(log);
@@ -234,7 +227,7 @@ export class AssetService {
 
     // We expect the transfer to be in transit or initiated
     const updatedLog = this.transferEngine.receive(log, dto.receivedBy, dto.notes);
-    
+
     const savedLog = await this.transferLogRepository.save(updatedLog);
 
     // 2. Update Asset site
@@ -250,12 +243,12 @@ export class AssetService {
   async getTransferHistory(assetId: string): Promise<AssetTransferResponseDto[]> {
     const tenantId = this.tenantId;
     const logs = await this.transferLogRepository.findByAssetId(tenantId, assetId);
-    return logs.map(l => this.toTransferResponse(l));
+    return logs.map((l) => this.toTransferResponse(l));
   }
 
   async listPendingTransfers(): Promise<AssetTransferResponseDto[]> {
     const logs = await this.transferLogRepository.findPendingByTenant(this.tenantId);
-    return logs.map(l => this.toTransferResponse(l));
+    return logs.map((l) => this.toTransferResponse(l));
   }
 
   // --- Downtime Methods ---
@@ -275,7 +268,7 @@ export class AssetService {
       reportedBy: dto.reportedBy,
       reportedAt: new Date(),
       impactDescription: dto.impactDescription,
-      isPlanned: dto.isPlanned ?? false
+      isPlanned: dto.isPlanned ?? false,
     } as any);
 
     return this.toDowntimeResponse(record);
@@ -289,8 +282,12 @@ export class AssetService {
 
     record.endedAt = new Date();
     record.durationMinutes = Math.round((record.endedAt.getTime() - record.startedAt.getTime()) / (1000 * 60));
-    record.impactDescription = dto.notes ? (record.impactDescription ? record.impactDescription + ' | ' + dto.notes : dto.notes) : record.impactDescription;
-    
+    record.impactDescription = dto.notes
+      ? record.impactDescription
+        ? record.impactDescription + ' | ' + dto.notes
+        : dto.notes
+      : record.impactDescription;
+
     const saved = await this.downtimeRepository.save(record);
     return this.toDowntimeResponse(saved);
   }
@@ -328,14 +325,14 @@ export class AssetService {
 
   async getAssetDecisions(assetId: string): Promise<AssetDecisionResponseDto[]> {
     const records = await this.assetDecisionRepo.findByAssetId(this.tenantId, assetId);
-    return records.map(r => this.toDecisionResponse(r));
+    return records.map((r) => this.toDecisionResponse(r));
   }
 
   async getAssetMetrics(assetId: string, days: number = 30): Promise<AssetMetricsResponseDto> {
     const tenantId = this.tenantId;
     const fromDate = new Date();
     fromDate.setDate(fromDate.getDate() - days);
-    
+
     return await this.downtimeRepository.getMetrics(tenantId, assetId, fromDate);
   }
 
@@ -347,7 +344,7 @@ export class AssetService {
       tenantId: entity.tenantId,
       name: entity.name,
       industryType: entity.industryType,
-      criticalityDefault: entity.criticalityDefault
+      criticalityDefault: entity.criticalityDefault,
     };
   }
 
@@ -367,7 +364,7 @@ export class AssetService {
       machineProfile: machine,
       version: asset.version,
       createdAt: asset.createdAt.toISOString(),
-      updatedAt: asset.updatedAt.toISOString()
+      updatedAt: asset.updatedAt.toISOString(),
     };
   }
 
@@ -383,7 +380,7 @@ export class AssetService {
       status: log.status,
       receivedBy: log.receivedBy,
       receivedAt: log.receivedAt?.toISOString(),
-      notes: log.notes
+      notes: log.notes,
     };
   }
 
@@ -396,7 +393,7 @@ export class AssetService {
       durationMinutes: record.durationMinutes,
       causeCategory: record.causeCategory,
       reportedBy: record.reportedBy,
-      isPlanned: record.isPlanned
+      isPlanned: record.isPlanned,
     };
   }
 
