@@ -355,6 +355,8 @@ Complete an in-progress task.
 
 `breakdownReasonId` is optional. When given, it replaces any reason already recorded on the breakdown, with the same history row, audit row and errors as on `POST /work-orders`; the history row keeps both the previous and the new reason id. When the work-order type requires a reason, a reason recorded earlier, for example when the breakdown was raised, is enough.
 
+`expectedVersion` is required: the version of the task the user last saw. When it is not the stored version, the answer is `409` with `intlCode: "ERROR_VERSION_CONFLICT"`; no part is taken and nothing is saved.
+
 ---
 
 ## POST /tasks/:taskId/reassign
