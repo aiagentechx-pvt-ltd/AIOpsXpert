@@ -42,11 +42,7 @@ export class TypeOrmContractCreditEventRepository implements ContractCreditEvent
     return entity ? this.toModel(entity) : null;
   }
 
-  async findOpenForWorkOrder(
-    tenantId: string,
-    contractId: string,
-    workOrderId: string,
-  ): Promise<ContractCreditEvent | null> {
+  async findOpenForWorkOrder(tenantId: string, contractId: string, workOrderId: string): Promise<ContractCreditEvent | null> {
     const entity = await this.repo.findOne({
       where: { tenantId, contractId, workOrderId, isDeleted: false },
     });
@@ -78,12 +74,7 @@ export class TypeOrmContractCreditEventRepository implements ContractCreditEvent
     return entities.map((e) => this.toModel(e));
   }
 
-  async sumEarnedInWindow(
-    tenantId: string,
-    contractId: string,
-    windowStart: Date,
-    windowEnd: Date,
-  ): Promise<number> {
+  async sumEarnedInWindow(tenantId: string, contractId: string, windowStart: Date, windowEnd: Date): Promise<number> {
     const result = await this.repo
       .createQueryBuilder('cce')
       .select('COALESCE(SUM(cce.credit_amount), 0)', 'sum')
@@ -123,11 +114,7 @@ export class TypeOrmContractCreditEventRepository implements ContractCreditEvent
     return this.toModel(saved);
   }
 
-  async updateForRecompute(
-    tenantId: string,
-    id: string,
-    patch: ContractCreditRecomputePatch,
-  ): Promise<ContractCreditEvent> {
+  async updateForRecompute(tenantId: string, id: string, patch: ContractCreditRecomputePatch): Promise<ContractCreditEvent> {
     const existing = await this.repo.findOne({ where: { id, tenantId, isDeleted: false } });
     if (!existing) {
       throw new Error(`ContractCreditEvent ${id} not found for tenant ${tenantId}`);
