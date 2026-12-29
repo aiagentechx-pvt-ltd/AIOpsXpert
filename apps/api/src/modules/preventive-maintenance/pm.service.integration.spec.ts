@@ -1,6 +1,9 @@
+import 'reflect-metadata';
 import { Logger } from '@nestjs/common';
+import { UpdatePmScheduleRequest } from '@aiopsxpert/api-contracts';
 import { PmScheduleEngine, RecurrenceEngine } from '@aiopsxpert/preventive-maintenance';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { plainToInstance } from 'class-transformer';
 import { validate as isUuid } from 'uuid';
 import { PmService } from './pm.service';
 import {
@@ -18,6 +21,7 @@ describe('PmService (Integration)', () => {
 
   // Mocks
   const pmRepo = {
+    findById: vi.fn(),
     findAllActive: vi.fn(),
     findMissed: vi.fn(),
     findUpcoming: vi.fn(),
@@ -195,6 +199,48 @@ describe('PmService (Integration)', () => {
       await expect(refused).rejects.toThrow(new ValidationError('Mars/Base is not a time zone'));
       expect(pmRepo.generateNextCode).not.toHaveBeenCalled();
       expect(pmRepo.save).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('updateSchedule', () => {
+    /** The change as the API reads it: a field that was left out is there, and `undefined`. */
+    const change = (body: object) => plainToInstance(UpdatePmScheduleRequest, body);
+
+    it.each([
+      {
+        problem: 'only an interval of 3651',
+        stored: { intervalType: IntervalType.Days, intervalValue: 30 },
+        body: { intervalValue: 3651 },
+      },
+      {
+        problem: 'only the type days',
+        stored: { intervalType: IntervalType.OdometerKm, intervalValue: 10_000 },
+        body: { intervalType: 'days' },
+      },
+    ])('#544 TC2 a change is checked with the stored interval type: $problem', async ({ stored, body }) => {
+      pmRepo.findById.mockResolvedValue({ id: 's1', ...stored });
+
+      await expect(service.updateSchedule('s1', change(body), 'user1')).rejects.toThrow(ValidationError);
+      expect(pmRepo.save).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      {
+        accepted: '10,000 km',
+        stored: { intervalType: IntervalType.OdometerKm, intervalValue: 5000 },
+        body: { intervalValue: 10_000 },
+      },
+      {
+        accepted: 'a new name while an older interval is too large',
+        stored: { intervalType: IntervalType.Days, intervalValue: 5000 },
+        body: { name: 'Lubricate' },
+      },
+    ])('#544 TC2 a change is checked with the stored interval type: $accepted is saved', async ({ stored, body }) => {
+      pmRepo.findById.mockResolvedValue({ id: 's1', ...stored });
+
+      await service.updateSchedule('s1', change(body), 'user1');
+
+      expect(pmRepo.save).toHaveBeenCalledWith(expect.objectContaining(body));
     });
   });
 

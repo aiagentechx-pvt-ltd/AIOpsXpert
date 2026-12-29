@@ -9,29 +9,42 @@ import {
   IsArray,
   IsInt,
   Min,
+  ValidateBy,
   ValidateIf,
+  Matches,
 } from 'class-validator';
 import { BaseRequest } from '../base';
 import { PmCategory, PmScheduleStatus, WorkOrderPriority, IntervalType } from '@aiopsxpert/domain';
 
+/** Ten years. */
+const MAX_INTERVAL_DAYS = 3650;
+const MAX_INTERVAL_READING = 1_000_000;
+// Counts characters as the database does. `MaxLength` counts some of them less often, such as parts of an emoji.
+const SCHEDULE_NAME_PATTERN = /^.{1,255}$/su;
+
+/** The longest interval of a schedule. Without a type it is the one for meter readings. */
+export function maxIntervalValue(intervalType?: IntervalType): number {
+  return intervalType === IntervalType.Days ? MAX_INTERVAL_DAYS : MAX_INTERVAL_READING;
+}
+
 export class CreatePmScheduleRequest extends BaseRequest {
-  @IsString() @IsNotEmpty() name!: string;
+  @IsScheduleName() name!: string;
   @IsString() @IsOptional() description?: string;
   @IsEnum(PmCategory) category!: PmCategory;
-  @IsUUID() @IsNotEmpty() assetId!: string;
+  @IsUUID('loose') assetId!: string;
   @IsArray() @IsOptional() assetIds?: string[];
-  @IsUUID() @IsNotEmpty() siteId!: string;
-  @IsUUID() @IsNotEmpty() checklistTemplateId!: string;
-  @IsUUID() @IsOptional() procedureId?: string;
+  @IsUUID('loose') siteId!: string;
+  @IsUUID('loose') checklistTemplateId!: string;
+  @IsUUID('loose') @IsOptional() procedureId?: string;
   @IsEnum(IntervalType) intervalType!: IntervalType;
-  @IsInt() @Min(1) intervalValue!: number;
+  @IsInt() @Min(1) @IsWithinIntervalLimit() intervalValue!: number;
   @IsString() @IsOptional() rrule?: string;
   @IsString() @IsOptional() timezone?: string;
   @IsString() @IsOptional() dualTriggerMode?: 'time_only' | 'meter_only' | 'whichever_first';
   @IsNumber() @IsOptional() estimatedDurationMinutes?: number;
   @IsNumber() @IsOptional() requiredManpower?: number;
-  @IsUUID() @IsOptional() assignedPoolId?: string;
-  @IsUUID() @IsOptional() assignedVendorId?: string;
+  @IsUUID('loose') @IsOptional() assignedPoolId?: string;
+  @IsUUID('loose') @IsOptional() assignedVendorId?: string;
   @IsArray() @IsOptional() skillIds?: string[];
   @IsBoolean() @IsOptional() requiresLoto?: boolean;
   @IsBoolean() @IsOptional() requiresPermit?: boolean;
@@ -43,14 +56,11 @@ export class CreatePmScheduleRequest extends BaseRequest {
 }
 
 export class UpdatePmScheduleRequest extends BaseRequest {
-  @IsString() @IsOptional() name?: string;
+  @MayBeLeftOut() @IsScheduleName() name?: string;
   @IsString() @IsOptional() description?: string;
-  @IsEnum(IntervalType) @IsOptional() intervalType?: IntervalType;
-  // A change may leave the interval out. When it is sent, null is refused like any other wrong value.
-  @ValidateIf((request: UpdatePmScheduleRequest) => request.intervalValue !== undefined)
-  @IsInt()
-  @Min(1)
-  intervalValue?: number;
+  @MayBeLeftOut() @IsEnum(IntervalType) intervalType?: IntervalType;
+  // Without the type, the service checks the interval again with the type that is stored.
+  @MayBeLeftOut() @IsInt() @Min(1) @IsWithinIntervalLimit() intervalValue?: number;
   @IsString() @IsOptional() rrule?: string;
   @IsBoolean() @IsOptional() autoCreateWorkOrder?: boolean;
 }
@@ -72,4 +82,25 @@ export class CreateShutdownWindowRequest extends BaseRequest {
   @IsString() @IsNotEmpty() endDate!: string;
   @IsString() @IsOptional() reason?: string;
   @IsBoolean() @IsOptional() isRecurring?: boolean;
+}
+
+/** Unlike `IsOptional`, it refuses `null`: the database needs a value in the field. */
+function MayBeLeftOut(): PropertyDecorator {
+  return ValidateIf((_request, value) => value !== undefined);
+}
+
+function IsScheduleName(): PropertyDecorator {
+  return Matches(SCHEDULE_NAME_PATTERN, { message: '$property must be a text of 1 to 255 characters' });
+}
+
+/** Reads the `intervalType` of the same request. */
+function IsWithinIntervalLimit(): PropertyDecorator {
+  const limitOf = (request: object | undefined) => maxIntervalValue((request as { intervalType?: IntervalType }).intervalType);
+  return ValidateBy({
+    name: 'isWithinIntervalLimit',
+    validator: {
+      validate: (value, args) => value <= limitOf(args?.object),
+      defaultMessage: (args) => `$property must not be greater than ${limitOf(args?.object)}`,
+    },
+  });
 }
