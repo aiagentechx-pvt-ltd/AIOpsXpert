@@ -262,5 +262,15 @@
         "approved": "स्वीकृत"
       }
     }
+  },
+  "topBar": {
+    "openSidebar": "साइडबार खोलें",
+    "closeSidebar": "साइडबार बंद करें",
+    "enterFullScreen": "पूर्ण स्क्रीन पर जाएँ",
+    "leaveFullScreen": "पूर्ण स्क्रीन से बाहर निकलें",
+    "useLightTheme": "हल्के रंग की थीम पर जाएँ",
+    "useDarkTheme": "गहरे रंग की थीम पर जाएँ",
+    "account": "खाता",
+    "notifications": "{count, plural, =0 {सूचनाएं, कोई अपठित नहीं} other {सूचनाएं, # अपठित}}"
   }
 }
