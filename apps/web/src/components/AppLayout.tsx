@@ -5,7 +5,7 @@ import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
 import { cn } from '@/lib/utils';
 import { useLayout } from './LayoutProvider';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { hasSignInCookie, useAuth } from '@/context/AuthContext';
 import { OnboardingWizard } from './OnboardingWizard';
@@ -20,11 +20,20 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
   const t = useTranslations('common');
   const [mounted, setMounted] = React.useState(false);
   const pathname = usePathname();
+  const router = useRouter();
+  // A missing user alone does not mean signed out: when the session could not be restored, the cookie is still there and
+  // the page is shown. The server cannot read the cookie, so this waits for the mounting.
+  const isSignedOut = mounted && !user && !hasSignInCookie();
 
   // Crucial: Only render the interactive shell after mounting to avoid hydration mismatches
   React.useEffect(() => {
     setMounted(true);
   }, []);
+
+  // The Back button can open a page again after a sign-out, without asking the server.
+  React.useEffect(() => {
+    if (isSignedOut && !isSignInLoading && pathname !== '/login') router.replace('/login');
+  }, [isSignedOut, isSignInLoading, pathname, router]);
 
   if (pathname === '/login') {
     return <>{children}</>;
@@ -34,9 +43,8 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
     return <div className="flex min-h-screen bg-background opacity-0">{/* Placeholder to maintain layout during load */}</div>;
   }
 
-  // At the end of a sign-out the page is still open for a moment before the login page appears.
-  const isSignedOut = !user && !hasSignInCookie();
-  // A page sends its requests as soon as it is rendered, so it waits until the API clients have the sign-in.
+  // A page sends its requests as soon as it is rendered, so it waits until the API clients have the sign-in. It also stays
+  // away at the end of a sign-out, when it is still open for a moment before the login page appears.
   const canShowPage = !isSignInLoading && !isSignedOut;
 
   return (

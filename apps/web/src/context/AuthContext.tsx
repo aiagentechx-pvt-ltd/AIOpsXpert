@@ -66,7 +66,7 @@ function hasCookie(name: string): boolean {
   return document.cookie.split('; ').some((cookie) => cookie.startsWith(`${name}=`));
 }
 
-/** False once the user has signed out: a sign-out deletes this cookie before anything else. */
+/** False when nobody is signed in. A sign-out deletes this cookie before it calls the sign-in service. */
 export function hasSignInCookie(): boolean {
   return hasCookie(AUTH_COOKIE);
 }
