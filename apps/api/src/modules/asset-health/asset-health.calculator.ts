@@ -106,13 +106,17 @@ interface MaintenanceToCount {
   now: Date;
 }
 
-/** Counts the maintenance that is due or done. What is done early counts too, and what was cancelled does not. */
+/**
+ * Counts the maintenance that is due or done. What is done early counts too; what was skipped, failed or cancelled
+ * does not count at all.
+ */
 function countMaintenance({ maintenanceLog, workOrders, now }: MaintenanceToCount) {
   const statusByWorkOrder = new Map(workOrders.map(({ id, status }) => [id, status]));
   const counted = { totalPmCount: 0, completedPmCount: 0 };
   for (const entry of maintenanceLog) {
-    const status = entry.workOrderId && statusByWorkOrder.get(entry.workOrderId);
-    if (!status || entry.status !== 'generated' || status === WorkOrderStatus.Cancelled) continue;
+    if (entry.status !== 'generated' || !entry.workOrderId) continue;
+    const status = statusByWorkOrder.get(entry.workOrderId);
+    if (!status || status === WorkOrderStatus.Cancelled) continue;
     const isDone = DONE_STATUSES.includes(status);
     if (isDone) counted.completedPmCount++;
     if (isDone || dueDate(entry) <= now) counted.totalPmCount++;
