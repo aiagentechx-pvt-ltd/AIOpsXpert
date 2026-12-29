@@ -25,10 +25,7 @@ export class WorkRequestController {
   }
 
   @Patch(':id/status')
-  async updateStatus(
-    @Param('id') id: string,
-    @Body() body: UpdateWorkRequestStatusRequest
-  ) {
+  async updateStatus(@Param('id') id: string, @Body() body: UpdateWorkRequestStatusRequest) {
     return this.workRequestService.updateStatus(id, body);
   }
 

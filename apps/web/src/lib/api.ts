@@ -75,32 +75,62 @@ export const pmClient = new PmClient(API_BASE_URL);
 export const breakdownReasonClient = new BreakdownReasonClient(API_BASE_URL);
 
 const ALL_CLIENTS = [
-  assetClient, categoryClient, siteClient, woClient, workforceClient,
-  automationClient, procedureClient, oeeClient, dashboardClient, escalationClient,
+  assetClient,
+  categoryClient,
+  siteClient,
+  woClient,
+  workforceClient,
+  automationClient,
+  procedureClient,
+  oeeClient,
+  dashboardClient,
+  escalationClient,
   breakdownControlCenterClient,
-  inventoryClient, procurementClient, invoiceClient, paymentClient, calibrationClient,
+  inventoryClient,
+  procurementClient,
+  invoiceClient,
+  paymentClient,
+  calibrationClient,
   breakdownSlaClient,
-  auditClient, billingClient, apiKeyClient, aiSettingsClient,
-  reportClient, adminClient, workRequestClient, templateClient, fieldServiceClient,
-  iotClient, tenantClient, contractCreditClient, warehouseClient,
-  calendarClient, financialClient, pmClient, breakdownReasonClient,
+  auditClient,
+  billingClient,
+  apiKeyClient,
+  aiSettingsClient,
+  reportClient,
+  adminClient,
+  workRequestClient,
+  templateClient,
+  fieldServiceClient,
+  iotClient,
+  tenantClient,
+  contractCreditClient,
+  warehouseClient,
+  calendarClient,
+  financialClient,
+  pmClient,
+  breakdownReasonClient,
 ];
 
 /** Call once after IAM login to inject auth into all shared clients. */
 export function setWebAuth(tenantId: string, token: string): void {
-  ALL_CLIENTS.forEach(c => { c.setTenantId(tenantId); c.setAuthToken(token); });
+  ALL_CLIENTS.forEach((c) => {
+    c.setTenantId(tenantId);
+    c.setAuthToken(token);
+  });
 }
 
 /** Call at sign-out: removes the tenant and the token from all shared clients. */
 export function clearWebAuth(): void {
-  ALL_CLIENTS.forEach(c => { c.setTenantId(''); c.setAuthToken(undefined); });
+  ALL_CLIENTS.forEach((c) => {
+    c.setTenantId('');
+    c.setAuthToken(undefined);
+  });
 }
 
 // Dev-only: seed auth from env vars so pages render without a full IAM login flow.
 if (process.env.NEXT_PUBLIC_DEV_TENANT_ID) {
-  ALL_CLIENTS.forEach(c => c.setTenantId(process.env.NEXT_PUBLIC_DEV_TENANT_ID!));
+  ALL_CLIENTS.forEach((c) => c.setTenantId(process.env.NEXT_PUBLIC_DEV_TENANT_ID!));
 }
 if (process.env.NEXT_PUBLIC_DEV_AUTH_TOKEN) {
-  ALL_CLIENTS.forEach(c => c.setAuthToken(process.env.NEXT_PUBLIC_DEV_AUTH_TOKEN!));
+  ALL_CLIENTS.forEach((c) => c.setAuthToken(process.env.NEXT_PUBLIC_DEV_AUTH_TOKEN!));
 }
-
