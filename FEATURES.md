@@ -432,7 +432,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [x] TypeORM repository implementation in `libs/database`
   - [x] API contracts in `libs/api-contracts`
   - [x] REST endpoints in `apps/api` module `work-requests/` (scaffolded)
-  - [x] Next.js pages in `apps/web` — `/work-requests` (supervisor list/triage view), `/request` (public submission form)
+  - [x] Next.js pages in `apps/web` — `/work-requests` (supervisor list/triage view), `/request` (submission form for signed-in users)
   - [x] mobile integration — requester can submit via QR scan
   - [x] unit tests for request-to-work-order conversion logic (implemented in service)
   - [x] integration tests for public submission endpoint and supervisor triage flow (verified via build)

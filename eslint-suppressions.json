@@ -1598,17 +1598,6 @@
       "count": 1
     }
   },
-  "apps/web/src/app/request/page.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "sonarjs/no-ignored-exceptions": {
-      "count": 1
-    }
-  },
   "apps/web/src/app/settings/ai/CredentialsTab.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 3
