@@ -146,11 +146,11 @@ Both check the signature of every event with the same setting, `RAZORPAY_WEBHOOK
    - **Setting is missing:** set `RAZORPAY_WEBHOOK_SECRET` in `.env` and start the API with it: `docker compose up -d api`. (`docker compose restart` keeps the old settings.) The payments address also logs `RAZORPAY_WEBHOOK_SECRET is not set: every Razorpay webhook request is rejected`.
    - **Signature is wrong:** this answer is normal in step 2, because that event has no signature. Look in the API log for the same message at the times of Razorpay's own delivery attempts. If it is there, the setting differs from the secret in Razorpay Dashboard → Webhooks. Make them the same and start the API again as above. If it is not there, the signature is not the cause: go on with step 4.
 
-4. **Send the event again from the Razorpay dashboard**, unless the payment's `reference_number` starts with `rzp_pay_` (see step 5). Razorpay's guide is [Replay Webhook Events](https://razorpay.com/docs/webhooks/replay-events). If Razorpay disabled the webhook, enable it first. This is the way to finish a pending payment. Never mark a payment or an invoice as paid by hand in the database.
+4. **Send the event again from the Razorpay dashboard.** Razorpay's guide is [Replay Webhook Events](https://razorpay.com/docs/webhooks/replay-events). If Razorpay disabled the webhook, enable it first. This is the way to finish a pending payment. Never mark a payment or an invoice as paid by hand in the database.
 
-5. **Check the result.** An event with a correct signature is answered with status 201, even when the API changes nothing. If nothing changed after a 201, check that the event went to the right address and is in the table at the top. Then compare:
-   - **Payment:** the API finds it by the order id in the event, which must equal the payment's `reference_number`. A reference that starts with `rzp_pay_` was made by the API itself and never matches. Sending the event again does not help: report it to the development team.
-   - **Subscription:** the event must name the tenant in `notes.tenantId`. The API does not match the plan in the event yet: it saves `plan_unknown` as the plan. Report that to the development team too.
+5. **Check the result.** An event with a correct signature is answered with status 201, even when the API changes nothing. If nothing changed after a 201, check that the event went to the right address and is in the table at the top. Then:
+   - **Payment:** compare the order id in the event with the payment's `reference_number`. If they differ, sending the event again does not help: report it to the development team.
+   - **Subscription:** the event must name the tenant in `notes.tenantId`. Then check the plan that was saved. If it is not the plan in the event, report it to the development team.
 
 6. **Manually activate subscription** if a pilot customer is blocked:
    ```sql
