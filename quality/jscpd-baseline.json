@@ -86,14 +86,6 @@
     "copiedTokens": 135,
     "copies": ["65-71 as in apps/web/src/app/procedures/new/page.tsx:82-88"]
   },
-  "apps/web/src/app/calibration/[id]/page.tsx": {
-    "copiedTokens": 2166,
-    "copies": ["1-287 as in apps/web/src/app/calibration/new/page.tsx:1-287"]
-  },
-  "apps/web/src/app/calibration/new/page.tsx": {
-    "copiedTokens": 2166,
-    "copies": ["1-287 as in apps/web/src/app/calibration/[id]/page.tsx:1-287"]
-  },
   "apps/web/src/app/field-service/_components/DispatchMap.tsx": {
     "copiedTokens": 177,
     "copies": ["17-43 as in apps/api/src/modules/field-service/dispatch.service.ts:36-62"]
