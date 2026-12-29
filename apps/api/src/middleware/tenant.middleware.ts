@@ -13,8 +13,8 @@ export const IAM_TOKEN_VERIFIER = 'IAM_TOKEN_VERIFIER';
  *     demo-token script keeps working locally. NEVER active when NODE_ENV=production.
  *
  * The legacy X-Tenant-Id header is still accepted as a fallback when no Authorization header
- * is present — used by the public work-request portal and the mobile demo flow. Routes that
- * require a real principal should not accept this header (gated by @Public or RBAC).
+ * is present — used by the public work-request portal. TenantGuard requires a signed-in user on
+ * every route that is not @Public().
  *
  * Health checks and Razorpay webhooks pass through without a tenant context.
  */

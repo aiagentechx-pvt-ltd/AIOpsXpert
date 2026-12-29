@@ -13,7 +13,8 @@ export const IS_PUBLIC_KEY = 'isPublic';
 export const Public = () => SetMetadata(IS_PUBLIC_KEY, true);
 
 /**
- * Guard that ensures a valid TenantContext exists (populated by TenantMiddleware).
+ * Guard that lets only a signed-in user of a tenant reach a route, unless the route is `@Public()`.
+ * TenantMiddleware puts the tenant and the user on the request.
  */
 @Injectable()
 export class TenantGuard implements CanActivate {
@@ -34,6 +35,10 @@ export class TenantGuard implements CanActivate {
 
     if (!tenantContext || !tenantContext.tenantId) {
       throw new UnauthorizedException('Tenant context missing or invalid');
+    }
+
+    if (!tenantContext.userId) {
+      throw new UnauthorizedException('This route requires a signed-in user');
     }
 
     return true;
