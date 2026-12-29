@@ -1,17 +1,7 @@
-"use client";
+'use client';
 
 import React from 'react';
-import {
-  Menu,
-  Maximize,
-  Minimize,
-  Sun,
-  Moon,
-  Search,
-  Command,
-  LogOut,
-  User,
-} from 'lucide-react';
+import { Menu, Maximize, Minimize, Sun, Moon, Search, Command, LogOut, User } from 'lucide-react';
 import { useLayout } from './LayoutProvider';
 import { useTheme } from 'next-themes';
 import { Button } from './ui/button';
@@ -22,21 +12,13 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger
+  DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { NotificationBell } from './notifications/NotificationBell';
 import { useAuth } from '@/context/AuthContext';
 
 export const TopBar = () => {
-  const {
-    sidebarOpen,
-    setSidebarOpen,
-    topBarVisible,
-    isFullScreen,
-    toggleFullScreen,
-    locale,
-    setLocale
-  } = useLayout();
+  const { sidebarOpen, setSidebarOpen, topBarVisible, isFullScreen, toggleFullScreen, locale, setLocale } = useLayout();
 
   // The theme on the screen: the saved choice can be "system".
   const { resolvedTheme, setTheme } = useTheme();
@@ -48,7 +30,7 @@ export const TopBar = () => {
   React.useEffect(() => {
     setMounted(true);
   }, []);
-  
+
   if (!topBarVisible) return null;
 
   const isDarkTheme = resolvedTheme === 'dark';
@@ -57,9 +39,9 @@ export const TopBar = () => {
   return (
     <header className="h-16 border-b bg-card/80 backdrop-blur-md sticky top-0 z-40 px-6 flex items-center justify-between transition-all">
       <div className="flex items-center gap-4">
-        <Button 
-          variant="ghost" 
-          size="icon" 
+        <Button
+          variant="ghost"
+          size="icon"
           aria-label={sidebarOpen ? t('topBar.closeSidebar') : t('topBar.openSidebar')}
           onClick={() => setSidebarOpen(!sidebarOpen)}
           className="text-muted-foreground hover:text-foreground"
@@ -67,7 +49,7 @@ export const TopBar = () => {
           <Menu size={20} />
         </Button>
 
-        <div 
+        <div
           onClick={() => {}}
           className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-muted/50 rounded-full border border-border/50 text-muted-foreground hover:bg-muted transition-colors cursor-pointer group"
         >
@@ -88,17 +70,27 @@ export const TopBar = () => {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="glass">
-            <DropdownMenuItem onClick={() => setLocale('en')} className="cursor-pointer">English (EN)</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setLocale('hi')} className="cursor-pointer">Hindi (HI)</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setLocale('te')} className="cursor-pointer">Telugu (TE)</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setLocale('bn')} className="cursor-pointer">Bangla (BN)</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setLocale('si')} className="cursor-pointer">Sinhala (SI)</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setLocale('en')} className="cursor-pointer">
+              English (EN)
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setLocale('hi')} className="cursor-pointer">
+              Hindi (HI)
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setLocale('te')} className="cursor-pointer">
+              Telugu (TE)
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setLocale('bn')} className="cursor-pointer">
+              Bangla (BN)
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setLocale('si')} className="cursor-pointer">
+              Sinhala (SI)
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <Button 
-          variant="ghost" 
-          size="icon" 
+        <Button
+          variant="ghost"
+          size="icon"
           aria-label={isFullScreen ? t('topBar.leaveFullScreen') : t('topBar.enterFullScreen')}
           onClick={toggleFullScreen}
           className="text-muted-foreground hover:text-foreground hidden sm:flex"
@@ -106,9 +98,9 @@ export const TopBar = () => {
           {isFullScreen ? <Minimize size={20} /> : <Maximize size={20} />}
         </Button>
 
-        <Button 
-          variant="ghost" 
-          size="icon" 
+        <Button
+          variant="ghost"
+          size="icon"
           aria-label={isDarkTheme ? t('topBar.useLightTheme') : t('topBar.useDarkTheme')}
           onClick={() => setTheme(isDarkTheme ? 'light' : 'dark')}
           className="text-muted-foreground hover:text-foreground"
@@ -130,9 +122,7 @@ export const TopBar = () => {
                   {user?.fullName ? user.fullName[0].toUpperCase() : <User size={14} />}
                 </span>
               </div>
-              <span className="hidden sm:block text-xs font-medium max-w-[120px] truncate">
-                {accountName}
-              </span>
+              <span className="hidden sm:block text-xs font-medium max-w-[120px] truncate">{accountName}</span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-52 glass">
@@ -141,15 +131,13 @@ export const TopBar = () => {
                 <div className="px-3 py-2">
                   <p className="text-xs font-semibold truncate">{user.fullName || user.email}</p>
                   <p className="text-[11px] text-muted-foreground truncate">{user.email}</p>
-                  {user.roles.length > 0 && (
-                    <p className="text-[10px] text-primary/70 mt-0.5 capitalize">{user.roles[0]}</p>
-                  )}
+                  {user.roles.length > 0 && <p className="text-[10px] text-primary/70 mt-0.5 capitalize">{user.roles[0]}</p>}
                 </div>
                 <DropdownMenuSeparator />
               </>
             )}
             <DropdownMenuItem
-              className="cursor-pointer text-destructive focus:text-destructive gap-2"
+              className="cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive gap-2"
               onClick={logout}
             >
               <LogOut size={14} />
