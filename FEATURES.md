@@ -1112,6 +1112,7 @@ Resolved since May 10:
 Remaining critical gaps:
 
 - ~~Calibration Management — 0%~~ — ✅ FIXED (stale as of this audit): `libs/calibration` (engine, tolerance evaluation, certificate PDF generation) + `apps/api/src/modules/calibration/` (controller, service, cron) + domain `calibration.repository.ts` + mobile List/Record/History screens all shipped.
+  - [x] a saved schedule can be changed on `/calibration/<id>`, opened from the list (#333); unit-tested, tried in a browser
 - **Audit DB persistence** — events flow through `EventBus` but still need explicit write-through to `audit_log` table (~55%).
 - **GPS/Geofencing enforcement** — domain models + proximity logic exist; GPS accuracy validation middleware, travel tracking, and dispatch UI missing (~35%).
 - **CI/CD pipeline** — still missing (no GitHub Actions / GitLab CI, Docker builds, staging env).

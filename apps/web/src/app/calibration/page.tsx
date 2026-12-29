@@ -146,10 +146,11 @@ export default function CalibrationPage() {
                               <History className="h-4 w-4" />
                             </Button>
                             <Button
+                              aria-label="Change schedule"
                               variant="ghost"
                               size="icon"
                               className="hover:bg-white/10 text-muted-foreground"
-                              onClick={() => router.push(`/calibration/edit/${schedule.id}`)}
+                              onClick={() => router.push(`/calibration/${schedule.id}`)}
                             >
                               <ExternalLink className="h-4 w-4" />
                             </Button>

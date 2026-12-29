@@ -1102,17 +1102,6 @@
       "count": 1
     }
   },
-  "apps/web/src/app/calibration/[id]/page.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    },
-    "sonarjs/no-ignored-exceptions": {
-      "count": 2
-    }
-  },
   "apps/web/src/app/calibration/certificates/page.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 2
