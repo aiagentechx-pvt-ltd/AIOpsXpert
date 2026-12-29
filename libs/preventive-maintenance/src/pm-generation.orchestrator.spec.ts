@@ -294,4 +294,40 @@ describe('PmGenerationOrchestrator with due schedules', () => {
     expect(store.schedules.get('schedule_1')?.nextDueDate).toEqual(IN_SEVEN_DAYS);
     expect(store.workOrders.size).toBe(0);
   });
+
+  it('#406 TC1 an 8-hour schedule gives a work order for each due time of a day', async () => {
+    const store = pmStore({
+      ...DUE_SCHEDULE,
+      intervalType: IntervalType.Hours,
+      intervalValue: 8,
+      nextDueDate: new Date('2026-05-31T00:00:00Z'),
+    });
+
+    for (const run of ['2026-05-31T00:01:00Z', '2026-05-31T08:02:00Z', '2026-05-31T16:03:00Z']) {
+      await store.orchestrator.recoverMissedExecutions('tenant_a', new Date(run));
+    }
+
+    expect(store.workOrders.size).toBe(3);
+    expect([...store.logs.values()].map(({ status }) => status)).toEqual(['generated', 'generated', 'generated']);
+  });
+
+  it('#406 TC2 one due time gives one work order, also when it is processed again', async () => {
+    const store = pmStore(DUE_SCHEDULE);
+
+    await store.orchestrator.processDueSchedule('tenant_a', { ...DUE_SCHEDULE }, NOW);
+    await store.orchestrator.processDueSchedule('tenant_a', { ...DUE_SCHEDULE }, new Date('2026-05-31T11:00:00Z'));
+
+    expect(store.workOrders.size).toBe(1);
+    expect(store.logs.size).toBe(1);
+  });
+
+  it('#406 TC3 a skipped cycle is stored under its due time', async () => {
+    const store = pmStore({ ...DUE_SCHEDULE, nextDueDate: new Date('2026-05-11T20:15:00Z') });
+
+    await store.orchestrator.recoverMissedExecutions('tenant_a', NOW);
+
+    expect([...store.logs.values()]).toEqual([
+      expect.objectContaining({ status: 'skipped', idempotencyKey: 'pm-skip:tenant_a:schedule_1:2026-05-11T20:15Z' }),
+    ]);
+  });
 });

@@ -818,6 +818,7 @@ Health check endpoint (no auth required).
 | `403` | `ForbiddenError` | `ERROR_FORBIDDEN` | Insufficient permissions |
 | `404` | `NotFoundError` | `ERROR_NOT_FOUND` | Entity not found |
 | `409` | `VersionConflictError` | `ERROR_VERSION_CONFLICT` | Optimistic concurrency conflict |
+| `409` | `InsufficientStockError` | `ERROR_INSUFFICIENT_STOCK` | Fewer pieces of a part in stock than asked for |
 | `429` | `RateLimitError` | `ERROR_RATE_LIMITED` | Too many requests |
 | `500` | `InternalError` | `ERROR_INTERNAL` | Unexpected server error |
 

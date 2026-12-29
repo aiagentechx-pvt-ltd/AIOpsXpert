@@ -1,55 +1,64 @@
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { Asset, AssetRepository } from '@aiopsxpert/domain';
 import { AssetEntity } from '../entities/asset.entity';
 import { inUnitOfWork } from '../typeorm-unit-of-work';
 
 export class TypeOrmAssetRepository implements AssetRepository {
-  constructor(
-    private readonly repository: Repository<AssetEntity>
-  ) {}
+  constructor(private readonly repository: Repository<AssetEntity>) {}
 
   async findById(tenantId: string, id: string): Promise<Asset | null> {
     const entity = await inUnitOfWork(this.repository, (repository) =>
-      repository.findOne({ where: { tenantId, id, isDeleted: false } })
+      repository.findOne({ where: { tenantId, id, isDeleted: false } }),
     );
     return entity ? this.mapToDomain(entity) : null;
   }
 
   async findByIdForUpdate(tenantId: string, id: string): Promise<Asset | null> {
     const entity = await inUnitOfWork(this.repository, (repository) =>
-      repository.findOne({ where: { tenantId, id, isDeleted: false }, lock: { mode: 'pessimistic_write' } })
+      repository.findOne({ where: { tenantId, id, isDeleted: false }, lock: { mode: 'pessimistic_write' } }),
     );
     return entity ? this.mapToDomain(entity) : null;
   }
 
-  async countByTenant(tenantId: string): Promise<number> {
-    return inUnitOfWork(this.repository, (repository) =>
-      repository.count({ where: { tenantId, isDeleted: false } })
+  async findByIds(tenantId: string, ids: string[]): Promise<Asset[]> {
+    if (ids.length === 0) return [];
+    const entities = await inUnitOfWork(this.repository, (repository) =>
+      repository.find({ where: { tenantId, id: In(ids), isDeleted: false } }),
     );
+    return entities.map((entity) => this.mapToDomain(entity));
+  }
+
+  async countByTenant(tenantId: string): Promise<number> {
+    return inUnitOfWork(this.repository, (repository) => repository.count({ where: { tenantId, isDeleted: false } }));
   }
 
   async findByTenant(tenantId: string, options?: { skip?: number; take?: number }): Promise<{ items: Asset[]; total: number }> {
-    const [entities, total] = await inUnitOfWork(this.repository, (repository) => repository.findAndCount({
-      where: { tenantId, isDeleted: false },
-      take: options?.take ?? 20,
-      skip: options?.skip ?? 0,
-      order: { createdAt: 'DESC' }
-    }));
+    const [entities, total] = await inUnitOfWork(this.repository, (repository) =>
+      repository.findAndCount({
+        where: { tenantId, isDeleted: false },
+        take: options?.take ?? 20,
+        skip: options?.skip ?? 0,
+        order: { createdAt: 'DESC' },
+      }),
+    );
 
     return {
-      items: entities.map(entity => this.mapToDomain(entity)),
-      total
+      items: entities.map((entity) => this.mapToDomain(entity)),
+      total,
     };
   }
 
   async search(tenantId: string, term: string): Promise<Asset[]> {
-    const entities = await inUnitOfWork(this.repository, (repository) => repository.createQueryBuilder('asset')
-      .where('asset.tenantId = :tenantId', { tenantId })
-      .andWhere('asset.isDeleted = false')
-      .andWhere('(asset.name ILIKE :term OR asset.serialNumber ILIKE :term)', { term: `%${term}%` })
-      .getMany());
+    const entities = await inUnitOfWork(this.repository, (repository) =>
+      repository
+        .createQueryBuilder('asset')
+        .where('asset.tenantId = :tenantId', { tenantId })
+        .andWhere('asset.isDeleted = false')
+        .andWhere('(asset.name ILIKE :term OR asset.serialNumber ILIKE :term)', { term: `%${term}%` })
+        .getMany(),
+    );
 
-    return entities.map(entity => this.mapToDomain(entity));
+    return entities.map((entity) => this.mapToDomain(entity));
   }
 
   async findAll(tenantId: string, options?: { categoryId?: string; limit?: number; offset?: number }): Promise<Asset[]> {
@@ -58,32 +67,36 @@ export class TypeOrmAssetRepository implements AssetRepository {
       where.categoryId = options.categoryId;
     }
 
-    const entities = await inUnitOfWork(this.repository, (repository) => repository.find({
-      where,
-      take: options?.limit ?? 20,
-      skip: options?.offset ?? 0,
-      order: { createdAt: 'DESC' }
-    }));
+    const entities = await inUnitOfWork(this.repository, (repository) =>
+      repository.find({
+        where,
+        take: options?.limit ?? 20,
+        skip: options?.offset ?? 0,
+        order: { createdAt: 'DESC' },
+      }),
+    );
 
-    return entities.map(entity => this.mapToDomain(entity));
+    return entities.map((entity) => this.mapToDomain(entity));
   }
 
   async listAllByTenant(tenantId: string): Promise<Asset[]> {
     const entities = await this.repository.find({
       where: { tenantId, isDeleted: false },
-      order: { createdAt: 'DESC', id: 'ASC' }
+      order: { createdAt: 'DESC', id: 'ASC' },
     });
-    return entities.map(entity => this.mapToDomain(entity));
+    return entities.map((entity) => this.mapToDomain(entity));
   }
 
   async sumOwnershipCostByTenant(tenantId: string): Promise<number> {
-    const result = await inUnitOfWork(this.repository, (repository) => repository
-      .createQueryBuilder('asset')
-      .select('COALESCE(SUM(CAST(asset.ownershipCostPerMonth AS DECIMAL)), 0)', 'total')
-      .where('asset.tenantId = :tenantId', { tenantId })
-      .andWhere('asset.isDeleted = false')
-      .andWhere('asset.ownershipCostPerMonth IS NOT NULL')
-      .getRawOne<{ total: string }>());
+    const result = await inUnitOfWork(this.repository, (repository) =>
+      repository
+        .createQueryBuilder('asset')
+        .select('COALESCE(SUM(CAST(asset.ownershipCostPerMonth AS DECIMAL)), 0)', 'total')
+        .where('asset.tenantId = :tenantId', { tenantId })
+        .andWhere('asset.isDeleted = false')
+        .andWhere('asset.ownershipCostPerMonth IS NOT NULL')
+        .getRawOne<{ total: string }>(),
+    );
     return parseFloat(result?.total ?? '0');
   }
 
@@ -95,21 +108,21 @@ export class TypeOrmAssetRepository implements AssetRepository {
 
   async findByCategory(tenantId: string, categoryId: string): Promise<Asset[]> {
     const entities = await inUnitOfWork(this.repository, (repository) =>
-      repository.find({ where: { tenantId, categoryId, isDeleted: false } })
+      repository.find({ where: { tenantId, categoryId, isDeleted: false } }),
     );
-    return entities.map(entity => this.mapToDomain(entity));
+    return entities.map((entity) => this.mapToDomain(entity));
   }
 
   async findBySerialNumber(tenantId: string, serialNumber: string): Promise<Asset | null> {
     const entity = await inUnitOfWork(this.repository, (repository) =>
-      repository.findOne({ where: { tenantId, serialNumber, isDeleted: false } })
+      repository.findOne({ where: { tenantId, serialNumber, isDeleted: false } }),
     );
     return entity ? this.mapToDomain(entity) : null;
   }
 
   async softDelete(tenantId: string, id: string): Promise<void> {
     await inUnitOfWork(this.repository, (repository) =>
-      repository.update({ tenantId, id }, { isDeleted: true, deletedAt: new Date() })
+      repository.update({ tenantId, id }, { isDeleted: true, deletedAt: new Date() }),
     );
   }
 
@@ -153,10 +166,9 @@ export class TypeOrmAssetRepository implements AssetRepository {
       // The database sets these three, so mapToEntity leaves them out.
       createdAt: entity.createdAt,
       updatedAt: entity.updatedAt,
-      version: entity.version
+      version: entity.version,
     };
   }
-
 
   private mapToEntity(domain: Asset): AssetEntity {
     const entity = new AssetEntity();

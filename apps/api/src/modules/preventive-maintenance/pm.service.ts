@@ -1,3 +1,4 @@
+import { isTimeZone } from 'class-validator';
 import { Injectable, Inject, Logger } from '@nestjs/common';
 import {
   PmScheduleRepository,
@@ -31,6 +32,7 @@ import {
   CALENDAR_REPOSITORY,
   PM_SCHEDULE_ENGINE,
   EntityNotFoundError,
+  ValidationError,
 } from '@aiopsxpert/domain';
 import {
   PmScheduleEngine,
@@ -81,10 +83,13 @@ export class PmService {
   }
 
   async createSchedule(schedule: MaintenanceSchedule): Promise<MaintenanceSchedule> {
+    if (schedule.timezone && !isTimeZone(schedule.timezone)) {
+      throw new ValidationError(`${schedule.timezone} is not a time zone`);
+    }
     const tenantConfig = await this.tenantConfigRepo.findByTenantId(this.tenantId);
-    if (!schedule.code && tenantConfig) {
-      const seq = await this.pmRepo.generateNextCode(this.tenantId, 'PM');
-      schedule.code = seq;
+    schedule.timezone = schedule.timezone || tenantConfig?.defaultTimezone || 'UTC';
+    if (!schedule.code) {
+      schedule.code = await this.pmRepo.generateNextCode(this.tenantId, 'PM');
     }
     schedule.tenantId = this.tenantId;
     schedule.id = schedule.id || createId();
@@ -111,11 +116,7 @@ export class PmService {
     schedule.isActive = true;
     schedule.version = 1;
     if (!schedule.nextDueDate) {
-      schedule.nextDueDate = this.recurrenceEngine.calculateNextDueDate(
-        schedule,
-        null,
-        schedule.timezone || tenantConfig?.defaultTimezone || 'UTC',
-      );
+      schedule.nextDueDate = this.recurrenceEngine.calculateNextDueDate(schedule, null, schedule.timezone);
     }
     return this.pmRepo.save(schedule);
   }
