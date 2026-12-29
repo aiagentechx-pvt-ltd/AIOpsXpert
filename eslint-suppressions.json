@@ -3220,10 +3220,7 @@
   },
   "libs/database/src/repositories/work-order.repository.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
+      "count": 1
     }
   },
   "libs/database/src/seed.ts": {

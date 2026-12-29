@@ -158,13 +158,6 @@ describe('Tenant Isolation Integration (Database)', () => {
       });
     });
 
-    it('should not leak cross-tenant data during aggregations (calculateSlaCompliance)', async () => {
-      const metricsA = await workOrderRepo.calculateSlaCompliance(TENANT_A, new Date('2020-01-01'), new Date('2030-01-01'));
-      // Regardless of the internal math, the base query must restrict to TENANT_A.
-      // If it leaked, it would count TENANT_B's as well. Since we seeded 5, total should be 5.
-      expect(metricsA.totalCompleted).toBe(4);
-    });
-
     it('#321 TC2 history of many work orders matches loading it one by one', async () => {
       const pumpWorkOrderId = uuidv4();
       const fanWorkOrderId = uuidv4();

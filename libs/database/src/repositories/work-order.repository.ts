@@ -7,7 +7,6 @@ import type {
   WorkOrderHistory,
   WorkOrderRepository,
 } from '@aiopsxpert/domain';
-import { WorkOrderPriority } from '@aiopsxpert/domain';
 import { InspectionEntity, InspectionItemEntity } from '../entities/inspection.entity';
 import { WorkOrderAssetEntity, WorkOrderEntity, WorkOrderHistoryEntity } from '../entities/work-order.entity';
 
@@ -143,18 +142,6 @@ export class TypeOrmWorkOrderRepository implements WorkOrderRepository {
     });
   }
 
-  async countSlaWarnings(tenantId: string): Promise<number> {
-    // For now, count critical work orders as warnings (as done in previous stub)
-    // In a real system, this would use a proper SLA calculation query
-    return this.workOrderRepo.count({
-      where: {
-        tenantId,
-        priority: WorkOrderPriority.Critical,
-        status: In(['created', 'assigned', 'in_progress']),
-      },
-    });
-  }
-
   async save(workOrder: WorkOrder): Promise<WorkOrder> {
     return this.saveWorkOrder(workOrder);
   }
@@ -174,14 +161,6 @@ export class TypeOrmWorkOrderRepository implements WorkOrderRepository {
       items: entities.map((e) => this.toDomainWorkOrder(e)),
       total,
     };
-  }
-
-  async calculateSlaCompliance(tenantId: string, from?: Date, to?: Date): Promise<{ totalCompleted: number }> {
-    const where: any = { tenantId, status: In(['completed', 'approved']) };
-    // In a real implementation we would filter by date range
-    const totalCompleted = await this.workOrderRepo.count({ where });
-
-    return { totalCompleted };
   }
 
   async listActiveWorkOrdersForDashboard(tenantId: string, limit: number, siteId?: string): Promise<WorkOrder[]> {

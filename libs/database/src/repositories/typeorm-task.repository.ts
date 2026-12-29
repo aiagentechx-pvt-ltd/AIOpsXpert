@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, In, Repository } from 'typeorm';
+import { DataSource, In, Repository, SelectQueryBuilder } from 'typeorm';
 import {
   ClaimTaskInput,
+  CompletedTaskCounts,
   TaskAlreadyClaimedError,
   TaskRepository,
   WoTask,
@@ -11,6 +12,7 @@ import {
 } from '@aiopsxpert/domain';
 import { v4 as uuidv4 } from 'uuid';
 import { WoTaskEntity, WoTaskAssignmentEntity } from '../entities/task.entity';
+import { WorkOrderEntity } from '../entities/work-order.entity';
 
 /** The statuses in which the time limit of a task runs. */
 const STARTED_STATUSES = [WoTaskStatus.InProgress, WoTaskStatus.Paused];
@@ -324,6 +326,40 @@ export class TypeOrmTaskRepository implements TaskRepository {
       .andWhere('slaBreached = false')
       .execute();
     return result.affected === 1;
+  }
+
+  async countCompletedTasks(tenantId: string, since: Date, siteId?: string): Promise<CompletedTaskCounts> {
+    const completedTasks = this.queryTasks(tenantId, siteId)
+      .andWhere('t.status = :status', { status: WoTaskStatus.Completed })
+      .andWhere('t.completedAt >= :since', { since })
+      .andWhere('t.slaMinutes > 0');
+    const lateTasks = completedTasks.clone().andWhere('t.slaBreached = true');
+
+    const [total, late] = await Promise.all([completedTasks.getCount(), lateTasks.getCount()]);
+    return { total, late };
+  }
+
+  async countSlaBreachedTasks(tenantId: string, siteId?: string): Promise<number> {
+    return this.queryTasks(tenantId, siteId)
+      .andWhere('t.status IN (:...statuses)', { statuses: STARTED_STATUSES })
+      .andWhere('t.slaBreached = true')
+      .getCount();
+  }
+
+  /** The tasks of the tenant, or of the work orders at one of its sites. */
+  private queryTasks(tenantId: string, siteId?: string): SelectQueryBuilder<WoTaskEntity> {
+    const tasks = this.taskRepo
+      .createQueryBuilder('t')
+      .where('t.tenantId = :tenantId', { tenantId })
+      .andWhere('t.isDeleted = false');
+    if (!siteId) return tasks;
+
+    return tasks.innerJoin(
+      WorkOrderEntity,
+      'wo',
+      'CAST(wo.id AS text) = t.workOrderId AND wo.tenantId = t.tenantId AND wo.siteId = :siteId',
+      { siteId },
+    );
   }
 
   async listTasksByStatus(tenantId: string, status: string): Promise<WoTask[]> {
