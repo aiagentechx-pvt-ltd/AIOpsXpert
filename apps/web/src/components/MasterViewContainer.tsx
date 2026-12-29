@@ -1,21 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import {
-  LayoutGrid,
-  Table as TableIcon,
-  Search,
-  Filter,
-  Download,
-  Plus,
-  FileSpreadsheet,
-  FileText,
-  ChevronDown,
-} from 'lucide-react';
+import { LayoutGrid, Table as TableIcon, Search, Download, Plus, FileSpreadsheet, FileText, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Badge } from '@/components/ui/badge';
 
 interface MasterViewContainerProps {
   title: string;
@@ -119,40 +108,11 @@ export const MasterViewContainer: React.FC<MasterViewContainerProps> = ({
               <LayoutGrid className="h-4 w-4" />
             </Button>
           </div>
-
-          <Button
-            variant="outline"
-            className="bg-white dark:bg-card text-foreground border-slate-300 dark:border-border shadow-sm dark:shadow-none hover:bg-slate-50 dark:hover:bg-background h-10"
-          >
-            <Filter className="mr-2 h-4 w-4" /> Filters <Badge className="ml-2 bg-primary/20 text-primary border-none">2</Badge>
-          </Button>
         </div>
       </div>
 
       {/* Main View Area */}
       <div className="relative min-h-[400px]">{children(viewMode)}</div>
-
-      {/* Pagination Footer */}
-      <div className="flex items-center justify-between px-2 py-4 border-t border-border">
-        <p className="text-sm text-muted-foreground">Showing 1 to 10 of 42 entries</p>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled
-            className="bg-white dark:bg-card text-foreground border-slate-300 dark:border-border shadow-sm dark:shadow-none hover:bg-slate-50 dark:hover:bg-background"
-          >
-            Previous
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="bg-white dark:bg-card text-foreground border-slate-300 dark:border-border shadow-sm dark:shadow-none hover:bg-slate-50 dark:hover:bg-background"
-          >
-            Next
-          </Button>
-        </div>
-      </div>
     </div>
   );
 };
