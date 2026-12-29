@@ -116,23 +116,26 @@ describe('ContractCreditService', () => {
   let createCredit: ReturnType<typeof vi.fn>;
   let updateCredit: ReturnType<typeof vi.fn>;
   let updateEarnedCredit: ReturnType<typeof vi.fn>;
+  let updateStatus: ReturnType<typeof vi.fn>;
   let storedCredit: ContractCreditEvent | null;
 
   beforeEach(async () => {
     eventBus = new RecordingEventBus();
     createCredit = vi.fn(async (credit: CreateContractCreditEventInput) => ({ id: 'credit-1', ...credit }));
     storedCredit = null;
-    const applyPatch = async (_tenantId: string, _id: string, patch: Partial<ContractCreditEvent>) => ({
+    const applyPatch = async (_tenantId: string, _credit: unknown, patch: Partial<ContractCreditEvent>) => ({
       ...storedCredit,
       ...patch,
     });
     updateCredit = vi.fn(applyPatch);
     updateEarnedCredit = vi.fn(applyPatch);
+    updateStatus = vi.fn(applyPatch);
     const creditRepository = {
       findById: async () => storedCredit,
       findOpenForWorkOrder: async () => storedCredit,
       updateForRecompute: updateCredit,
       updateEarnedForRecompute: updateEarnedCredit,
+      updateStatus,
       sumEarnedInWindow: async () => 0,
       create: createCredit,
     };
@@ -333,5 +336,96 @@ describe('ContractCreditService', () => {
         payload: { creditEventId: 'credit-1', contractId: contract.id, previousAmount: 500, newAmount: 1000 },
       }),
     );
+  });
+
+  const claim = () => app.get(ContractCreditService).claim(TENANT_A, 'credit-1', 'user-1');
+  const dispute = () => app.get(ContractCreditService).dispute(TENANT_A, 'credit-1', 'Wrong amount');
+  const voidCredit = () => app.get(ContractCreditService).voidCredit(TENANT_A, 'credit-1');
+
+  const statusChanges = [
+    {
+      action: 'claim',
+      change: claim,
+      status: ContractCreditStatus.Claimed,
+      eventType: StandardEventType.ContractCreditClaimed,
+    },
+    {
+      action: 'dispute',
+      change: dispute,
+      status: ContractCreditStatus.Disputed,
+      eventType: StandardEventType.ContractCreditDisputed,
+    },
+    {
+      action: 'void',
+      change: voidCredit,
+      status: ContractCreditStatus.Void,
+      eventType: StandardEventType.ContractCreditVoid,
+    },
+  ];
+
+  it.each(statusChanges)(
+    '#478 TC3 a change of status is stored and publishes one event: $action',
+    async ({ change, status, eventType }) => {
+      storedCredit = creditWithStatus(ContractCreditStatus.Earned);
+
+      expect(await change()).toMatchObject({ id: 'credit-1', status });
+
+      expect(updateStatus).toHaveBeenCalledOnce();
+      expect(updateStatus).toHaveBeenCalledWith(
+        TENANT_A,
+        { id: 'credit-1', expectedStatus: ContractCreditStatus.Earned },
+        expect.objectContaining({ status }),
+      );
+      expect(eventBus.publish).toHaveBeenCalledOnce();
+      expect(eventBus.publish).toHaveBeenCalledWith(expect.objectContaining({ tenantId: TENANT_A, eventType }));
+    },
+  );
+
+  it.each(statusChanges)(
+    '#478 TC3 a change that came second is refused and publishes nothing: $action',
+    async ({ action, change }) => {
+      storedCredit = creditWithStatus(ContractCreditStatus.Earned);
+      updateStatus.mockImplementation(async () => {
+        storedCredit = creditWithStatus(ContractCreditStatus.AppliedToInvoice);
+        return null;
+      });
+
+      await expect(change()).rejects.toMatchObject({
+        name: 'InvalidStatusError',
+        message: `Cannot ${action} ContractCreditEvent in status: applied_to_invoice`,
+      });
+
+      expect(eventBus.publish).not.toHaveBeenCalled();
+    },
+  );
+
+  it('#478 TC3 a credit deleted meanwhile is reported as not found', async () => {
+    storedCredit = creditWithStatus(ContractCreditStatus.Earned);
+    updateStatus.mockImplementation(async () => {
+      storedCredit = null;
+      return null;
+    });
+
+    await expect(claim()).rejects.toMatchObject({ name: 'EntityNotFoundError' });
+
+    expect(eventBus.publish).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { action: 'claim', change: claim, status: ContractCreditStatus.Claimed },
+    { action: 'claim', change: claim, status: ContractCreditStatus.AppliedToInvoice },
+    { action: 'claim', change: claim, status: ContractCreditStatus.Disputed },
+    { action: 'claim', change: claim, status: ContractCreditStatus.Void },
+    { action: 'void', change: voidCredit, status: ContractCreditStatus.Void },
+  ])('#478 TC4 a credit in status $status cannot be changed: $action', async ({ action, change, status }) => {
+    storedCredit = creditWithStatus(status);
+
+    await expect(change()).rejects.toMatchObject({
+      name: 'InvalidStatusError',
+      message: `Cannot ${action} ContractCreditEvent in status: ${status}`,
+    });
+
+    expect(updateStatus).not.toHaveBeenCalled();
+    expect(eventBus.publish).not.toHaveBeenCalled();
   });
 });

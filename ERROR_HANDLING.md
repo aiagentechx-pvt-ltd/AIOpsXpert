@@ -70,6 +70,7 @@ All error responses use the `BaseResponse` envelope:
 | `InsufficientStockError` | `409 Conflict` | `INSUFFICIENT_STOCK` | `ERROR_INSUFFICIENT_STOCK` |
 | `InvalidTransitionError` | `400 Bad Request` | `INVALID_TRANSITION` | `ERROR_INVALID_TRANSITION` |
 | `IncidentTransitionError` | `400 Bad Request` | `INVALID_TRANSITION` | `ERROR_INVALID_TRANSITION` |
+| `InvalidStatusError` | `400 Bad Request` | `INVALID_TRANSITION` | `ERROR_INVALID_TRANSITION` |
 | `CircularDependencyError` | `400 Bad Request` | `CIRCULAR_DEPENDENCY` | `ERROR_CIRCULAR_DEPENDENCY` |
 | `NoEligibleWorkerError` | `400 Bad Request` | `NO_ELIGIBLE_WORKER` | `ERROR_NO_ELIGIBLE_WORKER` |
 | `AiCredentialUnreadableError` | `422 Unprocessable Entity` | `AI_CREDENTIAL_UNREADABLE` | `ERROR_AI_CREDENTIAL_UNREADABLE` |

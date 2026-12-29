@@ -4,7 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   AiCredentialUnreadableError,
   AiRoutingNotConfiguredError,
+  ContractCreditStatus,
   InsufficientStockError,
+  InvalidStatusError,
   PayoutConflictError,
 } from '@aiopsxpert/domain';
 import { GlobalExceptionFilter } from './global-exception.filter';
@@ -96,6 +98,13 @@ describe('GlobalExceptionFilter', () => {
         },
         intlCode: 'ERROR_INSUFFICIENT_STOCK',
       },
+    });
+  });
+
+  it('#478 TC4 a change that the status does not allow is answered with 400', () => {
+    expect(answerTo(new InvalidStatusError('ContractCreditEvent', ContractCreditStatus.Claimed, 'claim'))).toMatchObject({
+      status: 400,
+      body: { success: false, error: { message: 'Cannot claim ContractCreditEvent in status: claimed' } },
     });
   });
 });
