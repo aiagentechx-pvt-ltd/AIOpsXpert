@@ -158,10 +158,11 @@ describe('Tenant Isolation Integration (updates)', () => {
       const table = AppDataSource.getRepository<BaseTenantEntity>(entity);
       const { id } = await table.save({ ...fields, tenantId: TENANT_A });
       const stored = await table.findOneBy({ id });
+      const asRead = await repository().findById(TENANT_A, id);
 
       const updated = await repository().update(TENANT_A, id, otherIdentity());
 
-      expect(updated).toMatchObject({ id, tenantId: TENANT_A });
+      expect(updated).toEqual(asRead);
       expect(await table.findOneBy({ id })).toEqual(stored);
     },
   );
