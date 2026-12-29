@@ -452,7 +452,7 @@ export class WorkOrderService {
     const result = this.workflow.completeTask(task, {
       ...input,
       byUserId,
-      expectedVersion: task.version,
+      expectedVersion: input.expectedVersion,
       policy,
       workOrderType: workOrder.type,
       breakdownReasonId: workOrderWithReason.breakdownReasonId,

@@ -2,12 +2,13 @@ import { vi } from 'vitest';
 import {
   BreakdownReasonRepository,
   DowntimeRepository,
+  EventBus,
   ProcurementRepository,
   TaskRepository,
   TenantContext,
   WorkforceRepository,
   WorkOrderRepository,
-  WoTypePolicyRepository
+  WoTypePolicyRepository,
 } from '@aiopsxpert/domain';
 import { InventoryService } from '@aiopsxpert/inventory';
 import { WorkflowEngine } from '@aiopsxpert/workflow';
@@ -32,13 +33,14 @@ export function serviceWith(doubles: {
   audit?: AppAuditService;
   breakdownReasonRepo?: Partial<BreakdownReasonRepository>;
   inventoryService?: Partial<InventoryService>;
+  eventBus?: Partial<EventBus>;
 }): WorkOrderService {
   return new WorkOrderService(
     stub(doubles.workOrderRepo),
     new WorkflowEngine(),
     stub(), // assignmentEngine
     doubles.audit ?? stub({ record: vi.fn() }),
-    stub({ publish: vi.fn() }), // eventBus
+    stub(doubles.eventBus ?? { publish: vi.fn() }),
     stub(doubles.taskRepo),
     stub(doubles.workforceRepo),
     stub(doubles.procurementRepo),
@@ -52,6 +54,6 @@ export function serviceWith(doubles: {
     stub(doubles.woTypePolicyRepo),
     stub(doubles.downtimeRepo),
     stub(doubles.breakdownReasonRepo),
-    new TenantContext('tenant-a')
+    new TenantContext('tenant-a'),
   );
 }
