@@ -12,7 +12,6 @@ import { WorkRequestService } from './work-request.service';
 
 const TENANT_ID = 'tenant-a';
 const OTHER_TENANT_ID = 'tenant-b';
-const PUBLIC_TOKEN = 'token-of-tenant-a';
 
 const SITE_ID = 'aaaaaaaa-0000-4000-8000-000000000001';
 const ASSET_ID = 'aaaaaaaa-0000-4000-8000-000000000002';
@@ -34,9 +33,8 @@ const findByAsset = vi.fn(async () => [{ id: 'open-work-order', status: WorkOrde
 const saveWorkOrder = vi.fn(async (workOrder: object) => workOrder);
 const saveWorkOrderAsset = vi.fn();
 const publish = vi.fn();
-const sendEmail = vi.fn();
 
-function serviceFor(signedInTenantId: string): WorkRequestService {
+function createService(): WorkRequestService {
   const doubles = {
     workRequests: {
       create: createRequest,
@@ -48,9 +46,6 @@ function serviceFor(signedInTenantId: string): WorkRequestService {
       findByAsset,
       saveWorkOrder,
       saveWorkOrderAsset,
-    },
-    tenantConfigs: {
-      findAll: async () => [{ tenantId: TENANT_ID, publicAccessToken: PUBLIC_TOKEN, contactEmail: 'contact@example.com' }],
     },
     sites: {
       findById: lookUpIn([
@@ -71,11 +66,9 @@ function serviceFor(signedInTenantId: string): WorkRequestService {
     doubles.workRequests,
     doubles.workOrders,
     { publish },
-    doubles.tenantConfigs,
-    { sendEmail },
     doubles.sites,
     doubles.assets,
-    new TenantContext(signedInTenantId),
+    new TenantContext(TENANT_ID),
   ]);
 }
 
@@ -89,15 +82,6 @@ function requestWith(siteAndAsset: { siteId: string; assetId?: string }): Create
     ...siteAndAsset,
   };
 }
-
-const ROUTES = [
-  { route: 'signed in', create: (body: CreateWorkRequestRequest) => serviceFor(TENANT_ID).create(body) },
-  {
-    // The context holds another tenant, because on the public route only the token decides.
-    route: 'public',
-    create: (body: CreateWorkRequestRequest) => serviceFor(OTHER_TENANT_ID).createPublic(body, PUBLIC_TOKEN),
-  },
-];
 
 const REFUSED_REQUESTS = [
   { field: 'site', siteAndAsset: { siteId: UNKNOWN_ID, assetId: ASSET_ID }, error: ['Site', UNKNOWN_ID] },
@@ -121,23 +105,22 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe.each(ROUTES)('WorkRequestService, $route', ({ route, create }) => {
+describe('WorkRequestService.create', () => {
   it.each(REFUSED_REQUESTS)(
-    `#439 TC1 an unknown $field is refused before anything is stored: ${route}`,
+    '#439 TC1 an unknown $field is refused before anything is stored',
     async ({ siteAndAsset, error: [entity, id] }) => {
-      await expect(create(requestWith(siteAndAsset))).rejects.toThrow(new EntityNotFoundError(entity, id));
+      await expect(createService().create(requestWith(siteAndAsset))).rejects.toThrow(new EntityNotFoundError(entity, id));
 
       expect(findByAsset).not.toHaveBeenCalled();
       expect(createRequest).not.toHaveBeenCalled();
       expect(publish).not.toHaveBeenCalled();
-      expect(sendEmail).not.toHaveBeenCalled();
     },
   );
 
   it.each([{ assetId: ASSET_ID }, { assetId: undefined }])(
-    `#439 TC2 a request keeps its site and asset: ${route}, asset $assetId`,
+    '#439 TC2 a request keeps its site and asset: asset $assetId',
     async ({ assetId }) => {
-      await create(requestWith({ siteId: SITE_ID, assetId }));
+      await createService().create(requestWith({ siteId: SITE_ID, assetId }));
 
       expect(createRequest.mock.calls[0][0]).toMatchObject({ tenantId: TENANT_ID, siteId: SITE_ID, assetId });
     },
@@ -155,7 +138,7 @@ describe('WorkRequestService.convertToWorkOrder', () => {
       assetId: ASSET_ID,
     });
 
-    const workOrder = await serviceFor(TENANT_ID).convertToWorkOrder('request-1', 'user-1');
+    const workOrder = await createService().convertToWorkOrder('request-1', 'user-1');
 
     expect(workOrder).toMatchObject({ tenantId: TENANT_ID, siteId: SITE_ID });
     expect(saveWorkOrderAsset).toHaveBeenCalledWith(expect.objectContaining({ workOrderId: workOrder.id, assetId: ASSET_ID }));

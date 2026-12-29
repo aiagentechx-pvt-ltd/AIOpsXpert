@@ -3,6 +3,7 @@ import {
   CONTRACT_CREDIT_EVENT_REPOSITORY,
   ContractCreditEvent,
   ContractCreditEventRepository,
+  ContractCreditRecomputePatch,
   ContractCreditStatus,
   CreateContractCreditEventInput,
 } from '@aiopsxpert/domain';
@@ -41,11 +42,7 @@ export class TypeOrmContractCreditEventRepository implements ContractCreditEvent
     return entity ? this.toModel(entity) : null;
   }
 
-  async findOpenForWorkOrder(
-    tenantId: string,
-    contractId: string,
-    workOrderId: string,
-  ): Promise<ContractCreditEvent | null> {
+  async findOpenForWorkOrder(tenantId: string, contractId: string, workOrderId: string): Promise<ContractCreditEvent | null> {
     const entity = await this.repo.findOne({
       where: { tenantId, contractId, workOrderId, isDeleted: false },
     });
@@ -77,12 +74,7 @@ export class TypeOrmContractCreditEventRepository implements ContractCreditEvent
     return entities.map((e) => this.toModel(e));
   }
 
-  async sumEarnedInWindow(
-    tenantId: string,
-    contractId: string,
-    windowStart: Date,
-    windowEnd: Date,
-  ): Promise<number> {
+  async sumEarnedInWindow(tenantId: string, contractId: string, windowStart: Date, windowEnd: Date): Promise<number> {
     const result = await this.repo
       .createQueryBuilder('cce')
       .select('COALESCE(SUM(cce.credit_amount), 0)', 'sum')
@@ -122,16 +114,7 @@ export class TypeOrmContractCreditEventRepository implements ContractCreditEvent
     return this.toModel(saved);
   }
 
-  async updateForRecompute(
-    tenantId: string,
-    id: string,
-    patch: {
-      breachEndedAt?: Date;
-      breachMinutes: number;
-      creditAmount: number;
-      computationVersion: number;
-    },
-  ): Promise<ContractCreditEvent> {
+  async updateForRecompute(tenantId: string, id: string, patch: ContractCreditRecomputePatch): Promise<ContractCreditEvent> {
     const existing = await this.repo.findOne({ where: { id, tenantId, isDeleted: false } });
     if (!existing) {
       throw new Error(`ContractCreditEvent ${id} not found for tenant ${tenantId}`);
@@ -143,6 +126,23 @@ export class TypeOrmContractCreditEventRepository implements ContractCreditEvent
     existing.recomputedAt = new Date();
     const saved = await this.repo.save(existing);
     return this.toModel(saved);
+  }
+
+  async updateEarnedForRecompute(
+    tenantId: string,
+    id: string,
+    patch: ContractCreditRecomputePatch,
+  ): Promise<ContractCreditEvent | null> {
+    // One transaction, so that nobody else changes the credit before it is read back.
+    const entity = await this.repo.manager.transaction(async (manager) => {
+      const result = await manager.update(
+        ContractCreditEventEntity,
+        { id, tenantId, status: ContractCreditStatus.Earned, isDeleted: false },
+        { ...patch, recomputedAt: new Date() },
+      );
+      return result.affected === 1 ? manager.findOneBy(ContractCreditEventEntity, { id, tenantId }) : null;
+    });
+    return entity ? this.toModel(entity) : null;
   }
 
   private toModel(e: ContractCreditEventEntity): ContractCreditEvent {

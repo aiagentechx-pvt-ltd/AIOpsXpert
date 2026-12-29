@@ -12,7 +12,7 @@ export class TypeOrmWorkforceRepository implements WorkforceRepository {
     @InjectRepository(PoolEntity)
     private readonly poolRepo: Repository<PoolEntity>,
     @InjectRepository(WorkerSessionEntity)
-    private readonly sessionRepo: Repository<WorkerSessionEntity>
+    private readonly sessionRepo: Repository<WorkerSessionEntity>,
   ) {}
 
   async findUserById(tenantId: string, id: string): Promise<User | null> {
@@ -22,7 +22,7 @@ export class TypeOrmWorkforceRepository implements WorkforceRepository {
 
   async listUsersByTenant(tenantId: string): Promise<User[]> {
     const entities = await this.userRepo.find({ where: { tenantId, isDeleted: false } });
-    return entities.map(e => this.mapToUserDomain(e));
+    return entities.map((e) => this.mapToUserDomain(e));
   }
 
   async countUsersByTenant(tenantId: string): Promise<number> {
@@ -42,7 +42,7 @@ export class TypeOrmWorkforceRepository implements WorkforceRepository {
 
   async listPoolsByTenant(tenantId: string): Promise<Pool[]> {
     const entities = await this.poolRepo.find({ where: { tenantId, isDeleted: false } });
-    return entities.map(e => this.mapToPoolDomain(e));
+    return entities.map((e) => this.mapToPoolDomain(e));
   }
 
   async savePool(pool: Pool): Promise<Pool> {
@@ -57,17 +57,17 @@ export class TypeOrmWorkforceRepository implements WorkforceRepository {
   }
 
   async findActiveSessionByUser(tenantId: string, userId: string): Promise<WorkerSession | null> {
-    const entity = await this.sessionRepo.findOne({ 
-      where: { tenantId, userId, status: WorkerSessionStatus.Active, isDeleted: false } 
+    const entity = await this.sessionRepo.findOne({
+      where: { tenantId, userId, status: WorkerSessionStatus.Active, isDeleted: false },
     });
     return entity ? this.mapToSessionDomain(entity) : null;
   }
 
   async listActiveSessions(tenantId: string): Promise<WorkerSession[]> {
-    const entities = await this.sessionRepo.find({ 
-      where: { tenantId, status: WorkerSessionStatus.Active, isDeleted: false } 
+    const entities = await this.sessionRepo.find({
+      where: { tenantId, status: WorkerSessionStatus.Active, isDeleted: false },
     });
-    return entities.map(e => this.mapToSessionDomain(e));
+    return entities.map((e) => this.mapToSessionDomain(e));
   }
 
   async saveWorkerSession(session: WorkerSession): Promise<WorkerSession> {
@@ -84,7 +84,8 @@ export class TypeOrmWorkforceRepository implements WorkforceRepository {
       role: entity.role,
       skills: entity.skills,
       skillLevel: entity.skillLevel,
-      deviceToken: entity.deviceToken
+      deviceToken: entity.deviceToken,
+      siteIds: entity.siteIds,
     };
   }
 
@@ -97,6 +98,8 @@ export class TypeOrmWorkforceRepository implements WorkforceRepository {
     entity.skills = domain.skills;
     entity.skillLevel = domain.skillLevel;
     entity.deviceToken = domain.deviceToken;
+    // Never default to an empty list: it would open every site. Left undefined, `save` keeps what is stored.
+    if (domain.siteIds !== undefined) entity.siteIds = domain.siteIds;
     return entity;
   }
 
@@ -106,7 +109,7 @@ export class TypeOrmWorkforceRepository implements WorkforceRepository {
       tenantId: entity.tenantId,
       name: entity.name,
       locationIds: entity.locationIds,
-      skillType: entity.skillType
+      skillType: entity.skillType,
     };
   }
 
@@ -132,7 +135,7 @@ export class TypeOrmWorkforceRepository implements WorkforceRepository {
       checkinTime: entity.checkinTime,
       checkoutTime: entity.checkoutTime,
       status: entity.status,
-      currentTaskId: entity.currentTaskId
+      currentTaskId: entity.currentTaskId,
     };
   }
 
