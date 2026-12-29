@@ -229,12 +229,11 @@ import {
   SUBSCRIPTION_REPOSITORY,
   PRODUCTION_RUN_REPOSITORY,
   TenantContext,
-  EMAIL_TRANSPORT,
   PlanEnforcementEngine,
   ONBOARDING_PROGRESS_REPOSITORY,
   METER_READING_REPOSITORY,
 } from '@aiopsxpert/domain';
-import { RazorpayGateway, StripeGateway, ConsoleEmailTransport } from '@aiopsxpert/integration';
+import { RazorpayGateway, StripeGateway } from '@aiopsxpert/integration';
 import { CalendarController } from './modules/masters/calendar.controller';
 import { CalendarService } from './modules/masters/calendar.service';
 import { FinancialController } from './modules/masters/financial.controller';
@@ -958,10 +957,6 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
       inject: [SPARE_PART_REPOSITORY, SPARE_PART_USAGE_REPOSITORY],
     },
     // EVENT_BUS is provided globally by EventBusModule.
-    {
-      provide: EMAIL_TRANSPORT,
-      useClass: ConsoleEmailTransport,
-    },
     {
       provide: TenantContext,
       scope: Scope.REQUEST,

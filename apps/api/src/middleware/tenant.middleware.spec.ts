@@ -16,17 +16,20 @@ import { IAM_TOKEN_VERIFIER, TenantMiddleware, isHealthCheck } from './tenant.mi
  */
 @Controller()
 class ProbeController {
-  @Get('health') health() { return { status: 'ok' }; }
-  @Get('readiness') readiness() { return { status: 'ready' }; }
-  @Get('assets') assets() { return []; }
+  @Get('health') health() {
+    return { status: 'ok' };
+  }
+  @Get('readiness') readiness() {
+    return { status: 'ready' };
+  }
+  @Get('assets') assets() {
+    return [];
+  }
 }
 
 @Module({
   controllers: [ProbeController],
-  providers: [
-    TenantMiddleware,
-    { provide: IAM_TOKEN_VERIFIER, useValue: { verify: async () => ({}) } },
-  ],
+  providers: [TenantMiddleware, { provide: IAM_TOKEN_VERIFIER, useValue: { verify: async () => ({}) } }],
 })
 class ProbeModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
@@ -48,13 +51,10 @@ describe('TenantMiddleware health-check exemption', () => {
     await app?.close();
   });
 
-  it.each(['/health', '/readiness', '/health?probe=docker'])(
-    'lets %s through without a tenant',
-    async (path) => {
-      const res = await fetch(`${base}${path}`);
-      expect(res.status).toBe(200);
-    },
-  );
+  it.each(['/health', '/readiness', '/health?probe=docker'])('lets %s through without a tenant', async (path) => {
+    const res = await fetch(`${base}${path}`);
+    expect(res.status).toBe(200);
+  });
 
   it('still rejects tenant-scoped routes without a tenant', async () => {
     const res = await fetch(`${base}/assets`);
@@ -180,7 +180,7 @@ describe('TenantMiddleware Razorpay webhook exemption', () => {
     await app?.close();
   });
 
-  it.each([
+  it.each<{ case: string; path: string; headers: Record<string, string> }>([
     { case: 'billing', path: '/billing/webhook/razorpay', headers: {} },
     { case: 'payments', path: '/payments/webhook/razorpay', headers: {} },
     { case: 'with a query string', path: '/payments/webhook/razorpay?attempt=2', headers: {} },

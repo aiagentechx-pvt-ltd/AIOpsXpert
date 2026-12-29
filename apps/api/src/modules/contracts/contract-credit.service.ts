@@ -6,6 +6,7 @@ import {
   CONTRACT_CREDIT_EVENT_REPOSITORY,
   ContractCreditEvent,
   ContractCreditEventRepository,
+  ContractCreditRecomputePatch,
   ContractCreditStatus,
   ContractCreditTrigger,
   EntityNotFoundError,
@@ -18,6 +19,18 @@ import {
   StandardEventType,
 } from '@aiopsxpert/domain';
 import { ContractCreditEngine, type ContractCreditAssetSnapshot } from '@aiopsxpert/billing';
+
+interface CreditSource {
+  contract: ServiceContract;
+  asset: Asset;
+}
+
+interface Breach {
+  trigger: ContractCreditTrigger;
+  breachStartedAt: Date;
+  breachEndedAt?: Date;
+  breachMinutes: number;
+}
 
 /**
  * Keeps the credits a vendor owes when a contract's SLA is breached.
@@ -70,15 +83,9 @@ export class ContractCreditService implements OnModuleInit {
     }
   }
 
-  async processBreachCredit(input: {
-    tenantId: string;
-    assetId: string;
-    workOrderId?: string;
-    trigger: ContractCreditTrigger;
-    breachStartedAt: Date;
-    breachEndedAt?: Date;
-    breachMinutes: number;
-  }): Promise<ContractCreditEvent | null> {
+  async processBreachCredit(
+    input: Breach & { tenantId: string; assetId: string; workOrderId?: string },
+  ): Promise<ContractCreditEvent | null> {
     const { tenantId, assetId, workOrderId } = input;
 
     const asset = await this.assetRepo.findById(tenantId, assetId);
@@ -91,13 +98,11 @@ export class ContractCreditService implements OnModuleInit {
       const existing = await this.creditRepo.findOpenForWorkOrder(tenantId, contract.id, workOrderId);
       // findOpenForWorkOrder returns a credit in any status, but only an earned one may still change.
       if (existing && existing.status !== ContractCreditStatus.Earned) {
-        this.logger.warn(
-          `Credit ${existing.id} (tenant ${tenantId}) is ${existing.status}, so a repeated breach leaves it unchanged (${existing.breachMinutes} minutes recorded, ${input.breachMinutes} reported)`,
-        );
+        this.warnCreditUnchanged(existing, input.breachMinutes);
         return existing;
       }
       if (existing) {
-        return this.recomputeExisting(tenantId, existing, contract, asset, input);
+        return this.recomputeEarned(existing, { contract, asset }, input);
       }
     }
 
@@ -161,18 +166,33 @@ export class ContractCreditService implements OnModuleInit {
     return creditEvent;
   }
 
-  private async recomputeExisting(
-    tenantId: string,
+  /** Returns null when the credit was deleted since it was read. */
+  private async recomputeEarned(
     existing: ContractCreditEvent,
-    contract: ServiceContract,
-    asset: Asset,
-    input: {
-      breachMinutes: number;
-      breachEndedAt?: Date;
-      trigger: ContractCreditTrigger;
-      breachStartedAt: Date;
-    },
-  ): Promise<ContractCreditEvent> {
+    source: CreditSource,
+    breach: Breach,
+  ): Promise<ContractCreditEvent | null> {
+    const { tenantId, id } = existing;
+    const patch = await this.computeRecomputePatch(existing, source, breach);
+
+    const updated = await this.creditRepo.updateEarnedForRecompute(tenantId, id, patch);
+    if (updated) {
+      this.publishRecomputed(existing, updated);
+      return updated;
+    }
+
+    // The credit is no longer earned, or was deleted, since it was read.
+    const current = await this.creditRepo.findById(tenantId, id);
+    if (current) this.warnCreditUnchanged(current, breach.breachMinutes);
+    return current;
+  }
+
+  private async computeRecomputePatch(
+    existing: ContractCreditEvent,
+    { contract, asset }: CreditSource,
+    breach: Breach,
+  ): Promise<ContractCreditRecomputePatch> {
+    const { tenantId } = existing;
     const now = new Date();
     const windowStart = new Date(now.getFullYear(), now.getMonth(), 1);
     const windowEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
@@ -184,34 +204,40 @@ export class ContractCreditService implements OnModuleInit {
       asset: this.toAssetSnapshot(asset),
       contract,
       workOrderId: existing.workOrderId,
-      trigger: input.trigger,
-      breachStartedAt: input.breachStartedAt,
-      breachEndedAt: input.breachEndedAt,
-      breachMinutes: input.breachMinutes,
+      trigger: breach.trigger,
+      breachStartedAt: breach.breachStartedAt,
+      breachEndedAt: breach.breachEndedAt,
+      breachMinutes: breach.breachMinutes,
       existingEarnedInWindow: existingEarned,
       now,
     });
 
-    const updated = await this.creditRepo.updateForRecompute(tenantId, existing.id, {
-      breachEndedAt: input.breachEndedAt,
-      breachMinutes: input.breachMinutes,
+    return {
+      breachEndedAt: breach.breachEndedAt,
+      breachMinutes: breach.breachMinutes,
       creditAmount: result.eligible ? result.creditAmount : 0,
       computationVersion: result.computationVersion,
-    });
+    };
+  }
 
+  private publishRecomputed(previous: ContractCreditEvent, updated: ContractCreditEvent): void {
     void this.eventBus.publish({
-      tenantId,
+      tenantId: updated.tenantId,
       eventType: StandardEventType.ContractCreditRecomputed,
       sourceSystem: 'ContractCreditService',
       payload: {
         creditEventId: updated.id,
-        contractId: contract.id,
-        previousAmount: existing.creditAmount,
+        contractId: updated.contractId,
+        previousAmount: previous.creditAmount,
         newAmount: updated.creditAmount,
       },
     });
+  }
 
-    return updated;
+  private warnCreditUnchanged(credit: ContractCreditEvent, reportedMinutes: number): void {
+    this.logger.warn(
+      `Credit ${credit.id} (tenant ${credit.tenantId}) is ${credit.status}, so a repeated breach leaves it unchanged (${credit.breachMinutes} minutes recorded, ${reportedMinutes} reported)`,
+    );
   }
 
   async manualRecompute(
@@ -228,12 +254,19 @@ export class ContractCreditService implements OnModuleInit {
     const contract = await this.procurementRepo.findContractById(tenantId, existing.contractId);
     if (!contract) throw new EntityNotFoundError('ServiceContract', existing.contractId);
 
-    return this.recomputeExisting(tenantId, existing, contract, asset, {
-      breachMinutes: patch.breachMinutes,
-      breachEndedAt: patch.breachEndedAt,
-      trigger: existing.trigger,
-      breachStartedAt: existing.breachStartedAt,
-    });
+    const recomputePatch = await this.computeRecomputePatch(
+      existing,
+      { contract, asset },
+      {
+        breachMinutes: patch.breachMinutes,
+        breachEndedAt: patch.breachEndedAt,
+        trigger: existing.trigger,
+        breachStartedAt: existing.breachStartedAt,
+      },
+    );
+    const updated = await this.creditRepo.updateForRecompute(tenantId, creditId, recomputePatch);
+    this.publishRecomputed(existing, updated);
+    return updated;
   }
 
   async claim(tenantId: string, creditId: string, claimedBy: string): Promise<ContractCreditEvent> {

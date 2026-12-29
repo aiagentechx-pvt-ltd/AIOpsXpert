@@ -173,7 +173,7 @@
   },
   "apps/api/src/modules/assets/asset-identification.service.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 2
+      "count": 1
     },
     "sonarjs/cognitive-complexity": {
       "count": 1
@@ -246,11 +246,6 @@
     }
   },
   "apps/api/src/modules/contracts/contract-credit.controller.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "apps/api/src/modules/contracts/contract-credit.service.ts": {
     "no-restricted-syntax": {
       "count": 1
     }
@@ -869,11 +864,6 @@
       "count": 6
     }
   },
-  "apps/api/src/modules/work-requests/work-request.controller.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
   "apps/api/src/modules/work-requests/work-request.service.ts": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
@@ -994,9 +984,6 @@
   },
   "apps/web/src/app/api/proxy/iam/[...path]/route.ts": {
     "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    },
-    "sonarjs/cognitive-complexity": {
       "count": 1
     },
     "sonarjs/no-ignored-exceptions": {
@@ -1397,19 +1384,16 @@
   },
   "apps/web/src/app/page.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 4
+      "count": 3
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 3
+      "count": 2
     },
     "sonarjs/no-dead-store": {
-      "count": 3
-    },
-    "sonarjs/no-nested-conditional": {
-      "count": 1
+      "count": 2
     },
     "sonarjs/no-unused-vars": {
-      "count": 3
+      "count": 2
     }
   },
   "apps/web/src/app/payments/page.tsx": {
@@ -1547,23 +1531,6 @@
       "count": 1
     },
     "sonarjs/no-ignored-exceptions": {
-      "count": 1
-    },
-    "sonarjs/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "apps/web/src/app/public/request/[tenantId]/page.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    },
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 2
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "sonarjs/no-dead-store": {
       "count": 1
     },
     "sonarjs/no-unused-vars": {
@@ -1891,26 +1858,8 @@
     }
   },
   "apps/web/src/app/work-orders/page.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 4
-    },
     "@typescript-eslint/no-non-null-assertion": {
       "count": 1
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 7
-    },
-    "sonarjs/no-dead-store": {
-      "count": 2
-    },
-    "sonarjs/no-ignored-exceptions": {
-      "count": 1
-    },
-    "sonarjs/no-unused-vars": {
-      "count": 2
-    },
-    "sonarjs/unused-import": {
-      "count": 4
     }
   },
   "apps/web/src/app/work-requests/page.tsx": {
@@ -2058,14 +2007,6 @@
       "count": 3
     }
   },
-  "apps/web/src/components/calibration/RecordCalibrationForm.tsx": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 5
-    },
-    "sonarjs/unused-import": {
-      "count": 2
-    }
-  },
   "apps/web/src/components/contracts/ContractModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 2
@@ -2149,20 +2090,8 @@
     }
   },
   "apps/web/src/components/oee/OeeDashboardWidget.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-vars": {
-      "count": 4
-    },
-    "sonarjs/no-dead-store": {
-      "count": 1
-    },
-    "sonarjs/no-ignored-exceptions": {
-      "count": 1
-    },
-    "sonarjs/no-unused-vars": {
-      "count": 1
+      "count": 2
     },
     "sonarjs/unused-import": {
       "count": 2
@@ -2204,11 +2133,6 @@
       "count": 1
     },
     "sonarjs/no-nested-conditional": {
-      "count": 1
-    }
-  },
-  "apps/web/src/components/ui/textarea.tsx": {
-    "@typescript-eslint/no-empty-object-type": {
       "count": 1
     }
   },
@@ -3165,9 +3089,6 @@
     }
   },
   "libs/database/src/repositories/typeorm-oee.repository.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 8
-    },
     "no-restricted-syntax": {
       "count": 1
     }
@@ -3218,9 +3139,6 @@
     }
   },
   "libs/database/src/repositories/typeorm-production-run.repository.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 6
-    },
     "no-restricted-syntax": {
       "count": 1
     }
@@ -3548,14 +3466,6 @@
       "count": 1
     }
   },
-  "libs/integration/src/console-email-transport.ts": {
-    "no-console": {
-      "count": 6
-    },
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "libs/integration/src/index.ts": {
     "no-nested-ternary": {
       "count": 1
@@ -3625,14 +3535,8 @@
     "@typescript-eslint/no-explicit-any": {
       "count": 5
     },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    },
     "sonarjs/prefer-specific-assertions": {
       "count": 1
-    },
-    "sonarjs/unused-import": {
-      "count": 2
     }
   },
   "libs/inventory/src/inventory.service.ts": {
@@ -3776,7 +3680,7 @@
       "count": 2
     },
     "no-restricted-syntax": {
-      "count": 2
+      "count": 1
     }
   },
   "libs/preventive-maintenance/src/pm-generation.orchestrator.ts": {

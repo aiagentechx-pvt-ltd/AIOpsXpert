@@ -15,7 +15,7 @@ import {
 import { WorkflowEngine } from '@aiopsxpert/workflow';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { GlobalExceptionFilter } from '../../filters/global-exception.filter';
 import { AiSuggestionController } from './ai-suggestion.controller';
 import { AiSuggestionService } from './ai-suggestion.service';
@@ -102,7 +102,7 @@ async function errorOf(decision: Promise<unknown>): Promise<unknown> {
 
 describe('Deciding on an AI suggestion', () => {
   let suggestions: SingleSuggestionRepository;
-  let saveWorkOrder: ReturnType<typeof vi.fn>;
+  let saveWorkOrder: Mock<(workOrder: WorkOrder) => Promise<WorkOrder>>;
   let controller: AiSuggestionController;
 
   beforeEach(() => {
