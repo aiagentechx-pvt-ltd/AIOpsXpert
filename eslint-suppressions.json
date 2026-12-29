@@ -869,11 +869,6 @@
       "count": 6
     }
   },
-  "apps/api/src/modules/work-requests/work-request.controller.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
   "apps/api/src/modules/work-requests/work-request.service.ts": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
@@ -1547,23 +1542,6 @@
       "count": 1
     },
     "sonarjs/no-ignored-exceptions": {
-      "count": 1
-    },
-    "sonarjs/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "apps/web/src/app/public/request/[tenantId]/page.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    },
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 2
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "sonarjs/no-dead-store": {
       "count": 1
     },
     "sonarjs/no-unused-vars": {

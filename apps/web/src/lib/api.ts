@@ -17,7 +17,6 @@ import {
   CalibrationClient,
   BreakdownSlaClient,
   AuditClient,
-  PublicClient,
   BillingClient,
   ApiKeyClient,
   AiSettingsClient,
@@ -58,7 +57,6 @@ export const paymentClient = new PaymentClient(API_BASE_URL);
 export const calibrationClient = new CalibrationClient(API_BASE_URL);
 export const breakdownSlaClient = new BreakdownSlaClient(API_BASE_URL);
 export const auditClient = new AuditClient(API_BASE_URL);
-export const publicClient = new PublicClient(API_BASE_URL);
 export const billingClient = new BillingClient(API_BASE_URL);
 export const apiKeyClient = new ApiKeyClient(API_BASE_URL);
 export const aiSettingsClient = new AiSettingsClient(API_BASE_URL);
@@ -82,7 +80,7 @@ const ALL_CLIENTS = [
   breakdownControlCenterClient,
   inventoryClient, procurementClient, invoiceClient, paymentClient, calibrationClient,
   breakdownSlaClient,
-  auditClient, publicClient, billingClient, apiKeyClient, aiSettingsClient,
+  auditClient, billingClient, apiKeyClient, aiSettingsClient,
   reportClient, adminClient, workRequestClient, templateClient, fieldServiceClient,
   iotClient, tenantClient, contractCreditClient, warehouseClient,
   calendarClient, financialClient, pmClient, breakdownReasonClient,

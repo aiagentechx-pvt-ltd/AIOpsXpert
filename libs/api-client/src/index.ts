@@ -26,7 +26,6 @@ export * from './payment.client';
 export * from './calibration.client';
 export * from './breakdown-sla.client';
 export * from './audit.client';
-export * from './public.client';
 export * from './billing.client';
 export * from './ai-settings.client';
 export * from './work-request.client';
