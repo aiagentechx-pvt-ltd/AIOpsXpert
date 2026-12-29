@@ -2,6 +2,7 @@ import { vi } from 'vitest';
 import {
   BreakdownReasonRepository,
   DowntimeRepository,
+  EventBus,
   ProcurementRepository,
   TaskRepository,
   TenantContext,
@@ -32,13 +33,14 @@ export function serviceWith(doubles: {
   audit?: AppAuditService;
   breakdownReasonRepo?: Partial<BreakdownReasonRepository>;
   inventoryService?: Partial<InventoryService>;
+  eventBus?: Partial<EventBus>;
 }): WorkOrderService {
   return new WorkOrderService(
     stub(doubles.workOrderRepo),
     new WorkflowEngine(),
     stub(), // assignmentEngine
     doubles.audit ?? stub({ record: vi.fn() }),
-    stub({ publish: vi.fn() }), // eventBus
+    stub(doubles.eventBus ?? { publish: vi.fn() }),
     stub(doubles.taskRepo),
     stub(doubles.workforceRepo),
     stub(doubles.procurementRepo),

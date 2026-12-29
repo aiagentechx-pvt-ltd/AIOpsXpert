@@ -31,6 +31,7 @@ import {
   EntityNotFoundError,
   UserRole,
   ValidationError,
+  VersionConflictError,
   WoTask,
   WoTaskStatus,
   WorkOrderHistory,
@@ -418,6 +419,7 @@ describe('WorkOrderService rows it saves', () => {
     const saveWorkOrderHistory = vi.fn(async (history: WorkOrderHistory) => history);
     const saveTask = vi.fn(async (task: WoTask) => task);
     const consumePart = vi.fn();
+    const publish = vi.fn();
     const findReason = async (tenantId: string, id: string) =>
       breakdownReasons.find((reason) => reason.tenantId === tenantId && reason.id === id) ?? null;
     const service = serviceWith({
@@ -436,6 +438,7 @@ describe('WorkOrderService rows it saves', () => {
       woTypePolicyRepo: { findByTenantAndType: vi.fn().mockResolvedValue(null) },
       breakdownReasonRepo: { findById: findReason },
       inventoryService: { consumePart },
+      eventBus: { publish },
       audit: new AppAuditService(auditLogRepo, new NoSignatures(), new AuditEngine()),
     });
     const reasonHistory = () =>
@@ -443,7 +446,7 @@ describe('WorkOrderService rows it saves', () => {
         .map(([history]) => history)
         .filter((history) => history.eventType === BREAKDOWN_REASON_RECORDED);
     const reasonAuditRows = () => auditLogRepo.saved.filter((row) => row.action === 'BREAKDOWN_REASON_RECORDED');
-    return { service, auditLogRepo, saveWorkOrder, saveWorkOrderHistory, saveTask, consumePart, reasonHistory, reasonAuditRows };
+    return { service, auditLogRepo, saveWorkOrder, saveWorkOrderHistory, saveTask, consumePart, publish, reasonHistory, reasonAuditRows };
   }
 
   const raiseWorkOrder = (service: WorkOrderService, breakdownReasonId: string, type = WorkOrderType.Breakdown) =>
@@ -451,9 +454,10 @@ describe('WorkOrderService rows it saves', () => {
 
   // A completion photo is required on breakdowns, so every completion carries one; the spare part shows
   // whether stock was taken.
-  const completeTask = (service: WorkOrderService, breakdownReasonId?: string) =>
+  const completeTask = (service: WorkOrderService, breakdownReasonId?: string, expectedVersion = taskInProgress.version) =>
     service.completeTask('t-1', {
       byUserId: 'user-1',
+      expectedVersion,
       photoUrls: ['photo-1'],
       partsConsumed: [{ partId: 'part-belt', quantity: 1 }],
       breakdownReasonId,
@@ -547,6 +551,32 @@ describe('WorkOrderService rows it saves', () => {
 
     await expect(completeTask(service)).rejects.toThrow(MissingBreakdownReasonError);
     expect(saveTask).not.toHaveBeenCalled();
+  });
+
+  it('#441 TC1 a stale version is refused before anything is stored', async () => {
+    const { service, consumePart, publish, saveTask, saveWorkOrder, saveWorkOrderHistory, auditLogRepo } =
+      serviceWithBreakdownReasons();
+    const staleVersion = taskInProgress.version - 1;
+
+    await expect(completeTask(service, 'reason-belt', staleVersion)).rejects.toThrow(
+      new VersionConflictError('WoTask', 't-1', staleVersion, taskInProgress.version),
+    );
+
+    expect(consumePart).not.toHaveBeenCalled();
+    expect(saveTask).not.toHaveBeenCalled();
+    expect(saveWorkOrder).not.toHaveBeenCalled();
+    expect(saveWorkOrderHistory).not.toHaveBeenCalled();
+    expect(publish).not.toHaveBeenCalled();
+    expect(auditLogRepo.saved).toHaveLength(0);
+  });
+
+  it('#441 TC2 the current version completes the task', async () => {
+    const { service, consumePart, saveTask } = serviceWithBreakdownReasons();
+
+    await completeTask(service, 'reason-belt', taskInProgress.version);
+
+    expect(saveTask.mock.calls[0][0]).toMatchObject({ status: WoTaskStatus.Completed, version: taskInProgress.version + 1 });
+    expect(consumePart).toHaveBeenCalledOnce();
   });
 
   it('#83 TC6 the detail shows the reason name, or nothing when unspecified', async () => {
