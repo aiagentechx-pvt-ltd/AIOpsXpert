@@ -4,8 +4,6 @@ import { BaseTenantEntity } from './base.entity';
 
 @Entity({ name: 'app_user' })
 export class UserEntity extends BaseTenantEntity {
-
-
   @Column()
   name!: string;
 
@@ -36,8 +34,6 @@ export class UserEntity extends BaseTenantEntity {
 
 @Entity({ name: 'pool' })
 export class PoolEntity extends BaseTenantEntity {
-
-
   @Column()
   name!: string;
 
@@ -50,8 +46,6 @@ export class PoolEntity extends BaseTenantEntity {
 
 @Entity({ name: 'worker_session' })
 export class WorkerSessionEntity extends BaseTenantEntity {
-
-
   @Column({ name: 'user_id' })
   userId!: string;
 
