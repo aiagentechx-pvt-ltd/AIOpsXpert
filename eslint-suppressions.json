@@ -157,13 +157,13 @@
   },
   "apps/api/src/modules/asset-health/asset-health.service.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 3
+      "count": 1
     },
     "@typescript-eslint/no-non-null-assertion": {
-      "count": 2
+      "count": 1
     },
     "security/detect-object-injection": {
-      "count": 3
+      "count": 1
     }
   },
   "apps/api/src/modules/assets/asset-identification.controller.ts": {
