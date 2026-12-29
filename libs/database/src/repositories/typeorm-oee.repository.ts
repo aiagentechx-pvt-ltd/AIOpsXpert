@@ -12,19 +12,19 @@ export class TypeOrmOeeRepository implements OeeRepository {
   ) {}
 
   async save(record: OeeRecord): Promise<OeeRecord> {
-    const entity = this.repo.create(record as any);
+    const entity = this.repo.create(record);
     const saved = await this.repo.save(entity);
-    return saved as any;
+    return this.mapToDomain(saved);
   }
 
   async findById(id: string, tenantId: string): Promise<OeeRecord | null> {
     const found = await this.repo.findOne({ where: { id, tenantId } });
-    return (found as any) || null;
+    return found ? this.mapToDomain(found) : null;
   }
 
   async findByAssetAndDate(assetId: string, date: Date, tenantId: string): Promise<OeeRecord | null> {
     const found = await this.repo.findOne({ where: { assetId, date, tenantId } });
-    return (found as any) || null;
+    return found ? this.mapToDomain(found) : null;
   }
 
   async findLatestForAsset(assetId: string, tenantId: string): Promise<OeeRecord | null> {
@@ -32,7 +32,7 @@ export class TypeOrmOeeRepository implements OeeRepository {
       where: { assetId, tenantId },
       order: { date: 'DESC' },
     });
-    return (found as any) || null;
+    return found ? this.mapToDomain(found) : null;
   }
 
   async listByAsset(assetId: string, tenantId: string, limit: number = 30): Promise<OeeRecord[]> {
@@ -41,14 +41,14 @@ export class TypeOrmOeeRepository implements OeeRepository {
       order: { date: 'DESC' },
       take: limit,
     });
-    return records as any[];
+    return records.map((entity) => this.mapToDomain(entity));
   }
 
   async listBySite(siteId: string, date: Date, tenantId: string): Promise<OeeRecord[]> {
     const records = await this.repo.find({
       where: { siteId, date, tenantId },
     });
-    return records as any[];
+    return records.map((entity) => this.mapToDomain(entity));
   }
 
   async findSummary(tenantId: string, siteId?: string, from?: Date, to?: Date): Promise<OeeRecord[]> {
@@ -68,6 +68,26 @@ export class TypeOrmOeeRepository implements OeeRepository {
     query.orderBy('oee.date', 'DESC');
     
     const entities = await query.getMany();
-    return entities as any[];
+    return entities.map((entity) => this.mapToDomain(entity));
+  }
+
+  private mapToDomain(entity: OeeRecordEntity): OeeRecord {
+    return {
+      id: entity.id,
+      tenantId: entity.tenantId,
+      assetId: entity.assetId,
+      siteId: entity.siteId,
+      date: entity.date,
+      shiftId: entity.shiftId,
+      plannedProductionTime: Number(entity.plannedProductionTime),
+      actualRunTime: Number(entity.actualRunTime),
+      idealCycleTime: Number(entity.idealCycleTime),
+      totalPieces: entity.totalPieces,
+      goodPieces: entity.goodPieces,
+      availability: Number(entity.availability),
+      performance: Number(entity.performance),
+      quality: Number(entity.quality),
+      oee: Number(entity.oee),
+    };
   }
 }

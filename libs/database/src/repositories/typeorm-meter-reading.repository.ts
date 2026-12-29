@@ -10,7 +10,7 @@ export class TypeOrmMeterReadingRepository implements MeterReadingRepository {
   async save(reading: MeterReading): Promise<MeterReading> {
     const entity = this.repository.create(reading);
     const saved = await this.repository.save(entity);
-    return saved;
+    return this.mapToDomain(saved);
   }
 
   async findLatestForAsset(tenantId: string, assetId: string, meterType: IntervalType): Promise<MeterReading | null> {
@@ -18,7 +18,7 @@ export class TypeOrmMeterReadingRepository implements MeterReadingRepository {
       where: { tenantId, assetId, meterType, isDeleted: false },
       order: { readingDate: 'DESC' }
     });
-    return entity || null;
+    return entity ? this.mapToDomain(entity) : null;
   }
 
   async findHistory(tenantId: string, assetId: string, from: Date, to: Date): Promise<MeterReading[]> {
@@ -30,6 +30,20 @@ export class TypeOrmMeterReadingRepository implements MeterReadingRepository {
       .andWhere('reading.isDeleted = false')
       .orderBy('reading.readingDate', 'ASC')
       .getMany();
-    return entities;
+    return entities.map((entity) => this.mapToDomain(entity));
+  }
+
+  private mapToDomain(entity: MeterReadingEntity): MeterReading {
+    return {
+      id: entity.id,
+      tenantId: entity.tenantId,
+      assetId: entity.assetId,
+      readingDate: entity.readingDate,
+      value: Number(entity.value),
+      meterType: entity.meterType,
+      recordedBy: entity.recordedBy,
+      source: entity.source,
+      idempotencyKey: entity.idempotencyKey,
+    };
   }
 }

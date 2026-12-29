@@ -63,7 +63,8 @@ export class TypeOrmPmExecutionLogRepository implements PmExecutionLogRepository
       skipReason: entity.skipReason,
       failureReason: entity.failureReason,
       generatedBy: entity.generatedBy,
-      meterValueAtExecution: entity.meterValueAtExecution,
+      // Null when it was not stored, whatever the entity's type says. Number(null) would make it 0.
+      meterValueAtExecution: entity.meterValueAtExecution == null ? entity.meterValueAtExecution : Number(entity.meterValueAtExecution),
       createdAt: entity.createdAt
     };
   }

@@ -173,7 +173,8 @@ export class TypeOrmTaskRepository implements TaskRepository {
       lotoAppliedBy: entity.lotoAppliedBy,
       lotoAppliedAt: entity.lotoAppliedAt,
       photoUrls: entity.photoUrls,
-      measurementValue: entity.measurementValue,
+      // Null when it was not stored, whatever the entity's type says. Number(null) would make it 0.
+      measurementValue: entity.measurementValue == null ? entity.measurementValue : Number(entity.measurementValue),
       measurementUnit: entity.measurementUnit,
       notes: entity.notes,
       version: entity.version,

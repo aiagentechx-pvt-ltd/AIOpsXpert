@@ -26,17 +26,31 @@ export class TypeOrmFinancialRepository implements FinancialRepository {
   }
 
   async findExchangeRates(baseCode: string): Promise<ExchangeRate[]> {
-    return this.rateRepo.find({ where: { baseCurrencyCode: baseCode } });
+    const entities = await this.rateRepo.find({ where: { baseCurrencyCode: baseCode } });
+    return entities.map((entity) => this.mapToExchangeRateDomain(entity));
   }
 
   async findLatestExchangeRate(baseCode: string, targetCode: string): Promise<ExchangeRate | null> {
-    return this.rateRepo.findOne({
+    const entity = await this.rateRepo.findOne({
       where: { baseCurrencyCode: baseCode, targetCurrencyCode: targetCode },
       order: { effectiveDate: 'DESC' }
     });
+    return entity ? this.mapToExchangeRateDomain(entity) : null;
   }
 
   async saveExchangeRate(rate: ExchangeRate): Promise<ExchangeRate> {
-    return this.rateRepo.save(rate);
+    const saved = await this.rateRepo.save(rate);
+    return this.mapToExchangeRateDomain(saved);
+  }
+
+  private mapToExchangeRateDomain(entity: ExchangeRateEntity): ExchangeRate {
+    return {
+      id: entity.id,
+      baseCurrencyCode: entity.baseCurrencyCode,
+      targetCurrencyCode: entity.targetCurrencyCode,
+      rate: Number(entity.rate),
+      effectiveDate: entity.effectiveDate,
+      source: entity.source,
+    };
   }
 }

@@ -3165,9 +3165,6 @@
     }
   },
   "libs/database/src/repositories/typeorm-oee.repository.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 8
-    },
     "no-restricted-syntax": {
       "count": 1
     }
@@ -3218,9 +3215,6 @@
     }
   },
   "libs/database/src/repositories/typeorm-production-run.repository.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 6
-    },
     "no-restricted-syntax": {
       "count": 1
     }
