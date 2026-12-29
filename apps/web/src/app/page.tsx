@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
@@ -43,12 +43,14 @@ export default function DashboardPage() {
   const fetchDashboardData = useCallback(async () => {
     try {
       const [metricsRes, sitesRes] = await Promise.all([
-        dashboardClient.getMetrics(selectedSite !== 'all' ? selectedSite : undefined)
-          .then(res => ({ success: true, data: res }))
+        dashboardClient
+          .getMetrics(selectedSite !== 'all' ? selectedSite : undefined)
+          .then((res) => ({ success: true, data: res }))
           .catch(() => ({ success: false, data: null })),
-        siteClient.listSites()
-          .then(res => ({ success: true, data: res }))
-          .catch(() => ({ success: false, data: [] }))
+        siteClient
+          .listSites()
+          .then((res) => ({ success: true, data: res }))
+          .catch(() => ({ success: false, data: [] })),
       ]);
 
       if (metricsRes.success) {
@@ -56,7 +58,7 @@ export default function DashboardPage() {
       }
 
       if (sitesRes.success && sites.length === 0) {
-        setSites(Array.isArray(sitesRes.data) ? sitesRes.data : (sitesRes.data as any)?.data ?? []);
+        setSites(Array.isArray(sitesRes.data) ? sitesRes.data : ((sitesRes.data as any)?.data ?? []));
       }
     } catch {
       // non-fatal
@@ -95,7 +97,13 @@ export default function DashboardPage() {
     { label: t('currentDowntime'), value: m?.currentDowntime ?? '-', icon: Activity, color: 'text-rose-400', trend: '-18%' },
     { label: t('slaCompliance'), value: m?.slaCompliance ?? '-', icon: CheckCircle2, color: 'text-amber-400', trend: '+0.4%' },
     { label: 'MTTR (30d)', value: fmtMinutes(m?.mttrMinutes), icon: Timer, color: 'text-orange-400', trend: '' },
-    { label: 'Predictive Risks', value: m?.predictiveRiskCount ?? '-', icon: AlertTriangle, color: m?.predictiveRiskCount ? 'text-rose-400' : 'text-emerald-400', trend: '' },
+    {
+      label: 'Predictive Risks',
+      value: m?.predictiveRiskCount ?? '-',
+      icon: AlertTriangle,
+      color: m?.predictiveRiskCount ? 'text-rose-400' : 'text-emerald-400',
+      trend: '',
+    },
   ];
 
   const reliabilityStats = [
@@ -135,10 +143,14 @@ export default function DashboardPage() {
 
   const getEventIcon = (type: string) => {
     switch (type) {
-      case 'WorkOrderCreated': return <Zap size={14} className="text-primary" />;
-      case 'AssignmentPerformed': return <User size={14} className="text-amber-400" />;
-      case 'TaskCompleted': return <CheckCircle2 size={14} className="text-emerald-400" />;
-      default: return <Activity size={14} className="text-blue-400" />;
+      case 'WorkOrderCreated':
+        return <Zap size={14} className="text-primary" />;
+      case 'AssignmentPerformed':
+        return <User size={14} className="text-amber-400" />;
+      case 'TaskCompleted':
+        return <CheckCircle2 size={14} className="text-emerald-400" />;
+      default:
+        return <Activity size={14} className="text-blue-400" />;
     }
   };
 
@@ -148,12 +160,8 @@ export default function DashboardPage() {
       {/* Welcome Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-bold text-slate-900 dark:text-white font-heading tracking-tight">
-            {t('title')}
-          </h1>
-          <p className="text-muted-foreground mt-2">
-            {t('subtitle')}
-          </p>
+          <h1 className="text-4xl font-bold text-slate-900 dark:text-white font-heading tracking-tight">{t('title')}</h1>
+          <p className="text-muted-foreground mt-2">{t('subtitle')}</p>
         </div>
         <div className="flex flex-col sm:flex-row gap-3">
           <Select value={selectedSite} onValueChange={setSelectedSite}>
@@ -162,12 +170,20 @@ export default function DashboardPage() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Global KPI (All Sites)</SelectItem>
-              {(Array.isArray(sites) ? sites : []).map(site => (
-                <SelectItem key={site.id} value={site.id}>{site.name}</SelectItem>
+              {(Array.isArray(sites) ? sites : []).map((site) => (
+                <SelectItem key={site.id} value={site.id}>
+                  {site.name}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
-          <Button variant="outline" className="bg-white dark:bg-background border-slate-200 dark:border-border text-slate-900 dark:text-white" onClick={() => router.push('/reports/pm-analytics')}>PM Insights</Button>
+          <Button
+            variant="outline"
+            className="bg-white dark:bg-background border-slate-200 dark:border-border text-slate-900 dark:text-white"
+            onClick={() => router.push('/reports/pm-analytics')}
+          >
+            PM Insights
+          </Button>
           <Button className="btn-premium">Generate Insights</Button>
         </div>
       </div>
@@ -181,39 +197,39 @@ export default function DashboardPage() {
           ))}
         </div>
       ) : (
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-        {stats.map((stat, idx) => (
-          <Card key={idx} className="bg-card border-border relative overflow-hidden group">
-            <div className={`absolute top-0 left-0 w-1 h-full ${stat.color.replace('text', 'bg')}`}></div>
-            <CardContent className="p-5">
-              <div className="flex justify-between items-start gap-2">
-                <div className="min-w-0">
-                  <p className="text-xs font-medium text-muted-foreground truncate">{stat.label}</p>
-                  <h3 className="text-xl font-bold text-foreground mt-1">{stat.value}</h3>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          {stats.map((stat, idx) => (
+            <Card key={idx} className="bg-card border-border relative overflow-hidden group">
+              <div className={`absolute top-0 left-0 w-1 h-full ${stat.color.replace('text', 'bg')}`}></div>
+              <CardContent className="p-5">
+                <div className="flex justify-between items-start gap-2">
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-muted-foreground truncate">{stat.label}</p>
+                    <h3 className="text-xl font-bold text-foreground mt-1">{stat.value}</h3>
+                  </div>
+                  <div className={`shrink-0 p-1.5 rounded-lg bg-background border border-border ${stat.color}`}>
+                    <stat.icon size={16} />
+                  </div>
                 </div>
-                <div className={`shrink-0 p-1.5 rounded-lg bg-background border border-border ${stat.color}`}>
-                  <stat.icon size={16} />
-                </div>
-              </div>
-              {stat.trend ? (
-                <div className="mt-3 flex items-center gap-1 text-xs">
-                  <span className="text-emerald-400 font-medium flex items-center">
-                    <TrendingUp size={10} className="mr-0.5" /> {stat.trend}
-                  </span>
-                  <span className="text-muted-foreground">vs last month</span>
-                </div>
-              ) : null}
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+                {stat.trend ? (
+                  <div className="mt-3 flex items-center gap-1 text-xs">
+                    <span className="text-emerald-400 font-medium flex items-center">
+                      <TrendingUp size={10} className="mr-0.5" /> {stat.trend}
+                    </span>
+                    <span className="text-muted-foreground">vs last month</span>
+                  </div>
+                ) : null}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left Column: Modules */}
         <div className="lg:col-span-2 space-y-8">
-           <OeeDashboardWidget />
-           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <OeeDashboardWidget />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Card className="glass border-border p-6 flex flex-col justify-between overflow-hidden relative min-h-[220px]">
               <div className="absolute -right-8 -top-8 w-32 h-32 bg-primary/10 rounded-full blur-2xl"></div>
               <div>
@@ -230,7 +246,7 @@ export default function DashboardPage() {
             </Card>
 
             <Card className="glass border-border p-6 flex flex-col justify-between overflow-hidden relative min-h-[220px]">
-               <div className="absolute -right-8 -top-8 w-32 h-32 bg-secondary/10 rounded-full blur-2xl"></div>
+              <div className="absolute -right-8 -top-8 w-32 h-32 bg-secondary/10 rounded-full blur-2xl"></div>
               <div>
                 <CardHeader className="p-0 mb-4">
                   <CardTitle className="text-xl font-bold text-white font-heading">Workforce</CardTitle>
@@ -284,21 +300,26 @@ export default function DashboardPage() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex justify-between items-start mb-1">
-                            <p className="text-xs font-bold text-white truncate">{activity.type.replace(/([A-Z])/g, ' $1').trim()}</p>
+                            <p className="text-xs font-bold text-white truncate">
+                              {activity.type.replace(/([A-Z])/g, ' $1').trim()}
+                            </p>
                             <span className="text-[10px] text-muted-foreground flex items-center gap-1">
-                              <Clock size={10} /> {new Date(activity.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                              <Clock size={10} />{' '}
+                              {new Date(activity.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                             </span>
                           </div>
                           <p className="text-[10px] text-muted-foreground mb-2">
-                            {activity.type === 'WorkOrderCreated' && `New work order ${activity.workOrderId} generated by system.`}
-                            {activity.type === 'AssignmentPerformed' && `Assigned to ${activity.metadata?.toUserId || 'technician'}.`}
+                            {activity.type === 'WorkOrderCreated' &&
+                              `New work order ${activity.workOrderId} generated by system.`}
+                            {activity.type === 'AssignmentPerformed' &&
+                              `Assigned to ${activity.metadata?.toUserId || 'technician'}.`}
                             {activity.type === 'TaskCompleted' && `Maintenance task for ${activity.workOrderId} finalized.`}
                           </p>
                           <div className="flex items-center justify-between">
-                             <span className="text-[9px] px-1.5 py-0.5 rounded bg-background text-muted-foreground border border-border group-hover:border-primary/50 transition-colors">
-                               #{activity.workOrderId}
-                             </span>
-                             <span className="text-[9px] text-primary italic font-medium">{activity.userId}</span>
+                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-background text-muted-foreground border border-border group-hover:border-primary/50 transition-colors">
+                              #{activity.workOrderId}
+                            </span>
+                            <span className="text-[9px] text-primary italic font-medium">{activity.userId}</span>
                           </div>
                         </div>
                       </div>
@@ -308,7 +329,9 @@ export default function DashboardPage() {
               </div>
             </CardContent>
             <CardFooter className="p-4 border-t border-border">
-              <Button variant="ghost" className="w-full text-xs text-muted-foreground hover:text-white">View Full Audit Log</Button>
+              <Button variant="ghost" className="w-full text-xs text-muted-foreground hover:text-white">
+                View Full Audit Log
+              </Button>
             </CardFooter>
           </Card>
         </div>
