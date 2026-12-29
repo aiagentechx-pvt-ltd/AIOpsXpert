@@ -3,7 +3,14 @@ import { PmScheduleEngine, RecurrenceEngine } from '@aiopsxpert/preventive-maint
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { validate as isUuid } from 'uuid';
 import { PmService } from './pm.service';
-import { MaintenanceSchedule, WorkOrderType, WorkOrderStatus, IntervalType } from '@aiopsxpert/domain';
+import {
+  MaintenanceSchedule,
+  WorkOrderType,
+  WorkOrderStatus,
+  IntervalType,
+  PmCategory,
+  ValidationError,
+} from '@aiopsxpert/domain';
 import dayjs from 'dayjs';
 
 describe('PmService (Integration)', () => {
@@ -16,6 +23,7 @@ describe('PmService (Integration)', () => {
     findUpcoming: vi.fn(),
     findDueSchedules: vi.fn(),
     save: vi.fn(),
+    generateNextCode: vi.fn(),
   };
   const logRepo = {
     findInDateRange: vi.fn(),
@@ -132,6 +140,61 @@ describe('PmService (Integration)', () => {
           nextDueDate: expect.any(Date),
         }),
       );
+    });
+  });
+
+  describe('createSchedule', () => {
+    const REQUEST = {
+      name: 'Lubricate conveyor bearings',
+      category: PmCategory.Mechanical,
+      assetId: 'asset_1',
+      siteId: 'site_1',
+      checklistTemplateId: 'checklist_1',
+      intervalType: IntervalType.Days,
+      intervalValue: 30,
+    };
+
+    /** Creates the schedule and checks that its first due date is worked out in the time zone that is stored. */
+    async function savedScheduleFor(request: Partial<MaintenanceSchedule>): Promise<MaintenanceSchedule> {
+      await service.createSchedule({ ...REQUEST, ...request } as MaintenanceSchedule);
+
+      const [savedSchedule] = pmRepo.save.mock.calls[0];
+      expect(recurrenceEngine.calculateNextDueDate.mock.calls[0][2]).toBe(savedSchedule.timezone);
+      return savedSchedule;
+    }
+
+    beforeEach(() => {
+      pmRepo.generateNextCode.mockResolvedValue('PM-0007');
+      tenantConfigRepo.findByTenantId.mockResolvedValue({ defaultTimezone: 'Asia/Kolkata' });
+    });
+
+    it.each([{ timezone: undefined }, { timezone: '' }])(
+      "#415 TC1 a schedule gets the tenant's time zone: request with $timezone",
+      async (request) => {
+        expect(await savedScheduleFor(request)).toMatchObject({ timezone: 'Asia/Kolkata', code: 'PM-0007' });
+      },
+    );
+
+    it('#415 TC2 a tenant without settings gets a code and UTC', async () => {
+      tenantConfigRepo.findByTenantId.mockResolvedValue(null);
+
+      expect(await savedScheduleFor({})).toMatchObject({ timezone: 'UTC', code: 'PM-0007' });
+    });
+
+    it('#415 a schedule keeps the code of the request', async () => {
+      expect(await savedScheduleFor({ code: 'LUB-1' })).toMatchObject({ code: 'LUB-1' });
+    });
+
+    it('#415 TC3 the time zone of the request is stored', async () => {
+      expect(await savedScheduleFor({ timezone: 'Europe/Berlin' })).toMatchObject({ timezone: 'Europe/Berlin' });
+    });
+
+    it('#415 TC3 a time zone that does not exist is refused', async () => {
+      const refused = service.createSchedule({ ...REQUEST, timezone: 'Mars/Base' } as MaintenanceSchedule);
+
+      await expect(refused).rejects.toThrow(new ValidationError('Mars/Base is not a time zone'));
+      expect(pmRepo.generateNextCode).not.toHaveBeenCalled();
+      expect(pmRepo.save).not.toHaveBeenCalled();
     });
   });
 
