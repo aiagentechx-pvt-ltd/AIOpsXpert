@@ -1,4 +1,4 @@
-﻿"use client";
+﻿'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -6,11 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { AlertCircle, CheckCircle2, Clock, Loader2, RefreshCw, XCircle, Zap } from 'lucide-react';
 import { aiSettingsClient } from '@/lib/api';
-import type {
-  AiCredentialSummary,
-  AiUsageEntry,
-  AiUsageStatus,
-} from '@aiopsxpert/api-client';
+import type { AiCredentialSummary, AiUsageEntry, AiUsageStatus } from '@aiopsxpert/api-client';
 
 /**
  * Month-to-date spend + recent call log.
@@ -34,10 +30,7 @@ export function UsageTab() {
     setLoading(true);
     setError(null);
     try {
-      const [usage, creds] = await Promise.all([
-        aiSettingsClient.listUsage(200),
-        aiSettingsClient.listCredentials(),
-      ]);
+      const [usage, creds] = await Promise.all([aiSettingsClient.listUsage(200), aiSettingsClient.listCredentials()]);
       setEntries(usage.entries);
       setCredentials(creds);
     } catch (e: any) {
@@ -127,11 +120,7 @@ export function UsageTab() {
           label="Total spend (MTD)"
           value={`$${summary.totalCost.toFixed(4)}`}
         />
-        <SummaryCard
-          icon={<Clock className="text-blue-300" />}
-          label="Calls (MTD)"
-          value={summary.totalCalls.toLocaleString()}
-        />
+        <SummaryCard icon={<Clock className="text-blue-300" />} label="Calls (MTD)" value={summary.totalCalls.toLocaleString()} />
         <SummaryCard
           icon={<CheckCircle2 className="text-emerald-300" />}
           label="Success rate"
@@ -162,20 +151,16 @@ export function UsageTab() {
                 const cap = cred?.costCapMonthly;
                 const pct = cap ? Math.min(100, (stats.spend / cap) * 100) : null;
                 const barColor =
-                  pct == null
-                    ? 'bg-violet-400'
-                    : pct >= 90
-                      ? 'bg-rose-400'
-                      : pct >= 75
-                        ? 'bg-amber-400'
-                        : 'bg-emerald-400';
+                  pct == null ? 'bg-violet-400' : pct >= 90 ? 'bg-rose-400' : pct >= 75 ? 'bg-amber-400' : 'bg-emerald-400';
 
                 return (
                   <div key={credId} className="bg-background border border-border rounded-lg p-3">
                     <div className="flex items-center justify-between gap-2 mb-2">
                       <div className="min-w-0 flex-1">
                         <div className="font-medium text-sm text-white truncate">
-                          {cred ? `${cred.provider}${cred.accountLabel ? ` · ${cred.accountLabel}` : ''}` : '(deleted credential)'}
+                          {cred
+                            ? `${cred.provider}${cred.accountLabel ? ` · ${cred.accountLabel}` : ''}`
+                            : '(deleted credential)'}
                         </div>
                         <div className="text-xs text-muted-foreground">
                           {stats.calls} calls · top model: <span className="font-mono">{stats.topModel}</span>
@@ -183,9 +168,7 @@ export function UsageTab() {
                       </div>
                       <div className="text-right">
                         <div className="font-semibold text-white">${stats.spend.toFixed(4)}</div>
-                        {cap != null && (
-                          <div className="text-xs text-muted-foreground">of ${cap.toFixed(2)} cap</div>
-                        )}
+                        {cap != null && <div className="text-xs text-muted-foreground">of ${cap.toFixed(2)} cap</div>}
                       </div>
                     </div>
                     {cap != null && (
@@ -233,9 +216,7 @@ export function UsageTab() {
                       <td className="px-3 py-2 text-right">
                         {e.promptTokens ?? 0} / {e.completionTokens ?? 0}
                       </td>
-                      <td className="px-3 py-2 text-right">
-                        {e.costUsd != null ? `$${Number(e.costUsd).toFixed(6)}` : '—'}
-                      </td>
+                      <td className="px-3 py-2 text-right">{e.costUsd != null ? `$${Number(e.costUsd).toFixed(6)}` : '—'}</td>
                       <td className="px-3 py-2 text-right">{e.latencyMs != null ? `${e.latencyMs}ms` : '—'}</td>
                       <td className="px-3 py-2">
                         <StatusBadge status={e.status} />
@@ -283,11 +264,7 @@ function StatusBadge({ status }: { status: AiUsageStatus }) {
         </Badge>
       );
     case 'cost_capped':
-      return (
-        <Badge className="bg-violet-500/20 text-violet-300 border border-violet-500/30 text-[10px]">
-          cost capped
-        </Badge>
-      );
+      return <Badge className="bg-violet-500/20 text-violet-300 border border-violet-500/30 text-[10px]">cost capped</Badge>;
     case 'error':
       return (
         <Badge className="bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px]">

@@ -1,4 +1,4 @@
-﻿"use client";
+﻿'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,17 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import {
-  AlertCircle,
-  ArrowDown,
-  ArrowUp,
-  CheckCircle2,
-  GripVertical,
-  Loader2,
-  Plus,
-  Save,
-  Trash2,
-} from 'lucide-react';
+import { AlertCircle, ArrowDown, ArrowUp, CheckCircle2, GripVertical, Loader2, Plus, Save, Trash2 } from 'lucide-react';
 import { aiSettingsClient } from '@/lib/api';
 import type {
   AiCredentialSummary,
@@ -117,9 +107,7 @@ export function RoutingTab() {
       <Card className="glass border-border">
         <CardContent className="py-12 text-center">
           <AlertCircle className="mx-auto text-amber-300 mb-3" size={36} />
-          <p className="text-sm text-muted-foreground">
-            Add at least one credential before configuring routing.
-          </p>
+          <p className="text-sm text-muted-foreground">Add at least one credential before configuring routing.</p>
         </CardContent>
       </Card>
     );
@@ -253,12 +241,7 @@ function FeatureChainEditor({
                 <CheckCircle2 size={14} /> Saved
               </div>
             )}
-            <Button
-              size="sm"
-              className="btn-premium"
-              disabled={!dirty || saving}
-              onClick={() => onSave(chain)}
-            >
+            <Button size="sm" className="btn-premium" disabled={!dirty || saving} onClick={() => onSave(chain)}>
               {saving ? <Loader2 size={14} className="animate-spin mr-1" /> : <Save size={14} className="mr-1" />}
               Save
             </Button>
@@ -274,24 +257,18 @@ function FeatureChainEditor({
 
         {chain.map((step, idx) => {
           const cred = credentials.find((c) => c.id === step.credentialId);
-          const allModels = cred ? modelsByProvider.get(cred.provider) ?? [] : [];
+          const allModels = cred ? (modelsByProvider.get(cred.provider) ?? []) : [];
           // Filter by modality: embedding feature picks embedding models, everything else picks chat.
           const expectedModality = feature.key === 'embedding' ? 'embedding' : 'chat';
           const modelChoices = allModels.filter((m) => m.modality === expectedModality);
           return (
-            <div
-              key={step._key}
-              className="flex items-center gap-2 bg-background border border-border rounded-lg p-2"
-            >
+            <div key={step._key} className="flex items-center gap-2 bg-background border border-border rounded-lg p-2">
               <div className="flex flex-col items-center text-muted-foreground">
                 <GripVertical size={14} />
                 <div className="text-[10px] font-mono mt-0.5">{idx + 1}</div>
               </div>
 
-              <Badge
-                variant={idx === 0 ? 'default' : 'secondary'}
-                className="text-[10px]"
-              >
+              <Badge variant={idx === 0 ? 'default' : 'secondary'} className="text-[10px]">
                 {idx === 0 ? 'Primary' : `Fallback ${idx}`}
               </Badge>
 
@@ -303,9 +280,8 @@ function FeatureChainEditor({
                     const newCred = credentials.find((c) => c.id === v);
                     // Reset model to a sensible default for the new provider; keep
                     // existing model_id otherwise so an edit to label/cap doesn't reset it.
-                    const newModel = newCred && newCred.provider !== cred?.provider
-                      ? pickDefaultModel(newCred.provider)
-                      : step.modelId;
+                    const newModel =
+                      newCred && newCred.provider !== cred?.provider ? pickDefaultModel(newCred.provider) : step.modelId;
                     handleStepChange(idx, { credentialId: v, modelId: newModel });
                   }}
                 >
@@ -340,9 +316,7 @@ function FeatureChainEditor({
                               <div className="flex items-center gap-1.5">
                                 <span>{m.displayName}</span>
                                 {isRecommended && (
-                                  <span className="text-[9px] uppercase tracking-wide text-emerald-400">
-                                    rec.
-                                  </span>
+                                  <span className="text-[9px] uppercase tracking-wide text-emerald-400">rec.</span>
                                 )}
                               </div>
                               <span className="text-[10px] text-muted-foreground">
@@ -366,10 +340,22 @@ function FeatureChainEditor({
 
               {/* Re-order + delete */}
               <div className="flex items-center">
-                <Button size="sm" variant="ghost" onClick={() => handleMove(idx, -1)} disabled={idx === 0} className="h-7 w-7 p-0">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => handleMove(idx, -1)}
+                  disabled={idx === 0}
+                  className="h-7 w-7 p-0"
+                >
                   <ArrowUp size={12} />
                 </Button>
-                <Button size="sm" variant="ghost" onClick={() => handleMove(idx, 1)} disabled={idx === chain.length - 1} className="h-7 w-7 p-0">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => handleMove(idx, 1)}
+                  disabled={idx === chain.length - 1}
+                  className="h-7 w-7 p-0"
+                >
                   <ArrowDown size={12} />
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => handleRemove(idx)} className="h-7 w-7 p-0">
