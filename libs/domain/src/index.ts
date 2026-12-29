@@ -1,6 +1,7 @@
 export * from './context';
 export * from './errors';
 export * from './version-conflict.error';
+export * from './insufficient-stock.error';
 export * from './interfaces';
 export * from './capabilities';
 export * from './topology';

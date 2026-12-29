@@ -101,13 +101,6 @@ export class CircularDependencyError extends Error {
   }
 }
 
-export class InsufficientStockError extends Error {
-  constructor(partId: string, requested: number, available: number) {
-    super(`Insufficient stock for part ${partId}. Requested: ${requested}, Available: ${available}`);
-    this.name = 'InsufficientStockError';
-  }
-}
-
 /**
  * Tenant-configurable policy that controls how a specific WorkOrderType
  * behaves in terms of lifecycle, SLA, assignment, and completion rules.
@@ -213,7 +206,7 @@ export * from './breakdown-filters';
 export * from './asset-transfer.engine';
 export * from './financial.engine';
 export * from './automation.engine';
-export { VersionConflictError } from '@aiopsxpert/domain';
+export { InsufficientStockError, VersionConflictError } from '@aiopsxpert/domain';
 export * from './breakdown-reason.rules';
 export * from './breakdown-sla.rules';
 export * from './breakdown-metrics';

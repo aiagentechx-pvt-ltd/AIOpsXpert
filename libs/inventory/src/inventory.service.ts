@@ -1,10 +1,10 @@
 import {
   EntityNotFoundError,
+  InsufficientStockError,
   SparePart,
   SparePartRepository,
   SparePartUsage,
   SparePartUsageRepository,
-  ValidationError,
 } from '@aiopsxpert/domain';
 import { createId } from '@aiopsxpert/utils';
 
@@ -22,9 +22,7 @@ export class InventoryService {
     if (!part) throw new EntityNotFoundError('SparePart', partId);
 
     if (part.currentStock < quantity) {
-      throw new ValidationError(
-        `Insufficient stock for part ${part.name}. Available: ${part.currentStock}, Requested: ${quantity}`,
-      );
+      throw new InsufficientStockError(part.name, quantity, part.currentStock);
     }
 
     // 1. Deduct stock

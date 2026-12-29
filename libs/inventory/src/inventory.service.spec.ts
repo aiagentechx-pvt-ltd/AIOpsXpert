@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { InventoryService } from './inventory.service';
 import { validate as isUuid } from 'uuid';
-import { EntityNotFoundError, SparePart, ValidationError } from '@aiopsxpert/domain';
+import { EntityNotFoundError, InsufficientStockError, SparePart } from '@aiopsxpert/domain';
 
 describe('InventoryService', () => {
   let partRepo: any;
@@ -42,7 +42,7 @@ describe('InventoryService', () => {
       partRepo.findById.mockResolvedValue({ id: 'p1', currentStock: 2, name: 'Widget' });
 
       await expect(service.consumePart('t1', 'task1', 'p1', 3, 'user1')).rejects.toThrow(
-        new ValidationError('Insufficient stock for part Widget. Available: 2, Requested: 3'),
+        new InsufficientStockError('Widget', 3, 2),
       );
 
       expect(partRepo.adjustStock).not.toHaveBeenCalled();
