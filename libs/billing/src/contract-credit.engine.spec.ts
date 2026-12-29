@@ -6,11 +6,13 @@ import {
   ContractCreditTrigger,
   ServiceContract,
   ServiceContractType,
+  ValidationError,
 } from '@aiopsxpert/domain';
 import {
   ContractCreditEngine,
   CONTRACT_CREDIT_ENGINE_VERSION,
   AVG_HOURS_PER_MONTH,
+  assertOwnershipAllowsContract,
   InvalidCreditConfigError,
   type ContractCreditAssetSnapshot,
   type ContractCreditBreachInput,
@@ -370,5 +372,15 @@ describe('ContractCreditEngine.computeCredit', () => {
       expect(after.creditAmount).toBe(600);
       expect(before.creditAmount).toBe(300);
     });
+  });
+});
+
+describe('assertOwnershipAllowsContract', () => {
+  it.each([AssetOwnership.Rented, AssetOwnership.Leased, AssetOwnership.Amc])('#395 allows a contract for %s', (ownership) => {
+    expect(() => assertOwnershipAllowsContract(ownership)).not.toThrow();
+  });
+
+  it.each([AssetOwnership.Owned, AssetOwnership.Franchised])('#395 refuses a contract for %s', (ownership) => {
+    expect(() => assertOwnershipAllowsContract(ownership)).toThrow(ValidationError);
   });
 });

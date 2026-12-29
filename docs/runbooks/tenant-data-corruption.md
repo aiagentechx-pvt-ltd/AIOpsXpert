@@ -20,29 +20,53 @@
 ### 1. Identify the affected tenant(s)
 
 ```sql
--- Find tenants with records in wrong tenant context
-SELECT tenant_id, COUNT(*) FROM work_orders GROUP BY tenant_id ORDER BY COUNT(*) DESC;
+-- Work orders per tenant: look for a count that does not fit the customer
+SELECT tenant_id, COUNT(*) FROM work_order GROUP BY tenant_id ORDER BY COUNT(*) DESC;
 
 -- Check recent audit log for anomalies
-SELECT tenant_id, entity_type, entity_id, action, performed_at
+SELECT tenant_id, entity_type, entity_id, action, "timestamp"
 FROM audit_log
-WHERE performed_at > NOW() - INTERVAL '2 hours'
-ORDER BY performed_at DESC
+WHERE "timestamp" > NOW() - INTERVAL '2 hours'
+ORDER BY "timestamp" DESC
 LIMIT 100;
 ```
 
-### 2. Contain: put affected tenant(s) in read-only mode
+### 2. Contain: stop the writes
 
-There is no built-in read-only mode yet. Temporarily block writes by:
+Stop the API and its worker. This is an outage for every tenant, so do it for a cross-tenant leak, or while wrong data is still being written:
 
-```sql
--- Lock tenant config to signal maintenance
-UPDATE tenant_configs SET metadata = jsonb_set(COALESCE(metadata, '{}'), '{maintenance}', 'true')
-WHERE tenant_id = '<affected_tenant_id>';
+```bash
+# Docker Compose without docker-compose.scheduler.yml
+docker compose stop api
+
+# Docker Compose with docker-compose.scheduler.yml
+docker compose -f docker-compose.yml -f docker-compose.scheduler.yml stop api api-worker
+
+# If using PM2
+pm2 stop mms-api
+
+# If Kubernetes: write down the replica counts first, and check that both are 0 afterwards
+kubectl get deployment api api-worker -n production
+kubectl scale deployment/api deployment/api-worker --replicas=0 -n production
+kubectl get deployment api api-worker -n production
 ```
 
-Then in the API, add a guard check for `metadata.maintenance = true` → return 503.  
-Alternatively, immediately pull the affected tenant's `IAM_JWKS_URL` entry so no new JWTs validate.
+Only after the cause is fixed and the repair is checked, start them again. `--build` includes a fix in the code:
+
+```bash
+# Docker Compose without docker-compose.scheduler.yml
+docker compose up -d --build api
+
+# Docker Compose with docker-compose.scheduler.yml
+docker compose -f docker-compose.yml -f docker-compose.scheduler.yml up -d --build api api-worker
+
+# If using PM2
+pm2 start mms-api
+
+# If Kubernetes: use the counts you wrote down
+kubectl scale deployment/api --replicas=<api_count> -n production
+kubectl scale deployment/api-worker --replicas=<worker_count> -n production
+```
 
 ### 3. Take a point-in-time snapshot
 
@@ -62,34 +86,43 @@ Do this **before** any repair queries.
 
 ### Cross-tenant data leak
 
+`<receiving_tenant_id>` is the tenant that got the other tenant's rows.
+
 ```sql
--- Were rows ever written with wrong tenantId?
-SELECT id, tenant_id, created_at FROM work_orders
-WHERE tenant_id = '<victim_tenant_id>'
+-- Work orders the tenant got since the incident started
+SELECT id, tenant_id, created_at FROM work_order
+WHERE tenant_id = '<receiving_tenant_id>'
   AND created_at > '<incident_start_time>';
 
--- Check if rows also exist in the source tenant
-SELECT id FROM work_orders
-WHERE tenant_id = '<source_tenant_id>'
-  AND id IN (<comma-separated-ids-from-above>);
+-- Work orders of the tenant whose site belongs to another tenant
+SELECT w.id, w.title, w.created_at, w.created_by, s.tenant_id AS site_tenant_id
+FROM work_order w JOIN site s ON s.id::text = w.site_id
+WHERE w.tenant_id = '<receiving_tenant_id>' AND s.tenant_id <> w.tenant_id;
 ```
 
-If rows appear in both tenants: a write bug duplicated rows into the wrong tenant. Remove the duplicates from the victim tenant after confirming the source tenant still has them.
+In each row of the second result, the tenant and the site do not match. Find out which of the two is wrong before you repair anything: check `created_by`, the audit log, and the work orders of the tenant in `site_tenant_id`. The row may be the only copy.
 
 ### Missing records
 
 ```sql
 -- Check soft-delete column
-SELECT id, deleted_at FROM work_orders
+SELECT id, deleted_at FROM work_order
 WHERE tenant_id = '<tenant_id>'
   AND deleted_at IS NOT NULL
 ORDER BY deleted_at DESC
 LIMIT 50;
 ```
 
-If soft-deleted unexpectedly, restore:
+If soft-deleted unexpectedly, restore. Run this with `ROLLBACK` first, and with `COMMIT` when the last `SELECT` shows only the rows you want back:
 ```sql
-UPDATE work_orders SET deleted_at = NULL WHERE id IN ('<id1>', '<id2>');
+BEGIN;
+SELECT id, title, deleted_at, is_deleted FROM work_order
+WHERE tenant_id = '<tenant_id>' AND id IN ('<id1>', '<id2>');
+UPDATE work_order SET deleted_at = NULL, is_deleted = false
+WHERE tenant_id = '<tenant_id>' AND id IN ('<id1>', '<id2>');
+SELECT id, title, deleted_at, is_deleted FROM work_order
+WHERE tenant_id = '<tenant_id>' AND id IN ('<id1>', '<id2>');
+ROLLBACK;
 ```
 
 ### Migration partial run
@@ -103,13 +136,16 @@ npm run migration:revert  # rolls back last migration
 
 ## Repair queries
 
-**Always run in a transaction with ROLLBACK first to confirm the change set:**
+**Always run in a transaction with `ROLLBACK` first to confirm the change set.** Use the same `WHERE`, with the tenant and the ids, in all three statements, and show the columns you repair:
 
 ```sql
 BEGIN;
+SELECT id, title, status FROM work_order
+WHERE tenant_id = '<affected_tenant_id>' AND id IN ('<id1>', '<id2>');
 -- repair query here
-SELECT COUNT(*) FROM work_orders WHERE tenant_id = '<affected>';
-ROLLBACK;  -- inspect count, then run COMMIT if correct
+SELECT id, title, status FROM work_order
+WHERE tenant_id = '<affected_tenant_id>' AND id IN ('<id1>', '<id2>');
+ROLLBACK;  -- run it again with COMMIT if the rows are right and UPDATE reports as many rows as there are ids
 ```
 
 ---

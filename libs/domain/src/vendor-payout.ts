@@ -51,7 +51,6 @@ export interface VendorBankAccount extends TenantScoped {
   providerFundAccountId?: string;
 }
 
-/** A payout is open while it is `Requested` or `Processing`. */
 export enum VendorPayoutStatus {
   /** Stored here. The provider has not confirmed that it knows the payout. */
   Requested = 'requested',
@@ -62,6 +61,12 @@ export enum VendorPayoutStatus {
   /** The money came back after the payout had left. */
   Reversed = 'reversed',
 }
+
+/**
+ * Statuses of a payout whose money may still leave. The entity and the migration of `vendor_payout` repeat them in the
+ * index that stops a second open payout.
+ */
+export const OPEN_PAYOUT_STATUSES: readonly VendorPayoutStatus[] = [VendorPayoutStatus.Requested, VendorPayoutStatus.Processing];
 
 export interface VendorPayout extends TenantScoped {
   id: string;

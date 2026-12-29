@@ -155,8 +155,7 @@ describe('AiCredentialService', () => {
   const saveKey = async ({ service }: ApiProcess, plaintextApiKey: string) =>
     (await service.createCredential(TENANT_ID, { provider: 'self-hosted', plaintextApiKey })).id;
 
-  const testKey = ({ service }: ApiProcess, credentialId: string) =>
-    service.testCredential(TENANT_ID, credentialId, 'model-1');
+  const testKey = ({ service }: ApiProcess, credentialId: string) => service.testCredential(TENANT_ID, credentialId, 'model-1');
 
   async function completeThroughRouter({ router }: ApiProcess, credentialId: string) {
     await routingRepo.replaceChain(TENANT_ID, FEATURE_KEY, [
@@ -231,7 +230,7 @@ describe('AiCredentialService', () => {
     const credentialId = await saveKeyUnderAnotherDek();
 
     await testKey(api, credentialId);
-    await expect(completeThroughRouter(api, credentialId)).rejects.toThrow('has no data encryption key');
+    await expect(completeThroughRouter(api, credentialId)).rejects.toMatchObject({ code: 'AI_CREDENTIAL_UNREADABLE' });
 
     expect(dekRepo.stored.size).toBe(0);
   });
@@ -255,7 +254,10 @@ describe('AiCredentialService', () => {
     const { LlmProviderError } = await import('@aiopsxpert/ai');
     provider.failure = new LlmProviderError('Wrong key: sk-first', 'self-hosted', 401, false);
 
-    expect(await testKey(api, credentialId)).toEqual({ ok: false, error: 'The test call to self-hosted failed with status 401.' });
+    expect(await testKey(api, credentialId)).toEqual({
+      ok: false,
+      error: 'The test call to self-hosted failed with status 401.',
+    });
   });
 
   it('#295 a failed test call answers without the text of the error', async () => {

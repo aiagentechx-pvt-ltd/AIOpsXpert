@@ -6,9 +6,6 @@
     "apps/api/src/common/guards/auth.guard.ts": {
       "exports": 1
     },
-    "apps/api/src/common/guards/plan-enforcement.guard.ts": {
-      "files": 1
-    },
     "apps/api/src/common/logger/log-context.ts": {
       "exports": 1
     },

@@ -8,7 +8,8 @@ import {
   ReportDowntimeDto,
   ResolveDowntimeDto,
   DowntimeResponseDto,
-  AssetMetricsResponseDto
+  AssetMetricsResponseDto,
+  LinkAssetContractRequest
 } from '@aiopsxpert/api-contracts';
 
 export class AssetClient extends BaseApiClient {
@@ -17,6 +18,7 @@ export class AssetClient extends BaseApiClient {
     LIST: '',
     GET_ONE: ':id',
     CREATE: '',
+    LINK_CONTRACT: ':id/contract',
     INITIATE_TRANSFER: ':assetId/transfers',
     RECEIVE_TRANSFER: ':assetId/transfers/:transferId/receive',
     TRANSFER_HISTORY: ':assetId/transfers',
@@ -44,6 +46,13 @@ export class AssetClient extends BaseApiClient {
 
   async createAsset(dto: CreateAssetDto): Promise<AssetResponseDto> {
     return this.post<AssetResponseDto>(`/${AssetClient.BASE_PATH}${AssetClient.ROUTES.CREATE}`, dto);
+  }
+
+  /** Sets how the tenant holds the asset and under which contract. Needs `settings:manage`. */
+  async linkContract(id: string, request: LinkAssetContractRequest): Promise<AssetResponseDto> {
+    const path = `/${AssetClient.BASE_PATH}/${AssetClient.ROUTES.LINK_CONTRACT.replace(':id', id)}`;
+    const response = await this.put<{ data: AssetResponseDto }>(path, request);
+    return response.data;
   }
 
   // --- Transfers ---

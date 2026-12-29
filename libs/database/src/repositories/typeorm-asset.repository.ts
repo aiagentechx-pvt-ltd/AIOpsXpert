@@ -1,6 +1,7 @@
 import { In, Repository } from 'typeorm';
 import { Asset, AssetRepository } from '@aiopsxpert/domain';
 import { AssetEntity } from '../entities/asset.entity';
+import { inUnitOfWork } from '../typeorm-unit-of-work';
 
 export class TypeOrmAssetRepository implements AssetRepository {
   constructor(
@@ -8,9 +9,16 @@ export class TypeOrmAssetRepository implements AssetRepository {
   ) {}
 
   async findById(tenantId: string, id: string): Promise<Asset | null> {
-    const entity = await this.repository.findOne({
-      where: { tenantId, id, isDeleted: false }
-    });
+    const entity = await inUnitOfWork(this.repository, (repository) =>
+      repository.findOne({ where: { tenantId, id, isDeleted: false } })
+    );
+    return entity ? this.mapToDomain(entity) : null;
+  }
+
+  async findByIdForUpdate(tenantId: string, id: string): Promise<Asset | null> {
+    const entity = await inUnitOfWork(this.repository, (repository) =>
+      repository.findOne({ where: { tenantId, id, isDeleted: false }, lock: { mode: 'pessimistic_write' } })
+    );
     return entity ? this.mapToDomain(entity) : null;
   }
 
@@ -23,18 +31,18 @@ export class TypeOrmAssetRepository implements AssetRepository {
   }
 
   async countByTenant(tenantId: string): Promise<number> {
-    return this.repository.count({
-      where: { tenantId, isDeleted: false }
-    });
+    return inUnitOfWork(this.repository, (repository) =>
+      repository.count({ where: { tenantId, isDeleted: false } })
+    );
   }
 
   async findByTenant(tenantId: string, options?: { skip?: number; take?: number }): Promise<{ items: Asset[]; total: number }> {
-    const [entities, total] = await this.repository.findAndCount({
+    const [entities, total] = await inUnitOfWork(this.repository, (repository) => repository.findAndCount({
       where: { tenantId, isDeleted: false },
       take: options?.take ?? 20,
       skip: options?.skip ?? 0,
       order: { createdAt: 'DESC' }
-    });
+    }));
 
     return {
       items: entities.map(entity => this.mapToDomain(entity)),
@@ -43,11 +51,11 @@ export class TypeOrmAssetRepository implements AssetRepository {
   }
 
   async search(tenantId: string, term: string): Promise<Asset[]> {
-    const entities = await this.repository.createQueryBuilder('asset')
+    const entities = await inUnitOfWork(this.repository, (repository) => repository.createQueryBuilder('asset')
       .where('asset.tenantId = :tenantId', { tenantId })
       .andWhere('asset.isDeleted = false')
       .andWhere('(asset.name ILIKE :term OR asset.serialNumber ILIKE :term)', { term: `%${term}%` })
-      .getMany();
+      .getMany());
 
     return entities.map(entity => this.mapToDomain(entity));
   }
@@ -58,12 +66,12 @@ export class TypeOrmAssetRepository implements AssetRepository {
       where.categoryId = options.categoryId;
     }
 
-    const entities = await this.repository.find({
+    const entities = await inUnitOfWork(this.repository, (repository) => repository.find({
       where,
       take: options?.limit ?? 20,
       skip: options?.offset ?? 0,
       order: { createdAt: 'DESC' }
-    });
+    }));
 
     return entities.map(entity => this.mapToDomain(entity));
   }
@@ -77,40 +85,39 @@ export class TypeOrmAssetRepository implements AssetRepository {
   }
 
   async sumOwnershipCostByTenant(tenantId: string): Promise<number> {
-    const result = await this.repository
+    const result = await inUnitOfWork(this.repository, (repository) => repository
       .createQueryBuilder('asset')
       .select('COALESCE(SUM(CAST(asset.ownershipCostPerMonth AS DECIMAL)), 0)', 'total')
       .where('asset.tenantId = :tenantId', { tenantId })
       .andWhere('asset.isDeleted = false')
       .andWhere('asset.ownershipCostPerMonth IS NOT NULL')
-      .getRawOne<{ total: string }>();
+      .getRawOne<{ total: string }>());
     return parseFloat(result?.total ?? '0');
   }
 
   async save(asset: Asset): Promise<Asset> {
     const entity = this.mapToEntity(asset);
-    const saved = await this.repository.save(entity);
+    const saved = await inUnitOfWork(this.repository, (repository) => repository.save(entity));
     return this.mapToDomain(saved);
   }
 
   async findByCategory(tenantId: string, categoryId: string): Promise<Asset[]> {
-    const entities = await this.repository.find({
-      where: { tenantId, categoryId, isDeleted: false }
-    });
+    const entities = await inUnitOfWork(this.repository, (repository) =>
+      repository.find({ where: { tenantId, categoryId, isDeleted: false } })
+    );
     return entities.map(entity => this.mapToDomain(entity));
   }
 
   async findBySerialNumber(tenantId: string, serialNumber: string): Promise<Asset | null> {
-    const entity = await this.repository.findOne({
-      where: { tenantId, serialNumber, isDeleted: false }
-    });
+    const entity = await inUnitOfWork(this.repository, (repository) =>
+      repository.findOne({ where: { tenantId, serialNumber, isDeleted: false } })
+    );
     return entity ? this.mapToDomain(entity) : null;
   }
 
   async softDelete(tenantId: string, id: string): Promise<void> {
-    await this.repository.update(
-      { tenantId, id },
-      { isDeleted: true, deletedAt: new Date() }
+    await inUnitOfWork(this.repository, (repository) =>
+      repository.update({ tenantId, id }, { isDeleted: true, deletedAt: new Date() })
     );
   }
 
@@ -129,7 +136,7 @@ export class TypeOrmAssetRepository implements AssetRepository {
       deployment: entity.deployment,
       ownership: entity.ownership,
       ownershipVendor: entity.ownershipVendor,
-      ownershipContractRef: entity.ownershipContractRef,
+      ownershipContractRef: entity.ownershipContractRef ?? undefined,
       ownershipStartDate: entity.ownershipStartDate,
       ownershipEndDate: entity.ownershipEndDate,
       currencyCode: entity.currencyCode,
@@ -174,7 +181,8 @@ export class TypeOrmAssetRepository implements AssetRepository {
     entity.deployment = domain.deployment;
     entity.ownership = domain.ownership;
     entity.ownershipVendor = domain.ownershipVendor;
-    entity.ownershipContractRef = domain.ownershipContractRef;
+    // Null, because TypeORM leaves a column as it is when its value is undefined.
+    entity.ownershipContractRef = domain.ownershipContractRef ?? null;
     entity.ownershipStartDate = domain.ownershipStartDate;
     entity.ownershipEndDate = domain.ownershipEndDate;
     entity.currencyCode = domain.currencyCode;

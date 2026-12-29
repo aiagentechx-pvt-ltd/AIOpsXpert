@@ -248,6 +248,7 @@ import { AssetCategoryService } from './modules/masters/asset-category.service';
 import { VendorIntelligenceService } from './modules/masters/vendor-intelligence.service';
 import { AssetController } from './modules/masters/asset.controller';
 import { AssetService } from './modules/masters/asset.service';
+import { AssetContractService } from './modules/masters/asset-contract.service';
 import { AssetDependencyService } from './modules/masters/asset-dependency.service';
 import { SiteController } from './modules/masters/site.controller';
 import { SiteService } from './modules/masters/site.service';
@@ -507,6 +508,7 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
     TenantSampleDataService,
     TenantOnboardingProgressService,
     AssetService,
+    AssetContractService,
     AssetDependencyService,
     SiteService,
     CalendarService,
