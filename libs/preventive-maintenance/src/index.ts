@@ -141,13 +141,11 @@ export class PmScheduleEngine {
     let nextDueOdometer: number | undefined;
     let nextDueRuntimeHours: number | undefined;
 
-    if (schedule.rrule) {
-      const nextOccurrences = this.recurrenceEngine.getNextOccurrences(schedule.rrule, now, tz, 1);
-      if (nextOccurrences.length > 0) {
-        nextDueDate = nextOccurrences[0];
-      }
-    } else if (schedule.intervalType === 'days' || schedule.intervalType === 'hours') {
-      nextDueDate = this.recurrenceEngine.calculateNextDueDate(schedule, now, tz);
+    if (schedule.rrule || schedule.intervalType === 'days' || schedule.intervalType === 'hours') {
+      // A meter reading can start a cycle long before its due time, so the next one counts from the run:
+      // without a due time, the engine does that.
+      const dueAt = currentMeterValue === undefined ? schedule.nextDueDate : undefined;
+      nextDueDate = this.recurrenceEngine.calculateNextPlannedDate({ ...schedule, nextDueDate: dueAt }, now, tz);
     }
 
     if (schedule.intervalType === 'odometer_km' || schedule.intervalType === 'odometer_miles') {

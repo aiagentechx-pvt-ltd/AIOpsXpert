@@ -208,9 +208,7 @@ export class PmGenerationOrchestrator {
       createdAt: now,
     };
 
-    const nextDueDate = schedule.rrule
-      ? this.recurrenceEngine.getNextOccurrences(schedule.rrule, now, tz, 1).at(0)
-      : this.recurrenceEngine.calculateNextDueDate(schedule, now, tz);
+    const nextDueDate = this.recurrenceEngine.calculateNextPlannedDate(schedule, now, tz);
 
     await this.unitOfWork.runInTransaction(async () => {
       const existingLog = await this.executionLogRepo.findByIdempotencyKey(tenantId, log.idempotencyKey);

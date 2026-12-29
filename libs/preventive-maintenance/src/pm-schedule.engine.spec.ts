@@ -53,6 +53,14 @@ describe('PmScheduleEngine', () => {
     expect(log.workOrderId).toBe(workOrder?.id);
   });
 
+  it('#471 a cycle that a meter reading starts still counts from the run', () => {
+    const run = new Date('2026-05-10T10:40:00Z');
+    const daily = { ...DUE_SCHEDULE, intervalValue: 1 };
+
+    expect(engine.prepareGeneration(daily, TENANT_CONFIG, run, 1200).nextDueDate).toEqual(new Date('2026-05-11T10:40:00Z'));
+    expect(engine.prepareGeneration(daily, TENANT_CONFIG, run).nextDueDate).toEqual(new Date('2026-05-11T10:00:00Z'));
+  });
+
   it.each([
     { stored: 'more assets', assetIds: ['asset_2', 'asset_1'], expected: ['asset_1', 'asset_2'] },
     { stored: 'no list', assetIds: undefined, expected: ['asset_1'] },
