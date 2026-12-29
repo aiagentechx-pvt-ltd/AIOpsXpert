@@ -156,6 +156,26 @@
     "reloadFailed": "Otra persona cambió este motivo y no se pudieron cargar los valores actuales. Reintente antes de guardar."
   },
   "breakdownControlCenter": {
+    "title": "Centro de control de averías",
+    "description": "Cifras de averías para el período y los filtros elegidos.",
+    "figures": "Cifras de averías",
+    "period": "{period}, zona horaria {timeZone}",
+    "updating": "Actualizando las cifras...",
+    "noValue": "sin valor",
+    "loadFailed": "No se pudieron cargar las cifras.",
+    "noAccess": "No tiene acceso a las cifras de averías. Consulte a un administrador.",
+    "invalidPeriod": "No hay cifras para este período. Elija otro.",
+    "empty": "No hay averías en este período. Pruebe con otro período u otros filtros.",
+    "kpi": {
+      "breakdownCount": "Averías",
+      "totalDowntime": "Tiempo de inactividad total (minutos)",
+      "averageDowntime": "Tiempo de inactividad medio (minutos)",
+      "meanTimeToRespond": "Tiempo medio de respuesta (minutos)",
+      "meanTimeToRepair": "Tiempo medio de reparación (minutos)",
+      "open": "Abiertas ahora",
+      "resolved": "Resueltas: {count}",
+      "pastSla": "Fuera del SLA"
+    },
     "filters": {
       "title": "Filtros de averías",
       "period": "Período",

@@ -24,7 +24,8 @@ export class TenantOnboardingProgressService {
 
     // First-time user: create a fresh record
     return this.repo.upsert({
-      id: createId('onb'),
+      // Ids are plain uuids, never createId('<prefix>'): the onboarding_progress table stores id as uuid.
+      id: createId(),
       tenantId,
       userId,
       steps: {

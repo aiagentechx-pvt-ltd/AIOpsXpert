@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { AppDataSource } from '../data-source';
 import { TypeOrmWorkRequestRepository } from './typeorm-work-request.repository';
 import { TypeOrmTaskRepository } from './typeorm-task.repository';
@@ -20,6 +20,7 @@ import {
   NotificationStatus,
   NotificationType,
   IntervalType,
+  UserRole,
 } from '@aiopsxpert/domain';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -167,6 +168,23 @@ describe('Tenant Isolation Integration — extended coverage', () => {
     }
   }
 
+  // Written through the entity, because `saveTask` does not store the creation time it is given.
+  async function seedTask(
+    task: Pick<WoTaskEntity, 'workOrderId' | 'name'> & Partial<WoTaskEntity>,
+  ): Promise<void> {
+    await AppDataSource.getRepository(WoTaskEntity).insert({
+      id: uuidv4(),
+      tenantId: TENANT_A,
+      taskTemplateId: 'tmpl-many',
+      assetId: `asset-${TENANT_A}`,
+      status: WoTaskStatus.Assigned,
+      slaMinutes: 60,
+      assignedRole: UserRole.Mechanic,
+      estimatedDurationMinutes: 30,
+      ...task,
+    });
+  }
+
   describe('WorkRequestRepository', () => {
     it('findByTenant returns only Tenant A rows', async () => {
       const a = await workRequestRepo.findByTenant(TENANT_A);
@@ -197,6 +215,48 @@ describe('Tenant Isolation Integration — extended coverage', () => {
       const tasksA = await taskRepo.listTasksByWorkOrder(TENANT_A, `wo-${TENANT_A}`);
       const wrongTenant = await taskRepo.findTaskById(TENANT_B, tasksA[0].id);
       expect(wrongTenant).toBeNull();
+    });
+
+    it('#321 TC1 tasks of many work orders match loading them one by one', async () => {
+      const pumpWorkOrderId = uuidv4();
+      const fanWorkOrderId = uuidv4();
+      // Saved out of creation order, and alternating between the two work orders.
+      await seedTask({ workOrderId: fanWorkOrderId, name: 'fourth', createdAt: new Date('2026-12-04T06:00:00Z') });
+      await seedTask({ workOrderId: pumpWorkOrderId, name: 'third', createdAt: new Date('2026-12-03T06:00:00Z') });
+      await seedTask({ workOrderId: pumpWorkOrderId, name: 'first', createdAt: new Date('2026-12-01T06:00:00Z') });
+      await seedTask({ workOrderId: fanWorkOrderId, name: 'second', createdAt: new Date('2026-12-02T06:00:00Z') });
+      await seedTask({ workOrderId: fanWorkOrderId, name: 'deleted', isDeleted: true });
+
+      const tasks = await taskRepo.listTasksByWorkOrders(TENANT_A, [pumpWorkOrderId, fanWorkOrderId]);
+
+      expect(tasks.map((task) => task.name)).toEqual(['first', 'second', 'third', 'fourth']);
+      for (const workOrderId of [pumpWorkOrderId, fanWorkOrderId]) {
+        expect(tasks.filter((task) => task.workOrderId === workOrderId)).toEqual(
+          await taskRepo.listTasksByWorkOrder(TENANT_A, workOrderId),
+        );
+      }
+    });
+
+    it("#321 TC3 another tenant's tasks are never returned", async () => {
+      const tasks = await taskRepo.listTasksByWorkOrders(TENANT_A, [`wo-${TENANT_A}`, `wo-${TENANT_B}`]);
+
+      expect(tasks).toHaveLength(4);
+      expect(tasks.every((task) => task.tenantId === TENANT_A)).toBe(true);
+    });
+
+    it('#321 TC4 an empty list of work orders returns no tasks without a query', async () => {
+      const taskEntityRepo = AppDataSource.getRepository(WoTaskEntity);
+      const findSpy = vi.spyOn(taskEntityRepo, 'find');
+      const watchedTaskRepo = new TypeOrmTaskRepository(
+        taskEntityRepo,
+        AppDataSource.getRepository(WoTaskAssignmentEntity),
+      );
+      try {
+        expect(await watchedTaskRepo.listTasksByWorkOrders(TENANT_A, [])).toEqual([]);
+        expect(findSpy).not.toHaveBeenCalled();
+      } finally {
+        findSpy.mockRestore();
+      }
     });
   });
 

@@ -5,6 +5,9 @@ import { Invoice, InvoiceLineItem, InvoiceRepository, InvoiceStatus } from '@aio
 import { InvoiceEntity } from '../entities/invoice.entity';
 import { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 
+/** TypeORM's update leaves a column alone when it is given undefined. */
+const SQL_NULL = () => 'NULL';
+
 @Injectable()
 export class TypeOrmInvoiceRepository implements InvoiceRepository {
   constructor(
@@ -78,6 +81,14 @@ export class TypeOrmInvoiceRepository implements InvoiceRepository {
     return this.findById(tenantId, id) as Promise<Invoice>;
   }
 
+  async reopen(tenantId: string, id: string): Promise<boolean> {
+    const result = await this.invoiceRepo.update(
+      { tenantId, id, status: InvoiceStatus.Paid, isDeleted: false },
+      { status: InvoiceStatus.Approved, paidAt: SQL_NULL }
+    );
+    return result.affected === 1;
+  }
+
   async create(invoice: Invoice): Promise<Invoice> {
     return this.save(invoice);
   }
@@ -95,6 +106,7 @@ export class TypeOrmInvoiceRepository implements InvoiceRepository {
       attachmentUrl: entity.attachmentUrl,
       submittedAt: entity.submittedAt,
       approvedAt: entity.approvedAt,
+      approvedBy: entity.approvedBy,
       paidAt: entity.paidAt,
       rejectionReason: entity.rejectionReason,
       lineItems: lineItemEntities.map(li => this.mapLineItemToDomain(li)),
@@ -119,6 +131,7 @@ export class TypeOrmInvoiceRepository implements InvoiceRepository {
     entity.attachmentUrl = domain.attachmentUrl;
     entity.submittedAt = domain.submittedAt;
     entity.approvedAt = domain.approvedAt;
+    entity.approvedBy = domain.approvedBy;
     entity.paidAt = domain.paidAt;
     entity.rejectionReason = domain.rejectionReason;
     entity.createdBy = domain.createdBy;

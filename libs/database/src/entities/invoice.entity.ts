@@ -39,6 +39,9 @@ export class InvoiceEntity extends BaseTenantEntity {
   @Column({ name: 'approved_at', type: 'timestamptz', nullable: true })
   approvedAt?: Date;
 
+  @Column({ name: 'approved_by', nullable: true })
+  approvedBy?: string;
+
   @Column({ name: 'paid_at', type: 'timestamptz', nullable: true })
   paidAt?: Date;
 

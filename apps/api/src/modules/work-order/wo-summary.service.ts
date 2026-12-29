@@ -1,14 +1,11 @@
 import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import {
-  WORK_ORDER_REPOSITORY,
-  WorkOrderRepository,
-  WoSummaryResult,
-} from '@aiopsxpert/domain';
+import { WORK_ORDER_REPOSITORY, WorkOrder, WorkOrderRepository, WoSummaryResult } from '@aiopsxpert/domain';
 import { CacheService } from '@aiopsxpert/cache';
 import { LlmRouter } from '@aiopsxpert/ai';
 import { LLM_ROUTER } from '../ai/ai.tokens';
 
 const TTL_SECONDS = 86_400; // 24h
+const UNREADABLE_ANSWER_MESSAGE = 'The summary could not be written. Try again.';
 
 const SYSTEM_PROMPT = `You are a maintenance supervisor's assistant. Summarise a completed work order
 into a JSON object with this exact shape:
@@ -41,18 +38,31 @@ export class WoSummaryService {
     const cached = await this.cache.get<WoSummaryResult>(cacheKey);
     if (cached) return cached;
 
-    const summary = await this.computeSummary(tenantId, wo as unknown as Record<string, unknown>);
-    await this.cache.set(cacheKey, summary, TTL_SECONDS);
-    return summary;
+    return this.computeAndCacheSummary(tenantId, wo);
   }
 
   async regenerate(tenantId: string, woId: string, feedback?: string): Promise<WoSummaryResult> {
     const wo = await this.woRepo.findById(tenantId, woId);
     if (!wo) throw new NotFoundException(`Work order ${woId} not found`);
 
+    return this.computeAndCacheSummary(tenantId, wo, feedback);
+  }
+
+  private async computeAndCacheSummary(tenantId: string, wo: WorkOrder, feedback?: string): Promise<WoSummaryResult> {
     const summary = await this.computeSummary(tenantId, wo as unknown as Record<string, unknown>, feedback);
-    const cacheKey = this.cacheKey(woId, wo.version);
-    await this.cache.set(cacheKey, summary, TTL_SECONDS);
+    if (!summary) {
+      // Not cached, so the next request asks the model again.
+      return {
+        woId: wo.id,
+        inferredRootCause: 'Unknown',
+        keyEvents: [],
+        partsUsed: [],
+        summary: UNREADABLE_ANSWER_MESSAGE,
+        computedAt: new Date(),
+      };
+    }
+
+    await this.cache.set(this.cacheKey(wo.id, wo.version), summary, TTL_SECONDS);
     return summary;
   }
 
@@ -61,7 +71,11 @@ export class WoSummaryService {
     return `wo:summary:${woId}:${stamp}`;
   }
 
-  private async computeSummary(tenantId: string, wo: Record<string, unknown>, feedback?: string): Promise<WoSummaryResult> {
+  private async computeSummary(
+    tenantId: string,
+    wo: Record<string, unknown>,
+    feedback?: string,
+  ): Promise<WoSummaryResult | null> {
     const userPrompt = this.buildPrompt(wo, feedback);
 
     const resp = await this.llm.complete({
@@ -78,7 +92,7 @@ export class WoSummaryService {
       },
     });
 
-    return this.parseSummary(resp.text, wo as { id: string });
+    return this.parseSummary(tenantId, resp.text, wo as { id: string });
   }
 
   private buildPrompt(wo: Record<string, unknown>, feedback?: string): string {
@@ -105,22 +119,20 @@ export class WoSummaryService {
     return bits.join('\n\n');
   }
 
-  private parseSummary(text: string, wo: { id: string }): WoSummaryResult {
+  private parseSummary(tenantId: string, text: string, wo: { id: string }): WoSummaryResult | null {
     let body = text.trim();
-    if (body.startsWith('```')) body = body.replace(/^```(?:json)?\s*/i, '').replace(/```$/, '').trim();
+    if (body.startsWith('```'))
+      body = body
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/```$/, '')
+        .trim();
     let raw: RawSummary;
     try {
       raw = JSON.parse(body) as RawSummary;
     } catch {
-      this.logger.warn(`WO summary JSON parse failed for ${wo.id}; returning a fallback shape.`);
-      return {
-        woId: wo.id,
-        inferredRootCause: 'Unknown',
-        keyEvents: [],
-        partsUsed: [],
-        summary: text.slice(0, 280),
-        computedAt: new Date(),
-      };
+      // The parse error quotes the answer, so it is not logged.
+      this.logger.warn(`The AI summary of work order ${wo.id} for tenant ${tenantId} is not valid JSON.`);
+      return null;
     }
     return {
       woId: wo.id,

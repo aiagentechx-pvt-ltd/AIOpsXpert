@@ -73,7 +73,8 @@ export class ReportService {
 
   async createDefinition(input: CreateReportDefinitionRequest): Promise<ReportDefinition> {
     const definition: ReportDefinition = {
-      id: createId('report'),
+      // Ids are plain uuids, never createId('<prefix>'): the report_definitions table stores id as uuid.
+      id: createId(),
       tenantId: this.tenantId,
       name: input.name,
       type: input.type,
@@ -183,15 +184,11 @@ export class ReportService {
     const downtimes = await this.downtimeRepo.findByAssetId(tenantId, assetId);
 
     // ── Electronic signatures on linked work orders ──────────────────────────
-    const signatureBatches = await Promise.all(
-      woIds.map((woId) => this.esignRepo.findByEntity(tenantId, 'WorkOrder', woId)),
-    );
+    const signatureBatches = await Promise.all(woIds.map((woId) => this.esignRepo.findByEntity(tenantId, 'WorkOrder', woId)));
     const signatures = signatureBatches.flat();
 
     // ── Procedures linked to this asset's category ───────────────────────────
-    const baseProcs = category
-      ? await this.procedureRepo.findByAssetCategory(tenantId, category.id)
-      : [];
+    const baseProcs = category ? await this.procedureRepo.findByAssetCategory(tenantId, category.id) : [];
 
     const procedures = await Promise.all(
       baseProcs.map(async (proc) => {
@@ -215,9 +212,7 @@ export class ReportService {
   }
 
   private async executePreBuiltReport(tenantId: string, metric: string, params: any): Promise<any> {
-    const startDate = params.startDate
-      ? new Date(params.startDate)
-      : new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const startDate = params.startDate ? new Date(params.startDate) : new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
     const endDate = params.endDate ? new Date(params.endDate) : new Date();
 
     switch (metric) {
@@ -239,11 +234,7 @@ export class ReportService {
     }
   }
 
-  private async executeCustomDashboard(
-    tenantId: string,
-    definition: ReportDefinition,
-    params: any,
-  ): Promise<any> {
+  private async executeCustomDashboard(tenantId: string, definition: ReportDefinition, params: any): Promise<any> {
     const widgets = (definition.config.widgets as any[]) || [];
     const results = await Promise.all(
       widgets.map(async (widget) => {

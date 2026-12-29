@@ -11,7 +11,7 @@ export class AssetRiskScoreEntity extends BaseTenantEntity {
   probabilityOfFailure!: number;
 
   @Column({ name: 'estimated_time_until_failure_hours', type: 'int', nullable: true })
-  estimatedTimeUntilFailureHours?: number;
+  estimatedTimeUntilFailureHours?: number | null;
 
   @Column({ name: 'criticality_score', type: 'int' })
   criticalityScore!: number;
