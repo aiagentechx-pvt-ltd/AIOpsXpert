@@ -1,32 +1,24 @@
-﻿"use client";
+﻿'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Check, X, Zap, Shield, Globe, Award } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useTranslations } from 'next-intl';
 
+import type { SubscriptionPlan } from '@aiopsxpert/domain';
 import { billingClient } from '@/lib/api';
+import { ListMessage } from '@/components/ListMessage';
+import { readList } from '@/lib/api-answer';
+import { useApiList } from '@/lib/use-api-list';
+
+const loadPlans = async () => readList<SubscriptionPlan>(await billingClient.getPlans());
 
 export default function PricingPage() {
   const t = useTranslations('pricing');
-  const [plans, setPlans] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { state, rows: plans } = useApiList(loadPlans);
   const [submitting, setSubmitting] = useState<string | null>(null);
-
-  useEffect(() => {
-    async function fetchPlans() {
-      try {
-        const data = await billingClient.getPlans();
-        setPlans(data);
-      } catch (error) {
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchPlans();
-  }, []);
 
   const handleUpgrade = async (planId: string) => {
     setSubmitting(planId);
@@ -40,39 +32,37 @@ export default function PricingPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="p-20 flex items-center justify-center min-h-[400px]">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-      </div>
-    );
-  }
-
   return (
     <div className="page-container py-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="text-center max-w-3xl mx-auto mb-16">
-        <Badge className="bg-primary/10 text-primary border-primary/20 mb-4 px-4 py-1 uppercase tracking-widest text-[10px]">Tiered Subscription</Badge>
-        <h1 className="text-5xl font-bold text-white font-heading tracking-tight mb-4">
-          Choose Your Scale
-        </h1>
+        <Badge className="bg-primary/10 text-primary border-primary/20 mb-4 px-4 py-1 uppercase tracking-widest text-[10px]">
+          Tiered Subscription
+        </Badge>
+        <h1 className="text-5xl font-bold text-white font-heading tracking-tight mb-4">Choose Your Scale</h1>
         <p className="text-xl text-muted-foreground">
           From solo contractors to global factory networks, we have a plan for your growth.
         </p>
       </div>
 
+      {plans.length === 0 && <ListMessage state={state} />}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
         {plans.map((plan, idx) => (
-          <Card key={idx} className={`glass relative overflow-hidden flex flex-col transition-all duration-500 hover:translate-y-[-8px] ${plan.tier === 'pro' ? 'border-primary/50 shadow-[0_0_40px_rgba(var(--primary),0.1)]' : 'border-border'}`}>
+          <Card
+            key={idx}
+            className={`glass relative overflow-hidden flex flex-col transition-all duration-500 hover:translate-y-[-8px] ${plan.tier === 'pro' ? 'border-primary/50 shadow-[0_0_40px_rgba(var(--primary),0.1)]' : 'border-border'}`}
+          >
             {plan.tier === 'pro' && (
               <div className="absolute top-0 right-0">
-                <div className="bg-primary text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg uppercase tracking-wider">Most Popular</div>
+                <div className="bg-primary text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg uppercase tracking-wider">
+                  Most Popular
+                </div>
               </div>
             )}
-            
+
             <CardHeader className="p-6">
-              <CardTitle className="text-xl font-bold text-white font-heading mb-1">{plan.name}</CardTitle>
+              <CardTitle className="text-xl font-bold text-foreground font-heading mb-1">{plan.name}</CardTitle>
               <div className="flex items-baseline gap-1 mb-4">
-                <span className="text-3xl font-bold text-white">${plan.monthlyPrice}</span>
+                <span className="text-3xl font-bold text-foreground">${plan.monthlyPrice}</span>
                 <span className="text-muted-foreground text-xs">/mo</span>
               </div>
               <CardDescription className="text-xs line-clamp-2">Best for {plan.tier} usage requirements.</CardDescription>
@@ -80,39 +70,39 @@ export default function PricingPage() {
 
             <CardContent className="p-6 pt-0 flex-1">
               <div className="space-y-3">
-                <p className="text-[10px] font-bold text-white/40 uppercase tracking-[0.2em]">Limits</p>
+                <p className="text-[10px] font-bold text-foreground/40 uppercase tracking-[0.2em]">Limits</p>
                 <div className="space-y-2">
-                   <div className="flex items-center gap-2 text-xs text-white/80">
-                      <Check size={12} className="text-primary" />
-                      <span>{plan.limits.maxAssets === -1 ? 'Unlimited' : plan.limits.maxAssets} Assets</span>
-                   </div>
-                   <div className="flex items-center gap-2 text-xs text-white/80">
-                      <Check size={12} className="text-primary" />
-                      <span>{plan.limits.maxUsers === -1 ? 'Unlimited' : plan.limits.maxUsers} Users</span>
-                   </div>
-                   <div className="flex items-center gap-2 text-xs text-white/80">
-                      <Check size={12} className="text-primary" />
-                      <span>{plan.limits.maxSites === -1 ? 'Unlimited' : plan.limits.maxSites} Sites</span>
-                   </div>
+                  <div className="flex items-center gap-2 text-xs text-foreground/80">
+                    <Check size={12} className="text-primary" />
+                    <span>{plan.limits.maxAssets === -1 ? 'Unlimited' : plan.limits.maxAssets} Assets</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-foreground/80">
+                    <Check size={12} className="text-primary" />
+                    <span>{plan.limits.maxUsers === -1 ? 'Unlimited' : plan.limits.maxUsers} Users</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-foreground/80">
+                    <Check size={12} className="text-primary" />
+                    <span>{plan.limits.maxSites === -1 ? 'Unlimited' : plan.limits.maxSites} Sites</span>
+                  </div>
                 </div>
 
-                <p className="text-[10px] font-bold text-white/40 uppercase tracking-[0.2em] mt-6">Features</p>
+                <p className="text-[10px] font-bold text-foreground/40 uppercase tracking-[0.2em] mt-6">Features</p>
                 {plan.limits.features.slice(0, 5).map((feature: string, fIdx: number) => (
                   <div key={fIdx} className="flex items-center gap-2">
                     <div className="bg-emerald-500/10 rounded-full p-0.5">
                       <Check size={10} className="text-emerald-500" />
                     </div>
-                    <span className="text-[11px] text-white/70 capitalize">{feature.replace(/_/g, ' ')}</span>
+                    <span className="text-[11px] text-foreground/70 capitalize">{feature.replace(/_/g, ' ')}</span>
                   </div>
                 ))}
               </div>
             </CardContent>
 
             <CardFooter className="p-6 border-t border-border bg-white/[0.02]">
-              <Button 
+              <Button
                 onClick={() => handleUpgrade(plan.id)}
                 disabled={submitting === plan.id}
-                className={`w-full h-10 text-xs font-bold tracking-wide transition-all ${plan.tier === 'pro' ? 'btn-premium' : 'glass border-border text-white hover:bg-white/10'}`}
+                className={`w-full h-10 text-xs font-bold tracking-wide transition-all ${plan.tier === 'pro' ? 'btn-premium' : 'glass border-border text-foreground hover:bg-muted'}`}
               >
                 {submitting === plan.id ? 'Processing...' : plan.monthlyPrice === 0 ? 'Current Plan' : 'Select Plan'}
               </Button>

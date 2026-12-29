@@ -1,59 +1,40 @@
-﻿"use client";
+﻿'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { useRouter } from 'next/navigation';
 import { MasterViewContainer } from '@/components/MasterViewContainer';
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { 
-  BookOpen,
-  ChevronRight,
-  Clock,
-  Layers
-} from 'lucide-react';
+import { BookOpen, ChevronRight, Clock, Layers } from 'lucide-react';
 
-import { useEffect } from 'react';
+import type { Procedure } from '@aiopsxpert/domain';
 import { procedureClient } from '@/lib/api';
+import { ListMessage } from '@/components/ListMessage';
+import { readList } from '@/lib/api-answer';
+import { useApiList } from '@/lib/use-api-list';
 
+const loadProcedures = async () => readList<Procedure>(await procedureClient.listProcedures());
 
+/** The API's list has no number of steps. */
+const UNKNOWN_STEP_COUNT = '—';
+
+/** The API saves 0 when no time was given. */
+function formatDuration(minutes?: number): string {
+  return minutes ? `${minutes} min` : '—';
+}
 
 export default function ProceduresPage() {
   const router = useRouter();
-  const [procedures, setProcedures] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchProcedures = async () => {
-      try {
-        const data = await procedureClient.listProcedures();
-        setProcedures(data);
-      } catch (error) {
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProcedures();
-  }, []);
+  const { state, rows: procedures } = useApiList(loadProcedures);
 
   return (
     <div className="page-container space-y-8 animate-in fade-in duration-700">
-      <MasterViewContainer
-        title="Procedure Hub"
-        onSearch={() => {}}
-        onAdd={() => router.push('/procedures/new')}
-      >
-        {(viewMode) => (
-          viewMode === 'table' ? (
+      <MasterViewContainer title="Procedure Hub" onSearch={() => {}} onAdd={() => router.push('/procedures/new')}>
+        {(viewMode) => {
+          if (procedures.length === 0) return <ListMessage state={state} />;
+          return viewMode === 'table' ? (
             <div className="table-wrapper glass border-border overflow-hidden">
               <Table>
                 <TableHeader className="bg-muted/50">
@@ -68,7 +49,11 @@ export default function ProceduresPage() {
                 </TableHeader>
                 <TableBody>
                   {procedures.map((proc) => (
-                    <TableRow key={proc.id} className="border-border hover:bg-muted/30 transition-colors cursor-pointer group" onClick={() => router.push(`/procedures/${proc.id}`)}>
+                    <TableRow
+                      key={proc.id}
+                      className="border-border hover:bg-muted/30 transition-colors cursor-pointer group"
+                      onClick={() => router.push(`/procedures/${proc.id}`)}
+                    >
                       <TableCell>
                         <div className="flex items-center gap-3">
                           <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-all">
@@ -84,20 +69,24 @@ export default function ProceduresPage() {
                       <TableCell>
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           <Layers size={12} />
-                          {proc.stepCount}
+                          {UNKNOWN_STEP_COUNT}
                         </div>
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           <Clock size={12} />
-                          {proc.estimatedMinutes} min
+                          {formatDuration(proc.estimatedDurationMinutes)}
                         </div>
                       </TableCell>
                       <TableCell>
                         {proc.status === 'published' ? (
-                          <Badge className="bg-emerald-500/20 text-emerald-500 border-none text-[10px] uppercase">Published</Badge>
+                          <Badge className="bg-emerald-500/20 text-emerald-500 border-none text-[10px] uppercase">
+                            Published
+                          </Badge>
                         ) : (
-                          <Badge variant="secondary" className="text-[10px] uppercase">{proc.status}</Badge>
+                          <Badge variant="secondary" className="text-[10px] uppercase">
+                            {proc.status}
+                          </Badge>
                         )}
                       </TableCell>
                       <TableCell className="text-right">
@@ -121,30 +110,45 @@ export default function ProceduresPage() {
                       </div>
                       <div>
                         {proc.status === 'published' ? (
-                          <Badge className="bg-emerald-500/20 text-emerald-500 border-none text-[10px] uppercase">Published</Badge>
+                          <Badge className="bg-emerald-500/20 text-emerald-500 border-none text-[10px] uppercase">
+                            Published
+                          </Badge>
                         ) : (
-                          <Badge variant="secondary" className="text-[10px] uppercase">{proc.status}</Badge>
+                          <Badge variant="secondary" className="text-[10px] uppercase">
+                            {proc.status}
+                          </Badge>
                         )}
                       </div>
                     </div>
                     <div className="mt-4">
                       <CardTitle className="text-lg font-bold font-heading line-clamp-1">{proc.title}</CardTitle>
-                      <CardDescription className="text-[10px] font-mono tracking-tighter mt-1">{proc.category} • v{proc.version}</CardDescription>
+                      <CardDescription className="text-[10px] font-mono tracking-tighter mt-1">
+                        {proc.category} • v{proc.version}
+                      </CardDescription>
                     </div>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="grid grid-cols-2 gap-4 py-3 border-y border-border/50">
                       <div>
                         <p className="text-[10px] uppercase text-muted-foreground mb-1">Steps</p>
-                        <p className="text-xs font-bold flex items-center gap-1"><Layers size={12}/> {proc.stepCount}</p>
+                        <p className="text-xs font-bold flex items-center gap-1">
+                          <Layers size={12} /> {UNKNOWN_STEP_COUNT}
+                        </p>
                       </div>
                       <div>
                         <p className="text-[10px] uppercase text-muted-foreground mb-1">Est. Time</p>
-                        <p className="text-xs font-bold flex items-center gap-1"><Clock size={12}/> {proc.estimatedMinutes} min</p>
+                        <p className="text-xs font-bold flex items-center gap-1">
+                          <Clock size={12} /> {formatDuration(proc.estimatedDurationMinutes)}
+                        </p>
                       </div>
                     </div>
                     <div className="flex items-center justify-end pt-2">
-                      <Button variant="ghost" size="sm" className="h-8 text-[10px] uppercase font-bold text-primary hover:text-primary hover:bg-primary/10" onClick={() => router.push(`/procedures/${proc.id}`)}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 text-[10px] uppercase font-bold text-primary hover:text-primary hover:bg-primary/10"
+                        onClick={() => router.push(`/procedures/${proc.id}`)}
+                      >
                         View Details <ChevronRight size={14} className="ml-1" />
                       </Button>
                     </div>
@@ -152,8 +156,8 @@ export default function ProceduresPage() {
                 </Card>
               ))}
             </div>
-          )
-        )}
+          );
+        }}
       </MasterViewContainer>
     </div>
   );

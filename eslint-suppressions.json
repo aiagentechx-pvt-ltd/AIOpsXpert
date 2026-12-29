@@ -1035,20 +1035,6 @@
       "count": 1
     }
   },
-  "apps/web/src/app/audit/page.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "sonarjs/no-dead-store": {
-      "count": 1
-    },
-    "sonarjs/no-unused-vars": {
-      "count": 1
-    }
-  },
   "apps/web/src/app/automations/new/page.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 2
@@ -1068,18 +1054,9 @@
   },
   "apps/web/src/app/automations/page.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 3
+      "count": 2
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 3
-    },
-    "sonarjs/no-dead-store": {
-      "count": 1
-    },
-    "sonarjs/no-ignored-exceptions": {
-      "count": 1
-    },
-    "sonarjs/no-unused-vars": {
       "count": 1
     },
     "sonarjs/unused-import": {
@@ -1226,25 +1203,16 @@
     }
   },
   "apps/web/src/app/invoices/page.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
     "@typescript-eslint/no-non-null-assertion": {
       "count": 1
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 9
-    },
-    "no-nested-ternary": {
-      "count": 1
+      "count": 8
     },
     "sonarjs/no-dead-store": {
       "count": 1
     },
     "sonarjs/no-ignored-exceptions": {
-      "count": 2
-    },
-    "sonarjs/no-nested-conditional": {
       "count": 1
     },
     "sonarjs/no-unused-vars": {
@@ -1335,14 +1303,11 @@
     }
   },
   "apps/web/src/app/oee/downtime/page.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-vars": {
-      "count": 6
+      "count": 5
     },
     "sonarjs/no-ignored-exceptions": {
-      "count": 2
+      "count": 1
     },
     "sonarjs/unused-import": {
       "count": 4
@@ -1350,25 +1315,16 @@
   },
   "apps/web/src/app/oee/page.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 2
+      "count": 1
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 4
+      "count": 2
     },
     "no-nested-ternary": {
       "count": 2
     },
-    "sonarjs/no-dead-store": {
-      "count": 1
-    },
-    "sonarjs/no-ignored-exceptions": {
-      "count": 1
-    },
     "sonarjs/no-nested-conditional": {
       "count": 2
-    },
-    "sonarjs/no-unused-vars": {
-      "count": 1
     },
     "sonarjs/unused-import": {
       "count": 2
@@ -1390,21 +1346,15 @@
   },
   "apps/web/src/app/payments/page.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 2
+      "count": 1
     },
     "@typescript-eslint/no-non-null-assertion": {
       "count": 1
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 3
-    },
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "sonarjs/no-ignored-exceptions": {
       "count": 2
     },
-    "sonarjs/no-nested-conditional": {
+    "sonarjs/no-ignored-exceptions": {
       "count": 1
     },
     "sonarjs/unused-import": {
@@ -1436,17 +1386,8 @@
     }
   },
   "apps/web/src/app/preventive-maintenance/calendar/page.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
-    },
-    "sonarjs/no-nested-conditional": {
-      "count": 2
     },
     "sonarjs/unused-import": {
       "count": 1
@@ -1470,11 +1411,8 @@
     }
   },
   "apps/web/src/app/pricing/page.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-vars": {
-      "count": 4
+      "count": 3
     },
     "no-nested-ternary": {
       "count": 1
@@ -1483,7 +1421,7 @@
       "count": 1
     },
     "sonarjs/no-ignored-exceptions": {
-      "count": 2
+      "count": 1
     },
     "sonarjs/no-nested-conditional": {
       "count": 1
@@ -1512,23 +1450,6 @@
       "count": 1
     }
   },
-  "apps/web/src/app/procedures/page.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    },
-    "sonarjs/no-dead-store": {
-      "count": 1
-    },
-    "sonarjs/no-ignored-exceptions": {
-      "count": 1
-    },
-    "sonarjs/no-unused-vars": {
-      "count": 1
-    }
-  },
   "apps/web/src/app/reports/builder/page.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 2
@@ -1544,13 +1465,7 @@
     }
   },
   "apps/web/src/app/reports/page.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    },
-    "sonarjs/no-ignored-exceptions": {
       "count": 1
     },
     "sonarjs/unused-import": {
@@ -1666,20 +1581,8 @@
     }
   },
   "apps/web/src/app/settings/escalation/page.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-vars": {
-      "count": 3
-    },
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "sonarjs/no-ignored-exceptions": {
-      "count": 1
-    },
-    "sonarjs/no-nested-conditional": {
-      "count": 1
+      "count": 2
     },
     "sonarjs/unused-import": {
       "count": 2
@@ -2071,12 +1974,6 @@
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     },
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "sonarjs/no-nested-conditional": {
-      "count": 1
-    },
     "sonarjs/unused-import": {
       "count": 1
     }
@@ -2091,18 +1988,6 @@
   },
   "apps/web/src/components/oee/OeeTrendChart.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 5
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "sonarjs/no-ignored-exceptions": {
-      "count": 1
-    },
-    "sonarjs/no-nested-conditional": {
       "count": 1
     }
   },

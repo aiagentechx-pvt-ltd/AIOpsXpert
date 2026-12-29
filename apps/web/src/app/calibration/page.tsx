@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { MoreHorizontal, Calendar, FileText, ShieldCheck, AlertTriangle, ExternalLink, History } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { calibrationClient } from '@/lib/api';
-import { readAnswer } from '@/lib/calibration-schedule-form';
+import { readAnswer } from '@/lib/api-answer';
 import { CalibrationSchedule, CalibrationDashboard as DashboardData } from '@aiopsxpert/domain';
 import { CalibrationDashboard } from '@/components/calibration/CalibrationDashboard';
 

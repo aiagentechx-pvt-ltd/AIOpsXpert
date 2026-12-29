@@ -42,6 +42,8 @@
     "cancel": "අවලංගු කරන්න",
     "delete": "මකන්න",
     "loading": "පූරණය වෙමින් පවතී...",
+    "loadFailed": "දත්ත පූරණය කළ නොහැකි විය.",
+    "selectAssetForTrend": "ප්‍රවණතාව බැලීමට වත්කමක් තෝරන්න.",
     "noData": "දත්ත නොමැත"
   },
   "fieldService": {
