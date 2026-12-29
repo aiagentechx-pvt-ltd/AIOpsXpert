@@ -51,14 +51,14 @@ kubectl scale deployment/api deployment/api-worker --replicas=0 -n production
 kubectl get deployment api api-worker -n production
 ```
 
-Only after the cause is fixed and the repair is checked, start them again:
+Only after the cause is fixed and the repair is checked, start them again. `--build` includes a fix in the code:
 
 ```bash
 # Docker Compose without docker-compose.scheduler.yml
-docker compose up -d api
+docker compose up -d --build api
 
 # Docker Compose with docker-compose.scheduler.yml
-docker compose -f docker-compose.yml -f docker-compose.scheduler.yml up -d api api-worker
+docker compose -f docker-compose.yml -f docker-compose.scheduler.yml up -d --build api api-worker
 
 # If using PM2
 pm2 start mms-api
@@ -145,7 +145,7 @@ WHERE tenant_id = '<affected_tenant_id>' AND id IN ('<id1>', '<id2>');
 -- repair query here
 SELECT id, title, status FROM work_order
 WHERE tenant_id = '<affected_tenant_id>' AND id IN ('<id1>', '<id2>');
-ROLLBACK;  -- compare the rows, then run it again with COMMIT if only they changed
+ROLLBACK;  -- run it again with COMMIT if the rows are right and UPDATE reports as many rows as there are ids
 ```
 
 ---
