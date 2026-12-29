@@ -24,7 +24,7 @@ const limit = queueRateLimit(QUEUE_INTEGRATION);
  * so a few in parallel is fine. Adjust per worker pod via env if needed.
  *
  * Idempotency: jobs land here from the Kafka → BullMQ bridge with a
- * deterministic `jobId = <jobName>:<eventId>`. Re-delivery from Kafka after
+ * deterministic `jobId = <jobName>-<eventId>`. Re-delivery from Kafka after
  * a rebalance hits BullMQ's deterministic-jobId dedupe → enqueued once.
  * Handlers also dedupe at the side-effect boundary (e.g. NotificationService
  * checks `already-sent` markers per event id).

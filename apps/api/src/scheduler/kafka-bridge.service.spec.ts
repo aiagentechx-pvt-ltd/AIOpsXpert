@@ -1,12 +1,29 @@
 import { describe, expect, it, vi } from 'vitest';
 import { KafkaBridgeService } from './kafka-bridge.service';
 import { StandardEventType } from '@aiopsxpert/domain';
-import type { Queue } from 'bullmq';
+import { Job, type JobQueue, type JobsOptions, type Queue } from 'bullmq';
 
 function makeQueue() {
   return {
     add: vi.fn().mockResolvedValue({ id: 'job_1' }),
   } as unknown as Queue;
+}
+
+/** Creates each job with BullMQ's own `Job`, which refuses an id it does not accept. Needs no Redis. */
+function makeQueueWithoutRedis() {
+  const jobQueue = {
+    toKey: (type: string) => type,
+    qualifiedName: 'test-queue',
+    opts: {},
+    backend: { addJob: async (_job: unknown, jobId: string) => jobId },
+  } as unknown as JobQueue;
+  const jobs: Job[] = [];
+  const add = async (name: string, data: unknown, options?: JobsOptions) => {
+    const job = await Job.create(jobQueue, name, data, options);
+    jobs.push(job);
+    return job;
+  };
+  return { jobs, queue: { add } as unknown as Queue };
 }
 
 function makeBus() {
@@ -55,10 +72,23 @@ describe('KafkaBridgeService', () => {
     const [name, data, opts] = (queue.add as unknown as { mock: { calls: unknown[][] } }).mock.calls[0];
     expect(name).toBe('notification.send');
     expect((data as { kind: string }).kind).toBe('wo_created');
-    expect((opts as { jobId: string }).jobId).toBe('notification.send:evt_abc');
+    expect((opts as { jobId: string }).jobId).toBe('notification.send-evt_abc');
   });
 
-  it('re-delivery of the same event produces the same jobId (BullMQ dedupes)', async () => {
+  it.each([
+    { event: StandardEventType.WorkOrderCreated, jobId: 'notification.send-evt_abc' },
+    { event: StandardEventType.SlaBreached, jobId: 'escalation.notify-evt_abc' },
+  ])('#353 TC1 BullMQ accepts the job id of a $event event', async ({ event, jobId }) => {
+    const bus = makeBus();
+    const { jobs, queue } = makeQueueWithoutRedis();
+    new KafkaBridgeService(bus as never, queue).onModuleInit();
+
+    await bus.fire(event, { id: 'evt_abc', tenantId: 't1', eventType: event, correlationId: 'corr_1', payload: {} });
+
+    expect(jobs.map((job) => job.id)).toEqual([jobId]);
+  });
+
+  it('#353 TC2 the same event gives the same job id', async () => {
     const bus = makeBus();
     const queue = makeQueue();
     new KafkaBridgeService(bus as never, queue).onModuleInit();
@@ -71,10 +101,10 @@ describe('KafkaBridgeService', () => {
     };
     await bus.fire(StandardEventType.WorkOrderCreated, event);
     await bus.fire(StandardEventType.WorkOrderCreated, event);
+    await bus.fire(StandardEventType.WorkOrderCreated, { ...event, id: 'evt_other' });
     const calls = (queue.add as unknown as { mock: { calls: unknown[][] } }).mock.calls;
-    expect(calls).toHaveLength(2);
     const ids = calls.map((c) => (c[2] as { jobId: string }).jobId);
-    expect(ids[0]).toBe(ids[1]);
+    expect(ids).toEqual(['notification.send-evt_same', 'notification.send-evt_same', 'notification.send-evt_other']);
   });
 
   it('SlaBreached uses elevated priority (2)', async () => {
