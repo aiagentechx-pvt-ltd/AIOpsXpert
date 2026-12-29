@@ -1,4 +1,5 @@
 import type { WorkOrder } from '@aiopsxpert/domain';
+import { readAnswer } from './calibration-schedule-form';
 import { loadChoices, type Choice } from './create-work-order-form';
 
 export interface WorkOrderRow extends Pick<WorkOrder, 'id' | 'type' | 'priority' | 'status'> {
@@ -27,7 +28,8 @@ export async function loadWorkOrderRows(
   workOrderRequest: Promise<ListAnswer<WorkOrder>>,
   siteRequest: Promise<ListAnswer<Choice>>,
 ): Promise<WorkOrderRow[]> {
-  const [{ data: workOrders }, sites] = await Promise.all([workOrderRequest, loadChoices(siteRequest)]);
+  const [answer, sites] = await Promise.all([workOrderRequest, loadChoices(siteRequest)]);
+  const workOrders = readAnswer(answer);
   if (!workOrders) throw new Error('The answer has no work orders');
   return toWorkOrderRows(workOrders, sites.options);
 }

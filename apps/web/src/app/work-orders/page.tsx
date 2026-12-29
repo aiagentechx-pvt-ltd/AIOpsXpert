@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { ClipboardList, Clock, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-type LoadState = 'loading' | 'ready' | 'loadFailed';
+type LoadState = 'loading' | 'ready' | 'loadFailed' | 'retrying';
 
 export default function WorkOrderPage() {
   const [workOrders, setWorkOrders] = useState<WorkOrderRow[]>([]);
@@ -56,7 +56,8 @@ export default function WorkOrderPage() {
   const loadAgain = () => setLoadCount((count) => count + 1);
 
   const retry = () => {
-    setLoadState('loading');
+    if (loadState === 'retrying') return;
+    setLoadState('retrying');
     loadAgain();
   };
 
@@ -115,24 +116,31 @@ export default function WorkOrderPage() {
               </p>
             );
           }
-          if (loadState === 'loadFailed') {
+          // The button stays while retrying, so that it keeps the keyboard focus.
+          if (loadState === 'loadFailed' || loadState === 'retrying') {
             return (
               <div role="alert" className="space-y-4 text-sm text-foreground">
-                <p>{t('listFailed')}</p>
-                <Button variant="outline" className="min-h-11" onClick={retry}>
+                <p>{loadState === 'retrying' ? tCommon('loading') : t('listFailed')}</p>
+                <Button
+                  variant="outline"
+                  className="min-h-11 aria-disabled:opacity-50"
+                  aria-disabled={loadState === 'retrying'}
+                  onClick={retry}
+                >
                   {t('retry')}
                 </Button>
               </div>
             );
           }
           if (workOrders.length === 0) return <p className="text-sm text-foreground">{t('listEmpty')}</p>;
+          // "N/A" and "Unassigned" are fixed texts: the list's answer has no due date, asset or assignee.
           return viewMode === 'table' ? (
             <div className="table-wrapper glass border-border overflow-hidden">
               <Table>
                 <TableHeader className="bg-muted/50">
                   <TableRow className="border-border">
                     <TableHead className="text-foreground">Work Order</TableHead>
-                    <TableHead className="text-foreground">Type</TableHead>
+                    <TableHead className="text-foreground">{t('type')}</TableHead>
                     <TableHead className="text-foreground">{t('site')}</TableHead>
                     <TableHead className="text-foreground">Priority</TableHead>
                     <TableHead className="text-foreground">Status</TableHead>
