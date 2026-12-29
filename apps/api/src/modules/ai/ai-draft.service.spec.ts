@@ -1,4 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { inspect } from 'node:util';
+import { Logger } from '@nestjs/common';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AiDraftService } from './ai-draft.service';
 
 function makeLlm(text: string) {
@@ -63,6 +65,43 @@ describe('AiDraftService', () => {
   it('throws AI_DRAFT_PARSE_FAILED on unparseable output', async () => {
     const svc = new AiDraftService(makeLlm('not json at all'), makeAssetRepo(), makePartsRepo());
     await expect(svc.draft('t1', { description: 'x' })).rejects.toThrow(/AI_DRAFT_PARSE_FAILED/);
+  });
+
+  describe('with an answer that is not valid JSON', () => {
+    const logMethods = [
+      vi.spyOn(Logger.prototype, 'log'),
+      vi.spyOn(Logger.prototype, 'warn'),
+      vi.spyOn(Logger.prototype, 'error'),
+      vi.spyOn(Logger.prototype, 'debug'),
+      vi.spyOn(Logger.prototype, 'verbose'),
+    ];
+
+    beforeEach(() => logMethods.forEach((logMethod) => logMethod.mockReset()));
+
+    it.each([
+      ['plain text', 'Hydraulic hose burst'],
+      ['text in a code fence', '```json\nHydraulic hose burst\n```'],
+    ])('#334 TC1 an unreadable answer is not in the log or the error: %s', async (_case, answer) => {
+      const service = new AiDraftService(makeLlm(answer), makeAssetRepo(), makePartsRepo());
+
+      const failure = await service.draft('t1', { description: 'x' }).catch((error: unknown) => error);
+
+      const logged = logMethods.flatMap((logMethod) => logMethod.mock.calls);
+      const written = inspect([failure, logged]);
+      expect(written).toContain('AI_DRAFT_PARSE_FAILED');
+      expect(written).not.toMatch(/Hydraulic|hose|burst/);
+    });
+
+    it('#334 TC2 the warning names the tenant and the length', async () => {
+      const answer = '```json\nHydraulic hose burst\n```';
+      const service = new AiDraftService(makeLlm(answer), makeAssetRepo(), makePartsRepo());
+
+      await expect(service.draft('tenant-7', { description: 'x' })).rejects.toThrow('AI_DRAFT_PARSE_FAILED');
+
+      expect(Logger.prototype.warn).toHaveBeenCalledExactlyOnceWith(
+        `The AI draft for tenant tenant-7 is not valid JSON (${answer.length} characters).`,
+      );
+    });
   });
 
   it('hydrates asset hint via repository search', async () => {

@@ -61,7 +61,7 @@ export class AiDraftService {
       },
     });
 
-    const parsed = this.parseDraftJson(resp.text);
+    const parsed = this.parseDraftJson(tenantId, resp.text);
     return this.hydrate(tenantId, parsed, input);
   }
 
@@ -73,7 +73,7 @@ export class AiDraftService {
     return lines.join('\n');
   }
 
-  private parseDraftJson(text: string): RawDraft {
+  private parseDraftJson(tenantId: string, text: string): RawDraft {
     let body = text.trim();
     // Some providers wrap JSON in ```json fences despite instructions — strip them.
     if (body.startsWith('```')) {
@@ -86,7 +86,8 @@ export class AiDraftService {
     try {
       raw = JSON.parse(body) as RawDraft;
     } catch (err) {
-      this.logger.warn(`AI draft returned unparseable JSON: ${body.slice(0, 200)}`);
+      // The parse error quotes the answer, so neither the log nor the thrown error may carry it.
+      this.logger.warn(`The AI draft for tenant ${tenantId} is not valid JSON (${text.length} characters).`);
       throw new Error('AI_DRAFT_PARSE_FAILED');
     }
     if (!raw.title || !raw.type || !raw.priority) {
