@@ -3286,17 +3286,6 @@
       "count": 2
     }
   },
-  "libs/database/src/repositories/typeorm-spare-part-usage.repository.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 5
-    },
-    "sonarjs/no-identical-functions": {
-      "count": 1
-    },
-    "sonarjs/unused-import": {
-      "count": 1
-    }
-  },
   "libs/database/src/repositories/typeorm-task.repository.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 5
