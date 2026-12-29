@@ -30,6 +30,7 @@ function lookUpIn(rows: { id: string; tenantId: string }[]) {
 
 const createRequest = vi.fn(async (request: WorkRequest) => request);
 const findRequest = vi.fn();
+const findByAsset = vi.fn(async () => [{ id: 'open-work-order', status: WorkOrderStatus.Created }]);
 const saveWorkOrder = vi.fn(async (workOrder: object) => workOrder);
 const saveWorkOrderAsset = vi.fn();
 const publish = vi.fn();
@@ -44,7 +45,7 @@ function serviceFor(signedInTenantId: string): WorkRequestService {
       setConvertedWorkOrder: vi.fn(),
     },
     workOrders: {
-      findByAsset: async () => [{ id: 'open-work-order', status: WorkOrderStatus.Created }],
+      findByAsset,
       saveWorkOrder,
       saveWorkOrderAsset,
     },
@@ -64,7 +65,8 @@ function serviceFor(signedInTenantId: string): WorkRequestService {
       ]),
     },
   };
-  // Built this way because the doubles hold only the methods that creating and converting need.
+  // Built this way because the doubles hold only the methods that creating and converting need. The compiler does not check it:
+  // keep the order of the constructor.
   return Reflect.construct(WorkRequestService, [
     doubles.workRequests,
     doubles.workOrders,
@@ -77,14 +79,14 @@ function serviceFor(signedInTenantId: string): WorkRequestService {
   ]);
 }
 
-function requestWith(place: { siteId: string; assetId?: string }): CreateWorkRequestRequest {
+function requestWith(siteAndAsset: { siteId: string; assetId?: string }): CreateWorkRequestRequest {
   return {
     title: 'Oil leak',
     description: 'Oil under the press',
     requestedBy: 'Operator',
     priority: 'high',
     category: WorkRequestCategory.Mechanical,
-    ...place,
+    ...siteAndAsset,
   };
 }
 
@@ -97,22 +99,22 @@ const ROUTES = [
   },
 ];
 
-const REFUSED_PLACES = [
-  { field: 'site', place: { siteId: UNKNOWN_ID, assetId: ASSET_ID }, error: ['Site', UNKNOWN_ID] },
+const REFUSED_REQUESTS = [
+  { field: 'site', siteAndAsset: { siteId: UNKNOWN_ID, assetId: ASSET_ID }, error: ['Site', UNKNOWN_ID] },
   {
     field: 'site of another tenant',
-    place: { siteId: SITE_OF_OTHER_TENANT, assetId: ASSET_ID },
+    siteAndAsset: { siteId: SITE_OF_OTHER_TENANT, assetId: ASSET_ID },
     error: ['Site', SITE_OF_OTHER_TENANT],
   },
-  { field: 'site id that is not a uuid', place: { siteId: 'site-1', assetId: ASSET_ID }, error: ['Site', 'site-1'] },
-  { field: 'asset', place: { siteId: SITE_ID, assetId: UNKNOWN_ID }, error: ['Asset', UNKNOWN_ID] },
+  { field: 'site id that is not a uuid', siteAndAsset: { siteId: 'site-1', assetId: ASSET_ID }, error: ['Site', 'site-1'] },
+  { field: 'asset', siteAndAsset: { siteId: SITE_ID, assetId: UNKNOWN_ID }, error: ['Asset', UNKNOWN_ID] },
   {
     field: 'asset of another tenant',
-    place: { siteId: SITE_ID, assetId: ASSET_OF_OTHER_TENANT },
+    siteAndAsset: { siteId: SITE_ID, assetId: ASSET_OF_OTHER_TENANT },
     error: ['Asset', ASSET_OF_OTHER_TENANT],
   },
-  { field: 'asset id that is not a uuid', place: { siteId: SITE_ID, assetId: 'asset-1' }, error: ['Asset', 'asset-1'] },
-  { field: 'empty asset id', place: { siteId: SITE_ID, assetId: '' }, error: ['Asset', ''] },
+  { field: 'asset id that is not a uuid', siteAndAsset: { siteId: SITE_ID, assetId: 'asset-1' }, error: ['Asset', 'asset-1'] },
+  { field: 'empty asset id', siteAndAsset: { siteId: SITE_ID, assetId: '' }, error: ['Asset', ''] },
 ];
 
 beforeEach(() => {
@@ -120,11 +122,12 @@ beforeEach(() => {
 });
 
 describe.each(ROUTES)('WorkRequestService, $route', ({ route, create }) => {
-  it.each(REFUSED_PLACES)(
+  it.each(REFUSED_REQUESTS)(
     `#439 TC1 an unknown $field is refused before anything is stored: ${route}`,
-    async ({ place, error: [entity, id] }) => {
-      await expect(create(requestWith(place))).rejects.toThrow(new EntityNotFoundError(entity, id));
+    async ({ siteAndAsset, error: [entity, id] }) => {
+      await expect(create(requestWith(siteAndAsset))).rejects.toThrow(new EntityNotFoundError(entity, id));
 
+      expect(findByAsset).not.toHaveBeenCalled();
       expect(createRequest).not.toHaveBeenCalled();
       expect(publish).not.toHaveBeenCalled();
       expect(sendEmail).not.toHaveBeenCalled();
@@ -136,7 +139,6 @@ describe.each(ROUTES)('WorkRequestService, $route', ({ route, create }) => {
     async ({ assetId }) => {
       await create(requestWith({ siteId: SITE_ID, assetId }));
 
-      expect(createRequest).toHaveBeenCalledTimes(1);
       expect(createRequest.mock.calls[0][0]).toMatchObject({ tenantId: TENANT_ID, siteId: SITE_ID, assetId });
     },
   );

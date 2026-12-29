@@ -92,12 +92,19 @@ export class WorkRequestService {
     return created;
   }
 
-  /** Refuses a site or an asset that the tenant does not have. The database cannot look up an id that is not a uuid. */
-  private async requireSiteAndAsset(tenantId: string, place: { siteId: string; assetId?: string }): Promise<void> {
-    const { siteId, assetId } = place;
+  /**
+   * Refuses a site or an asset that the tenant does not have. An id that is not a uuid is one of those: the HTTP routes
+   * refuse it earlier, but for any other caller the database would fail on it.
+   */
+  private async requireSiteAndAsset(
+    tenantId: string,
+    request: Pick<CreateWorkRequestRequest, 'siteId' | 'assetId'>,
+  ): Promise<void> {
+    const { siteId, assetId } = request;
     const site = isUuid(siteId) ? await this.siteRepo.findById(tenantId, siteId) : null;
     if (!site) throw new EntityNotFoundError('Site', siteId);
 
+    // The request class lets a null through, which also means that no asset is given.
     if (assetId === undefined || assetId === null) return;
     const asset = isUuid(assetId) ? await this.assetRepo.findById(tenantId, assetId) : null;
     if (!asset) throw new EntityNotFoundError('Asset', assetId);

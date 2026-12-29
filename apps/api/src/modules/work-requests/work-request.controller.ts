@@ -26,10 +26,7 @@ export class WorkRequestController {
   }
 
   @Patch(':id/status')
-  async updateStatus(
-    @Param('id') id: string,
-    @Body() body: UpdateWorkRequestStatusRequest
-  ) {
+  async updateStatus(@Param('id') id: string, @Body() body: UpdateWorkRequestStatusRequest) {
     return this.workRequestService.updateStatus(id, body);
   }
 
@@ -43,10 +40,7 @@ export class WorkRequestController {
   @ApiResponse({ status: 201, description: 'Work request submitted successfully' })
   @Public()
   @Post('public')
-  async createPublic(
-    @Body() body: CreateWorkRequestRequest,
-    @Req() req: any
-  ) {
+  async createPublic(@Body() body: CreateWorkRequestRequest, @Req() req: any) {
     const token = req.headers['x-public-token'] as string;
     if (!token) {
       throw new Error('Public access token missing');
