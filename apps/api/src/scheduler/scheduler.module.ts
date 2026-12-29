@@ -3,7 +3,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { AppDataSource, AuditJobRunEntity, TypeOrmAuditJobRunRepository } from '@aiopsxpert/database';
 import { AUDIT_JOB_RUN_REPOSITORY } from '@aiopsxpert/domain';
 import { buildSchedulerRedis } from './scheduler.connection';
-import { QUEUE_INTEGRATION, QUEUE_MAINTENANCE, QUEUE_SYSTEM, queueRateLimit } from './scheduler.constants';
+import { QUEUE_INTEGRATION, QUEUE_MAINTENANCE, QUEUE_SYSTEM, queueRateLimit, schedulerRole } from './scheduler.constants';
 import { SchedulerBootstrap } from './scheduler.bootstrap';
 import { MaintenanceJobsProcessor } from './processors/maintenance.processor';
 import { SystemJobsProcessor } from './processors/system.processor';
@@ -11,6 +11,9 @@ import { IntegrationJobsProcessor } from './processors/integration.processor';
 import { AuditMirrorService } from './audit-mirror.service';
 import { KafkaBridgeService } from './kafka-bridge.service';
 import { MetricsModule } from '../common/metrics/metrics.module';
+
+/** BullMQ starts a worker for each of these, and a worker takes jobs: so they exist only where jobs may run. */
+const JOB_PROCESSORS = [MaintenanceJobsProcessor, SystemJobsProcessor, IntegrationJobsProcessor];
 
 /**
  * BullMQ root for the api.
@@ -57,9 +60,7 @@ import { MetricsModule } from '../common/metrics/metrics.module';
   ],
   providers: [
     SchedulerBootstrap,
-    MaintenanceJobsProcessor,
-    SystemJobsProcessor,
-    IntegrationJobsProcessor,
+    ...(schedulerRole() === 'api' ? [] : JOB_PROCESSORS),
     AuditMirrorService,
     KafkaBridgeService,
     {

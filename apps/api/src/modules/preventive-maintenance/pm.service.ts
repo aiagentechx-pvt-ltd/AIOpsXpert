@@ -1,15 +1,15 @@
-import { Injectable, Inject } from '@nestjs/common';
-import { 
-  PmScheduleRepository, 
-  MaintenanceSchedule, 
+import { Injectable, Inject, Logger } from '@nestjs/common';
+import {
+  PmScheduleRepository,
+  MaintenanceSchedule,
   WorkOrderRepository,
   AssetRepository,
   WorkOrder,
   WorkOrderStatus,
   WorkOrderPriority,
-  PmExecutionLog
+  PmExecutionLog,
 } from '@aiopsxpert/domain';
-import { 
+import {
   WorkOrderType,
   TenantContext,
   PM_SCHEDULE_REPOSITORY,
@@ -44,9 +44,10 @@ import {
 import { createId } from '@aiopsxpert/utils';
 import dayjs from 'dayjs';
 
-
 @Injectable()
 export class PmService {
+  private readonly logger = new Logger(PmService.name);
+
   constructor(
     @Inject(PM_SCHEDULE_REPOSITORY)
     private readonly pmRepo: PmScheduleRepository,
@@ -72,7 +73,7 @@ export class PmService {
     private readonly recurrenceEngine: RecurrenceEngine,
     private readonly lifecycleEngine: PmLifecycleEngine,
     private readonly numberingEngine: PmNumberingEngine,
-    private readonly tenantContext: TenantContext
+    private readonly tenantContext: TenantContext,
   ) {}
 
   private get tenantId(): string {
@@ -96,9 +97,9 @@ export class PmService {
     if (schedule.aemEligible && schedule.aemCategory) {
       const execLogs = await this.logRepo.findByScheduleId(this.tenantId, schedule.id);
       const failureCount = execLogs.filter((l: any) => (l as any).status === 'failed').length;
-      const lastFailure = execLogs.filter((l: any) => (l as any).status === 'failed').sort(
-        (a: any, b: any) => new Date(b.executionDate).getTime() - new Date(a.executionDate).getTime(),
-      )[0]?.executionDate;
+      const lastFailure = execLogs
+        .filter((l: any) => (l as any).status === 'failed')
+        .sort((a: any, b: any) => new Date(b.executionDate).getTime() - new Date(a.executionDate).getTime())[0]?.executionDate;
       schedule = applyAemRiskAdjustment(schedule, {
         failureCount,
         totalExecutions: execLogs.length,
@@ -111,7 +112,9 @@ export class PmService {
     schedule.version = 1;
     if (!schedule.nextDueDate) {
       schedule.nextDueDate = this.recurrenceEngine.calculateNextDueDate(
-        schedule, null, schedule.timezone || tenantConfig?.defaultTimezone || 'UTC'
+        schedule,
+        null,
+        schedule.timezone || tenantConfig?.defaultTimezone || 'UTC',
       );
     }
     return this.pmRepo.save(schedule);
@@ -129,21 +132,27 @@ export class PmService {
 
   async updateSchedule(id: string, updates: Partial<MaintenanceSchedule>, userId: string): Promise<MaintenanceSchedule> {
     const existing = await this.getScheduleById(id);
-    
+
     // Check if we should create a new revision
-    const criticalFields: (keyof MaintenanceSchedule)[] = ['intervalType', 'intervalValue', 'rrule', 'checklistTemplateId', 'procedureId'];
-    const hasCriticalChange = criticalFields.some(field => updates[field] !== undefined && updates[field] !== existing[field]);
+    const criticalFields: (keyof MaintenanceSchedule)[] = [
+      'intervalType',
+      'intervalValue',
+      'rrule',
+      'checklistTemplateId',
+      'procedureId',
+    ];
+    const hasCriticalChange = criticalFields.some((field) => updates[field] !== undefined && updates[field] !== existing[field]);
 
     if (hasCriticalChange) {
-       const newVersion = (existing.version || 1) + 1;
-       const revision: any = {
-         version: newVersion,
-         changedBy: userId,
-         changedAt: new Date(),
-         changeDescription: updates.description || 'Critical scheduling parameters updated'
-       };
-       existing.revisionHistory = [...(existing.revisionHistory || []), revision];
-       existing.version = newVersion;
+      const newVersion = (existing.version || 1) + 1;
+      const revision: any = {
+        version: newVersion,
+        changedBy: userId,
+        changedAt: new Date(),
+        changeDescription: updates.description || 'Critical scheduling parameters updated',
+      };
+      existing.revisionHistory = [...(existing.revisionHistory || []), revision];
+      existing.version = newVersion;
     }
 
     const updated = { ...existing, ...updates };
@@ -173,9 +182,9 @@ export class PmService {
   async generateWorkOrder(scheduleId: string, userId: string): Promise<any> {
     const tenantId = this.tenantId;
     const schedule = await this.getScheduleById(scheduleId);
-    
+
     const woData = this.engine.createWorkOrderFromSchedule(schedule, tenantId, userId);
-    
+
     // Use the correct WorkOrderRepository interface method
     const workOrderToSave: WorkOrder = {
       ...woData,
@@ -186,17 +195,20 @@ export class PmService {
       progressPercentage: 0,
       version: 1,
       createdAt: new Date(),
-      createdBy: userId
+      createdBy: userId,
     } as WorkOrder;
-    
+
     const savedWo = await this.woRepo.saveWorkOrder(workOrderToSave);
-    
+    for (const assetId of this.engine.assetIdsOf(schedule)) {
+      await this.woRepo.saveWorkOrderAsset({ id: createId(), tenantId, workOrderId: savedWo.id, assetId });
+    }
+
     schedule.lastExecutedDate = new Date();
     const tenantConfig = await this.tenantConfigRepo.findByTenantId(tenantId);
     schedule.nextDueDate = this.recurrenceEngine.calculateNextDueDate(
-      schedule, 
-      schedule.lastExecutedDate, 
-      schedule.timezone || tenantConfig?.defaultTimezone || 'UTC'
+      schedule,
+      schedule.lastExecutedDate,
+      schedule.timezone || tenantConfig?.defaultTimezone || 'UTC',
     );
     await this.pmRepo.save(schedule);
 
@@ -221,17 +233,13 @@ export class PmService {
     }
 
     const shutdowns = await this.shutdownRepo.findAll(tenantId);
-    const shutdownsInMonth = shutdowns.filter(sw =>
-      dayjs(sw.startDate).isBefore(to) && dayjs(sw.endDate).isAfter(from)
-    );
+    const shutdownsInMonth = shutdowns.filter((sw) => dayjs(sw.startDate).isBefore(to) && dayjs(sw.endDate).isAfter(from));
 
     const calendars = await this.calendarRepo.findCalendarByTenant(tenantId);
     const holidays: any[] = [];
     for (const cal of calendars) {
-       const calHolidays = await this.calendarRepo.findHolidaysByCalendar(tenantId, cal.id);
-       holidays.push(...calHolidays.filter(h => 
-         dayjs(h.date).isAfter(from) && dayjs(h.date).isBefore(to)
-       ));
+      const calHolidays = await this.calendarRepo.findHolidaysByCalendar(tenantId, cal.id);
+      holidays.push(...calHolidays.filter((h) => dayjs(h.date).isAfter(from) && dayjs(h.date).isBefore(to)));
     }
 
     return { pmDates, shutdowns: shutdownsInMonth, holidays };
@@ -240,10 +248,21 @@ export class PmService {
   async runAutoGeneration(): Promise<number> {
     const tenantId = this.tenantId;
     const dueSchedules = await this.pmRepo.findDueSchedules(tenantId, new Date());
+    return this.processDueSchedules(dueSchedules);
+  }
+
+  /** Goes on after a schedule that fails. Returns how many succeeded. */
+  private async processDueSchedules(schedules: MaintenanceSchedule[], meterValue?: number): Promise<number> {
+    const tenantId = this.tenantId;
     let count = 0;
-    for (const schedule of dueSchedules) {
-        await this.orchestrator.processDueSchedule(tenantId, schedule, new Date());
+    for (const schedule of schedules) {
+      try {
+        await this.orchestrator.processDueSchedule(tenantId, schedule, new Date(), meterValue);
         count++;
+      } catch (error) {
+        const stack = error instanceof Error ? error.stack : String(error);
+        this.logger.error(`Failed to process PM schedule ${schedule.id} of tenant ${tenantId}`, stack);
+      }
     }
     return count;
   }
@@ -258,20 +277,18 @@ export class PmService {
       value,
       meterType,
       recordedBy: userId,
-      source: 'manual'
+      source: 'manual',
     };
 
     const saved = await this.meterRepo.save(reading);
 
     // Trigger PM evaluation for this asset's meter-based PMs
     const schedules = await this.pmRepo.findAllActive(tenantId);
-    const assetSchedules = schedules.filter(s => s.assetId === assetId || (s.assetIds && s.assetIds.includes(assetId)));
-    
+    const assetSchedules = schedules.filter((s) => s.assetId === assetId || (s.assetIds && s.assetIds.includes(assetId)));
+
     const dueSchedules = this.engine.evaluateMeterDue(assetSchedules, meterType, value);
-    
-    for (const schedule of dueSchedules) {
-       await this.orchestrator.processDueSchedule(tenantId, schedule, new Date(), value);
-    }
+
+    await this.processDueSchedules(dueSchedules, value);
 
     return saved;
   }
@@ -282,10 +299,10 @@ export class PmService {
     if (!tenantConfig) throw new EntityNotFoundError('TenantConfig', tenantId);
 
     const schedules = await this.pmRepo.findAllActive(tenantId);
-    const filtered = schedules.filter(s => {
-       if (assetId && s.assetId !== assetId) return false;
-       if (siteId && s.siteId !== siteId) return false;
-       return true;
+    const filtered = schedules.filter((s) => {
+      if (assetId && s.assetId !== assetId) return false;
+      if (siteId && s.siteId !== siteId) return false;
+      return true;
     });
 
     const from = new Date();
@@ -296,24 +313,24 @@ export class PmService {
     const calendars = await this.calendarRepo.findCalendarByTenant(tenantId);
     const calendar = calendars[0]; // Assuming one primary calendar for now
     const shutdowns = siteId ? await this.shutdownRepo.findActiveBySite(tenantId, siteId, from) : [];
-    
+
     const results: any[] = [];
     for (const schedule of filtered) {
-       const calHolidays = calendar ? await this.calendarRepo.findHolidaysByCalendar(tenantId, calendar.id) : [];
-       const dates = this.recurrenceEngine.forecast(
-         schedule, 
-         from, 
-         to, 
-         tenantConfig.defaultTimezone, 
-         calendar, 
-         calHolidays, 
-         shutdowns
-       );
-       results.push({
-         scheduleId: schedule.id,
-         scheduleName: schedule.name,
-         dates
-       });
+      const calHolidays = calendar ? await this.calendarRepo.findHolidaysByCalendar(tenantId, calendar.id) : [];
+      const dates = this.recurrenceEngine.forecast(
+        schedule,
+        from,
+        to,
+        tenantConfig.defaultTimezone,
+        calendar,
+        calHolidays,
+        shutdowns,
+      );
+      results.push({
+        scheduleId: schedule.id,
+        scheduleName: schedule.name,
+        dates,
+      });
     }
 
     return results;
@@ -322,12 +339,16 @@ export class PmService {
   async skipSchedule(scheduleId: string, reason: string, userId: string): Promise<PmExecutionLog> {
     const tenantId = this.tenantId;
     const schedule = await this.getScheduleById(scheduleId);
-    
+
     const tenantConfig = await this.tenantConfigRepo.findByTenantId(tenantId);
     if (!tenantConfig) throw new EntityNotFoundError('TenantConfig', tenantId);
 
-    const { log, nextDueDate, nextDueOdometer, nextDueRuntimeHours } = this.engine.prepareGeneration(schedule, tenantConfig, new Date());
-    
+    const { log, nextDueDate, nextDueOdometer, nextDueRuntimeHours } = this.engine.prepareGeneration(
+      schedule,
+      tenantConfig,
+      new Date(),
+    );
+
     log.status = 'skipped';
     log.skipReason = reason;
     log.generatedBy = userId;
@@ -337,13 +358,13 @@ export class PmService {
     // Update schedule to next cycle
     schedule.lastExecutedDate = new Date();
     if (nextDueDate) {
-       schedule.nextDueDate = nextDueDate;
+      schedule.nextDueDate = nextDueDate;
     }
     if (nextDueOdometer) {
-       schedule.nextDueOdometer = nextDueOdometer;
+      schedule.nextDueOdometer = nextDueOdometer;
     }
     if (nextDueRuntimeHours) {
-       schedule.nextDueRuntimeHours = nextDueRuntimeHours;
+      schedule.nextDueRuntimeHours = nextDueRuntimeHours;
     }
     await this.pmRepo.save(schedule);
 
@@ -362,7 +383,7 @@ export class PmService {
     return this.shutdownRepo.save({
       ...data,
       id: data.id || createId(),
-      tenantId: this.tenantId
+      tenantId: this.tenantId,
     });
   }
 
@@ -378,29 +399,28 @@ export class PmService {
     const tenantId = this.tenantId;
     const now = new Date();
     const thirtyDaysAgo = dayjs(now).subtract(30, 'day').toDate();
-    
+
     // 1. Core Counts
     const schedules = await this.pmRepo.findAllActive(tenantId);
     const totalSchedules = schedules.length;
     const missed = await this.pmRepo.findMissed(tenantId, now);
     const overdueCount = missed.length;
-    
+
     // 2. Historical Compliance (Last 30 days)
     const logs = await this.logRepo.findInDateRange(tenantId, thirtyDaysAgo, now);
     const generated = logs.filter((l: any) => l.status === 'generated').length;
     const skipped = logs.filter((l: any) => l.status === 'skipped').length;
     const failed = logs.filter((l: any) => l.status === 'failed').length;
-    const historicalCompliance = (generated + skipped + failed) > 0 
-      ? (generated / (generated + skipped + failed)) * 100 
-      : 100;
+    const historicalCompliance = generated + skipped + failed > 0 ? (generated / (generated + skipped + failed)) * 100 : 100;
 
     // 3. Average Completion Time (Last 30 days PM WOs)
     const pmWorkOrders = await this.woRepo.listWorkOrders(tenantId);
-    const completedPmWos = pmWorkOrders.filter((wo: any) => 
-      wo.type === WorkOrderType.Maintenance && 
-      wo.status === WorkOrderStatus.Completed && 
-      wo.completedAt && 
-      dayjs(wo.completedAt).isAfter(thirtyDaysAgo)
+    const completedPmWos = pmWorkOrders.filter(
+      (wo: any) =>
+        wo.type === WorkOrderType.Maintenance &&
+        wo.status === WorkOrderStatus.Completed &&
+        wo.completedAt &&
+        dayjs(wo.completedAt).isAfter(thirtyDaysAgo),
     );
 
     let avgCompletionTimeHours = 0;
@@ -413,10 +433,10 @@ export class PmService {
     }
 
     const upcomingCount = schedules.reduce((count, s) => {
-       const dates = this.recurrenceEngine.forecast(s, now, dayjs(now).add(7, 'day').toDate(), 'UTC');
-       return count + dates.length;
+      const dates = this.recurrenceEngine.forecast(s, now, dayjs(now).add(7, 'day').toDate(), 'UTC');
+      return count + dates.length;
     }, 0);
-    
+
     return {
       totalActiveSchedules: totalSchedules,
       overdueCount,
@@ -424,11 +444,11 @@ export class PmService {
       avgCompletionTimeHours: Math.round(avgCompletionTimeHours * 10) / 10,
       upcomingCount,
       last30Days: {
-          generated,
-          skipped,
-          failed
+        generated,
+        skipped,
+        failed,
       },
-      lastCalculatedAt: now
+      lastCalculatedAt: now,
     };
   }
 
@@ -440,7 +460,7 @@ export class PmService {
     const to = new Date(toStr);
 
     const schedules = await this.pmRepo.findAllActive(tenantId);
-    const filtered = siteId ? schedules.filter(s => s.siteId === siteId) : schedules;
+    const filtered = siteId ? schedules.filter((s) => s.siteId === siteId) : schedules;
 
     let totalLaborHours = 0;
     const skillMap: Record<string, number> = {};
@@ -450,7 +470,7 @@ export class PmService {
       const dates = this.recurrenceEngine.forecast(s, from, to, tz);
       const occurrences = dates.length;
 
-      totalLaborHours += (s.estimatedDurationMinutes || 60) / 60 * occurrences * (s.requiredManpower || 1);
+      totalLaborHours += ((s.estimatedDurationMinutes || 60) / 60) * occurrences * (s.requiredManpower || 1);
 
       if (s.skillIds) {
         for (const sk of s.skillIds) {

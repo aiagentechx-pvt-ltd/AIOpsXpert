@@ -8,7 +8,7 @@ Closes #
 
 ## Checklist
 - [ ] The branch is `feature/<issue>-short-name` or `bugfix/<issue>-short-name`, and the title starts with `#<issue>:`.
-- [ ] This covers one issue only, with no unrelated renames, reformatting or refactors.
+- [ ] This covers one issue only, with no unrelated renames, reformatting or refactors. Formatting that `npm run format:check:changed` asks for is a commit of its own.
 - [ ] I have read every line of this diff and can explain it; it passes the junior test (R25).
 - [ ] New logic has tests; a bug fix has a test that failed before the fix; each test case from the issue is covered by a test named `#<issue> TCn …`.
 - [ ] No `console.*`, debug code, commented-out code, or TODO without an issue number.
@@ -22,12 +22,16 @@ Closes #
 - [ ] No schema change, or: a new migration is added (merged migrations are never edited), it was run locally, and the rollback is described below.
 
 ## Local gate results
-<!-- Paste the summary lines from your local run, so the reviewer sees the checks passed before CI finishes. CI runs the same checks and is the merge gate. -->
+<!-- Paste the summary lines from your local run, so the reviewer sees the checks passed before CI finishes. CI is the merge gate. -->
+`npm run gate:local` runs all of these:
 - `npm run lint`:
-- `npm test`:
+- `npm run format:check:changed`:
 - `npm run depcruise:validate`:
-- `npx nx run api:build`:
-- `npx nx run web:build` (if web changed):
+- `npm run quality:knip`:
+- `npm run quality:jscpd`:
+- `npm run quality:baselines`:
+- `npm test`:
+- `npm run build`:
 - other:
 
 ## Not checked and risks

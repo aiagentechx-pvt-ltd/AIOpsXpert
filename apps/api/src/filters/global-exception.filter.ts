@@ -1,11 +1,4 @@
-import {
-  ExceptionFilter,
-  Catch,
-  ArgumentsHost,
-  HttpException,
-  HttpStatus,
-  Logger
-} from '@nestjs/common';
+import { ExceptionFilter, Catch, ArgumentsHost, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { Response } from 'express';
 import { BaseResponse } from '@aiopsxpert/api-contracts';
 
@@ -29,7 +22,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       status = exception.getStatus();
       const res = exception.getResponse() as any;
       message = res.message || exception.message;
-      
+
       // Map common NestJS statuses to our codes
       if (status === HttpStatus.NOT_FOUND) {
         errorCode = 'NOT_FOUND';
@@ -45,7 +38,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         errorCode = 'FORBIDDEN';
         intlCode = 'ERROR_FORBIDDEN';
       }
-    } 
+    }
     // 2. Handle Custom Domain Errors (Mapping from ERROR_HANDLING.md)
     else if (exception.name === 'VersionConflictError') {
       status = HttpStatus.CONFLICT;
@@ -124,6 +117,11 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       errorCode = 'AI_CREDENTIAL_NOT_FOUND';
       intlCode = 'ERROR_AI_CREDENTIAL_NOT_FOUND';
       message = exception.message;
+    } else if (exception.name === 'AiCredentialUnreadableError') {
+      status = HttpStatus.UNPROCESSABLE_ENTITY;
+      errorCode = 'AI_CREDENTIAL_UNREADABLE';
+      intlCode = 'ERROR_AI_CREDENTIAL_UNREADABLE';
+      message = exception.message;
     } else if (exception.name === 'AiProviderNotAvailableError') {
       status = HttpStatus.SERVICE_UNAVAILABLE;
       errorCode = 'AI_PROVIDER_NOT_AVAILABLE';
@@ -157,9 +155,10 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     } else if (exception.name === 'MigrationRollbackExpiredError' || exception.name === 'MigrationRollbackNotFoundError') {
       status = HttpStatus.GONE;
       errorCode = exception.code ?? 'MIGRATION_ROLLBACK_GONE';
-      intlCode = exception.name === 'MigrationRollbackExpiredError'
-        ? 'ERROR_MIGRATION_ROLLBACK_EXPIRED'
-        : 'ERROR_MIGRATION_ROLLBACK_NOT_FOUND';
+      intlCode =
+        exception.name === 'MigrationRollbackExpiredError'
+          ? 'ERROR_MIGRATION_ROLLBACK_EXPIRED'
+          : 'ERROR_MIGRATION_ROLLBACK_NOT_FOUND';
       message = exception.message;
     } else if (exception.name === 'UnauthorizedError') {
       status = HttpStatus.UNAUTHORIZED;
@@ -187,9 +186,9 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       error: {
         code: errorCode,
         message: message, // Default to English message
-        details: details
+        details: details,
       },
-      intlCode: intlCode
+      intlCode: intlCode,
     };
 
     response.status(status).json(errorResponse);

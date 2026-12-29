@@ -54,8 +54,9 @@ export interface PayoutStatusChange extends Pick<VendorPayout, 'providerPayoutId
 
 export interface VendorPayoutRepository {
   /**
-   * Throws `PayoutConflictError`, and stores nothing, when the invoice already has an open or a
-   * processed payout, or when the payout account or the bank account is no longer active.
+   * Throws `PayoutConflictError`, and stores nothing, when the invoice is no longer approved or already
+   * has an open or a processed payout, or when the payout account or the bank account is no longer active.
+   * Does not compare the amount and the currency with the invoice.
    */
   create(payout: VendorPayout): Promise<VendorPayout>;
   findById(tenantId: string, id: string): Promise<VendorPayout | null>;

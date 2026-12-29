@@ -71,11 +71,9 @@ export class AiCredentialService {
     private readonly registry: LlmProviderRegistry,
   ) {}
 
-  /** The tenant's stored DEK, for reading. Never creates one: a new DEK could not open a saved key. */
-  async loadWrappedDek(tenantId: string): Promise<Buffer> {
-    const wrappedDek = await this.dekRepo.find(tenantId);
-    if (!wrappedDek) throw new Error(`Tenant ${tenantId} has no data encryption key`);
-    return wrappedDek;
+  /** The tenant's stored DEK, for reading, or null. Never creates one: a new DEK could not open a saved key. */
+  async loadWrappedDek(tenantId: string): Promise<Buffer | null> {
+    return this.dekRepo.find(tenantId);
   }
 
   async listCredentials(tenantId: string): Promise<Array<Omit<TenantAiCredential, 'apiKeyCiphertext'> & { keyMasked: string }>> {
@@ -181,7 +179,7 @@ export class AiCredentialService {
 
   /** Null when the API key was not encrypted with the tenant's stored DEK, so only entering it again helps. */
   private async openApiKey({ id, tenantId, apiKeyCiphertext }: TenantAiCredential): Promise<string | null> {
-    const wrappedDek = await this.dekRepo.find(tenantId);
+    const wrappedDek = await this.loadWrappedDek(tenantId);
     if (!wrappedDek) {
       this.logger.warn(`AI credential ${id} cannot be read: tenant ${tenantId} has no data encryption key`);
       return null;

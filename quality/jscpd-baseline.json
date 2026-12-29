@@ -86,14 +86,6 @@
     "copiedTokens": 135,
     "copies": ["65-71 as in apps/web/src/app/procedures/new/page.tsx:82-88"]
   },
-  "apps/web/src/app/calibration/[id]/page.tsx": {
-    "copiedTokens": 2166,
-    "copies": ["1-287 as in apps/web/src/app/calibration/new/page.tsx:1-287"]
-  },
-  "apps/web/src/app/calibration/new/page.tsx": {
-    "copiedTokens": 2166,
-    "copies": ["1-287 as in apps/web/src/app/calibration/[id]/page.tsx:1-287"]
-  },
   "apps/web/src/app/field-service/_components/DispatchMap.tsx": {
     "copiedTokens": 177,
     "copies": ["17-43 as in apps/api/src/modules/field-service/dispatch.service.ts:36-62"]
@@ -145,10 +137,6 @@
     "copiedTokens": 249,
     "copies": ["164-178 as in apps/web/src/app/assets/[id]/page.tsx:58-72"]
   },
-  "apps/web/src/components/preventive-maintenance/CreatePmScheduleDialog.tsx": {
-    "copiedTokens": 138,
-    "copies": ["31-39 as in apps/web/src/components/work-orders/CreateWorkOrderDialog.tsx:31-39"]
-  },
   "apps/web/src/components/settings/BreakdownReasonDialog.tsx": {
     "copiedTokens": 460,
     "copies": [
@@ -178,10 +166,6 @@
       "71-79 as in apps/web/src/components/warehouse/ReceiveStockDialog.tsx:67-75",
       "141-153 as in apps/web/src/components/warehouse/ReceiveStockDialog.tsx:136-148"
     ]
-  },
-  "apps/web/src/components/work-orders/CreateWorkOrderDialog.tsx": {
-    "copiedTokens": 131,
-    "copies": ["31-39 as in apps/web/src/components/preventive-maintenance/CreatePmScheduleDialog.tsx:31-39"]
   },
   "libs/ai/src/providers/azure-openai.provider.ts": {
     "copiedTokens": 300,

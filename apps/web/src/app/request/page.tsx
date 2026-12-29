@@ -1,36 +1,67 @@
 'use client';
 
-import React, { useState } from 'react';
-import { workRequestClient } from '@/lib/api';
+import React, { useCallback, useEffect, useState } from 'react';
+import { WorkRequestCategory } from '@aiopsxpert/domain';
+import type { SiteResponseDto } from '@aiopsxpert/api-contracts';
+import { useAuth } from '@/context/AuthContext';
+import { siteClient, workRequestClient } from '@/lib/api';
+import { readSendFailure, readSites, toWorkRequest, type WorkRequestForm } from '@/lib/work-request-form';
 import {
   Send,
-  Image as ImageIcon,
   MapPin,
   AlertTriangle,
   CheckCircle2,
   ClipboardList
 } from 'lucide-react';
 
+type SitesState = 'loading' | 'ready' | 'loadFailed';
+
 export default function PublicRequestPage() {
+  const { user, loading: signInLoading } = useAuth();
+  const [sites, setSites] = useState<SiteResponseDto[]>([]);
+  const [sitesState, setSitesState] = useState<SitesState>('loading');
+  const [sendFailure, setSendFailure] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<WorkRequestForm>({
     title: '',
     description: '',
     requestedBy: '',
     priority: 'medium',
-    category: 'general',
+    category: WorkRequestCategory.General,
     siteId: '',
     assetId: '',
   });
 
+  const loadSites = useCallback(async () => {
+    setSitesState('loading');
+    // A site chosen from an earlier list may not be in the new one.
+    setFormData((form) => ({ ...form, siteId: '' }));
+    try {
+      setSites(readSites(await siteClient.listSites()));
+      setSitesState('ready');
+    } catch {
+      setSitesState('loadFailed');
+    }
+  }, []);
+
+  // The API client has no token until the sign-in is read, so an earlier request would be refused.
+  // A new token can belong to someone with other sites, so it loads them again.
+  useEffect(() => {
+    if (!signInLoading) void loadSites();
+  }, [signInLoading, user?.token, loadSites]);
+
+  const canChooseSite = sitesState === 'ready' && sites.length > 0;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setSendFailure('');
     try {
-      await workRequestClient.createWorkRequest(formData);
+      await workRequestClient.createWorkRequest(toWorkRequest(formData));
       setSubmitted(true);
     } catch (error) {
+      setSendFailure(readSendFailure(error));
     } finally {
       setLoading(false);
     }
@@ -94,19 +125,37 @@ export default function PublicRequestPage() {
               />
             </div>
 
-            {/* Site ID */}
+            {/* Site */}
             <div className="space-y-4">
-              <label className="text-sm font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+              <label htmlFor="request-site" className="text-sm font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
                 <MapPin className="w-4 h-4" /> Site / Location
               </label>
-              <input
+              <select
+                id="request-site"
                 required
-                type="text"
-                placeholder="Site ID or location code"
-                className="w-full bg-slate-900/50 border border-slate-700 rounded-2xl py-5 px-6 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all text-lg placeholder:text-slate-600"
+                disabled={!canChooseSite}
+                className="w-full bg-slate-900/50 border border-slate-700 rounded-2xl py-5 px-6 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all text-lg appearance-none cursor-pointer disabled:cursor-not-allowed"
                 value={formData.siteId}
                 onChange={(e) => setFormData({...formData, siteId: e.target.value})}
-              />
+              >
+                <option value="">{sitesState === 'loading' ? 'Loading sites…' : 'Select a site'}</option>
+                {sites.map((site) => (
+                  <option key={site.id} value={site.id}>{site.name}</option>
+                ))}
+              </select>
+              {sitesState === 'loadFailed' && (
+                <div role="alert" className="flex flex-wrap items-center gap-4 text-red-300">
+                  <p>The sites could not be loaded, so a request cannot be sent.</p>
+                  <button type="button" onClick={loadSites} className="min-h-11 px-4 rounded-xl border border-slate-500 text-white font-bold hover:bg-slate-700 transition-all">
+                    Try again
+                  </button>
+                </div>
+              )}
+              {sitesState === 'ready' && sites.length === 0 && (
+                <p role="status" className="text-amber-300">
+                  There are no sites yet, so a request cannot be sent. An administrator can add one.
+                </p>
+              )}
             </div>
 
             {/* Title */}
@@ -129,7 +178,7 @@ export default function PublicRequestPage() {
                 <select
                   className="w-full bg-slate-900/50 border border-slate-700 rounded-2xl py-5 px-6 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all text-lg appearance-none cursor-pointer"
                   value={formData.category}
-                  onChange={(e) => setFormData({...formData, category: e.target.value as any})}
+                  onChange={(e) => setFormData({...formData, category: e.target.value as WorkRequestForm['category']})}
                 >
                   <option value="electrical">Electrical</option>
                   <option value="mechanical">Mechanical</option>
@@ -146,7 +195,7 @@ export default function PublicRequestPage() {
                 <select
                   className="w-full bg-slate-900/50 border border-slate-700 rounded-2xl py-5 px-6 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all text-lg appearance-none cursor-pointer"
                   value={formData.priority}
-                  onChange={(e) => setFormData({...formData, priority: e.target.value})}
+                  onChange={(e) => setFormData({...formData, priority: e.target.value as WorkRequestForm['priority']})}
                 >
                   <option value="low">Low - Routine</option>
                   <option value="medium">Medium - Normal</option>
@@ -167,22 +216,17 @@ export default function PublicRequestPage() {
                 onChange={(e) => setFormData({...formData, description: e.target.value})}
               />
             </div>
-
-            {/* Media Upload (Placeholder UI) */}
-            <div className="pt-4">
-              <button
-                type="button"
-                className="w-full flex items-center justify-center gap-3 py-6 px-6 border-2 border-dashed border-slate-700 rounded-3xl text-slate-500 hover:text-blue-400 hover:border-blue-500/50 hover:bg-blue-500/5 transition-all group"
-              >
-                <ImageIcon className="w-6 h-6 group-hover:scale-110 transition-transform" />
-                <span className="font-bold text-lg">Add Photos of the Issue</span>
-              </button>
-            </div>
           </div>
+
+          {sendFailure && (
+            <p role="alert" className="rounded-2xl border border-red-400/40 bg-red-500/10 px-6 py-4 text-red-300">
+              {sendFailure}
+            </p>
+          )}
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || !canChooseSite}
             className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-black py-6 rounded-3xl hover:from-blue-500 hover:to-indigo-500 transition-all text-xl shadow-2xl shadow-blue-500/20 flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed transform hover:-translate-y-1 active:translate-y-0"
           >
             {loading ? (

@@ -1143,17 +1143,6 @@
       "count": 1
     }
   },
-  "apps/web/src/app/calibration/new/page.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    },
-    "sonarjs/no-ignored-exceptions": {
-      "count": 2
-    }
-  },
   "apps/web/src/app/calibration/page.tsx": {
     "@typescript-eslint/no-unused-vars": {
       "count": 2
@@ -1606,17 +1595,6 @@
       "count": 1
     },
     "sonarjs/unused-import": {
-      "count": 1
-    }
-  },
-  "apps/web/src/app/request/page.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "sonarjs/no-ignored-exceptions": {
       "count": 1
     }
   },
@@ -2264,11 +2242,6 @@
     },
     "sonarjs/no-nested-conditional": {
       "count": 2
-    }
-  },
-  "apps/web/src/components/work-orders/CreateWorkOrderDialog.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 3
     }
   },
   "apps/web/src/components/workforce/UtilisationWidget.tsx": {
@@ -3807,16 +3780,10 @@
     }
   },
   "libs/preventive-maintenance/src/pm-generation.orchestrator.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 4
-    },
     "@typescript-eslint/no-non-null-assertion": {
-      "count": 3
+      "count": 2
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "no-console": {
       "count": 1
     },
     "no-restricted-syntax": {
@@ -3835,14 +3802,8 @@
     }
   },
   "libs/preventive-maintenance/src/recurrence.engine.spec.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    },
     "sonarjs/prefer-specific-assertions": {
       "count": 1
-    },
-    "sonarjs/unused-import": {
-      "count": 2
     }
   },
   "libs/preventive-maintenance/src/recurrence.engine.ts": {

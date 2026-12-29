@@ -3,6 +3,14 @@ import { PUBLIC_CONFIG } from './public-config';
 const IAM_BASE_URL = PUBLIC_CONFIG.iamBaseUrl;
 const MMS_APP_ID = PUBLIC_CONFIG.mmsAppId;
 
+/** How long a sign-out may take before the browser goes on without the answer. Longer than the proxy waits for the sign-in service. */
+const SIGN_OUT_TIMEOUT_MS = 5_000;
+
+interface PostOptions {
+  token?: string;
+  signal?: AbortSignal;
+}
+
 interface IamResponse {
   status: boolean;
   statusCode: number;
@@ -35,7 +43,7 @@ export class AuthenticationsClient {
     MY_MENUS: 'my-menus',
   } as const;
 
-  private static async post(path: string, body: unknown, token?: string): Promise<IamResponse> {
+  private static async post(path: string, body: unknown, { token, signal }: PostOptions = {}): Promise<IamResponse> {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (token) headers['Authorization'] = `Bearer ${token}`;
 
@@ -43,6 +51,7 @@ export class AuthenticationsClient {
       method: 'POST',
       headers,
       body: JSON.stringify(body),
+      signal,
     });
 
     if (!res.ok && res.status !== 401) {
@@ -77,12 +86,14 @@ export class AuthenticationsClient {
     return this.post(this.ROUTES.VERIFY_OTP, { userName, otp, appId: mappedAppId });
   }
 
-  public static async logout(token: string, sessionId?: string, global = false): Promise<void> {
-    await this.post(this.ROUTES.LOGOUT, { sessionId, global }, token).catch(() => {});
+  /** Never fails, because a sign-out goes on without the sign-in service. The proxy adds the token when it is not given. */
+  public static async logout(token?: string, sessionId?: string, global = false): Promise<void> {
+    const signal = AbortSignal.timeout(SIGN_OUT_TIMEOUT_MS);
+    await this.post(this.ROUTES.LOGOUT, { sessionId, global }, { token, signal }).catch(() => {});
   }
 
   public static async getMyMenus(token: string, appId = 'mms'): Promise<IamResponse> {
     const mappedAppId = appId === 'mms' ? MMS_APP_ID : appId;
-    return this.post(this.ROUTES.MY_MENUS, { appId: mappedAppId }, token);
+    return this.post(this.ROUTES.MY_MENUS, { appId: mappedAppId }, { token });
   }
 }

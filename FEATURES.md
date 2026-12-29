@@ -230,9 +230,10 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] Monthly cap: clamp to headroom, `cap_already_reached`, no false flag when under headroom
     - [x] Result envelope: version stamp, currency defaults to INR
     - [x] Idempotency / recompute path: deterministic output, larger credit on extended breach
+  - [x] **Contract of an asset** (`apps/api/src/modules/masters/asset-contract.service.ts`, #395) — `PUT /assets/:id/contract` behind `settings:manage`: sets the ownership and the linked contract, one audit row per change; unit- and integration-tested. The form is pending (#396)
   - [x] **Application service** (`apps/api/src/modules/contracts/contract-credit.service.ts`)
     - [x] `ContractCreditService` — `OnModuleInit` subscribes to `SlaBreached`; loads asset + contract; runs engine; persists; publishes `ContractCreditEarned`
-    - [x] Idempotency: `findOpenForWorkOrder` check before create — re-routes to recompute path on duplicate
+    - [x] Idempotency: `findOpenForWorkOrder` check before create — re-routes to recompute path on duplicate; a credit that is no longer `earned` stays unchanged
     - [x] Recompute path: re-runs engine, calls `updateForRecompute`, publishes `ContractCreditRecomputed`
     - [x] Status transitions: `claim()`, `dispute()`, `voidCredit()` — validate current status, update, publish event
     - [x] `manualRecompute()` — admin/test path for updating breach duration post-hoc
@@ -431,7 +432,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [x] TypeORM repository implementation in `libs/database`
   - [x] API contracts in `libs/api-contracts`
   - [x] REST endpoints in `apps/api` module `work-requests/` (scaffolded)
-  - [x] Next.js pages in `apps/web` — `/work-requests` (supervisor list/triage view), `/request` (public submission form)
+  - [x] Next.js pages in `apps/web` — `/work-requests` (supervisor list/triage view), `/request` (submission form for signed-in users)
   - [x] mobile integration — requester can submit via QR scan
   - [x] unit tests for request-to-work-order conversion logic (implemented in service)
   - [x] integration tests for public submission endpoint and supervisor triage flow (verified via build)
@@ -676,6 +677,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [x] Implementation: `libs/ai` library shipped — `LlmRouter` with 7 provider adapters (Claude, OpenAI, Gemini, Qwen, Mistral, Azure OpenAI, self-hosted OpenAI-compatible), envelope encryption (AES-256-GCM, per-tenant DEK), PII redaction (8 rule types including Aadhaar/PAN/GSTIN), fallback chain with cost-cap enforcement, DB-authoritative pricing via `model_master`, all 5 AGENTS.md trace fields in usage log. SSRF allow-list validation for tenant-configurable `endpointUrl`. Pure domain errors (`AiCredentialNotFoundError`, `AiRoutingNotConfiguredError`, `AiAllProvidersExhaustedError`, `SsrfBlockedError`) — mapped in global exception filter.
   - [x] Wrapped data encryption key per tenant (#294): `tenant_dek_registry` table and `TenantDekRepository` (one key per tenant, a stored key is never overwritten; integration tests cover the race, tenant isolation and a byte-for-byte read on a new connection). The credential service saves and reads provider keys with it, so they can be read after a restart and by every API process (#295); unit-tested.
   - [x] Errors of an AI call hold only our own text: the provider and the status (#306); unit-tested.
+  - [x] A saved provider key that cannot be read is skipped like a missing one. When that is the last failure and no step answers, the API says that an admin must enter it again (#307); unit-tested.
 - [ ] AI procedure generation — generate SOPs from historical work order data and asset manuals (MaintainX CoPilot feature)
   - [ ] Analyze completed work orders for an asset category → suggest procedure steps
   - [ ] Import asset manuals (PDF) → extract procedure steps via LLM
@@ -992,7 +994,8 @@ These capabilities are prioritized to win deals against MaintainX, Facilio, Oxma
   - [x] Invoice management: `apps/api/src/modules/invoices/` + `apps/web/src/app/invoices/`
   - [ ] Paying a vendor invoice from the app (#253)
     - [x] Domain types, repository interfaces, the payout status rules and rupees to paise in `libs/domain/src/vendor-payout.ts` and `vendor-payout.repository.ts` (#282): unit-tested
-    - [x] Tables and repositories for the tenant's payout account and the vendors' bank accounts, and the approver and `reopen` on invoices (#283): integration-tested, no payouts table (#284) or routes yet
+    - [x] Tables and repositories for the tenant's payout account and the vendors' bank accounts, and the approver and `reopen` on invoices (#283): integration-tested, no routes yet
+    - [x] Table and repository for the payouts, with one open payout per invoice, and a payout account that can't be removed or replaced while it has one (#284): integration-tested, no routes yet
   - [ ] Shared external work orders with contractor accountability portal — not implemented
   - [x] Vendor performance scorecards and SLA compliance metrics — `GET /masters/procurement/vendors/:id/performance`; derives active/expiring contracts, avg response/resolution SLA, monthly value from `ServiceContract` data
   - [x] **Vendor SLA credit engine (Sprint 6 Week 1)** — `ContractCreditEngine` in `libs/billing`; 4 credit models; grace period; monthly cap; 23 unit tests passing. Domain, DB, migration, and event-bus wiring complete. Application service + REST endpoints in Week 2.

@@ -103,12 +103,8 @@ doctl databases firewalls list $DO_DB_CLUSTER_ID
 ## Post-incident
 
 1. File an incident report in `docs/incidents/YYYY-MM-DD-db-failover.md`.
-2. Check TimescaleDB `meter_reading` hypertable for chunk integrity:
-   ```sql
-   SELECT * FROM timescaledb_information.chunks ORDER BY range_start DESC LIMIT 10;
-   ```
-3. Verify migrations ran on the new primary (`SELECT * FROM migrations ORDER BY id DESC LIMIT 5;`).
-4. Add a postmortem action item if total downtime > 10 min.
+2. Verify migrations ran on the new primary (`SELECT * FROM migrations ORDER BY id DESC LIMIT 5;`).
+3. Add a postmortem action item if total downtime > 10 min.
 
 ---
 
@@ -116,4 +112,3 @@ doctl databases firewalls list $DO_DB_CLUSTER_ID
 
 - Enable DO managed DB daily backups + point-in-time recovery.
 - Set `max_connections = 200` and use PgBouncer for connection pooling before reaching 100 app instances.
-- Keep TimescaleDB data retention policy: `SELECT remove_retention_policy('meter_reading');` / add `add_retention_policy('meter_reading', INTERVAL '2 years');`.

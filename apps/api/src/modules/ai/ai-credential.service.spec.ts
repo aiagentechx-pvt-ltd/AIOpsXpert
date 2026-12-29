@@ -230,7 +230,7 @@ describe('AiCredentialService', () => {
     const credentialId = await saveKeyUnderAnotherDek();
 
     await testKey(api, credentialId);
-    await expect(completeThroughRouter(api, credentialId)).rejects.toThrow('has no data encryption key');
+    await expect(completeThroughRouter(api, credentialId)).rejects.toMatchObject({ code: 'AI_CREDENTIAL_UNREADABLE' });
 
     expect(dekRepo.stored.size).toBe(0);
   });
