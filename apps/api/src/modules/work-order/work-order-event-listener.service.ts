@@ -2,6 +2,7 @@ import { Injectable, OnModuleInit, Inject, Logger, Optional } from '@nestjs/comm
 import {
   EVENT_BUS,
   EventBus,
+  IntegrationEvent,
   JsaRiskLevel,
   JsaStatus,
   StandardEventType,
@@ -24,6 +25,8 @@ import { EhsService } from '../ehs/ehs.service';
  *   PredictiveRiskDetected  → AiSuggestion (create_work_order) — goes through governance;
  *                             auto-executes for manufacturing tenants with permissive policy,
  *                             lands in approval inbox for hospital/pharma tenants.
+ *
+ * A work order belongs to a site: either of these two events without one creates nothing and is logged.
  */
 @Injectable()
 export class WorkOrderEventListenerService implements OnModuleInit {
@@ -48,6 +51,10 @@ export class WorkOrderEventListenerService implements OnModuleInit {
   private async onOeeBreached(event: any): Promise<void> {
     const { tenantId, payload } = event;
     const { assetId, siteId, consecutiveShifts, averageOee } = payload;
+    if (!siteId) {
+      this.warnMissingSite(event);
+      return;
+    }
 
     const title = `Maintenance Review — OEE below ${payload.threshold}% for ${consecutiveShifts} consecutive shifts`;
     const description =
@@ -81,6 +88,10 @@ export class WorkOrderEventListenerService implements OnModuleInit {
   private async onPredictiveRisk(event: any): Promise<void> {
     const { tenantId, payload } = event;
     const { assetId, risk, siteId } = payload;
+    if (!siteId) {
+      this.warnMissingSite(event);
+      return;
+    }
 
     const pct = Math.round((risk?.probabilityOfFailure ?? 0) * 100);
     const confidence = risk?.probabilityOfFailure ?? 0;
@@ -103,16 +114,14 @@ export class WorkOrderEventListenerService implements OnModuleInit {
           type: WorkOrderType.Predictive,
           priority: WorkOrderPriority.High,
           assetId,
-          siteId: siteId ?? risk?.siteId,
+          siteId,
         },
         explanation:
           `Predictive engine detected ${pct}% failure probability for asset ${assetId}. ` +
           `${risk?.failureMode ? `Failure mode: ${risk.failureMode}.` : ''}`,
         rollbackPolicy: 'cancel_work_order',
       });
-      this.logger.log(
-        `AI suggestion proposed for predictive risk on asset ${assetId} (confidence: ${confidence.toFixed(2)})`,
-      );
+      this.logger.log(`AI suggestion proposed for predictive risk on asset ${assetId} (confidence: ${confidence.toFixed(2)})`);
     } catch (err) {
       this.logger.error(`Failed to propose AI suggestion for asset ${assetId}`, err);
     }
@@ -129,8 +138,7 @@ export class WorkOrderEventListenerService implements OnModuleInit {
     const { tenantId, payload } = event;
     const { workOrderId, priority, assetId, title } = payload;
 
-    const isCriticalPriority =
-      priority === WorkOrderPriority.Critical || priority === WorkOrderPriority.High;
+    const isCriticalPriority = priority === WorkOrderPriority.Critical || priority === WorkOrderPriority.High;
 
     if (!isCriticalPriority || !assetId) return;
 
@@ -162,10 +170,16 @@ export class WorkOrderEventListenerService implements OnModuleInit {
     }
   }
 
+  private warnMissingSite({ eventType, tenantId, payload }: IntegrationEvent): void {
+    this.logger.warn(
+      `${eventType} for asset ${payload.assetId} names no site: no work order or suggestion is created (tenant ${tenantId})`,
+    );
+  }
+
   private async createSystemWorkOrder(params: {
     tenantId: string;
     assetId: string;
-    siteId?: string;
+    siteId: string;
     title: string;
     description: string;
     type: WorkOrderType;
@@ -176,7 +190,7 @@ export class WorkOrderEventListenerService implements OnModuleInit {
 
     const created = this.workflow.createWorkOrder({
       tenantId,
-      siteId: siteId ?? 'default',
+      siteId,
       title,
       description,
       type,
