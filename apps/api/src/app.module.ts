@@ -367,6 +367,7 @@ import { AssetNoteController } from './modules/operational-memory/asset-note.con
 import { AssetIdentificationService } from './modules/assets/asset-identification.service';
 import { AssetIdentificationController } from './modules/assets/asset-identification.controller';
 import { EhsModule } from './modules/ehs/ehs.module';
+import { PayoutsModule } from './modules/payouts/payouts.module';
 import { LineClearanceModule } from './modules/line-clearance/line-clearance.module';
 import { ContractCreditService } from './modules/contracts/contract-credit.service';
 import { ContractCreditController } from './modules/contracts/contract-credit.controller';
@@ -424,6 +425,7 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
     WebhooksModule,
     EhsModule,
     LineClearanceModule,
+    PayoutsModule,
   ],
   controllers: [
     DashboardController,
