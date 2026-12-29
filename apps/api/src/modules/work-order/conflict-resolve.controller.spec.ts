@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { validate as isUuid } from 'uuid';
 import { BadRequestException } from '@nestjs/common';
+import { ConflictDecision, TenantContext, UnauthorizedError } from '@aiopsxpert/domain';
 import { ConflictResolveController } from './conflict-resolve.controller';
 
 function makeRepo() {
@@ -10,8 +11,8 @@ function makeRepo() {
   } as unknown as import('@aiopsxpert/domain').ConflictResolutionLogRepository;
 }
 
-function makeContext(tenantId = 't1') {
-  return { tenantId } as unknown as import('@aiopsxpert/domain').TenantContext;
+function makeContext() {
+  return TenantContext.create({ tenantId: 't1', userId: 'user-1' });
 }
 
 describe('ConflictResolveController', () => {
@@ -92,5 +93,28 @@ describe('ConflictResolveController', () => {
     const result = await ctrl.resolve('evt_7', { decision: 'server', serverState: {}, localState: {} });
 
     expect(isUuid(result.id)).toBe(true);
+  });
+
+  it.each<{ decision: ConflictDecision }>([{ decision: 'server' }, { decision: 'local' }, { decision: 'force' }])(
+    '#276 TC1 a resolved conflict names the signed-in user, whatever the body says: $decision',
+    async ({ decision }) => {
+      const repo = makeRepo();
+      const ctrl = new ConflictResolveController(repo, makeContext());
+      const body = { decision, reason: 'Checked on site', serverState: {}, localState: {}, decidedBy: 'user-2' };
+
+      await ctrl.resolve('evt_8', body);
+
+      expect(repo.save).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ decision, decidedBy: 'user-1' }));
+    },
+  );
+
+  it('#276 TC2 a conflict cannot be resolved without a signed-in user', async () => {
+    const repo = makeRepo();
+    const ctrl = new ConflictResolveController(repo, TenantContext.create({ tenantId: 't1' }));
+
+    const resolving = ctrl.resolve('evt_9', { decision: 'server', serverState: {}, localState: {} });
+
+    await expect(resolving).rejects.toBeInstanceOf(UnauthorizedError);
+    expect(repo.save).not.toHaveBeenCalled();
   });
 });
