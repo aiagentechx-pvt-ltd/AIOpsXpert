@@ -1,11 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -39,12 +33,7 @@ const COST_PERIODS = [
   { value: 'annually', label: 'Annually' },
 ];
 
-export const ContractModal: React.FC<ContractModalProps> = ({
-  isOpen,
-  onClose,
-  contractToEdit,
-  onSaved,
-}) => {
+export const ContractModal: React.FC<ContractModalProps> = ({ isOpen, onClose, contractToEdit, onSaved }) => {
   const [formData, setFormData] = useState({
     contractNumber: '',
     contractType: 'amc',
@@ -144,15 +133,15 @@ export const ContractModal: React.FC<ContractModalProps> = ({
           </DialogHeader>
 
           {error && (
-            <div className="bg-rose-500/10 text-rose-500 p-3 rounded-md text-sm my-4 border border-rose-500/20">
-              {error}
-            </div>
+            <div className="bg-rose-500/10 text-rose-500 p-3 rounded-md text-sm my-4 border border-rose-500/20">{error}</div>
           )}
 
           <div className="grid gap-4 py-4 max-h-[60vh] overflow-y-auto pr-2">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="contractNumber">Contract Number <span className="text-rose-500">*</span></Label>
+                <Label htmlFor="contractNumber">
+                  Contract Number <span className="text-rose-500">*</span>
+                </Label>
                 <Input
                   id="contractNumber"
                   name="contractNumber"
@@ -164,7 +153,9 @@ export const ContractModal: React.FC<ContractModalProps> = ({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="contractType">Contract Type <span className="text-rose-500">*</span></Label>
+                <Label htmlFor="contractType">
+                  Contract Type <span className="text-rose-500">*</span>
+                </Label>
                 <select
                   id="contractType"
                   name="contractType"
@@ -172,8 +163,10 @@ export const ContractModal: React.FC<ContractModalProps> = ({
                   onChange={handleChange}
                   className="w-full h-10 px-3 rounded-md bg-background border border-border text-foreground text-sm"
                 >
-                  {CONTRACT_TYPES.map(t => (
-                    <option key={t.value} value={t.value} className="bg-zinc-900">{t.label}</option>
+                  {CONTRACT_TYPES.map((t) => (
+                    <option key={t.value} value={t.value} className="bg-zinc-900">
+                      {t.label}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -189,8 +182,10 @@ export const ContractModal: React.FC<ContractModalProps> = ({
                   onChange={handleChange}
                   className="w-full h-10 px-3 rounded-md bg-background border border-border text-foreground text-sm"
                 >
-                  {COVERAGE_TYPES.map(t => (
-                    <option key={t.value} value={t.value} className="bg-zinc-900">{t.label}</option>
+                  {COVERAGE_TYPES.map((t) => (
+                    <option key={t.value} value={t.value} className="bg-zinc-900">
+                      {t.label}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -209,7 +204,9 @@ export const ContractModal: React.FC<ContractModalProps> = ({
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="startDate">Start Date <span className="text-rose-500">*</span></Label>
+                <Label htmlFor="startDate">
+                  Start Date <span className="text-rose-500">*</span>
+                </Label>
                 <Input
                   id="startDate"
                   name="startDate"
@@ -221,7 +218,9 @@ export const ContractModal: React.FC<ContractModalProps> = ({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="endDate">End Date <span className="text-rose-500">*</span></Label>
+                <Label htmlFor="endDate">
+                  End Date <span className="text-rose-500">*</span>
+                </Label>
                 <Input
                   id="endDate"
                   name="endDate"
@@ -257,8 +256,10 @@ export const ContractModal: React.FC<ContractModalProps> = ({
                   onChange={handleChange}
                   className="w-full h-10 px-3 rounded-md bg-background border border-border text-foreground text-sm"
                 >
-                  {COST_PERIODS.map(t => (
-                    <option key={t.value} value={t.value} className="bg-zinc-900">{t.label}</option>
+                  {COST_PERIODS.map((t) => (
+                    <option key={t.value} value={t.value} className="bg-zinc-900">
+                      {t.label}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -311,7 +312,9 @@ export const ContractModal: React.FC<ContractModalProps> = ({
                   onChange={handleChange}
                   className="w-4 h-4 rounded bg-white/10 border-white/20 accent-primary"
                 />
-                <Label htmlFor="autoRenew" className="cursor-pointer">Auto-Renew</Label>
+                <Label htmlFor="autoRenew" className="cursor-pointer">
+                  Auto-Renew
+                </Label>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="renewalReminderDays">Renewal Reminder (days)</Label>
