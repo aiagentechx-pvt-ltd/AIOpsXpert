@@ -840,7 +840,9 @@ Get the QR action view for an asset.
 
 Get supervisor dashboard metrics.
 
-**Query:** `siteId` (uuid, optional). With a site, the figures count only that site's assets and work orders. The list of workers, `idleWorkers` and `slaWarnings` stay the tenant's, so `slaCompliance` does not hold for one site yet (#498).
+**Query:** `siteId` (uuid, optional). With a site, the figures count only that site's assets and work orders. The list of workers and `idleWorkers` stay the tenant's.
+
+`slaCompliance` is the share of the tasks completed in the last 30 days that were finished within their `slaMinutes`, such as `"75.0%"`. Tasks without `slaMinutes` do not count, and with no such task it is `"-"`. `slaWarnings` is the number of tasks in progress or paused that are marked as overdue.
 
 **Errors:** `404 ERROR_NOT_FOUND` when the site does not exist in the tenant. `400 ERROR_VALIDATION` when `siteId` is not a uuid.
 
@@ -855,6 +857,7 @@ Get supervisor dashboard metrics.
     "metrics": {
       "activeWorkOrders": 3,
       "idleWorkers": 1,
+      "slaCompliance": "75.0%",
       "slaWarnings": 2,
       "failedIntegrations": 0
     },

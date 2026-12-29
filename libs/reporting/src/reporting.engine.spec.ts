@@ -3,6 +3,7 @@ import {
   calculateMTTR,
   calculateMTBF,
   calculatePMCompliance,
+  calculateSlaCompliance,
   calculateCostBreakdown,
   integrateEnergyKwh,
   calculateSpecificEnergyConsumption,
@@ -13,10 +14,11 @@ import {
 import { DowntimeRecord, WorkOrder, WorkOrderStatus, WorkOrderType } from '@aiopsxpert/domain';
 
 describe('ReportingEngine', () => {
-
   describe('calculateMTTR', () => {
     it('returns 0 if no breakdowns', () => {
-      const records: Partial<DowntimeRecord>[] = [{ id: '1', assetId: 'a1', isPlanned: true, tenantId: 't1', startedAt: new Date() }];
+      const records: Partial<DowntimeRecord>[] = [
+        { id: '1', assetId: 'a1', isPlanned: true, tenantId: 't1', startedAt: new Date() },
+      ];
       expect(calculateMTTR(records as DowntimeRecord[])).toBe(0);
     });
 
@@ -24,7 +26,7 @@ describe('ReportingEngine', () => {
       const records: Partial<DowntimeRecord>[] = [
         { isPlanned: false, durationMinutes: 60 },
         { isPlanned: false, durationMinutes: 120 },
-        { isPlanned: true, durationMinutes: 300 } // Planned, should be ignored
+        { isPlanned: true, durationMinutes: 300 }, // Planned, should be ignored
       ];
       expect(calculateMTTR(records as DowntimeRecord[])).toBe(90); // (60 + 120) / 2
     });
@@ -39,7 +41,7 @@ describe('ReportingEngine', () => {
     it('calculates average uptime between breakdowns', () => {
       const records: Partial<DowntimeRecord>[] = [
         { isPlanned: false, durationMinutes: 60 },
-        { isPlanned: false, durationMinutes: 40 }
+        { isPlanned: false, durationMinutes: 40 },
       ];
       // Total time = 1100, Downtime = 100, Uptime = 1000, 2 breakdowns -> MTBF = 500
       expect(calculateMTBF(records as DowntimeRecord[], 1100)).toBe(500);
@@ -58,10 +60,20 @@ describe('ReportingEngine', () => {
         { type: WorkOrderType.Maintenance, status: WorkOrderStatus.Approved },
         { type: WorkOrderType.Maintenance, status: WorkOrderStatus.InProgress },
         { type: WorkOrderType.Maintenance, status: WorkOrderStatus.Draft },
-        { type: WorkOrderType.Breakdown, status: WorkOrderStatus.Completed } // Ignored
+        { type: WorkOrderType.Breakdown, status: WorkOrderStatus.Completed }, // Ignored
       ];
       // 4 PMs, 2 completed/approved -> 50%
       expect(calculatePMCompliance(orders as WorkOrder[])).toBe(50);
+    });
+  });
+
+  describe('calculateSlaCompliance', () => {
+    it('#498 the share of the tasks finished in time', () => {
+      expect(calculateSlaCompliance({ total: 4, slaBreached: 1 })).toBe(75);
+    });
+
+    it('#498 no completed task has no share', () => {
+      expect(calculateSlaCompliance({ total: 0, slaBreached: 0 })).toBeUndefined();
     });
   });
 
@@ -70,7 +82,7 @@ describe('ReportingEngine', () => {
       const orders: Partial<WorkOrder>[] = [
         { id: '1', type: WorkOrderType.Maintenance },
         { id: '2', type: WorkOrderType.Maintenance },
-        { id: '3', type: WorkOrderType.Breakdown }
+        { id: '3', type: WorkOrderType.Breakdown },
       ];
       const costGetter = (id: string) => {
         if (id === '1') return 100;

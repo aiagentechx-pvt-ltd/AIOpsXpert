@@ -66,13 +66,16 @@ function createService(): DashboardService {
   const workOrderRepo = {
     countActiveWorkOrders: async (_tenantId: string, siteId?: string) => workOrdersOf(siteId).length,
     listActiveWorkOrdersForDashboard: async (_tenantId: string, _limit: number, siteId?: string) => workOrdersOf(siteId),
-    calculateSlaCompliance: async () => ({ totalCompleted: 0 }),
-    countSlaWarnings: async () => 0,
   };
   const workforceRepo = { listActiveSessions: async () => [], listUsersByTenant: async () => [] };
   const riskRepo = {
     countHighRisk: async (_tenantId: string, assetIds: string[] = HIGH_RISK_ASSET_IDS) =>
       HIGH_RISK_ASSET_IDS.filter((assetId) => assetIds.includes(assetId)).length,
+  };
+  const taskRepo = {
+    listActiveWorkerLoads: async () => [],
+    countCompletedSlaTasks,
+    countSlaBreachedTasks,
   };
   const dependencies = [
     assetRepo,
@@ -80,18 +83,23 @@ function createService(): DashboardService {
     workOrderRepo,
     workforceRepo,
     riskRepo,
-    { listActiveWorkerLoads: async () => [] },
+    taskRepo,
     { findByTenantSince: async () => DOWNTIME },
     { tenantId: TENANT_ID } as TenantContext,
   ];
   return new DashboardService(...(dependencies as unknown as ConstructorParameters<typeof DashboardService>));
 }
 
+const countCompletedSlaTasks = vi.fn();
+const countSlaBreachedTasks = vi.fn();
+
 describe('the figures of the dashboard', () => {
   let service: DashboardService;
 
   beforeEach(() => {
     vi.useFakeTimers({ now: NOW });
+    countCompletedSlaTasks.mockReset().mockResolvedValue({ total: 0, slaBreached: 0 });
+    countSlaBreachedTasks.mockReset().mockResolvedValue(0);
     service = createService();
   });
 
@@ -157,5 +165,32 @@ describe('the figures of the dashboard', () => {
     const { metrics } = await service.getMetrics(PUNE.toUpperCase());
 
     expect(metrics.totalAssets).toBe(2);
+  });
+
+  it.each([
+    { late: 1, total: 4, compliance: '75.0%' },
+    { late: 1, total: 3, compliance: '66.7%' },
+    { late: 0, total: 3, compliance: '100.0%' },
+    { late: 2, total: 2, compliance: '0.0%' },
+    { late: 0, total: 0, compliance: '-' },
+  ])('#498 TC2 $late of $total late gives $compliance', async ({ late, total, compliance }) => {
+    countCompletedSlaTasks.mockResolvedValue({ total, slaBreached: late });
+
+    const { metrics } = await service.getMetrics();
+
+    expect(metrics.slaCompliance).toBe(compliance);
+  });
+
+  it.each([
+    { asked: 'the tenant', requestedSiteId: undefined },
+    { asked: 'one site', requestedSiteId: PUNE },
+  ])('#498 the SLA figures are those of $asked, over the last 30 days', async ({ requestedSiteId }) => {
+    countSlaBreachedTasks.mockResolvedValue(2);
+
+    const { metrics } = await service.getMetrics(requestedSiteId);
+
+    expect(metrics.slaWarnings).toBe(2);
+    expect(countSlaBreachedTasks).toHaveBeenCalledWith(TENANT_ID, requestedSiteId);
+    expect(countCompletedSlaTasks).toHaveBeenCalledWith(TENANT_ID, new Date('2026-11-29T12:00:00Z'), requestedSiteId);
   });
 });

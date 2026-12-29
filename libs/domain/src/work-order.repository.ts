@@ -18,8 +18,6 @@ export interface WorkOrderRepository {
   // Dashboard & Metrics
   /** With a site, only the work orders of that site. */
   countActiveWorkOrders(tenantId: string, siteId?: string): Promise<number>;
-  countSlaWarnings(tenantId: string): Promise<number>;
-  calculateSlaCompliance(tenantId: string, from?: Date, to?: Date): Promise<{ totalCompleted: number }>;
   /** With a site, only the work orders of that site; the limit applies to those. */
   listActiveWorkOrdersForDashboard(tenantId: string, limit: number, siteId?: string): Promise<WorkOrder[]>;
   findByCreatedBy(tenantId: string, userId: string): Promise<WorkOrder[]>;

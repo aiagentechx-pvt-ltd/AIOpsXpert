@@ -21,7 +21,7 @@ import {
   type DowntimeRecord,
 } from '@aiopsxpert/domain';
 import { AssignmentEngine } from '@aiopsxpert/assignment';
-import { calculateMTTR, calculateMTBF } from '@aiopsxpert/reporting';
+import { calculateMTTR, calculateMTBF, calculateSlaCompliance } from '@aiopsxpert/reporting';
 import { DashboardResponse } from '@aiopsxpert/api-contracts';
 import { CacheService, cacheKey, CACHE_TTL } from '@aiopsxpert/cache';
 
@@ -112,12 +112,12 @@ export class DashboardService {
   private async fetchMetrics(tenantId: string, siteId?: string): Promise<DashboardResponse> {
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 
-    const [figures, slaComplianceValue, activeCount, slaWarningCount, activeWorkOrders, sessions, users, workerLoadItems] =
+    const [figures, completedTasks, activeCount, slaWarningCount, activeWorkOrders, sessions, users, workerLoadItems] =
       await Promise.all([
         siteId ? this.readSiteFigures(tenantId, siteId, thirtyDaysAgo) : this.readTenantFigures(tenantId, thirtyDaysAgo),
-        this.woRepo.calculateSlaCompliance(tenantId),
+        this.taskRepo.countCompletedSlaTasks(tenantId, thirtyDaysAgo, siteId),
         this.woRepo.countActiveWorkOrders(tenantId, siteId),
-        this.woRepo.countSlaWarnings(tenantId),
+        this.taskRepo.countSlaBreachedTasks(tenantId, siteId),
         this.woRepo.listActiveWorkOrdersForDashboard(tenantId, ACTIVE_WORK_ORDER_LIMIT, siteId),
         this.workforceRepo.listActiveSessions(tenantId),
         this.workforceRepo.listUsersByTenant(tenantId),
@@ -134,13 +134,6 @@ export class DashboardService {
     const currentDowntime =
       totalDowntimeHours < 1 ? `${Math.round(totalDowntimeHours * 60)}m` : `${totalDowntimeHours.toFixed(1)}h`;
 
-    // SLA compliance: active WOs that are NOT in warning / breach state.
-    // Uses live data: slaWarningCount / activeCount. Historical SLA rate requires slaDeadline
-    // stored per WO — tracked in FEATURES.md as pending.
-    const denominator = Math.max(activeCount, slaComplianceValue.totalCompleted, 1);
-    const slaComplianceRate = Math.max(0, (1 - slaWarningCount / denominator) * 100);
-    const slaCompliance = `${slaComplianceRate.toFixed(1)}%`;
-
     // Worker load scores from real task load data.
     const loadByUser: Record<string, number> = {};
     for (const u of users) {
@@ -149,6 +142,7 @@ export class DashboardService {
     const idleSessionUserIds = new Set(sessions.map((s) => s.userId));
 
     const totalPeriodMinutes = 30 * 24 * 60;
+    const slaCompliance = calculateSlaCompliance(completedTasks);
     const mttrMinutes = Math.round(calculateMTTR(figures.downtime));
     const mtbfMinutes = Math.round(calculateMTBF(figures.downtime, totalPeriodMinutes));
 
@@ -157,7 +151,7 @@ export class DashboardService {
         totalAssets: figures.totalAssets,
         activeSites: figures.activeSites,
         currentDowntime,
-        slaCompliance,
+        slaCompliance: slaCompliance === undefined ? '-' : `${slaCompliance.toFixed(1)}%`,
         activeWorkOrders: activeCount,
         idleWorkers: sessions.length,
         slaWarnings: slaWarningCount,

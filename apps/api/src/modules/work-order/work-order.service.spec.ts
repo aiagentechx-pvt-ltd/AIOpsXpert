@@ -64,7 +64,6 @@ describe('WorkOrderService Tenant Isolation', () => {
       listWorkOrders: vi.fn(),
       saveWorkOrder: vi.fn(),
       countActiveWorkOrders: vi.fn(),
-      countSlaWarnings: vi.fn(),
       listActiveWorkOrdersForDashboard: vi.fn(),
       listHistoryByWorkOrders: vi.fn().mockResolvedValue([]),
     };
