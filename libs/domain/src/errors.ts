@@ -3,7 +3,10 @@
  * Domain errors should not depend on any framework (NestJS, Express, etc.)
  */
 export abstract class DomainError extends Error {
-  constructor(public readonly message: string, public readonly code?: string) {
+  constructor(
+    public readonly message: string,
+    public readonly code?: string,
+  ) {
     super(message);
     this.name = this.constructor.name;
     Object.setPrototypeOf(this, new.target.prototype);
@@ -41,7 +44,10 @@ export class CapabilityDisabledError extends DomainError {
 }
 
 export class GatewayError extends DomainError {
-  constructor(message: string, public readonly gatewayResponse?: any) {
+  constructor(
+    message: string,
+    public readonly gatewayResponse?: any,
+  ) {
     super(message, 'GATEWAY_ERROR');
   }
 }
@@ -59,20 +65,17 @@ export class GpsAccuracyError extends DomainError {
 }
 
 export class StaleGpsReadingError extends DomainError {
-  constructor(public readonly ageSeconds: number, public readonly maxAgeSeconds: number) {
-    super(
-      `GPS reading is ${ageSeconds}s old, which exceeds the ${maxAgeSeconds}s freshness limit`,
-      'STALE_GPS_READING',
-    );
+  constructor(
+    public readonly ageSeconds: number,
+    public readonly maxAgeSeconds: number,
+  ) {
+    super(`GPS reading is ${ageSeconds}s old, which exceeds the ${maxAgeSeconds}s freshness limit`, 'STALE_GPS_READING');
   }
 }
 
 export class TaskAlreadyClaimedError extends DomainError {
   constructor(taskId: string, claimedBy: string) {
-    super(
-      `Task ${taskId} has already been claimed by user ${claimedBy}`,
-      'TASK_ALREADY_CLAIMED',
-    );
+    super(`Task ${taskId} has already been claimed by user ${claimedBy}`, 'TASK_ALREADY_CLAIMED');
   }
 }
 
@@ -108,20 +111,14 @@ export class AiAllProvidersExhaustedError extends DomainError {
 
 export class AiRoutingNotConfiguredError extends DomainError {
   constructor(tenantId: string, featureKey: string) {
-    super(
-      `No LLM routing configured for tenant ${tenantId} feature ${featureKey}`,
-      'AI_ROUTING_NOT_CONFIGURED',
-    );
+    super(`No LLM routing configured for tenant ${tenantId} feature ${featureKey}`, 'AI_ROUTING_NOT_CONFIGURED');
   }
 }
 
 /** Thrown when a tenant has airGappedMode enabled and an outbound AI call is attempted. */
 export class AiAirGappedError extends DomainError {
   constructor(tenantId: string) {
-    super(
-      `Tenant ${tenantId} has air-gapped mode enabled — outbound LLM calls are blocked`,
-      'AI_AIR_GAPPED',
-    );
+    super(`Tenant ${tenantId} has air-gapped mode enabled — outbound LLM calls are blocked`, 'AI_AIR_GAPPED');
   }
 }
 
@@ -135,10 +132,7 @@ export class SsrfBlockedError extends DomainError {
 /** Thrown when a tenant has hit the usage limit imposed by their billing plan. */
 export class PlanLimitExceededError extends DomainError {
   constructor(resource: string, planName: string) {
-    super(
-      `${resource} limit reached for plan "${planName}". Please upgrade to continue.`,
-      'PLAN_LIMIT_EXCEEDED',
-    );
+    super(`${resource} limit reached for plan "${planName}". Please upgrade to continue.`, 'PLAN_LIMIT_EXCEEDED');
   }
 }
 
@@ -162,10 +156,7 @@ export class MigrationRollbackExpiredError extends DomainError {
  */
 export class MigrationRollbackNotFoundError extends DomainError {
   constructor(jobId: string) {
-    super(
-      `No snapshots found for migration job ${jobId}; nothing to roll back.`,
-      'MIGRATION_ROLLBACK_NOT_FOUND',
-    );
+    super(`No snapshots found for migration job ${jobId}; nothing to roll back.`, 'MIGRATION_ROLLBACK_NOT_FOUND');
   }
 }
 
