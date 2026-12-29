@@ -23,8 +23,8 @@ import { ContractCreditEngine, type ContractCreditAssetSnapshot } from '@aiopsxp
  * Keeps the credits a vendor owes when a contract's SLA is breached.
  *
  * It listens for breach events from start-up, before any request. So it must not inject the
- * request-scoped TenantContext: Nest would then create it only for a request. The tenant
- * comes from the event, or from the caller.
+ * request-scoped TenantContext: Nest would then create it only for a request, and it would
+ * never subscribe. The tenant comes from the event, or from the caller.
  */
 @Injectable()
 export class ContractCreditService implements OnModuleInit {

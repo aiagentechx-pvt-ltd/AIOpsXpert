@@ -7,6 +7,8 @@ import {
   CreateContractCreditEventInput,
   EVENT_BUS,
   IntegrationEvent,
+  IntegrationStatus,
+  JsonObject,
   PROCUREMENT_REPOSITORY,
   StandardEventType,
   TenantContext,
@@ -27,6 +29,8 @@ const contract = {
   creditUnitAmount: 500,
   currencyCode: 'INR',
 };
+// Tenant B has a contract with the same id, so only the asset can stop a credit for tenant B.
+const contractOfTenantB = { ...contract, tenantId: TENANT_B };
 const leasedAsset = {
   id: 'asset-1',
   tenantId: TENANT_A,
@@ -34,7 +38,7 @@ const leasedAsset = {
   ownershipContractRef: contract.id,
 };
 
-/** Keeps the handlers, so that a test can deliver an event and wait until it is handled. */
+/** Unlike InMemoryEventBus, it lets a test wait until an event is handled. */
 class RecordingEventBus {
   private readonly handlers = new Map<string, (event: IntegrationEvent) => Promise<void>>();
   readonly publish = vi.fn().mockResolvedValue(undefined);
@@ -47,10 +51,19 @@ class RecordingEventBus {
     return this.handlers.has(eventType);
   }
 
-  async deliverSlaBreach(tenantId: string, payload: Record<string, unknown>) {
+  async deliverSlaBreach(tenantId: string, payload: JsonObject) {
     const handler = this.handlers.get(StandardEventType.SlaBreached);
     if (!handler) throw new Error('Nothing is subscribed to SlaBreached');
-    await handler({ tenantId, eventType: StandardEventType.SlaBreached, payload } as IntegrationEvent);
+    await handler({
+      id: 'event-1',
+      correlationId: 'correlation-1',
+      tenantId,
+      eventType: StandardEventType.SlaBreached,
+      sourceSystem: 'test',
+      payload,
+      status: IntegrationStatus.Pending,
+      createdAt: new Date('2026-12-29T00:00:00Z'),
+    });
   }
 }
 
@@ -79,7 +92,7 @@ describe('ContractCreditService', () => {
         ContractCreditService,
         { provide: EVENT_BUS, useValue: eventBus },
         { provide: CONTRACT_CREDIT_EVENT_REPOSITORY, useValue: creditRepository },
-        { provide: PROCUREMENT_REPOSITORY, useValue: { findContractById: findIn([contract]) } },
+        { provide: PROCUREMENT_REPOSITORY, useValue: { findContractById: findIn([contract, contractOfTenantB]) } },
         { provide: ASSET_REPOSITORY, useValue: { findById: findIn([leasedAsset]) } },
         // The same scope as in AppModule: whatever injects it is created only when a request arrives.
         {
@@ -101,9 +114,13 @@ describe('ContractCreditService', () => {
 
   it('#389 TC1 the credit service is subscribed as soon as the app starts', () => {
     expect(eventBus.hasHandlerFor(StandardEventType.SlaBreached)).toBe(true);
-    // Vitest drops the parameter types that Nest reads, so this app would not notice a parameter that
-    // has only a type, such as `tenantContext: TenantContext`. With a token, the check above notices it.
+  });
+
+  // Vitest drops the parameter types that Nest reads, so the app above would not notice a parameter
+  // that has only a type, such as `tenantContext: TenantContext`. With a token it would.
+  it('#389 TC1 every constructor parameter has an injection token', () => {
     const injectedParameters = Reflect.getMetadata('self:paramtypes', ContractCreditService);
+
     expect(injectedParameters).toHaveLength(ContractCreditService.length);
   });
 
