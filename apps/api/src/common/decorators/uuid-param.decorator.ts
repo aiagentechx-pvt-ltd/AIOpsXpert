@@ -1,8 +1,8 @@
 import { BadRequestException, Param, ParseUUIDPipe } from '@nestjs/common';
 
-/** Refuses anything but a uuid with 400, and names the parameter. */
-export function createUuidPipe(name: string): ParseUUIDPipe {
-  return new ParseUUIDPipe({ exceptionFactory: () => new BadRequestException(`${name} must be a uuid`) });
+/** Refuses anything but a uuid with 400, and names the parameter. An optional one may be missing. */
+export function createUuidPipe(name: string, { optional = false } = {}): ParseUUIDPipe {
+  return new ParseUUIDPipe({ optional, exceptionFactory: () => new BadRequestException(`${name} must be a uuid`) });
 }
 
 /** Like `@Param(name)`, for an id the database stores as a uuid. */

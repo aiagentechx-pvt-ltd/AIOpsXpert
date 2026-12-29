@@ -1,5 +1,6 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+import { createUuidPipe } from '../../common/decorators/uuid-param.decorator';
 import { WorkOrderService } from '../work-order/work-order.service';
 import { DashboardService } from './dashboard.service';
 import { BaseResponse } from '@aiopsxpert/api-contracts';
@@ -10,11 +11,11 @@ import { BaseResponse } from '@aiopsxpert/api-contracts';
 export class DashboardController {
   constructor(
     private readonly workOrderService: WorkOrderService,
-    private readonly dashboardService: DashboardService
+    private readonly dashboardService: DashboardService,
   ) {}
 
   @Get('dashboard')
-  async dashboard(@Query('siteId') siteId?: string): Promise<BaseResponse> {
+  async dashboard(@Query('siteId', createUuidPipe('siteId', { optional: true })) siteId?: string): Promise<BaseResponse> {
     const data = await this.dashboardService.getMetrics(siteId);
     return { success: true, data };
   }

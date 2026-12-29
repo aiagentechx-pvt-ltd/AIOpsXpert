@@ -66,12 +66,14 @@ All error responses use the `BaseResponse` envelope:
 | Domain Error Class | HTTP Status | Error Code | intlCode |
 |---|---|---|---|
 | `VersionConflictError` | `409 Conflict` | `VERSION_CONFLICT` | `ERROR_VERSION_CONFLICT` |
+| `PayoutConflictError` | `409 Conflict` | `PAYOUT_CONFLICT` | `ERROR_PAYOUT_CONFLICT` |
 | `InsufficientStockError` | `409 Conflict` | `INSUFFICIENT_STOCK` | `ERROR_INSUFFICIENT_STOCK` |
 | `InvalidTransitionError` | `400 Bad Request` | `INVALID_TRANSITION` | `ERROR_INVALID_TRANSITION` |
 | `IncidentTransitionError` | `400 Bad Request` | `INVALID_TRANSITION` | `ERROR_INVALID_TRANSITION` |
 | `CircularDependencyError` | `400 Bad Request` | `CIRCULAR_DEPENDENCY` | `ERROR_CIRCULAR_DEPENDENCY` |
 | `NoEligibleWorkerError` | `400 Bad Request` | `NO_ELIGIBLE_WORKER` | `ERROR_NO_ELIGIBLE_WORKER` |
 | `AiCredentialUnreadableError` | `422 Unprocessable Entity` | `AI_CREDENTIAL_UNREADABLE` | `ERROR_AI_CREDENTIAL_UNREADABLE` |
+| `AiRoutingNotConfiguredError` | `422 Unprocessable Entity` | `AI_ROUTING_NOT_CONFIGURED` | `ERROR_AI_ROUTING_NOT_CONFIGURED` |
 
 ## Application-Level Errors
 
@@ -79,6 +81,7 @@ All error responses use the `BaseResponse` envelope:
 |---|---|---|---|
 | Entity not found | `404 Not Found` | `NOT_FOUND` | `ERROR_NOT_FOUND` |
 | Validation failed | `400 Bad Request` | `VALIDATION_ERROR` | `ERROR_VALIDATION` |
+| Body is not valid JSON (fixed message) | `400 Bad Request` | `VALIDATION_ERROR` | `ERROR_VALIDATION` |
 | Duplicate entity | `409 Conflict` | `DUPLICATE_ENTITY` | `ERROR_DUPLICATE` |
 
 ## Security Errors
