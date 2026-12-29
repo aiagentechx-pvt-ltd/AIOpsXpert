@@ -96,7 +96,7 @@ These are the rules that most often separate maintainable code from generated fi
 | ESLint (with sonarjs, security and no-unsanitized) | R6 (parameters), R7 (nested ternaries), R13 (unused code, `console`), R14 (`any`, `!`) | `npm run lint`; existing violations are in `eslint-suppressions.json`, which may only shrink |
 | knip | R13 (unused files, exports and dependencies) | `npm run quality:knip`; existing findings are in `quality/knip-baseline.json`, which may only shrink |
 | jscpd | R10 (copied code) | `npm run quality:jscpd`; existing copies are in `quality/jscpd-baseline.json`, which may only shrink |
-| Baseline checker | no new entries in the three files above | `npm run quality:baselines`; see `tools/quality/README.md` |
+| Baseline checker | no new entries or higher counts in the three files above | `npm run quality:baselines`; see `tools/quality/README.md` |
 | Prettier | layout of the changed files | `npm run format:check:changed` |
 | dependency-cruiser | R22 (layer boundaries) | `npm run depcruise:validate` |
 | Unit tests | R20, R21 | `npm test` |

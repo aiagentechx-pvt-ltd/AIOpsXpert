@@ -43,7 +43,7 @@ Switching andrej-karpathy-skills on in the settings file does not install it on 
 
 **Never** push to `main`, merge or approve your own work, force-push a shared branch, edit a merged migration, hand-edit `package-lock.json`, or add a dependency without approval.
 
-**Local gate.** Run it before you push and paste the results into the pull request. CI runs lint, the architecture check, the tests and the build on every pull request into `main`, with a secret scan and the database migration guard. #44 adds the other checks. CI is the merge gate: merge only when every check has passed.
+**Local gate.** Run it before you push and paste the results into the pull request. CI runs lint, the architecture check, the tests and the build on every pull request into `main`, with a secret scan and the database migration guard. CI does not run the other checks yet (#44). CI is the merge gate: merge only when every check has passed.
 
 ```bash
 git fetch origin
@@ -58,14 +58,14 @@ npm run format:check:changed   # only files that differ from origin/main
 npm run depcruise:validate     # layer boundaries
 npm run quality:knip           # unused files, exports and dependencies
 npm run quality:jscpd          # copied code
-npm run quality:baselines      # no baseline of these checks grew
+npm run quality:baselines      # no list of accepted old problems grew (tools/quality/README.md)
 npm test
 npm run build
 ```
 
 - Fix what fails, then run that part again. Run the whole gate once more before you push.
-- When the format check names a file you changed, run `npm run format:changed` and commit the formatting on its own. This is the one exception to "no reformatting".
-- When `npm test` misses a page of the web app that no longer exists, delete `apps/web/.next`: it holds types of an older build.
+- When the format check names a file you changed, run `npm run format:changed` and commit the formatting on its own.
+- When `npm test` reports a missing web page that was deleted, delete `apps/web/.next`: it holds types from an older build.
 
 A pre-commit hook (`.githooks/pre-commit`, switched on by `npm install`) lints the staged files on every commit. It does not replace the local gate, and it must never be skipped with `--no-verify`.
 
