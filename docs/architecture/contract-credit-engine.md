@@ -220,6 +220,8 @@ This is idempotent — running the engine N times on the same event produces the
 
 Only a credit with status `earned` follows a repeated breach. A claimed, applied, disputed or void credit stays as it is, and the API logs a warning with its id and status. The status is checked again when the new amount is saved, so a credit claimed in the meantime keeps its claim and its amount. A manual recalculation is not limited by the status.
 
+A claim, a dispute and a void are saved only while the credit still has the status that was read, and they leave the amount alone. Of two changes at the same moment, the second is refused with a message that names the current status.
+
 ---
 
 ## UI Surfaces

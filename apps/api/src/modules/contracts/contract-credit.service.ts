@@ -8,11 +8,13 @@ import {
   ContractCreditEventRepository,
   ContractCreditRecomputePatch,
   ContractCreditStatus,
+  ContractCreditStatusPatch,
   ContractCreditTrigger,
   EntityNotFoundError,
   EVENT_BUS,
   EventBus,
   IntegrationEvent,
+  InvalidStatusError,
   PROCUREMENT_REPOSITORY,
   ProcurementRepository,
   ServiceContract,
@@ -273,9 +275,9 @@ export class ContractCreditService implements OnModuleInit {
     const existing = await this.creditRepo.findById(tenantId, creditId);
     if (!existing) throw new EntityNotFoundError('ContractCreditEvent', creditId);
     if (existing.status !== ContractCreditStatus.Earned) {
-      throw new Error(`Credit ${creditId} must be in 'earned' status to claim (current: ${existing.status})`);
+      throw new InvalidStatusError('ContractCreditEvent', existing.status, 'claim');
     }
-    const updated = await this.creditRepo.updateStatus(tenantId, creditId, {
+    const updated = await this.changeStatus(existing, 'claim', {
       status: ContractCreditStatus.Claimed,
       claimedBy,
       claimedAt: new Date(),
@@ -292,7 +294,7 @@ export class ContractCreditService implements OnModuleInit {
   async dispute(tenantId: string, creditId: string, notes: string): Promise<ContractCreditEvent> {
     const existing = await this.creditRepo.findById(tenantId, creditId);
     if (!existing) throw new EntityNotFoundError('ContractCreditEvent', creditId);
-    const updated = await this.creditRepo.updateStatus(tenantId, creditId, {
+    const updated = await this.changeStatus(existing, 'dispute', {
       status: ContractCreditStatus.Disputed,
       notes,
     });
@@ -309,9 +311,9 @@ export class ContractCreditService implements OnModuleInit {
     const existing = await this.creditRepo.findById(tenantId, creditId);
     if (!existing) throw new EntityNotFoundError('ContractCreditEvent', creditId);
     if (existing.status === ContractCreditStatus.Void) {
-      throw new Error(`Credit ${creditId} is already void`);
+      throw new InvalidStatusError('ContractCreditEvent', existing.status, 'void');
     }
-    const updated = await this.creditRepo.updateStatus(tenantId, creditId, {
+    const updated = await this.changeStatus(existing, 'void', {
       status: ContractCreditStatus.Void,
       notes,
     });
@@ -322,6 +324,20 @@ export class ContractCreditService implements OnModuleInit {
       payload: { creditEventId: creditId, contractId: existing.contractId },
     });
     return updated;
+  }
+
+  /** Throws when the status of the credit changed since it was read, so that a second change never undoes the first. */
+  private async changeStatus(
+    credit: ContractCreditEvent,
+    action: string,
+    patch: ContractCreditStatusPatch,
+  ): Promise<ContractCreditEvent> {
+    const { tenantId, id, status: expectedStatus } = credit;
+    const updated = await this.creditRepo.updateStatus(tenantId, { id, expectedStatus }, patch);
+    if (updated) return updated;
+
+    const current = await this.getById(tenantId, id);
+    throw new InvalidStatusError('ContractCreditEvent', current.status, action);
   }
 
   async listByContract(

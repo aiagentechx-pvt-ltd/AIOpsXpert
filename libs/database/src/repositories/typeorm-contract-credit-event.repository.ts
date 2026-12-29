@@ -5,6 +5,7 @@ import {
   ContractCreditEventRepository,
   ContractCreditRecomputePatch,
   ContractCreditStatus,
+  ContractCreditStatusPatch,
   CreateContractCreditEventInput,
 } from '@aiopsxpert/domain';
 import { ContractCreditEventEntity } from '../entities/contract.entity';
@@ -92,40 +93,18 @@ export class TypeOrmContractCreditEventRepository implements ContractCreditEvent
 
   async updateStatus(
     tenantId: string,
-    id: string,
-    patch: {
-      status?: ContractCreditStatus;
-      notes?: string;
-      claimedBy?: string;
-      claimedAt?: Date;
-      appliedInvoiceRef?: string;
-    },
-  ): Promise<ContractCreditEvent> {
-    const existing = await this.repo.findOne({ where: { id, tenantId, isDeleted: false } });
-    if (!existing) {
-      throw new Error(`ContractCreditEvent ${id} not found for tenant ${tenantId}`);
-    }
-    if (patch.status !== undefined) existing.status = patch.status;
-    if (patch.notes !== undefined) existing.notes = patch.notes;
-    if (patch.claimedBy !== undefined) existing.claimedBy = patch.claimedBy;
-    if (patch.claimedAt !== undefined) existing.claimedAt = patch.claimedAt;
-    if (patch.appliedInvoiceRef !== undefined) existing.appliedInvoiceRef = patch.appliedInvoiceRef;
-    const saved = await this.repo.save(existing);
-    return this.toModel(saved);
+    { id, expectedStatus }: { id: string; expectedStatus: ContractCreditStatus },
+    patch: ContractCreditStatusPatch,
+  ): Promise<ContractCreditEvent | null> {
+    return this.updateWhere({ tenantId, id, status: expectedStatus }, patch);
   }
 
   async updateForRecompute(tenantId: string, id: string, patch: ContractCreditRecomputePatch): Promise<ContractCreditEvent> {
-    const existing = await this.repo.findOne({ where: { id, tenantId, isDeleted: false } });
-    if (!existing) {
+    const updated = await this.updateWhere({ tenantId, id }, { ...patch, recomputedAt: new Date() });
+    if (!updated) {
       throw new Error(`ContractCreditEvent ${id} not found for tenant ${tenantId}`);
     }
-    existing.breachEndedAt = patch.breachEndedAt ?? existing.breachEndedAt;
-    existing.breachMinutes = patch.breachMinutes;
-    existing.creditAmount = patch.creditAmount;
-    existing.computationVersion = patch.computationVersion;
-    existing.recomputedAt = new Date();
-    const saved = await this.repo.save(existing);
-    return this.toModel(saved);
+    return updated;
   }
 
   async updateEarnedForRecompute(
@@ -133,13 +112,18 @@ export class TypeOrmContractCreditEventRepository implements ContractCreditEvent
     id: string,
     patch: ContractCreditRecomputePatch,
   ): Promise<ContractCreditEvent | null> {
+    return this.updateWhere({ tenantId, id, status: ContractCreditStatus.Earned }, { ...patch, recomputedAt: new Date() });
+  }
+
+  /** Writes only the given fields, so that it undoes nothing that was saved meanwhile. Answers null when no credit matches. */
+  private async updateWhere(
+    condition: { tenantId: string; id: string; status?: ContractCreditStatus },
+    changes: Partial<ContractCreditRecomputePatch & ContractCreditStatusPatch & { recomputedAt: Date }>,
+  ): Promise<ContractCreditEvent | null> {
+    const { tenantId, id } = condition;
     // One transaction, so that nobody else changes the credit before it is read back.
     const entity = await this.repo.manager.transaction(async (manager) => {
-      const result = await manager.update(
-        ContractCreditEventEntity,
-        { id, tenantId, status: ContractCreditStatus.Earned, isDeleted: false },
-        { ...patch, recomputedAt: new Date() },
-      );
+      const result = await manager.update(ContractCreditEventEntity, { ...condition, isDeleted: false }, changes);
       return result.affected === 1 ? manager.findOneBy(ContractCreditEventEntity, { id, tenantId }) : null;
     });
     return entity ? this.toModel(entity) : null;

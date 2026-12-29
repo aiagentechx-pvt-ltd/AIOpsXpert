@@ -1805,6 +1805,15 @@ export interface ContractCreditRecomputePatch {
   computationVersion: number;
 }
 
+/** What a change of status writes. A field that is left out stays as it is stored. */
+export interface ContractCreditStatusPatch {
+  status: ContractCreditStatus;
+  notes?: string;
+  claimedBy?: string;
+  claimedAt?: Date;
+  appliedInvoiceRef?: string;
+}
+
 export interface ContractCreditEventRepository {
   create(input: CreateContractCreditEventInput): Promise<ContractCreditEvent>;
   findById(tenantId: string, id: string): Promise<ContractCreditEvent | null>;
@@ -1829,17 +1838,15 @@ export interface ContractCreditEventRepository {
    */
   sumEarnedInWindow(tenantId: string, contractId: string, windowStart: Date, windowEnd: Date): Promise<number>;
 
+  /**
+   * Saves the fields of the patch, and only while the credit has the expected status. Answers null when it saved nothing,
+   * because the status is another one by now or the tenant has no such credit.
+   */
   updateStatus(
     tenantId: string,
-    id: string,
-    patch: {
-      status?: ContractCreditStatus;
-      notes?: string;
-      claimedBy?: string;
-      claimedAt?: Date;
-      appliedInvoiceRef?: string;
-    },
-  ): Promise<ContractCreditEvent>;
+    credit: { id: string; expectedStatus: ContractCreditStatus },
+    patch: ContractCreditStatusPatch,
+  ): Promise<ContractCreditEvent | null>;
 
   /**
    * Recompute path — same idempotency key, updated breach duration & amount.
