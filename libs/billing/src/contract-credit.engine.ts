@@ -16,8 +16,8 @@ export const CONTRACT_CREDIT_ENGINE_VERSION = 1;
 /** Calendar-month average hours, used by the pro-rata model. */
 export const AVG_HOURS_PER_MONTH = 730;
 
-/** Ownership categories of an asset that can have a vendor contract, and so may earn credits from it. */
-const CONTRACT_OWNERSHIPS: ReadonlySet<AssetOwnership> = new Set([
+/** Ownership categories that may earn credits from a vendor contract. */
+const ELIGIBLE_OWNERSHIPS: ReadonlySet<AssetOwnership> = new Set([
   AssetOwnership.Rented,
   AssetOwnership.Leased,
   AssetOwnership.Amc,
@@ -25,7 +25,7 @@ const CONTRACT_OWNERSHIPS: ReadonlySet<AssetOwnership> = new Set([
 
 /** Refuses a contract for an asset that the tenant owns or franchises. */
 export function assertOwnershipAllowsContract(ownership: AssetOwnership): void {
-  if (!CONTRACT_OWNERSHIPS.has(ownership)) {
+  if (!ELIGIBLE_OWNERSHIPS.has(ownership)) {
     throw new ValidationError(`An asset with the ownership "${ownership}" cannot have a contract`);
   }
 }
@@ -121,7 +121,7 @@ export class ContractCreditEngine {
       cappedByMonthly: false,
     });
 
-    if (!CONTRACT_OWNERSHIPS.has(asset.ownership)) {
+    if (!ELIGIBLE_OWNERSHIPS.has(asset.ownership)) {
       return zero('asset_ownership_not_eligible');
     }
 
