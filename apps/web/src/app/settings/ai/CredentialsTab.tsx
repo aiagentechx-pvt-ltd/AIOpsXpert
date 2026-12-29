@@ -10,6 +10,7 @@ import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { AlertCircle, CheckCircle2, Key, Loader2, Plus, RefreshCw, Trash2, Zap } from 'lucide-react';
+import { runCredentialTest } from '@/lib/ai-credential-test';
 import { aiSettingsClient } from '@/lib/api';
 import type {
   AiCredentialSummary,
@@ -84,7 +85,7 @@ export function CredentialsTab() {
       return;
     }
     setTestResults((prev) => ({ ...prev, [cred.id]: { ok: false, testing: true } }));
-    const result = await aiSettingsClient.testCredential(cred.id, model);
+    const result = await runCredentialTest(() => aiSettingsClient.testCredential(cred.id, model));
     setTestResults((prev) => ({ ...prev, [cred.id]: result }));
   };
 
@@ -126,7 +127,7 @@ export function CredentialsTab() {
             return (
               <Card key={c.id} className="glass border-border">
                 <CardContent className="p-4">
-                  <div className="flex items-center gap-4">
+                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-4">
                     <div className="p-2 rounded-lg bg-background border border-border">
                       <Key size={18} className="text-violet-300" />
                     </div>
@@ -164,14 +165,20 @@ export function CredentialsTab() {
                       </div>
                     )}
                     {test && !test.testing && !test.ok && (
-                      <div className="flex items-center gap-1.5 text-xs text-rose-300 max-w-[200px] truncate" title={test.error}>
-                        <AlertCircle size={14} />
-                        {test.error}
+                      <div className="flex items-center gap-1.5 text-xs text-rose-300 order-last w-full sm:order-none sm:w-auto sm:max-w-[200px]">
+                        <AlertCircle size={14} className="shrink-0" />
+                        <span className="min-w-0 break-words">{test.error}</span>
                       </div>
                     )}
 
                     <div className="flex items-center gap-1">
-                      <Button size="sm" variant="ghost" onClick={() => handleTest(c)} title="Test (1 token)">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={test?.testing}
+                        onClick={() => handleTest(c)}
+                        title="Test (1 token)"
+                      >
                         <Zap size={14} />
                       </Button>
                       <Button size="sm" variant="ghost" onClick={() => setRotating(c)} title="Rotate key">
