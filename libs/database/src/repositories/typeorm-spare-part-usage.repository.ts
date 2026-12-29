@@ -1,6 +1,7 @@
-import { Repository, Between } from 'typeorm';
+import { Repository, SelectQueryBuilder } from 'typeorm';
 import { SparePartUsage, SparePartUsageRepository } from '@aiopsxpert/domain';
 import { SparePartUsageEntity } from '../entities/spare-part-usage.entity';
+import { WoTaskEntity } from '../entities/task.entity';
 
 export class TypeOrmSparePartUsageRepository implements SparePartUsageRepository {
   constructor(
@@ -28,35 +29,21 @@ export class TypeOrmSparePartUsageRepository implements SparePartUsageRepository
   }
 
   async findByWorkOrder(tenantId: string, workOrderId: string): Promise<SparePartUsage[]> {
-    // Note: We'd typically join with tasks to get work order ID, 
-    // but here we assume usage is logged per task. 
-    // For simplicity, we query by tenant and a hypothetical join would be better.
-    // Assuming for now we filter by tenant.
-    const entities = await this.repository.find({ where: { tenantId } });
+    const entities = await this.usageOnWorkOrder(tenantId, workOrderId).getMany();
     return entities.map(e => this.mapToDomain(e));
   }
 
   async findByAsset(tenantId: string, assetId: string): Promise<SparePartUsage[]> {
-    const entities = await this.repository.find({ where: { tenantId } });
+    const entities = await this.usageOnAsset(tenantId, assetId).getMany();
     return entities.map(e => this.mapToDomain(e));
   }
 
   async totalCostByWorkOrder(tenantId: string, workOrderId: string): Promise<number> {
-    const result = await this.repository
-      .createQueryBuilder('spu')
-      .select('SUM(spu.total_cost)', 'total')
-      .where('spu.tenant_id = :tenantId', { tenantId })
-      .getRawOne();
-    return Number(result.total || 0);
+    return this.sumTotalCost(this.usageOnWorkOrder(tenantId, workOrderId));
   }
 
   async totalCostByAsset(tenantId: string, assetId: string): Promise<number> {
-    const result = await this.repository
-      .createQueryBuilder('spu')
-      .select('SUM(spu.total_cost)', 'total')
-      .where('spu.tenant_id = :tenantId', { tenantId })
-      .getRawOne();
-    return Number(result.total || 0);
+    return this.sumTotalCost(this.usageOnAsset(tenantId, assetId));
   }
 
   async totalCostByDateRange(tenantId: string, from: Date, to: Date): Promise<number> {
@@ -67,5 +54,28 @@ export class TypeOrmSparePartUsageRepository implements SparePartUsageRepository
       .andWhere('spu.used_at BETWEEN :from AND :to', { from, to })
       .getRawOne();
     return Number(result.total || 0);
+  }
+
+  private usageOnWorkOrder(tenantId: string, workOrderId: string): SelectQueryBuilder<SparePartUsageEntity> {
+    return this.usageOnTasks(tenantId).andWhere('task.workOrderId = :workOrderId', { workOrderId });
+  }
+
+  private usageOnAsset(tenantId: string, assetId: string): SelectQueryBuilder<SparePartUsageEntity> {
+    return this.usageOnTasks(tenantId).andWhere('task.assetId = :assetId', { assetId });
+  }
+
+  /** A usage names only its task, so the task says on which asset and work order the part was used. */
+  private usageOnTasks(tenantId: string): SelectQueryBuilder<SparePartUsageEntity> {
+    return this.repository
+      .createQueryBuilder('usage')
+      .innerJoin(WoTaskEntity, 'task', 'task.id = usage.woTaskId AND task.tenantId = usage.tenantId AND task.isDeleted = false')
+      .where('usage.tenantId = :tenantId', { tenantId })
+      .andWhere('usage.isDeleted = false');
+  }
+
+  private async sumTotalCost(usageQuery: SelectQueryBuilder<SparePartUsageEntity>): Promise<number> {
+    // The sum of no rows is NULL.
+    const result = await usageQuery.select('SUM(usage.totalCost)', 'total').getRawOne<{ total: string | null }>();
+    return Number(result?.total ?? 0);
   }
 }
