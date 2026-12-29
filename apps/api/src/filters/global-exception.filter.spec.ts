@@ -1,4 +1,4 @@
-import { ArgumentsHost, Logger } from '@nestjs/common';
+import { ArgumentsHost, Logger, PayloadTooLargeException } from '@nestjs/common';
 import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-host';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -97,5 +97,28 @@ describe('GlobalExceptionFilter', () => {
         intlCode: 'ERROR_INSUFFICIENT_STOCK',
       },
     });
+  });
+
+  const errorWith = (marks: object) => Object.assign(new Error('of the application'), marks);
+  const internalError = { status: 500, body: { error: { code: 'INTERNAL_ERROR' } } };
+
+  it.each([
+    { case: 'status 413', error: errorWith({ status: 413, statusCode: 413 }), expected: internalError },
+    { case: 'status 415', error: errorWith({ status: 415, expose: true }), expected: internalError },
+    { case: 'status 400', error: errorWith({ status: 400, expose: true }), expected: internalError },
+    { case: 'a type of its own', error: errorWith({ type: 'StripeCardError', status: 400 }), expected: internalError },
+    { case: 'the marks of zlib', error: errorWith({ errno: -3, code: 'Z_DATA_ERROR' }), expected: internalError },
+    {
+      case: 'the marks of zlib and status 400',
+      error: errorWith({ errno: -3, code: 'Z_DATA_ERROR', status: 400 }),
+      expected: internalError,
+    },
+    {
+      case: 'the class for 413',
+      error: new PayloadTooLargeException('The photo is too large'),
+      expected: { status: 413, body: { error: { message: 'The photo is too large' }, intlCode: 'ERROR_INTERNAL' } },
+    },
+  ])('#499 TC2 only errors of the body parser are answered this way: $case', ({ error, expected }) => {
+    expect(answerTo(error)).toMatchObject(expected);
   });
 });

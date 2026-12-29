@@ -1,6 +1,7 @@
 import { ExceptionFilter, Catch, ArgumentsHost, BadRequestException, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { Response } from 'express';
 import { BaseResponse } from '@aiopsxpert/api-contracts';
+import { answerToBodyParserError } from '../common/http/body-parser-error';
 import { hasUnreadableBody } from '../common/http/json-body';
 
 @Catch()
@@ -20,8 +21,13 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     let intlCode = 'ERROR_INTERNAL';
     let details = undefined;
 
+    const bodyParserAnswer = answerToBodyParserError(exception);
+
+    if (bodyParserAnswer) {
+      ({ status, errorCode, intlCode, message } = bodyParserAnswer);
+    }
     // 1. Handle NestJS HttpExceptions (built-in)
-    if (exception instanceof HttpException) {
+    else if (exception instanceof HttpException) {
       status = exception.getStatus();
       const res = exception.getResponse() as any;
       message = res.message || exception.message;
