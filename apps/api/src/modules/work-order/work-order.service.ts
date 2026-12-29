@@ -283,13 +283,13 @@ export class WorkOrderService {
   ): Promise<Array<WorkOrder & { tasks: WoTask[]; history: WorkOrderHistory[] }>> {
     const tenantId = this.tenantId;
     const workOrderIds = workOrders.map((workOrder) => workOrder.id);
-    const tasks = groupByWorkOrder(await this.taskRepo.listTasksByWorkOrders(tenantId, workOrderIds));
-    const history = groupByWorkOrder(await this.repository.listHistoryByWorkOrders(tenantId, workOrderIds));
+    const tasksByWorkOrderId = groupByWorkOrder(await this.taskRepo.listTasksByWorkOrders(tenantId, workOrderIds));
+    const historyByWorkOrderId = groupByWorkOrder(await this.repository.listHistoryByWorkOrders(tenantId, workOrderIds));
 
     return workOrders.map((workOrder) => ({
       ...workOrder,
-      tasks: tasks.get(workOrder.id) ?? [],
-      history: history.get(workOrder.id) ?? [],
+      tasks: tasksByWorkOrderId.get(workOrder.id) ?? [],
+      history: historyByWorkOrderId.get(workOrder.id) ?? [],
     }));
   }
 
