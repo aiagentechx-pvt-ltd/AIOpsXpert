@@ -8,7 +8,7 @@ export * from './certification';
  * Formula: Sum of repair durations / Number of breakdowns.
  */
 export function calculateMTTR(records: DowntimeRecord[]): number {
-  const breakdownRecords = records.filter(r => !r.isPlanned && r.durationMinutes);
+  const breakdownRecords = records.filter((r) => !r.isPlanned && r.durationMinutes);
   if (breakdownRecords.length === 0) return 0;
   const totalDowntime = breakdownRecords.reduce((sum, r) => sum + (r.durationMinutes || 0), 0);
   return Number((totalDowntime / breakdownRecords.length).toFixed(2));
@@ -19,7 +19,7 @@ export function calculateMTTR(records: DowntimeRecord[]): number {
  * Formula: (Total Time - Total Downtime) / Number of breakdowns.
  */
 export function calculateMTBF(records: DowntimeRecord[], totalTimeRangeMinutes: number): number {
-  const breakdownRecords = records.filter(r => !r.isPlanned);
+  const breakdownRecords = records.filter((r) => !r.isPlanned);
   if (breakdownRecords.length === 0) return totalTimeRangeMinutes;
   const totalDowntime = breakdownRecords.reduce((sum, r) => sum + (r.durationMinutes || 0), 0);
   const uptime = totalTimeRangeMinutes - totalDowntime;
@@ -30,9 +30,11 @@ export function calculateMTBF(records: DowntimeRecord[], totalTimeRangeMinutes: 
  * PM Compliance: Percentage of preventive maintenance work orders completed vs total PM work orders.
  */
 export function calculatePMCompliance(workOrders: WorkOrder[]): number {
-  const pmOrders = workOrders.filter(wo => wo.type === WorkOrderType.Maintenance);
+  const pmOrders = workOrders.filter((wo) => wo.type === WorkOrderType.Maintenance);
   if (pmOrders.length === 0) return 100;
-  const completedPm = pmOrders.filter(wo => wo.status === WorkOrderStatus.Completed || wo.status === WorkOrderStatus.Approved).length;
+  const completedPm = pmOrders.filter(
+    (wo) => wo.status === WorkOrderStatus.Completed || wo.status === WorkOrderStatus.Approved,
+  ).length;
   return Number(((completedPm / pmOrders.length) * 100).toFixed(2));
 }
 
