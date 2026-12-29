@@ -181,6 +181,23 @@ describe('PayoutAccountService', () => {
     expect(auditLogRepo.saved).toHaveLength(1);
   });
 
+  it('#287 a test of an account that another admin removes or replaces meanwhile is not recorded', async () => {
+    await service.connect(REQUEST);
+    askProvider.mockImplementationOnce(async () => {
+      await service.connect(NEW_REQUEST);
+      return Response.json(ACCEPTED.body);
+    });
+    await expect(service.test()).rejects.toBeInstanceOf(PayoutConflictError);
+
+    askProvider.mockImplementationOnce(async () => {
+      await service.remove();
+      return Response.json(ACCEPTED.body);
+    });
+    await expect(service.test()).rejects.toBeInstanceOf(EntityNotFoundError);
+
+    expect(auditLogRepo.saved.map((log) => log.action)).toEqual(['CONNECT', 'CONNECT', 'REMOVE']);
+  });
+
   it('#287 a removed account loses its key secret, keeps its webhook secret and is audited', async () => {
     const { id } = await service.connect(REQUEST);
 

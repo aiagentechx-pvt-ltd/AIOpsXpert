@@ -614,7 +614,7 @@ An `X-Idempotency-Key` does not bring this answer back. A repeated request conne
 
 Try the stored keys again. **Response:** `200 OK` with the fields of `GET` and the new `testedAt`.
 
-**Errors:** `400` and `502` as above; the account stays connected and `testedAt` does not change. `404` with `intlCode: "ERROR_NOT_FOUND"`: no account is connected.
+**Errors:** `400` and `502` as above; the account stays connected and `testedAt` does not change. `404` with `intlCode: "ERROR_NOT_FOUND"`: no account is connected. `409` with `intlCode: "ERROR_PAYOUT_CONFLICT"`: the account was replaced during its test.
 
 ---
 

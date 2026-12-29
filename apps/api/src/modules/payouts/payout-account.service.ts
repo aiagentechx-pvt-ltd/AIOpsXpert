@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from 'crypto';
+import { randomBytes } from 'crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { KmsClient } from '@aiopsxpert/ai';
 import {
@@ -14,6 +14,7 @@ import {
   PAYOUT_ACCOUNT_REPOSITORY,
   PayoutAccount,
   PayoutAccountRepository,
+  PayoutConflictError,
   TenantContext,
   UNIT_OF_WORK,
   UnauthorizedError,
@@ -21,6 +22,7 @@ import {
   ValidationError,
 } from '@aiopsxpert/domain';
 import { PayoutOutcomeUnknownError, PayoutRefusedError, RazorpayPayoutClient } from '@aiopsxpert/integration';
+import { createId } from '@aiopsxpert/utils';
 import { KMS_CLIENT } from '../ai/ai.tokens';
 import { AppAuditService } from '../audit/app-audit.service';
 import { decryptValue, encryptValue } from './value-encryption';
@@ -89,6 +91,9 @@ export class PayoutAccountService {
 
     const tested = { ...account, testedAt: new Date() };
     await this.unitOfWork.runInTransaction(async () => {
+      // The provider can take seconds to answer, and another admin may have changed the account by then.
+      const current = await this.activeAccount();
+      if (current.id !== account.id) throw new PayoutConflictError(`Payout account ${account.id} was replaced during its test`);
       await this.accountRepo.recordTest(tested.tenantId, tested.id, tested.testedAt);
       await this.audit({ action: 'TEST', byUserId, account, newValue: toAuditValue(account) });
     });
@@ -117,7 +122,7 @@ export class PayoutAccountService {
   ): Promise<PayoutAccount> {
     const now = new Date();
     return {
-      id: randomUUID(),
+      id: createId(),
       tenantId: this.tenantContext.tenantId,
       keyId: request.keyId,
       keySecret: await encryptValue(this.kms, request.keySecret),

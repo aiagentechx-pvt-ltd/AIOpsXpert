@@ -141,10 +141,12 @@ describe('Payout account routes', () => {
     return JSON.parse(text).data.webhookSecret;
   }
 
-  function expectNoSecret(texts: string[], webhookSecret: string): void {
-    for (const text of texts) {
-      for (const secret of [KEY_SECRET, ACCOUNT_NUMBER, webhookSecret]) expect(text).not.toContain(secret);
-    }
+  function expectNoSecret(text: string, ...webhookSecrets: string[]): void {
+    for (const secret of [KEY_SECRET, ACCOUNT_NUMBER, ...webhookSecrets]) expect(text).not.toContain(secret);
+  }
+
+  function logAndAudit(): string {
+    return JSON.stringify([logged, auditLogRepo.saved]);
   }
 
   it.each(ROUTES)('#287 TC2 no answer, log line or audit entry holds a secret: $route', async ({ request }) => {
@@ -153,9 +155,10 @@ describe('Payout account routes', () => {
     const { status, text } = await send(request);
 
     expect(status).toBeLessThan(300);
-    const newWebhookSecret = request === CONNECT ? JSON.parse(text).data.webhookSecret : webhookSecret;
-    expectNoSecret([text, JSON.stringify(logged), JSON.stringify(auditLogRepo.saved)], webhookSecret);
-    expectNoSecret([JSON.stringify(logged), JSON.stringify(auditLogRepo.saved)], newWebhookSecret);
+    expectNoSecret(text, webhookSecret);
+    expectNoSecret(logAndAudit(), webhookSecret);
+    // Connecting again makes a new webhook secret. Its own answer is the only place that may hold it.
+    if (request === CONNECT) expectNoSecret(logAndAudit(), JSON.parse(text).data.webhookSecret);
   });
 
   it.each(ROUTES.filter(({ request }) => request === CONNECT || request === TEST))(
@@ -169,7 +172,7 @@ describe('Payout account routes', () => {
       expect(status).toBe(400);
       expect(text).toContain('RazorpayX refused this account.');
       expect(JSON.stringify(logged)).toContain('RazorpayX refused this account.');
-      expectNoSecret([text, JSON.stringify(logged), JSON.stringify(auditLogRepo.saved)], webhookSecret);
+      expectNoSecret(text + logAndAudit(), webhookSecret);
     },
   );
 
@@ -177,7 +180,7 @@ describe('Payout account routes', () => {
     const { status, text } = await send({ ...CONNECT, body: { ...ACCOUNT, keyId: KEY_SECRET } });
 
     expect(status).toBe(400);
-    expectNoSecret([text, JSON.stringify(logged)], KEY_SECRET);
+    expectNoSecret(text + logAndAudit());
     expect(accountRepo.stored).toEqual([]);
   });
 
