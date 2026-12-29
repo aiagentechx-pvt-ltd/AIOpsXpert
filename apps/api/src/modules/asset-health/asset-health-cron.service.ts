@@ -58,7 +58,14 @@ export class AssetHealthCronService {
     }
   }
 
-  /** Called by the queue at 02:00: adds one job per tenant. BullMQ ignores a second job with the same id. */
+  /**
+   * Called by the queue at 02:00: adds one job per tenant. BullMQ ignores a second job with the same id.
+   *
+   * - Uniqueness key: tenant, asset and UTC day.
+   * - Transactional guard: none in the database, so two runs at the same moment can each store a score.
+   * - Semantic dedupe: not needed, nothing is sent.
+   * - Replay: safe, a repeat skips the assets that have a score of that day.
+   */
   async runOnce(): Promise<void> {
     const tenants = await this.tenantRepo.findAll();
     const day = utcDay(new Date());

@@ -92,7 +92,7 @@ SCHEDULER_ADMIN_DRIVER=bull       # ← step 4
 SCHEDULER_ESCALATION_DRIVER=bull  # ← step 5 (biggest win — every 5 min)
 SCHEDULER_PM_DRIVER=bull          # ← step 6
 SCHEDULER_CALIBRATION_DRIVER=bull # ← step 7
-SCHEDULER_ASSET_HEALTH_DRIVER=bull # ← step 8 (an asset gets one score per UTC day)
+SCHEDULER_ASSET_HEALTH_DRIVER=bull # ← step 8 (set it on api and api-worker together, or both ways run)
 SCHEDULER_AUDIT_MIRROR_DRIVER=bull # ← required for nightly Postgres mirror
 ```
 
@@ -113,7 +113,7 @@ Verification after each flip:
 2. Scale api-worker to 0 replicas: kubectl scale deploy api-worker --replicas=0
 3. Scale api to 1 replica: kubectl scale deploy api --replicas=1
 4. Let the surviving api pod re-register repeatable jobs (idempotent via scheduler.bootstrap.ts).
-5. Verify in Bull Board that the 8 repeatable jobs are present.
+5. Verify in Bull Board that the 9 repeatable jobs are present.
 6. Scale workers and api back up.
 ```
 

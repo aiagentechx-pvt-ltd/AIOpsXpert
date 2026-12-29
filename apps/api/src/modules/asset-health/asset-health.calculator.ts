@@ -27,6 +27,7 @@ import { computeAssetHealthScore } from '@aiopsxpert/asset-health';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WINDOW_DAYS = 90;
 const RECURRENCE_DAYS = 30;
+/** `PmExecutionLog` knows neither status, so for now no maintenance counts as done. The formula is as it was. */
 const DONE_PM_STATUSES: readonly string[] = ['completed', 'approved'];
 
 interface AssetToCompute {
@@ -76,7 +77,7 @@ export class AssetHealthCalculator {
       this.spareUsageRepo.findByAsset(tenantId, assetId),
       this.woRepo.findByAsset(tenantId, assetId),
     ]);
-    const from = windowStart(now);
+    const windowStartAt = windowStart(now);
     const scheduleIds = new Set(schedules.map((schedule) => schedule.id));
 
     const score = computeAssetHealthScore({
@@ -88,12 +89,14 @@ export class AssetHealthCalculator {
       completedPmCount: maintenanceLog.filter(
         (entry) => scheduleIds.has(entry.scheduleId) && DONE_PM_STATUSES.includes(entry.status),
       ).length,
-      unplannedDowntimeCount: downtimes.filter((downtime) => new Date(downtime.reportedAt) >= from && !downtime.isPlanned).length,
-      failureRecurrenceCount: countRecurringFailures(workOrders, from),
+      unplannedDowntimeCount: downtimes.filter(
+        (downtime) => new Date(downtime.reportedAt) >= windowStartAt && !downtime.isPlanned,
+      ).length,
+      failureRecurrenceCount: countRecurringFailures(workOrders, windowStartAt),
       daysSinceLastCalibration: daysSinceLastCalibration(calibrationRecords, now),
       calibrationIntervalDays: calibrationSchedules.find((schedule) => schedule.isActive && schedule.intervalType === 'days')
         ?.intervalValue,
-      spareUsageCount: spareUsages.filter((usage) => usage.usedAt && new Date(usage.usedAt) >= from).length,
+      spareUsageCount: spareUsages.filter((usage) => usage.usedAt && new Date(usage.usedAt) >= windowStartAt).length,
       // Populated by the predictive engine when available.
       sensorAnomalyCount: 0,
     });
@@ -106,12 +109,12 @@ function windowStart(now: Date): Date {
   return new Date(now.getTime() - WINDOW_DAYS * DAY_MS);
 }
 
-/** Counts the completed work orders that have another one, later in the list, completed within 30 days of them. */
-function countRecurringFailures(workOrders: WorkOrder[], from: Date): number {
+/** Two repairs of one asset shortly after each other count as one failure that came back. */
+function countRecurringFailures(workOrders: WorkOrder[], windowStartAt: Date): number {
   const completedTimes = workOrders
     .filter((workOrder) => workOrder.status === WorkOrderStatus.Completed)
     .flatMap(({ completedAt }) => (completedAt ? [new Date(completedAt).getTime()] : []))
-    .filter((time) => time >= from.getTime());
+    .filter((time) => time >= windowStartAt.getTime());
   return completedTimes.filter((time, index) =>
     completedTimes.slice(index + 1).some((other) => Math.abs(other - time) <= RECURRENCE_DAYS * DAY_MS),
   ).length;
