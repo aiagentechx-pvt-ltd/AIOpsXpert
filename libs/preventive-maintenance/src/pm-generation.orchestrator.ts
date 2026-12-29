@@ -78,21 +78,25 @@ export class PmGenerationOrchestrator {
     const { tenantId, executionDate, meterValueAtExecution } = log;
 
     const existingLog = await this.executionLogRepo.findByIdempotencyKey(tenantId, log.idempotencyKey);
-    const isDone = existingLog !== null && existingLog.status !== 'failed';
-    let savedWorkOrder: WorkOrder | undefined;
-    if (!isDone) {
-      // The key of a cycle is unique, so a retry updates the failed entry.
-      log.id = existingLog?.id ?? log.id;
-      if (workOrder) {
-        // The failed attempt may have got as far as storing its work order.
-        workOrder.id = existingLog?.workOrderId ?? workOrder.id;
-        log.workOrderId = workOrder.id;
-        savedWorkOrder = await this.saveWorkOrderOnce(workOrder as WorkOrder, schedule);
+    if (existingLog && existingLog.status !== 'failed') {
+      // An earlier run may have stored the entry and then lost the connection: only the due date is missing.
+      if (nextDueDate) {
+        await this.pmScheduleRepo.save({ ...schedule, lastExecutedDate: existingLog.executionDate, nextDueDate });
       }
-      await this.executionLogRepo.save(log);
+      return undefined;
     }
 
-    // Also when the cycle was done before: an earlier run may have stored the entry and then lost the connection.
+    // The key of a cycle is unique, so a retry updates the failed entry.
+    log.id = existingLog?.id ?? log.id;
+    let savedWorkOrder: WorkOrder | undefined;
+    if (workOrder) {
+      // The failed attempt may have got as far as storing its work order.
+      workOrder.id = existingLog?.workOrderId ?? workOrder.id;
+      log.workOrderId = workOrder.id;
+      savedWorkOrder = await this.saveWorkOrderOnce(workOrder as WorkOrder, schedule);
+    }
+    await this.executionLogRepo.save(log);
+
     schedule.lastExecutedDate = executionDate;
     if (nextDueDate) {
       schedule.nextDueDate = nextDueDate;

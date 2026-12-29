@@ -238,6 +238,18 @@ describe('PmGenerationOrchestrator with due schedules', () => {
     expect(store.schedules.get('schedule_1')?.nextDueDate).toEqual(IN_SEVEN_DAYS);
   });
 
+  it('#384 TC3 a done cycle of a schedule without a next due date is left alone', async () => {
+    const byOdometer = { ...DUE_SCHEDULE, intervalType: IntervalType.OdometerKm, intervalValue: 500, nextDueOdometer: 1200 };
+    const store = pmStore(byOdometer);
+    await store.orchestrator.recoverMissedExecutions('tenant_a', NOW);
+    store.saveSchedule.mockClear();
+
+    await store.orchestrator.recoverMissedExecutions('tenant_a', new Date('2026-05-31T11:00:00Z'));
+
+    expect(store.saveSchedule).not.toHaveBeenCalled();
+    expect(store.workOrders.size).toBe(1);
+  });
+
   it('#384 TC4 one failing schedule does not stop the others', async () => {
     const store = pmStore(DUE_SCHEDULE, { ...DUE_SCHEDULE, id: 'schedule_2' }, { ...DUE_SCHEDULE, id: 'schedule_3' });
     store.saveWorkOrder.mockRejectedValueOnce(new Error('no connection'));
