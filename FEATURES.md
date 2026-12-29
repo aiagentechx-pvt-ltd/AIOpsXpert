@@ -728,10 +728,10 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
   - [x] `OnboardingProgress` domain model + TypeORM entity + repository in `libs/database`
   - [x] Full-screen wizard overlay on first login — `apps/web/src/components/OnboardingWizard.tsx` (5-step flow: site → asset → work order → assign → complete); wired in `AppLayout`
   - [x] Progress bar showing 5/5 steps with "Skip for now" option
-  - [x] API: `GET /tenants/current/onboarding-progress`, `POST /tenants/current/onboarding-progress/:step`, `POST /tenants/current/onboarding-progress/complete`, `POST /tenants/current/onboarding-progress/skip` in `tenant-onboarding-progress.service.ts`
+  - [x] API: `GET /tenants/current/onboarding-progress`, `PATCH /tenants/current/onboarding-progress/step` and `POST /tenants/current/onboarding-progress/skip` in `tenant.controller.ts`; each user has their own progress (#530): unit-tested
   - [ ] Track completion rate per tenant in product analytics
 - [x] **Sample Data Seeding** — one-click demo data population per tenant
-  - [x] API endpoint `POST /tenants/seed-sample-data` — creates site, 5 assets, work orders, PM schedules; implemented in `tenant-sample-data.service.ts`
+  - [x] API endpoint `POST /tenants/current/seed-sample-data`, for `settings:manage` and only in a tenant without work orders — creates site, 5 assets, work orders, PM schedules; implemented in `tenant-sample-data.service.ts` (#530): unit-tested
   - [ ] All sample records tagged with `isSampleData: true` — deletable in bulk via `DELETE /tenants/sample-data`
   - [x] Sample data is industry-aware: `PHARMA`, `AUTOMOTIVE`, `GENERAL` presets with different asset names/types
 - [ ] **Tenant Isolation Test Suite** — automated tests that verify cross-tenant data never leaks

@@ -336,6 +336,7 @@ export * from './dto/skill.dto';
 export * from './dto/breakdown-reason.dto';
 export * from './dto/ai-suggestion.dto';
 export * from './dto/breakdown-control-center.dto';
+export * from './dto/onboarding-progress.dto';
 export * from './dto/breakdown-sla-target.dto';
 export * from './dto/payout-account.dto';
 export * from './dto/work-request.dto';

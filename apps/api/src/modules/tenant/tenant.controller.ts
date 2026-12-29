@@ -1,9 +1,10 @@
-import { Controller, Post, Get, Patch, Body, Param, Query } from '@nestjs/common';
+import { Controller, Post, Get, Patch, Body, Param } from '@nestjs/common';
 import { TenantOnboardingService } from './tenant-onboarding.service';
 import { TenantSampleDataService } from './tenant-sample-data.service';
 import { TenantOnboardingProgressService } from './tenant-onboarding-progress.service';
 import { RequirePermissions } from '../../common/guards/auth.guard';
-import { TenantContext } from '@aiopsxpert/domain';
+import { MarkOnboardingStepRequest, SeedSampleDataRequest } from '@aiopsxpert/api-contracts';
+import { TenantContext, UnauthorizedError } from '@aiopsxpert/domain';
 
 @Controller('tenants')
 export class TenantController {
@@ -16,10 +17,7 @@ export class TenantController {
 
   @Post(':id/onboard')
   @RequirePermissions('admin:manage')
-  async onboardTenant(
-    @Param('id') id: string,
-    @Body('industry') industry: 'PHARMA' | 'AUTOMOTIVE' | 'GENERAL',
-  ) {
+  async onboardTenant(@Param('id') id: string, @Body('industry') industry: 'PHARMA' | 'AUTOMOTIVE' | 'GENERAL') {
     await this.onboardingService.seedTenant(id, industry);
     return { success: true, message: `Tenant ${id} onboarded with ${industry} templates` };
   }
@@ -29,9 +27,8 @@ export class TenantController {
    * new users can explore the product without manually creating records.
    */
   @Post('current/seed-sample-data')
-  async seedSampleData(
-    @Body('industry') industry: 'PHARMA' | 'AUTOMOTIVE' | 'GENERAL' = 'GENERAL',
-  ) {
+  @RequirePermissions('settings:manage')
+  async seedSampleData(@Body() { industry }: SeedSampleDataRequest) {
     const result = await this.sampleDataService.seedSampleData(industry);
     return { success: true, ...result };
   }
@@ -39,23 +36,25 @@ export class TenantController {
   // ─── Onboarding wizard progress ──────────────────────────────────────────
 
   @Get('current/onboarding-progress')
-  async getProgress(@Query('userId') userId: string) {
-    return this.progressService.getProgress(userId ?? this.tenantContext.tenantId);
+  async getProgress() {
+    return this.progressService.getProgress(this.signedInUserId());
   }
 
   @Patch('current/onboarding-progress/step')
-  async markStep(
-    @Body('userId') userId: string,
-    @Body('step') step: string,
-  ) {
-    return this.progressService.markStep(
-      userId ?? this.tenantContext.tenantId,
-      step as any,
-    );
+  async markStep(@Body() { step }: MarkOnboardingStepRequest) {
+    return this.progressService.markStep(this.signedInUserId(), step);
   }
 
   @Post('current/onboarding-progress/skip')
-  async skipOnboarding(@Body('userId') userId: string) {
-    return this.progressService.skip(userId ?? this.tenantContext.tenantId);
+  async skipOnboarding() {
+    return this.progressService.skip(this.signedInUserId());
+  }
+
+  private signedInUserId(): string {
+    const userId = this.tenantContext.userId;
+    if (!userId) {
+      throw new UnauthorizedError('The progress of the tour needs a signed-in user: the token carries no user id');
+    }
+    return userId;
   }
 }

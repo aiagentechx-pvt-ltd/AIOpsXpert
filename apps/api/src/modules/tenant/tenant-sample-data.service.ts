@@ -1,25 +1,31 @@
-import { Injectable, Inject, Logger } from '@nestjs/common';
+import { ConflictException, Injectable, Inject, Logger } from '@nestjs/common';
 import {
-  ASSET_REPOSITORY, AssetRepository,
-  SITE_REPOSITORY, SiteRepository,
+  ASSET_REPOSITORY,
+  AssetRepository,
+  SITE_REPOSITORY,
+  SiteRepository,
   WORK_ORDER_REPOSITORY,
-  PM_SCHEDULE_REPOSITORY, PmScheduleRepository,
-  WORKFORCE_REPOSITORY, WorkforceRepository,
-  TEMPLATE_REPOSITORY, TemplateRepository,
+  WorkOrderRepository,
+  PM_SCHEDULE_REPOSITORY,
+  PmScheduleRepository,
+  WORKFORCE_REPOSITORY,
+  WorkforceRepository,
+  TEMPLATE_REPOSITORY,
+  TemplateRepository,
   TenantContext,
-  AssetStatus, AssetType, AssetOwnership,
-  WorkOrderType, WorkOrderStatus, WorkOrderPriority,
+  AssetStatus,
+  AssetType,
+  AssetOwnership,
+  WorkOrderType,
+  WorkOrderStatus,
+  WorkOrderPriority,
   SiteType,
-  IntervalType, PmCategory, PmScheduleStatus,
+  IntervalType,
+  PmCategory,
+  PmScheduleStatus,
 } from '@aiopsxpert/domain';
 // Ids are plain uuids, never createId('<prefix>'): the site, asset, work_order, checklist_template and maintenance_schedules tables store id as uuid.
 import { createId } from '@aiopsxpert/utils';
-
-/** Thin interface for what seed needs from the WO repo (no full type required) */
-interface WoRepository {
-  save(wo: any): Promise<any>;
-  findById?(id: string): Promise<any>;
-}
 
 const SAMPLE_ASSET_CATEGORIES: Record<string, string[]> = {
   PHARMA: ['HVAC Unit', 'Autoclave', 'Water Purification System', 'Clean Room Blower', 'Pressure Vessel'],
@@ -38,19 +44,23 @@ export class TenantSampleDataService {
     private readonly tenantContext: TenantContext,
     @Inject(ASSET_REPOSITORY) private readonly assetRepo: AssetRepository,
     @Inject(SITE_REPOSITORY) private readonly siteRepo: SiteRepository,
-    @Inject(WORK_ORDER_REPOSITORY) private readonly woRepo: WoRepository,
+    @Inject(WORK_ORDER_REPOSITORY) private readonly woRepo: Pick<WorkOrderRepository, 'save' | 'findByTenant'>,
     @Inject(PM_SCHEDULE_REPOSITORY) private readonly pmRepo: PmScheduleRepository,
     @Inject(WORKFORCE_REPOSITORY) private readonly workforceRepo: WorkforceRepository,
     @Inject(TEMPLATE_REPOSITORY) private readonly templateRepo: TemplateRepository,
   ) {}
 
-  async seedSampleData(industry: 'PHARMA' | 'AUTOMOTIVE' | 'GENERAL' = 'GENERAL'): Promise<{
+  async seedSampleData(industry: 'PHARMA' | 'AUTOMOTIVE' | 'GENERAL'): Promise<{
     siteId: string;
     assetIds: string[];
     workOrderIds: string[];
     pmScheduleIds: string[];
   }> {
     const tenantId = this.tenantContext.tenantId;
+    const existingWorkOrders = await this.woRepo.findByTenant(tenantId, { take: 1 });
+    if (existingWorkOrders.total > 0) {
+      throw new ConflictException('Sample data is only for a tenant without work orders, and this one has some already');
+    }
     this.logger.log(`Seeding sample data for tenant ${tenantId} industry=${industry}`);
 
     // 1. Create one demo site
@@ -93,9 +103,24 @@ export class TenantSampleDataService {
 
     // 3. Create 3 work orders across the first 3 assets
     const woConfigs = [
-      { title: 'Routine inspection — motor bearing check', type: WorkOrderType.Maintenance, priority: WorkOrderPriority.Medium, status: WorkOrderStatus.Created },
-      { title: 'Oil change & lubrication', type: WorkOrderType.Maintenance, priority: WorkOrderPriority.Low, status: WorkOrderStatus.InProgress },
-      { title: 'Electrical fault — tripped breaker', type: WorkOrderType.Breakdown, priority: WorkOrderPriority.High, status: WorkOrderStatus.Created },
+      {
+        title: 'Routine inspection — motor bearing check',
+        type: WorkOrderType.Maintenance,
+        priority: WorkOrderPriority.Medium,
+        status: WorkOrderStatus.Created,
+      },
+      {
+        title: 'Oil change & lubrication',
+        type: WorkOrderType.Maintenance,
+        priority: WorkOrderPriority.Low,
+        status: WorkOrderStatus.InProgress,
+      },
+      {
+        title: 'Electrical fault — tripped breaker',
+        type: WorkOrderType.Breakdown,
+        priority: WorkOrderPriority.High,
+        status: WorkOrderStatus.Created,
+      },
     ];
 
     const workOrderIds: string[] = [];
