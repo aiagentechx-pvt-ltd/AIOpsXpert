@@ -31,7 +31,7 @@ describe('AssetHealthService', () => {
     ['asset-that-fails-often', [completedOn('2026-12-01'), completedOn('2026-12-10'), completedOn('2026-12-20')]],
   ]);
 
-  const nothing = async () => [];
+  const findsNothing = async () => [];
 
   function serviceWithBothAssets() {
     const workOrders: Partial<WorkOrderRepository> = {
@@ -42,12 +42,12 @@ describe('AssetHealthService', () => {
     return new AssetHealthService(
       stub(healthScores),
       stub({ findById: async (_tenantId: string, id: string) => stub<Asset>({ id }) }),
-      stub({ findByAssetId: nothing }) /* pmScheduleRepo */,
-      stub({ findInDateRange: nothing }) /* pmLogRepo */,
-      stub({ findByAssetId: nothing }) /* downtimeRepo */,
-      stub({ findByAssetId: nothing }) /* calibrationRecordRepo */,
-      stub({ findByAssetId: nothing }) /* calibrationScheduleRepo */,
-      stub({ findByAsset: nothing }) /* spareUsageRepo */,
+      stub({ findByAssetId: findsNothing }) /* pmScheduleRepo */,
+      stub({ findInDateRange: findsNothing }) /* pmLogRepo */,
+      stub({ findByAssetId: findsNothing }) /* downtimeRepo */,
+      stub({ findByAssetId: findsNothing }) /* calibrationRecordRepo */,
+      stub({ findByAssetId: findsNothing }) /* calibrationScheduleRepo */,
+      stub({ findByAsset: findsNothing }) /* spareUsageRepo */,
       stub(workOrders),
       new TenantContext('tenant-a'),
     );

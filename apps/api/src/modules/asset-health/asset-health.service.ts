@@ -98,7 +98,7 @@ export class AssetHealthService {
     const now = new Date();
     const windowStart = new Date(now.getTime() - windowDays * 24 * 60 * 60 * 1000);
 
-    const [downtimes, allWos, spareUsages] = await Promise.all([
+    const [downtimes, workOrdersOfAsset, spareUsages] = await Promise.all([
       this.downtimeRepo.findByAssetId(tenantId, assetId),
       this.woRepo.findByAsset(tenantId, assetId),
       this.spareUsageRepo.findByAsset(tenantId, assetId),
@@ -112,7 +112,7 @@ export class AssetHealthService {
         isPlanned: !!d.isPlanned,
       }));
 
-    const assetWos = allWos.filter(
+    const assetWos = workOrdersOfAsset.filter(
       (wo) => wo.status === WorkOrderStatus.Completed && wo.completedAt && new Date(wo.completedAt) >= windowStart,
     );
 
@@ -145,7 +145,7 @@ export class AssetHealthService {
     const windowDays = 90;
     const windowStart = new Date(now.getTime() - windowDays * 24 * 60 * 60 * 1000);
 
-    const [schedules, allLogsInWindow, downtimes, calibrationRecords, calibrationSchedules, spareUsages, allWos] =
+    const [schedules, allLogsInWindow, downtimes, calibrationRecords, calibrationSchedules, spareUsages, workOrdersOfAsset] =
       await Promise.all([
         this.pmScheduleRepo.findByAssetId(tenantId, assetId),
         this.pmLogRepo.findInDateRange(tenantId, windowStart, now),
@@ -166,8 +166,8 @@ export class AssetHealthService {
     const downtimesInWindow = downtimes.filter((d) => new Date(d.reportedAt) >= windowStart && !d.isPlanned);
     const unplannedDowntimeCount = downtimesInWindow.length;
 
-    const assetWos = allWos.filter((wo) => {
-      // Only WOs on this asset that were closed in the window
+    const assetWos = workOrdersOfAsset.filter((wo) => {
+      // Only those closed in the window
       return wo.status === WorkOrderStatus.Completed && wo.completedAt && new Date(wo.completedAt) >= windowStart;
     });
 
