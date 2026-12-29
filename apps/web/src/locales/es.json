@@ -115,6 +115,10 @@
     "create": "Crear orden de trabajo",
     "creating": "Creando…",
     "unconfirmed": "No se pudo confirmar que la orden de trabajo se haya creado. Mire en la lista antes de volver a intentarlo.",
+    "siteUnknown": "Sitio desconocido",
+    "listFailed": "No se pudieron cargar las órdenes de trabajo.",
+    "retry": "Reintentar",
+    "listEmpty": "Todavía no hay órdenes de trabajo.",
     "types": {
       "maintenance": "Mantenimiento",
       "breakdown": "Avería",
