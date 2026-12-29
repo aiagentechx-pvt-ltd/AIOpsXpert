@@ -12,6 +12,8 @@ export interface ClaimTaskInput {
 export interface TaskRepository {
   findTaskById(tenantId: string, id: string): Promise<WoTask | null>;
   listTasksByWorkOrder(tenantId: string, workOrderId: string): Promise<WoTask[]>;
+  /** One flat list for all the work orders, oldest task first. */
+  listTasksByWorkOrders(tenantId: string, workOrderIds: string[]): Promise<WoTask[]>;
   saveTask(task: WoTask): Promise<WoTask>;
   saveTasks(tasks: WoTask[]): Promise<WoTask[]>;
 
