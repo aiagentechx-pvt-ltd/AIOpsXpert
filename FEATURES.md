@@ -1049,7 +1049,7 @@ These capabilities are prioritized to win deals against MaintainX, Facilio, Oxma
   - [ ] Pre-built data import templates for work orders, assets, parts, vendors — not implemented
   - [ ] Migration playbooks and MaintainX import adapters — not implemented
 - [x] Work request portal and self-service submission
-  - [x] Request form for signed-in users: `apps/web/src/app/request/page.tsx`, sent to `POST /work-requests`; no work request route is marked `@Public()`
+  - [x] Request form for signed-in users — `apps/web/src/app/request/page.tsx`, sent to `POST /work-requests`; no work request route is marked `@Public()`
   - [x] Supervisor triage workflow: acknowledge → convert to WO or reject with reason
   - [x] Requester status tracking: `Submitted → Acknowledged → Converted / Rejected`
   - [x] Duplicate detection: warns supervisor (via `WorkRequestDuplicateWarning` event) when an open WO exists for the same asset
@@ -1074,7 +1074,7 @@ These capabilities are prioritized to win deals against MaintainX, Facilio, Oxma
   - [ ] Phase 2 locales: Tamil (`ta`), Marathi (`mr`), Kannada (`kn`)
 - [x] Notification system with multi-channel delivery
   - [x] In-app notification bell: `NotificationBell.tsx` in `TopBar.tsx` — polls `/notifications`
-  - [ ] Email — not implemented: the API has no email transport and sends no email; `NotificationChannelRouter` in `libs/notification` can take an `EmailProvider`, but the API does not use it
+  - [ ] Email — not implemented: the API has no email transport, so it sends no email; `NotificationChannelRouter` in `libs/notification` accepts an `EmailProvider`, but the API does not use it
   - [x] WhatsApp via `MetaWhatsAppProvider` (India channel)
   - [x] Event bus subscriber dispatching notifications on domain events
   - [ ] Push notifications (Firebase/APNs) — mobile push not yet wired
