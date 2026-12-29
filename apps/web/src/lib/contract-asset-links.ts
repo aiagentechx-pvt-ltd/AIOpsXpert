@@ -63,3 +63,17 @@ export async function saveLinks(
   }
   return { assets: assets.map((asset) => savedAssets.get(asset.id) ?? asset), failures };
 }
+
+/**
+ * Takes only the failed assets as they are in `reloaded`: such a link can be saved although its answer was lost.
+ * What someone else changed on the other assets in the meantime must not look like a choice made in this form.
+ */
+export function refreshFailed(
+  assets: AssetResponseDto[],
+  failures: LinkFailure[],
+  reloaded: AssetResponseDto[],
+): AssetResponseDto[] {
+  const failedIds = failures.map(({ asset }) => asset.id);
+  const refreshed = new Map(reloaded.filter(({ id }) => failedIds.includes(id)).map((asset) => [asset.id, asset]));
+  return assets.map((asset) => refreshed.get(asset.id) ?? asset);
+}

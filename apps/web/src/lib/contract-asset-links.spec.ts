@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { AssetResponseDto, LinkAssetContractRequest } from '@aiopsxpert/api-contracts';
 import { AssetOwnership } from '@aiopsxpert/domain';
-import { findChangedLinks, listCoveredFirst, readCoveredAssets, saveLinks, toAssetLabel } from './contract-asset-links';
+import {
+  findChangedLinks,
+  listCoveredFirst,
+  readCoveredAssets,
+  refreshFailed,
+  saveLinks,
+  toAssetLabel,
+} from './contract-asset-links';
 
 function asset(id: string, ownership: AssetOwnership, ownershipContractRef?: string): AssetResponseDto {
   return { id, name: `Asset ${id}`, ownership, ownershipContractRef } as AssetResponseDto;
@@ -54,6 +61,22 @@ describe('Assets that a contract covers', () => {
     expect(links.map((link) => link.asset.id)).toEqual(['lathe', 'crane']);
     expect(result.failures).toEqual([{ asset: lathe, error: new Error('Failed to fetch') }]);
     expect(findChangedLinks(result.assets, covered, 'contract-1').map((link) => link.asset.id)).toEqual(['lathe']);
+  });
+
+  it('#396 TC2 only changed links are sent: not one that was saved although its answer was lost', () => {
+    const covered = new Map([
+      ['press', AssetOwnership.Leased],
+      ['lathe', AssetOwnership.Rented],
+    ]);
+    const savedLathe = asset('lathe', AssetOwnership.Rented, 'contract-1');
+    const linkedByAnotherUser = asset('crane', AssetOwnership.Amc, 'contract-1');
+    const failures = [{ asset: lathe, error: new Error('Failed to fetch') }];
+
+    const refreshed = refreshFailed(assets, failures, [press, savedLathe, linkedByAnotherUser]);
+
+    expect(refreshed).toEqual([press, savedLathe, crane]);
+    expect(findChangedLinks(refreshed, covered, 'contract-1')).toEqual([]);
+    expect(refreshFailed(assets, failures, [])).toEqual(assets);
   });
 
   it('#396 the covered assets come first in the list', () => {

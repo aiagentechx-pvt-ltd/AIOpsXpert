@@ -12,6 +12,7 @@ import {
   findChangedLinks,
   listCoveredFirst,
   readCoveredAssets,
+  refreshFailed,
   saveLinks,
   toAssetLabel,
   type CoveredAssets,
@@ -181,9 +182,8 @@ export const ContractModal: React.FC<ContractModalProps> = ({ isOpen, onClose, c
       setAssets({ ...assets, options: saved.assets });
       setLinkFailures(saved.failures);
       if (saved.failures.length > 0) {
-        // A link can be saved although its answer was lost, so the next try starts from what the API holds.
         const reloaded = await loadChoices(assetClient.listAssets());
-        if (reloaded.state === 'ready') setAssets({ ...reloaded, options: listCoveredFirst(reloaded.options, covered) });
+        setAssets({ ...assets, options: refreshFailed(saved.assets, saved.failures, reloaded.options) });
         return;
       }
       onSaved();
