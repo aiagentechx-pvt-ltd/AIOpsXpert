@@ -16,7 +16,7 @@ export class CalibrationScheduleEntity extends BaseTenantEntity {
     name: 'interval_type',
     type: 'enum',
     enum: CalibrationIntervalType,
-    default: CalibrationIntervalType.Days
+    default: CalibrationIntervalType.Days,
   })
   intervalType!: CalibrationIntervalType;
 
@@ -28,6 +28,9 @@ export class CalibrationScheduleEntity extends BaseTenantEntity {
 
   @Column({ name: 'next_due_date', type: 'timestamp' })
   nextDueDate!: Date;
+
+  @Column({ name: 'last_work_order_due_date', type: 'timestamp', nullable: true })
+  lastWorkOrderDueDate?: Date;
 
   @Column({ name: 'standard_reference' })
   standardReference!: string;
