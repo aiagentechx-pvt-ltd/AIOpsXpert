@@ -1,6 +1,7 @@
 import { Repository } from 'typeorm';
 import { Asset, AssetRepository } from '@aiopsxpert/domain';
 import { AssetEntity } from '../entities/asset.entity';
+import { inUnitOfWork } from '../typeorm-unit-of-work';
 
 export class TypeOrmAssetRepository implements AssetRepository {
   constructor(
@@ -8,9 +9,9 @@ export class TypeOrmAssetRepository implements AssetRepository {
   ) {}
 
   async findById(tenantId: string, id: string): Promise<Asset | null> {
-    const entity = await this.repository.findOne({
-      where: { tenantId, id, isDeleted: false }
-    });
+    const entity = await inUnitOfWork(this.repository, (repository) =>
+      repository.findOne({ where: { tenantId, id, isDeleted: false } })
+    );
     return entity ? this.mapToDomain(entity) : null;
   }
 
@@ -73,7 +74,7 @@ export class TypeOrmAssetRepository implements AssetRepository {
 
   async save(asset: Asset): Promise<Asset> {
     const entity = this.mapToEntity(asset);
-    const saved = await this.repository.save(entity);
+    const saved = await inUnitOfWork(this.repository, (repository) => repository.save(entity));
     return this.mapToDomain(saved);
   }
 
@@ -113,7 +114,7 @@ export class TypeOrmAssetRepository implements AssetRepository {
       deployment: entity.deployment,
       ownership: entity.ownership,
       ownershipVendor: entity.ownershipVendor,
-      ownershipContractRef: entity.ownershipContractRef,
+      ownershipContractRef: entity.ownershipContractRef ?? undefined,
       ownershipStartDate: entity.ownershipStartDate,
       ownershipEndDate: entity.ownershipEndDate,
       currencyCode: entity.currencyCode,
@@ -158,7 +159,8 @@ export class TypeOrmAssetRepository implements AssetRepository {
     entity.deployment = domain.deployment;
     entity.ownership = domain.ownership;
     entity.ownershipVendor = domain.ownershipVendor;
-    entity.ownershipContractRef = domain.ownershipContractRef;
+    // Null, because TypeORM leaves a column as it is when its value is undefined.
+    entity.ownershipContractRef = domain.ownershipContractRef ?? null;
     entity.ownershipStartDate = domain.ownershipStartDate;
     entity.ownershipEndDate = domain.ownershipEndDate;
     entity.currencyCode = domain.currencyCode;

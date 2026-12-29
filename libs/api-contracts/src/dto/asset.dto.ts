@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsOptional, IsEnum, IsNumber, IsBoolean, IsDateString, ValidateNested } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsEnum, IsNumber, IsBoolean, IsDateString, IsUUID, ValidateIf, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 import { BaseRequest, BaseResponse } from '../base';
 import { AssetStatus, AssetOwnership, DowntimeCauseCategory } from '@aiopsxpert/domain';
@@ -126,6 +126,17 @@ export class CreateAssetDto extends BaseRequest {
   machineProfile?: CreateMachineProfileDto;
 }
 
+export class LinkAssetContractRequest {
+  @IsEnum(AssetOwnership)
+  ownership!: AssetOwnership;
+
+  /** Null for no contract. It must be sent, so that leaving it out by mistake does not remove a contract. */
+  @ValidateIf((request: LinkAssetContractRequest) => request.contractId !== null)
+  // Loose, like the database: it also stores ids without a UUID version.
+  @IsUUID('loose')
+  contractId!: string | null;
+}
+
 export class AssetResponseDto {
   id!: string;
   name!: string;
@@ -133,6 +144,8 @@ export class AssetResponseDto {
   categoryId!: string;
   status!: AssetStatus;
   ownership!: AssetOwnership;
+  /** The id of the service contract the asset is rented, leased or maintained under. */
+  ownershipContractRef?: string;
   requiresCalibration!: boolean;
   currencyCode?: string;
   vehicleProfile?: any;

@@ -3,6 +3,7 @@ import { SubscriptionPlan, SubscriptionTier } from '@aiopsxpert/domain';
 export {
   ContractCreditEngine,
   CONTRACT_CREDIT_ENGINE_VERSION,
+  CONTRACT_OWNERSHIPS,
   AVG_HOURS_PER_MONTH,
   InvalidCreditConfigError,
   type ContractCreditAssetSnapshot,

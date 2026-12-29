@@ -161,6 +161,34 @@ Get a single asset category.
 
 ---
 
+## PUT /assets/:id/contract
+
+Set how the tenant holds an asset, and the service contract it is rented, leased or maintained under.
+
+**Auth:** `settings:manage` permission required
+
+**Request Body:**
+
+```json
+{ "ownership": "leased", "contractId": "4be0643f-1d98-473b-97cd-ca98a65347dd" }
+```
+
+- `ownership`: `owned`, `rented`, `leased`, `franchised` or `amc`.
+- `contractId`: required; the id of the contract, or `null` for none. `owned` and `franchised` assets have no contract, so they need `null`.
+
+**Response:** `200 OK` with the asset, as in `GET /assets/:id`. `ownershipContractRef` holds the id of the contract and is left out when there is none.
+
+**Errors:**
+
+- `400` with `intlCode: "ERROR_VALIDATION"`: a field is missing or not valid, or an `owned` or `franchised` asset names a contract.
+- `401` with `intlCode: "ERROR_UNAUTHORIZED"`: the token carries no user id; a change needs one for its audit row.
+- `403` with `intlCode: "ERROR_FORBIDDEN"`: the user lacks `settings:manage`.
+- `404` with `intlCode: "ERROR_NOT_FOUND"`: the tenant has no such asset or contract.
+
+Each change writes one audit row with entity type `ASSET`, the old and new ownership and contract, and the user. The asset and its audit row are saved together: if the audit row cannot be written, the asset does not change.
+
+---
+
 # ⚙️ Work Order Endpoints
 
 ---
