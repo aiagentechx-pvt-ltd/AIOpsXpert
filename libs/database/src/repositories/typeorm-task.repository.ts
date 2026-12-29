@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, In, Repository, SelectQueryBuilder } from 'typeorm';
 import {
   ClaimTaskInput,
-  CompletedTaskCounts,
+  CompletedSlaTaskCounts,
   TaskAlreadyClaimedError,
   TaskRepository,
   WoTask,
@@ -328,15 +328,15 @@ export class TypeOrmTaskRepository implements TaskRepository {
     return result.affected === 1;
   }
 
-  async countCompletedTasks(tenantId: string, since: Date, siteId?: string): Promise<CompletedTaskCounts> {
+  async countCompletedSlaTasks(tenantId: string, since: Date, siteId?: string): Promise<CompletedSlaTaskCounts> {
     const completedTasks = this.queryTasks(tenantId, siteId)
       .andWhere('t.status = :status', { status: WoTaskStatus.Completed })
       .andWhere('t.completedAt >= :since', { since })
       .andWhere('t.slaMinutes > 0');
-    const lateTasks = completedTasks.clone().andWhere('t.slaBreached = true');
+    const breachedTasks = completedTasks.clone().andWhere('t.slaBreached = true');
 
-    const [total, late] = await Promise.all([completedTasks.getCount(), lateTasks.getCount()]);
-    return { total, late };
+    const [total, slaBreached] = await Promise.all([completedTasks.getCount(), breachedTasks.getCount()]);
+    return { total, slaBreached };
   }
 
   async countSlaBreachedTasks(tenantId: string, siteId?: string): Promise<number> {

@@ -18,11 +18,10 @@ import {
   WorkOrderType,
   WorkOrderStatus,
   EntityNotFoundError,
-  type CompletedTaskCounts,
   type DowntimeRecord,
 } from '@aiopsxpert/domain';
 import { AssignmentEngine } from '@aiopsxpert/assignment';
-import { calculateMTTR, calculateMTBF } from '@aiopsxpert/reporting';
+import { calculateMTTR, calculateMTBF, calculateSlaCompliance } from '@aiopsxpert/reporting';
 import { DashboardResponse } from '@aiopsxpert/api-contracts';
 import { CacheService, cacheKey, CACHE_TTL } from '@aiopsxpert/cache';
 
@@ -36,11 +35,6 @@ interface AssetFigures {
   highRiskCount: number;
   downtime: DowntimeRecord[];
   monthlyCost: number;
-}
-
-/** The share of the tasks that were finished within their agreed time, or "-" when there was none. */
-function formatSlaCompliance({ total, late }: CompletedTaskCounts): string {
-  return total === 0 ? '-' : `${(((total - late) / total) * 100).toFixed(1)}%`;
 }
 
 @Injectable()
@@ -121,7 +115,7 @@ export class DashboardService {
     const [figures, completedTasks, activeCount, slaWarningCount, activeWorkOrders, sessions, users, workerLoadItems] =
       await Promise.all([
         siteId ? this.readSiteFigures(tenantId, siteId, thirtyDaysAgo) : this.readTenantFigures(tenantId, thirtyDaysAgo),
-        this.taskRepo.countCompletedTasks(tenantId, thirtyDaysAgo, siteId),
+        this.taskRepo.countCompletedSlaTasks(tenantId, thirtyDaysAgo, siteId),
         this.woRepo.countActiveWorkOrders(tenantId, siteId),
         this.taskRepo.countSlaBreachedTasks(tenantId, siteId),
         this.woRepo.listActiveWorkOrdersForDashboard(tenantId, ACTIVE_WORK_ORDER_LIMIT, siteId),
@@ -148,6 +142,7 @@ export class DashboardService {
     const idleSessionUserIds = new Set(sessions.map((s) => s.userId));
 
     const totalPeriodMinutes = 30 * 24 * 60;
+    const slaCompliance = calculateSlaCompliance(completedTasks);
     const mttrMinutes = Math.round(calculateMTTR(figures.downtime));
     const mtbfMinutes = Math.round(calculateMTBF(figures.downtime, totalPeriodMinutes));
 
@@ -156,7 +151,7 @@ export class DashboardService {
         totalAssets: figures.totalAssets,
         activeSites: figures.activeSites,
         currentDowntime,
-        slaCompliance: formatSlaCompliance(completedTasks),
+        slaCompliance: slaCompliance === undefined ? '-' : `${slaCompliance.toFixed(1)}%`,
         activeWorkOrders: activeCount,
         idleWorkers: sessions.length,
         slaWarnings: slaWarningCount,

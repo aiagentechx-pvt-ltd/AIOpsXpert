@@ -3,6 +3,7 @@ import {
   calculateMTTR,
   calculateMTBF,
   calculatePMCompliance,
+  calculateSlaCompliance,
   calculateCostBreakdown,
   integrateEnergyKwh,
   calculateSpecificEnergyConsumption,
@@ -63,6 +64,16 @@ describe('ReportingEngine', () => {
       ];
       // 4 PMs, 2 completed/approved -> 50%
       expect(calculatePMCompliance(orders as WorkOrder[])).toBe(50);
+    });
+  });
+
+  describe('calculateSlaCompliance', () => {
+    it('#498 the share of the tasks finished in time', () => {
+      expect(calculateSlaCompliance({ total: 4, slaBreached: 1 })).toBe(75);
+    });
+
+    it('#498 no completed task has no share', () => {
+      expect(calculateSlaCompliance({ total: 0, slaBreached: 0 })).toBeUndefined();
     });
   });
 

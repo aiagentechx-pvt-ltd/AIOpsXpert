@@ -117,9 +117,9 @@ describe('#498 the SLA figures of the dashboard', () => {
     // A reopened task keeps the time at which it was completed.
     await storeTask(TENANT_A, pune, { ...late, status: WoTaskStatus.Assigned });
 
-    expect(await taskRepo.countCompletedTasks(TENANT_A, PERIOD_START, PUNE)).toEqual({ total: 4, late: 1 });
-    expect(await taskRepo.countCompletedTasks(TENANT_A, PERIOD_START)).toEqual({ total: 5, late: 2 });
-    expect(await taskRepo.countCompletedTasks(TENANT_B, PERIOD_START, DELHI)).toEqual({ total: 0, late: 0 });
+    expect(await taskRepo.countCompletedSlaTasks(TENANT_A, PERIOD_START, PUNE)).toEqual({ total: 4, slaBreached: 1 });
+    expect(await taskRepo.countCompletedSlaTasks(TENANT_A, PERIOD_START)).toEqual({ total: 5, slaBreached: 2 });
+    expect(await taskRepo.countCompletedSlaTasks(TENANT_B, PERIOD_START, DELHI)).toEqual({ total: 0, slaBreached: 0 });
   });
 
   it('#498 TC3 only an overdue task is a warning', async () => {

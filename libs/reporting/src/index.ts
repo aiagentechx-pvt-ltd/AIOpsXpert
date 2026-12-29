@@ -1,4 +1,4 @@
-import { DowntimeRecord, WorkOrder, WorkOrderStatus, WorkOrderType } from '@aiopsxpert/domain';
+import { CompletedSlaTaskCounts, DowntimeRecord, WorkOrder, WorkOrderStatus, WorkOrderType } from '@aiopsxpert/domain';
 
 export * from './gst';
 export * from './certification';
@@ -36,6 +36,14 @@ export function calculatePMCompliance(workOrders: WorkOrder[]): number {
     (wo) => wo.status === WorkOrderStatus.Completed || wo.status === WorkOrderStatus.Approved,
   ).length;
   return Number(((completedPm / pmOrders.length) * 100).toFixed(2));
+}
+
+/**
+ * SLA Compliance: Percentage of the completed tasks with an agreed time that were finished within it.
+ * Undefined when there is no such task.
+ */
+export function calculateSlaCompliance({ total, slaBreached }: CompletedSlaTaskCounts): number | undefined {
+  return total === 0 ? undefined : ((total - slaBreached) / total) * 100;
 }
 
 /**

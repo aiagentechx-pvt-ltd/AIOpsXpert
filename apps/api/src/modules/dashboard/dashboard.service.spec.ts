@@ -74,7 +74,7 @@ function createService(): DashboardService {
   };
   const taskRepo = {
     listActiveWorkerLoads: async () => [],
-    countCompletedTasks,
+    countCompletedSlaTasks,
     countSlaBreachedTasks,
   };
   const dependencies = [
@@ -90,7 +90,7 @@ function createService(): DashboardService {
   return new DashboardService(...(dependencies as unknown as ConstructorParameters<typeof DashboardService>));
 }
 
-const countCompletedTasks = vi.fn();
+const countCompletedSlaTasks = vi.fn();
 const countSlaBreachedTasks = vi.fn();
 
 describe('the figures of the dashboard', () => {
@@ -98,7 +98,7 @@ describe('the figures of the dashboard', () => {
 
   beforeEach(() => {
     vi.useFakeTimers({ now: NOW });
-    countCompletedTasks.mockReset().mockResolvedValue({ total: 0, late: 0 });
+    countCompletedSlaTasks.mockReset().mockResolvedValue({ total: 0, slaBreached: 0 });
     countSlaBreachedTasks.mockReset().mockResolvedValue(0);
     service = createService();
   });
@@ -174,7 +174,7 @@ describe('the figures of the dashboard', () => {
     { late: 2, total: 2, compliance: '0.0%' },
     { late: 0, total: 0, compliance: '-' },
   ])('#498 TC2 $late of $total late gives $compliance', async ({ late, total, compliance }) => {
-    countCompletedTasks.mockResolvedValue({ total, late });
+    countCompletedSlaTasks.mockResolvedValue({ total, slaBreached: late });
 
     const { metrics } = await service.getMetrics();
 
@@ -191,6 +191,6 @@ describe('the figures of the dashboard', () => {
 
     expect(metrics.slaWarnings).toBe(2);
     expect(countSlaBreachedTasks).toHaveBeenCalledWith(TENANT_ID, requestedSiteId);
-    expect(countCompletedTasks).toHaveBeenCalledWith(TENANT_ID, new Date('2026-11-29T12:00:00Z'), requestedSiteId);
+    expect(countCompletedSlaTasks).toHaveBeenCalledWith(TENANT_ID, new Date('2026-11-29T12:00:00Z'), requestedSiteId);
   });
 });

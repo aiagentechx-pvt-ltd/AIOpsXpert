@@ -9,10 +9,10 @@ export interface ClaimTaskInput {
   expectedVersion?: number;
 }
 
-/** Completed tasks that had an agreed time, and how many of them took longer. */
-export interface CompletedTaskCounts {
+/** Completed tasks that had an agreed time, and how many of them have `slaBreached` true. */
+export interface CompletedSlaTaskCounts {
   total: number;
-  late: number;
+  slaBreached: number;
 }
 
 export interface TaskRepository {
@@ -55,7 +55,7 @@ export interface TaskRepository {
    * Counts the tasks completed at `since` or later. A task with 0 minutes has no agreed time and does not count.
    * With a `siteId`, only the tasks of that site's work orders count.
    */
-  countCompletedTasks(tenantId: string, since: Date, siteId?: string): Promise<CompletedTaskCounts>;
+  countCompletedSlaTasks(tenantId: string, since: Date, siteId?: string): Promise<CompletedSlaTaskCounts>;
   /** Tasks in progress or paused with `slaBreached` true, of the tenant or of one site's work orders. */
   countSlaBreachedTasks(tenantId: string, siteId?: string): Promise<number>;
   listTasksByStatus(tenantId: string, status: string): Promise<WoTask[]>;
