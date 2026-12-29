@@ -56,7 +56,7 @@ export default function PmMasterPage() {
   const getPriorityBadge = (priority: string) => {
     switch (priority) {
       case 'critical':
-        return <Badge className="bg-red-600 text-white">Critical</Badge>;
+        return <Badge className="bg-red-600 text-white hover:bg-red-600">Critical</Badge>;
       case 'high':
         return <Badge variant="destructive">High</Badge>;
       case 'medium':
