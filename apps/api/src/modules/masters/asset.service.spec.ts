@@ -10,11 +10,24 @@ import type {
   ExtensionProfileRepository,
   MachineProfile,
   PricingPlanRepository,
+  Site,
+  SiteRepository,
   SubscriptionRepository,
+  TenantSubscription,
   VehicleProfile,
 } from '@aiopsxpert/domain';
-import { AssetOwnership, AssetStatus, AssetType, PlanEnforcementEngine, TenantContext } from '@aiopsxpert/domain';
+import {
+  AssetOwnership,
+  AssetStatus,
+  AssetType,
+  EntityNotFoundError,
+  PlanEnforcementEngine,
+  SiteType,
+  TenantContext,
+  ValidationError,
+} from '@aiopsxpert/domain';
 import { AssetTransferEngine } from '@aiopsxpert/workflow';
+import { CreateAssetDto } from '@aiopsxpert/api-contracts';
 import { AssetService } from './asset.service';
 
 const TENANT_ID = 'tenant-a';
@@ -41,10 +54,61 @@ const STORED_PUMP: Asset = {
   ...TIMES_AND_VERSION,
 };
 
+const PLANT = siteOf(TENANT_ID, 'aaaaaaaa-0000-4000-8000-000000000001');
+const WAREHOUSE = siteOf(TENANT_ID, 'aaaaaaaa-0000-4000-8000-000000000002');
+const SITE_OF_OTHER_TENANT = siteOf('tenant-b', 'bbbbbbbb-0000-4000-8000-000000000001');
+const SUBSCRIPTION: TenantSubscription = {
+  id: 'subscription-1',
+  tenantId: TENANT_ID,
+  planId: 'plan-1',
+  status: 'active',
+  billingCycle: 'monthly',
+  currentPeriodStart: new Date('2026-12-01T00:00:00.000Z'),
+  currentPeriodEnd: new Date('2027-01-01T00:00:00.000Z'),
+  cancelAtPeriodEnd: false,
+  usage: { assetsCount: 4, usersCount: 1, sitesCount: 1, monthlyWorkOrderCount: 0, storageBytes: 0 },
+};
+
+function siteOf(tenantId: string, id: string): Site {
+  return {
+    id,
+    tenantId,
+    name: 'Site',
+    address: 'Road 1',
+    latitude: 17.4,
+    longitude: 78.5,
+    siteType: SiteType.Plant,
+    geofenceRadiusMeters: 100,
+  };
+}
+
+/** Like the database: finds a site whatever the case of its id, and fails for an id that is not a uuid. */
+function siteRepository(sites: Site[]): Partial<SiteRepository> {
+  return {
+    findById: async (tenantId, id) => {
+      if (id.length !== PLANT.id.length) throw new Error('invalid input syntax for type uuid');
+      return sites.find((site) => site.tenantId === tenantId && site.id === id.toLowerCase()) ?? null;
+    },
+    findAll: async (tenantId) => sites.filter((site) => site.tenantId === tenantId),
+  };
+}
+
+function newPress(site: { siteId?: string } = {}): CreateAssetDto {
+  return {
+    name: 'Press',
+    categoryId: 'presses',
+    status: AssetStatus.Active,
+    ownership: AssetOwnership.Owned,
+    machineProfile: { machineType: 'press' },
+    ...site,
+  };
+}
+
 /** `profiles` are stored for the assets they name, also when `assets` does not hold them. */
 function assetService(
   assets: Asset[] = [STORED_PUMP],
   profiles: { vehicles?: VehicleProfile[]; machines?: MachineProfile[] } = {},
+  sites: Site[] = [PLANT],
 ) {
   const { vehicles = [], machines = [] } = profiles;
   const assetRepo: Partial<AssetRepository> = {
@@ -60,9 +124,14 @@ function assetService(
     findMachineProfileByAssetId: vi.fn(async (_, assetId) => machines.find((p) => p.assetId === assetId) ?? null),
     findVehicleProfilesByTenant: vi.fn(async () => vehicles),
     findMachineProfilesByTenant: vi.fn(async () => machines),
+    saveMachineProfile: vi.fn(async (profile) => profile),
   };
-  // Without a subscription, no plan limit is checked.
-  const subscriptionRepo: Partial<SubscriptionRepository> = { findByTenantId: async () => null };
+  const subscriptionRepo: Partial<SubscriptionRepository> = {
+    findByTenantId: async () => SUBSCRIPTION,
+    updateUsage: vi.fn(),
+  };
+  // Without a plan, no plan limit is checked.
+  const planRepo: Partial<PricingPlanRepository> = { findById: async () => null };
 
   // The repositories given as `{}` are never called by the methods under test.
   const service = new AssetService(
@@ -72,13 +141,14 @@ function assetService(
     {} as AssetTransferLogRepository,
     {} as DowntimeRepository,
     subscriptionRepo as SubscriptionRepository,
-    {} as PricingPlanRepository,
+    planRepo as PricingPlanRepository,
     {} as AssetDecisionRepository,
+    siteRepository(sites) as SiteRepository,
     TenantContext.create({ tenantId: TENANT_ID }),
     new PlanEnforcementEngine(),
     new AssetTransferEngine(),
   );
-  return { service, assetRepo, profileRepo };
+  return { service, assetRepo, profileRepo, subscriptionRepo };
 }
 
 function pumpWithIndex(index: number): Asset {
@@ -178,5 +248,50 @@ describe('AssetService', () => {
 
   it('#332 TC2 the number of repository calls does not grow with the list', async () => {
     expect(await countListCalls(50)).toBe(await countListCalls(1));
+  });
+
+  it.each([
+    { case: 'as the database holds its id', siteId: WAREHOUSE.id },
+    { case: 'with its id in capital letters', siteId: WAREHOUSE.id.toUpperCase() },
+  ])('#479 TC1 a new asset is stored at the chosen site, $case', async ({ siteId }) => {
+    const { service: twoSites, assetRepo } = assetService([], {}, [PLANT, WAREHOUSE]);
+
+    await twoSites.createAsset(newPress({ siteId }));
+
+    expect(assetRepo.save).toHaveBeenCalledWith(expect.objectContaining({ name: 'Press', siteId: WAREHOUSE.id }));
+  });
+
+  it.each([
+    { case: 'of another tenant', siteId: SITE_OF_OTHER_TENANT.id },
+    { case: 'that does not exist', siteId: 'cccccccc-0000-4000-8000-000000000003' },
+    { case: 'with an id that is not a uuid', siteId: 'site-default' },
+    { case: 'with an empty id', siteId: '' },
+  ])('#479 TC2 an unknown site is refused before anything is stored: one $case', async ({ siteId }) => {
+    const { service: oneSite, assetRepo, profileRepo, subscriptionRepo } = assetService([], {}, [PLANT, SITE_OF_OTHER_TENANT]);
+
+    await expect(oneSite.createAsset(newPress({ siteId }))).rejects.toThrow(new EntityNotFoundError('Site', siteId));
+
+    for (const store of [assetRepo.save, profileRepo.saveMachineProfile, subscriptionRepo.updateUsage]) {
+      expect(store).not.toHaveBeenCalled();
+    }
+  });
+
+  it('#479 TC3 without a site: the only site is used', async () => {
+    const { service: oneSite, assetRepo } = assetService([], {}, [PLANT, SITE_OF_OTHER_TENANT]);
+
+    await oneSite.createAsset(newPress());
+
+    expect(assetRepo.save).toHaveBeenCalledWith(expect.objectContaining({ siteId: PLANT.id }));
+  });
+
+  it.each([
+    { case: 'refused when the tenant has none', sites: [SITE_OF_OTHER_TENANT] },
+    { case: 'refused when the tenant has two', sites: [PLANT, WAREHOUSE] },
+  ])('#479 TC3 without a site: $case', async ({ sites }) => {
+    const { service: noOnlySite, assetRepo } = assetService([], {}, sites);
+
+    await expect(noOnlySite.createAsset(newPress())).rejects.toThrow(ValidationError);
+
+    expect(assetRepo.save).not.toHaveBeenCalled();
   });
 });

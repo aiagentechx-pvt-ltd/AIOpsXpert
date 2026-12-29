@@ -117,6 +117,12 @@ export class CreateAssetDto extends BaseRequest {
   @IsEnum(AssetOwnership)
   ownership!: AssetOwnership;
 
+  /** Without it, the only site of the tenant is used. */
+  // Loose, like the database: it also stores ids without a UUID version.
+  @IsUUID('loose')
+  @IsOptional()
+  siteId?: string;
+
   @IsBoolean()
   @IsOptional()
   requiresCalibration?: boolean;
