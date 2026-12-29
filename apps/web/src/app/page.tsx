@@ -155,7 +155,6 @@ export default function DashboardPage() {
           >
             PM Insights
           </Button>
-          <Button className="btn-premium">Generate Insights</Button>
         </div>
       </div>
 
@@ -194,12 +193,15 @@ export default function DashboardPage() {
           <div className="absolute -right-8 -top-8 w-32 h-32 bg-primary/10 rounded-full blur-2xl"></div>
           <div>
             <CardHeader className="p-0 mb-4">
-              <CardTitle className="text-xl font-bold text-white font-heading">Asset Master</CardTitle>
+              <CardTitle className="text-xl font-bold text-foreground font-heading">Asset Master</CardTitle>
               <CardDescription className="text-xs">Central registry for machinery & fleet.</CardDescription>
             </CardHeader>
           </div>
           <Link href="/assets">
-            <Button variant="outline" className="w-full justify-between glass border-border text-white text-xs h-10 px-4">
+            <Button
+              variant="outline"
+              className="w-full justify-between glass border-border text-foreground hover:bg-muted text-xs h-10 px-4"
+            >
               Launch Manager <ArrowUpRight size={14} />
             </Button>
           </Link>
@@ -209,12 +211,15 @@ export default function DashboardPage() {
           <div className="absolute -right-8 -top-8 w-32 h-32 bg-secondary/10 rounded-full blur-2xl"></div>
           <div>
             <CardHeader className="p-0 mb-4">
-              <CardTitle className="text-xl font-bold text-white font-heading">Workforce</CardTitle>
+              <CardTitle className="text-xl font-bold text-foreground font-heading">Workforce</CardTitle>
               <CardDescription className="text-xs">Real-time technician tracking & load.</CardDescription>
             </CardHeader>
           </div>
           <Link href="/workforce">
-            <Button variant="outline" className="w-full justify-between glass border-border text-white text-xs h-10 px-4">
+            <Button
+              variant="outline"
+              className="w-full justify-between glass border-border text-foreground hover:bg-muted text-xs h-10 px-4"
+            >
               Manage Team <ArrowUpRight size={14} />
             </Button>
           </Link>

@@ -2081,14 +2081,6 @@
       "count": 1
     }
   },
-  "apps/web/src/components/oee/OeeDashboardWidget.tsx": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    },
-    "sonarjs/unused-import": {
-      "count": 2
-    }
-  },
   "apps/web/src/components/oee/OeeTrendChart.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 5
