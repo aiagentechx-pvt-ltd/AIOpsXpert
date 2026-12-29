@@ -10,6 +10,7 @@ import { EscalationCronService } from '../../modules/escalation/escalation-cron.
 import { OeeCronService } from '../../modules/oee/oee-cron.service';
 import { PredictiveCronService } from '../../modules/predictive/predictive-cron.service';
 import { PmCronService } from '../../modules/preventive-maintenance/pm-cron.service';
+import { AssetHealthCronService } from '../../modules/asset-health/asset-health-cron.service';
 import { CalibrationCronService } from '../../modules/calibration/calibration-cron.service';
 
 /**
@@ -103,6 +104,18 @@ export class MaintenanceJobsProcessor extends WorkerHost {
           const data = job.data as { tenantId?: string };
           if (!data.tenantId) throw new Error('predictive.daily-risk-for-tenant job missing tenantId');
           const svc = this.moduleRef.get(PredictiveCronService, { strict: false });
+          await svc.runOnceForTenant(data.tenantId);
+          break;
+        }
+        case JOB.assetHealthDaily: {
+          const svc = this.moduleRef.get(AssetHealthCronService, { strict: false });
+          await svc.runOnce();
+          break;
+        }
+        case JOB.assetHealthDailyForTenant: {
+          const data = job.data as { tenantId?: string };
+          if (!data.tenantId) throw new Error('asset-health.daily-for-tenant job missing tenantId');
+          const svc = this.moduleRef.get(AssetHealthCronService, { strict: false });
           await svc.runOnceForTenant(data.tenantId);
           break;
         }
