@@ -73,6 +73,7 @@ All error responses use the `BaseResponse` envelope:
 | `CircularDependencyError` | `400 Bad Request` | `CIRCULAR_DEPENDENCY` | `ERROR_CIRCULAR_DEPENDENCY` |
 | `NoEligibleWorkerError` | `400 Bad Request` | `NO_ELIGIBLE_WORKER` | `ERROR_NO_ELIGIBLE_WORKER` |
 | `AiCredentialUnreadableError` | `422 Unprocessable Entity` | `AI_CREDENTIAL_UNREADABLE` | `ERROR_AI_CREDENTIAL_UNREADABLE` |
+| `AiRoutingNotConfiguredError` | `422 Unprocessable Entity` | `AI_ROUTING_NOT_CONFIGURED` | `ERROR_AI_ROUTING_NOT_CONFIGURED` |
 
 ## Application-Level Errors
 
@@ -80,6 +81,7 @@ All error responses use the `BaseResponse` envelope:
 |---|---|---|---|
 | Entity not found | `404 Not Found` | `NOT_FOUND` | `ERROR_NOT_FOUND` |
 | Validation failed | `400 Bad Request` | `VALIDATION_ERROR` | `ERROR_VALIDATION` |
+| Body is not valid JSON (fixed message) | `400 Bad Request` | `VALIDATION_ERROR` | `ERROR_VALIDATION` |
 | Duplicate entity | `409 Conflict` | `DUPLICATE_ENTITY` | `ERROR_DUPLICATE` |
 
 ## Security Errors

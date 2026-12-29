@@ -1,15 +1,18 @@
-import { ExceptionFilter, Catch, ArgumentsHost, HttpException, HttpStatus, Logger } from '@nestjs/common';
+import { ExceptionFilter, Catch, ArgumentsHost, BadRequestException, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { Response } from 'express';
 import { BaseResponse } from '@aiopsxpert/api-contracts';
+import { hasUnreadableBody } from '../common/http/json-body';
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(GlobalExceptionFilter.name);
 
-  catch(exception: any, host: ArgumentsHost) {
+  catch(caught: any, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
     const request = ctx.getRequest<any>();
+    // A body can hold a secret, so nothing of it may reach the answer or the log.
+    const exception = hasUnreadableBody(request) ? new BadRequestException('The request body is not valid JSON') : caught;
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let message = 'An unexpected error occurred';
@@ -146,7 +149,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       status = HttpStatus.UNPROCESSABLE_ENTITY;
       errorCode = 'AI_ROUTING_NOT_CONFIGURED';
       intlCode = 'ERROR_AI_ROUTING_NOT_CONFIGURED';
-      message = exception.message;
+      // The message of the error names the tenant, so it goes to the log only.
+      message = 'AI is not set up for this feature. An admin can choose a provider in Settings, AI.';
     } else if (exception.name === 'AiAirGappedError') {
       status = HttpStatus.FORBIDDEN;
       errorCode = 'AI_AIR_GAPPED';

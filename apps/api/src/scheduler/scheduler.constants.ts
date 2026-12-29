@@ -20,6 +20,8 @@ export const JOB = {
   calibrationGenerateForTenant: 'calibration.generate-for-tenant',
   predictiveDailyRisk: 'predictive.daily-risk',
   predictiveDailyRiskForTenant: 'predictive.daily-risk-for-tenant',
+  assetHealthDaily: 'asset-health.daily',
+  assetHealthDailyForTenant: 'asset-health.daily-for-tenant',
   oeeDailyRollup: 'oee.daily-rollup',
   escalationEvaluate: 'escalation.evaluate',
   adminHealthScore: 'admin.health-score',
@@ -43,6 +45,8 @@ export const JOB_TO_QUEUE: Record<JobName, QueueName> = {
   [JOB.calibrationGenerateForTenant]: QUEUE_MAINTENANCE,
   [JOB.predictiveDailyRisk]: QUEUE_MAINTENANCE,
   [JOB.predictiveDailyRiskForTenant]: QUEUE_MAINTENANCE,
+  [JOB.assetHealthDaily]: QUEUE_MAINTENANCE,
+  [JOB.assetHealthDailyForTenant]: QUEUE_MAINTENANCE,
   [JOB.oeeDailyRollup]: QUEUE_MAINTENANCE,
   [JOB.escalationEvaluate]: QUEUE_MAINTENANCE,
   [JOB.adminHealthScore]: QUEUE_SYSTEM,
@@ -61,14 +65,15 @@ export const JOB_TO_QUEUE: Record<JobName, QueueName> = {
  * are enqueued ad-hoc and don't appear here.
  */
 export const JOB_CRON: Partial<Record<JobName, string>> = {
-  [JOB.pmGenerate]: '0 * * * *',          // hourly
+  [JOB.pmGenerate]: '0 * * * *', // hourly
   [JOB.calibrationGenerateWo]: '0 0 * * *', // midnight
-  [JOB.predictiveDailyRisk]: '0 0 * * *',   // midnight
-  [JOB.oeeDailyRollup]: '0 0 * * *',        // midnight
-  [JOB.escalationEvaluate]: '*/5 * * * *',  // every 5 min
-  [JOB.adminHealthScore]: '0 1 * * *',      // 01:00
-  [JOB.fxSync]: '0 0 * * *',                // midnight
-  [JOB.auditMirror]: '15 0 * * *',          // 00:15 — runs after the others have completed
+  [JOB.predictiveDailyRisk]: '0 0 * * *', // midnight
+  [JOB.oeeDailyRollup]: '0 0 * * *', // midnight
+  [JOB.escalationEvaluate]: '*/5 * * * *', // every 5 min
+  [JOB.adminHealthScore]: '0 1 * * *', // 01:00
+  [JOB.assetHealthDaily]: '0 2 * * *', // 02:00
+  [JOB.fxSync]: '0 0 * * *', // midnight
+  [JOB.auditMirror]: '15 0 * * *', // 00:15 — runs after the others have completed
 };
 
 /**
@@ -84,6 +89,8 @@ export const JOB_PRIORITY: Record<JobName, number> = {
   [JOB.calibrationGenerateForTenant]: 5,
   [JOB.predictiveDailyRisk]: 7,
   [JOB.predictiveDailyRiskForTenant]: 7,
+  [JOB.assetHealthDaily]: 7,
+  [JOB.assetHealthDailyForTenant]: 7,
   [JOB.oeeDailyRollup]: 7,
   [JOB.adminHealthScore]: 8,
   [JOB.fxSync]: 8,
@@ -138,6 +145,8 @@ export const JOB_RETRY: Record<JobName, { attempts: number; backoffDelayMs: numb
   [JOB.calibrationGenerateForTenant]: { attempts: 3, backoffDelayMs: 30_000 },
   [JOB.predictiveDailyRisk]: { attempts: 3, backoffDelayMs: 30_000 },
   [JOB.predictiveDailyRiskForTenant]: { attempts: 3, backoffDelayMs: 30_000 },
+  [JOB.assetHealthDaily]: { attempts: 3, backoffDelayMs: 30_000 },
+  [JOB.assetHealthDailyForTenant]: { attempts: 3, backoffDelayMs: 30_000 },
   [JOB.oeeDailyRollup]: { attempts: 3, backoffDelayMs: 30_000 },
   [JOB.escalationEvaluate]: { attempts: 1, backoffDelayMs: 0 },
   [JOB.adminHealthScore]: { attempts: 3, backoffDelayMs: 30_000 },
@@ -160,6 +169,7 @@ export const JOB_DRIVER_ENV: Partial<Record<JobName, string>> = {
   [JOB.pmGenerate]: 'SCHEDULER_PM_DRIVER',
   [JOB.calibrationGenerateWo]: 'SCHEDULER_CALIBRATION_DRIVER',
   [JOB.predictiveDailyRisk]: 'SCHEDULER_PREDICTIVE_DRIVER',
+  [JOB.assetHealthDaily]: 'SCHEDULER_ASSET_HEALTH_DRIVER',
   [JOB.oeeDailyRollup]: 'SCHEDULER_OEE_DRIVER',
   [JOB.escalationEvaluate]: 'SCHEDULER_ESCALATION_DRIVER',
   [JOB.adminHealthScore]: 'SCHEDULER_ADMIN_DRIVER',
