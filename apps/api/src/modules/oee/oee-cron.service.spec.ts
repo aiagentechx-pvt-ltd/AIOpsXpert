@@ -103,7 +103,7 @@ describe('OeeCronService', () => {
     await service.runOnce();
 
     expect(saveRecord).toHaveBeenCalledOnce();
-    expect(saveRecord).toHaveBeenCalledWith(expect.objectContaining({ availability: 87.5, actualRunTime: 420 }));
+    expect(saveRecord).toHaveBeenCalledWith(expect.objectContaining({ availability: 87.5, actualRunTime: 420, oee: 83.33 }));
   });
 
   it('#359 TC3 the downtime is read for the right tenant and asset', async () => {
