@@ -1,4 +1,4 @@
-﻿"use client";
+﻿'use client';
 
 import React, { useEffect, useState } from 'react';
 import { MasterViewContainer } from '@/components/MasterViewContainer';
@@ -24,8 +24,22 @@ export default function EscalationMatrixPage() {
     } catch (e) {
       // Fallback
       setRules([
-        { id: '1', name: 'High Priority SLA Breach', triggerCondition: 'sla_breach', delayMinutes: 15, escalationAction: 'notify_plant_manager', isActive: true },
-        { id: '2', name: 'Unassigned Emergency', triggerCondition: 'task_not_started', delayMinutes: 10, escalationAction: 'reassign', isActive: true }
+        {
+          id: '1',
+          name: 'High Priority SLA Breach',
+          triggerCondition: 'sla_breach',
+          delayMinutes: 15,
+          escalationAction: 'notify_plant_manager',
+          isActive: true,
+        },
+        {
+          id: '2',
+          name: 'Unassigned Emergency',
+          triggerCondition: 'task_not_started',
+          delayMinutes: 10,
+          escalationAction: 'reassign',
+          isActive: true,
+        },
       ]);
     } finally {
       setLoading(false);
@@ -33,7 +47,7 @@ export default function EscalationMatrixPage() {
   };
 
   const formatCondition = (condition: string) => {
-    return condition.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+    return condition.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
   };
 
   return (
@@ -64,11 +78,15 @@ export default function EscalationMatrixPage() {
               <TableBody>
                 {loading ? (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">Loading escalation rules...</TableCell>
+                    <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                      Loading escalation rules...
+                    </TableCell>
                   </TableRow>
                 ) : rules.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">No escalation rules configured</TableCell>
+                    <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                      No escalation rules configured
+                    </TableCell>
                   </TableRow>
                 ) : (
                   rules.map((r) => (
@@ -82,7 +100,11 @@ export default function EscalationMatrixPage() {
                       <TableCell className="text-muted-foreground">{r.delayMinutes} mins</TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
-                          {r.escalationAction.includes('notify') ? <Bell size={14} className="text-blue-400" /> : <RefreshCw size={14} className="text-emerald-400" />}
+                          {r.escalationAction.includes('notify') ? (
+                            <Bell size={14} className="text-blue-400" />
+                          ) : (
+                            <RefreshCw size={14} className="text-emerald-400" />
+                          )}
                           <span className="text-sm text-white">{formatCondition(r.escalationAction)}</span>
                         </div>
                       </TableCell>

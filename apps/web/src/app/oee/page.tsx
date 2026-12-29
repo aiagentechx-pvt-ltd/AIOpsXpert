@@ -1,33 +1,18 @@
-﻿"use client";
+﻿'use client';
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { MasterViewContainer } from '@/components/MasterViewContainer';
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { 
-  BarChart2,
-  ChevronRight,
-  TrendingDown,
-  TrendingUp,
-  AlertTriangle
-} from 'lucide-react';
+import { BarChart2, ChevronRight, TrendingDown, TrendingUp, AlertTriangle } from 'lucide-react';
 
 import { useEffect } from 'react';
 import { oeeClient } from '@/lib/api';
 import { OeeTrendChart } from '@/components/oee/OeeTrendChart';
 import { OeeBenchmarkWidget } from '@/components/oee/OeeBenchmarkWidget';
-
-
 
 export default function OEEPage() {
   const router = useRouter();
@@ -55,7 +40,6 @@ export default function OEEPage() {
 
   return (
     <div className="page-container space-y-8 animate-in fade-in duration-700">
-      
       <OeeTrendChart assetId="asset-1" />
 
       <OeeBenchmarkWidget />
@@ -70,7 +54,7 @@ export default function OEEPage() {
           </Button>
         }
       >
-        {(viewMode) => (
+        {(viewMode) =>
           viewMode === 'table' ? (
             <div className="table-wrapper glass border-border overflow-hidden">
               <Table>
@@ -86,12 +70,18 @@ export default function OEEPage() {
                 </TableHeader>
                 <TableBody>
                   {oeeRecords.map((record) => (
-                    <TableRow key={record.id} className="border-border hover:bg-muted/30 transition-colors cursor-pointer group" onClick={() => router.push(`/oee/${record.id}`)}>
+                    <TableRow
+                      key={record.id}
+                      className="border-border hover:bg-muted/30 transition-colors cursor-pointer group"
+                      onClick={() => router.push(`/oee/${record.id}`)}
+                    >
                       <TableCell>
                         <div className="flex items-center gap-3">
-                          <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${
-                            record.oee < 60 ? 'bg-rose-500/10 text-rose-500' : 'bg-primary/10 text-primary'
-                          }`}>
+                          <div
+                            className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${
+                              record.oee < 60 ? 'bg-rose-500/10 text-rose-500' : 'bg-primary/10 text-primary'
+                            }`}
+                          >
                             <BarChart2 size={18} />
                           </div>
                           <div className="font-bold text-foreground">{record.assetId}</div>
@@ -104,7 +94,9 @@ export default function OEEPage() {
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-2">
                           <TrendingUp size={14} className="text-emerald-500" />
-                          <span className={`font-bold ${record.oee < 60 ? 'text-rose-500' : record.oee > 80 ? 'text-emerald-500' : 'text-amber-500'}`}>
+                          <span
+                            className={`font-bold ${record.oee < 60 ? 'text-rose-500' : record.oee > 80 ? 'text-emerald-500' : 'text-amber-500'}`}
+                          >
                             {record.oee}%
                           </span>
                         </div>
@@ -117,22 +109,31 @@ export default function OEEPage() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {oeeRecords.map((record) => (
-                <Card key={record.id} className={`glass border-border transition-all group overflow-hidden ${record.status === 'critical' ? 'hover:border-rose-500/50 border-rose-500/20' : 'hover:border-primary/50'}`}>
+                <Card
+                  key={record.id}
+                  className={`glass border-border transition-all group overflow-hidden ${record.status === 'critical' ? 'hover:border-rose-500/50 border-rose-500/20' : 'hover:border-primary/50'}`}
+                >
                   <CardHeader className="pb-4">
                     <div className="flex justify-between items-start">
-                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${record.oee < 60 ? 'bg-rose-500/10 text-rose-500' : 'bg-muted text-foreground group-hover:bg-primary group-hover:text-primary-foreground'}`}>
+                      <div
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${record.oee < 60 ? 'bg-rose-500/10 text-rose-500' : 'bg-muted text-foreground group-hover:bg-primary group-hover:text-primary-foreground'}`}
+                      >
                         <BarChart2 size={20} />
                       </div>
                       <div className="flex items-center gap-2">
                         <TrendingUp size={16} className="text-emerald-500" />
-                        <span className={`text-2xl font-bold font-heading ${record.oee < 60 ? 'text-rose-500' : record.oee > 80 ? 'text-emerald-500' : 'text-amber-500'}`}>
+                        <span
+                          className={`text-2xl font-bold font-heading ${record.oee < 60 ? 'text-rose-500' : record.oee > 80 ? 'text-emerald-500' : 'text-amber-500'}`}
+                        >
                           {record.oee}%
                         </span>
                       </div>
                     </div>
                     <div className="mt-4">
                       <CardTitle className="text-lg font-bold font-heading line-clamp-1">{record.assetId}</CardTitle>
-                      <CardDescription className="text-[10px] uppercase tracking-tighter mt-1">Date: {formatDate(record.date)}</CardDescription>
+                      <CardDescription className="text-[10px] uppercase tracking-tighter mt-1">
+                        Date: {formatDate(record.date)}
+                      </CardDescription>
                     </div>
                   </CardHeader>
                   <CardContent className="space-y-4">
@@ -151,7 +152,12 @@ export default function OEEPage() {
                       </div>
                     </div>
                     <div className="flex items-center justify-end pt-2">
-                      <Button variant="ghost" size="sm" className={`h-8 text-[10px] uppercase font-bold ${record.status === 'critical' ? 'text-rose-500 hover:text-rose-500 hover:bg-rose-500/10' : 'text-primary hover:text-primary hover:bg-primary/10'}`} onClick={() => router.push(`/oee/${record.id}`)}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className={`h-8 text-[10px] uppercase font-bold ${record.status === 'critical' ? 'text-rose-500 hover:text-rose-500 hover:bg-rose-500/10' : 'text-primary hover:text-primary hover:bg-primary/10'}`}
+                        onClick={() => router.push(`/oee/${record.id}`)}
+                      >
                         View Details <ChevronRight size={14} className="ml-1" />
                       </Button>
                     </div>
@@ -160,7 +166,7 @@ export default function OEEPage() {
               ))}
             </div>
           )
-        )}
+        }
       </MasterViewContainer>
     </div>
   );

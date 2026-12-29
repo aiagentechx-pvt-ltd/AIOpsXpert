@@ -1,28 +1,15 @@
-﻿"use client";
+﻿'use client';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { MasterViewContainer } from '@/components/MasterViewContainer';
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { 
-  Settings,
-  ChevronRight,
-  Activity
-} from 'lucide-react';
+import { Settings, ChevronRight, Activity } from 'lucide-react';
 
 import { automationClient } from '@/lib/api';
-
-
 
 export default function AutomationsPage() {
   const router = useRouter();
@@ -55,12 +42,8 @@ export default function AutomationsPage() {
 
   return (
     <div className="page-container space-y-8 animate-in fade-in duration-700">
-      <MasterViewContainer
-        title="Automations"
-        onSearch={() => {}}
-        onAdd={() => router.push('/automations/new')}
-      >
-        {(viewMode) => (
+      <MasterViewContainer title="Automations" onSearch={() => {}} onAdd={() => router.push('/automations/new')}>
+        {(viewMode) =>
           viewMode === 'table' ? (
             <div className="table-wrapper glass border-border overflow-hidden">
               <Table>
@@ -76,7 +59,11 @@ export default function AutomationsPage() {
                 </TableHeader>
                 <TableBody>
                   {automations.map((rule) => (
-                    <TableRow key={rule.id} className="border-border hover:bg-muted/30 transition-colors cursor-pointer group" onClick={() => router.push(`/automations/${rule.id}`)}>
+                    <TableRow
+                      key={rule.id}
+                      className="border-border hover:bg-muted/30 transition-colors cursor-pointer group"
+                      onClick={() => router.push(`/automations/${rule.id}`)}
+                    >
                       <TableCell>
                         <div className="flex items-center gap-3">
                           <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-all">
@@ -92,7 +79,9 @@ export default function AutomationsPage() {
                         {rule.isActive ? (
                           <Badge className="bg-emerald-500/20 text-emerald-500 border-none text-[10px] uppercase">Active</Badge>
                         ) : (
-                          <Badge variant="secondary" className="text-[10px] uppercase">Inactive</Badge>
+                          <Badge variant="secondary" className="text-[10px] uppercase">
+                            Inactive
+                          </Badge>
                         )}
                       </TableCell>
                       <TableCell className="text-right">
@@ -118,7 +107,9 @@ export default function AutomationsPage() {
                         {rule.isActive ? (
                           <Badge className="bg-emerald-500/20 text-emerald-500 border-none text-[10px] uppercase">Active</Badge>
                         ) : (
-                          <Badge variant="secondary" className="text-[10px] uppercase">Inactive</Badge>
+                          <Badge variant="secondary" className="text-[10px] uppercase">
+                            Inactive
+                          </Badge>
                         )}
                       </div>
                     </div>
@@ -138,7 +129,12 @@ export default function AutomationsPage() {
                       </div>
                     </div>
                     <div className="flex items-center justify-end pt-2">
-                      <Button variant="ghost" size="sm" className="h-8 text-[10px] uppercase font-bold text-primary hover:text-primary hover:bg-primary/10" onClick={() => router.push(`/automations/${rule.id}`)}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 text-[10px] uppercase font-bold text-primary hover:text-primary hover:bg-primary/10"
+                        onClick={() => router.push(`/automations/${rule.id}`)}
+                      >
                         Edit Rule <ChevronRight size={14} className="ml-1" />
                       </Button>
                     </div>
@@ -147,7 +143,7 @@ export default function AutomationsPage() {
               ))}
             </div>
           )
-        )}
+        }
       </MasterViewContainer>
     </div>
   );

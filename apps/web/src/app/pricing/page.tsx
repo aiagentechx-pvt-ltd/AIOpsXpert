@@ -1,4 +1,4 @@
-﻿"use client";
+﻿'use client';
 
 import React, { useState, useEffect } from 'react';
 import { Check, X, Zap, Shield, Globe, Award } from 'lucide-react';
@@ -51,10 +51,10 @@ export default function PricingPage() {
   return (
     <div className="page-container py-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="text-center max-w-3xl mx-auto mb-16">
-        <Badge className="bg-primary/10 text-primary border-primary/20 mb-4 px-4 py-1 uppercase tracking-widest text-[10px]">Tiered Subscription</Badge>
-        <h1 className="text-5xl font-bold text-white font-heading tracking-tight mb-4">
-          Choose Your Scale
-        </h1>
+        <Badge className="bg-primary/10 text-primary border-primary/20 mb-4 px-4 py-1 uppercase tracking-widest text-[10px]">
+          Tiered Subscription
+        </Badge>
+        <h1 className="text-5xl font-bold text-white font-heading tracking-tight mb-4">Choose Your Scale</h1>
         <p className="text-xl text-muted-foreground">
           From solo contractors to global factory networks, we have a plan for your growth.
         </p>
@@ -62,13 +62,18 @@ export default function PricingPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
         {plans.map((plan, idx) => (
-          <Card key={idx} className={`glass relative overflow-hidden flex flex-col transition-all duration-500 hover:translate-y-[-8px] ${plan.tier === 'pro' ? 'border-primary/50 shadow-[0_0_40px_rgba(var(--primary),0.1)]' : 'border-border'}`}>
+          <Card
+            key={idx}
+            className={`glass relative overflow-hidden flex flex-col transition-all duration-500 hover:translate-y-[-8px] ${plan.tier === 'pro' ? 'border-primary/50 shadow-[0_0_40px_rgba(var(--primary),0.1)]' : 'border-border'}`}
+          >
             {plan.tier === 'pro' && (
               <div className="absolute top-0 right-0">
-                <div className="bg-primary text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg uppercase tracking-wider">Most Popular</div>
+                <div className="bg-primary text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg uppercase tracking-wider">
+                  Most Popular
+                </div>
               </div>
             )}
-            
+
             <CardHeader className="p-6">
               <CardTitle className="text-xl font-bold text-white font-heading mb-1">{plan.name}</CardTitle>
               <div className="flex items-baseline gap-1 mb-4">
@@ -82,18 +87,18 @@ export default function PricingPage() {
               <div className="space-y-3">
                 <p className="text-[10px] font-bold text-white/40 uppercase tracking-[0.2em]">Limits</p>
                 <div className="space-y-2">
-                   <div className="flex items-center gap-2 text-xs text-white/80">
-                      <Check size={12} className="text-primary" />
-                      <span>{plan.limits.maxAssets === -1 ? 'Unlimited' : plan.limits.maxAssets} Assets</span>
-                   </div>
-                   <div className="flex items-center gap-2 text-xs text-white/80">
-                      <Check size={12} className="text-primary" />
-                      <span>{plan.limits.maxUsers === -1 ? 'Unlimited' : plan.limits.maxUsers} Users</span>
-                   </div>
-                   <div className="flex items-center gap-2 text-xs text-white/80">
-                      <Check size={12} className="text-primary" />
-                      <span>{plan.limits.maxSites === -1 ? 'Unlimited' : plan.limits.maxSites} Sites</span>
-                   </div>
+                  <div className="flex items-center gap-2 text-xs text-white/80">
+                    <Check size={12} className="text-primary" />
+                    <span>{plan.limits.maxAssets === -1 ? 'Unlimited' : plan.limits.maxAssets} Assets</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-white/80">
+                    <Check size={12} className="text-primary" />
+                    <span>{plan.limits.maxUsers === -1 ? 'Unlimited' : plan.limits.maxUsers} Users</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-white/80">
+                    <Check size={12} className="text-primary" />
+                    <span>{plan.limits.maxSites === -1 ? 'Unlimited' : plan.limits.maxSites} Sites</span>
+                  </div>
                 </div>
 
                 <p className="text-[10px] font-bold text-white/40 uppercase tracking-[0.2em] mt-6">Features</p>
@@ -109,7 +114,7 @@ export default function PricingPage() {
             </CardContent>
 
             <CardFooter className="p-6 border-t border-border bg-white/[0.02]">
-              <Button 
+              <Button
                 onClick={() => handleUpgrade(plan.id)}
                 disabled={submitting === plan.id}
                 className={`w-full h-10 text-xs font-bold tracking-wide transition-all ${plan.tier === 'pro' ? 'btn-premium' : 'glass border-border text-white hover:bg-white/10'}`}

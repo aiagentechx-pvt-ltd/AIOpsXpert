@@ -1,4 +1,4 @@
-﻿"use client";
+﻿'use client';
 
 import React, { useEffect, useState } from 'react';
 import { oeeClient } from '@/lib/api';
@@ -48,7 +48,7 @@ export const OeeBenchmarkWidget = () => {
     fetch();
   }, [groupBy, days]);
 
-  const maxOee = data.length ? Math.max(...data.map(d => d.avgOee), 1) : 100;
+  const maxOee = data.length ? Math.max(...data.map((d) => d.avgOee), 1) : 100;
 
   return (
     <Card className="glass border-border bg-black/20">
@@ -98,12 +98,16 @@ export const OeeBenchmarkWidget = () => {
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-foreground font-medium truncate max-w-[140px]">{row.group}</span>
                   <div className="flex items-center gap-3 text-muted-foreground">
-                    <span>A: <span className="text-foreground font-mono">{row.avgAvailability}%</span></span>
-                    <span>P: <span className="text-foreground font-mono">{row.avgPerformance}%</span></span>
-                    <span>Q: <span className="text-foreground font-mono">{row.avgQuality}%</span></span>
-                    <span className={`font-bold font-mono text-sm ${OEE_TEXT(row.avgOee)}`}>
-                      {row.avgOee}%
+                    <span>
+                      A: <span className="text-foreground font-mono">{row.avgAvailability}%</span>
                     </span>
+                    <span>
+                      P: <span className="text-foreground font-mono">{row.avgPerformance}%</span>
+                    </span>
+                    <span>
+                      Q: <span className="text-foreground font-mono">{row.avgQuality}%</span>
+                    </span>
+                    <span className={`font-bold font-mono text-sm ${OEE_TEXT(row.avgOee)}`}>{row.avgOee}%</span>
                   </div>
                 </div>
                 <div className="h-2 rounded-full bg-background overflow-hidden">
@@ -116,9 +120,15 @@ export const OeeBenchmarkWidget = () => {
               </div>
             ))}
             <div className="flex items-center gap-3 pt-2 border-t border-border text-[10px] text-muted-foreground">
-              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-emerald-500 inline-block" /> ≥80% World-class</span>
-              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-amber-400 inline-block" /> 60–79% Acceptable</span>
-              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-rose-500 inline-block" /> &lt;60% Critical</span>
+              <span className="flex items-center gap-1">
+                <span className="w-2 h-2 rounded-sm bg-emerald-500 inline-block" /> ≥80% World-class
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="w-2 h-2 rounded-sm bg-amber-400 inline-block" /> 60–79% Acceptable
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="w-2 h-2 rounded-sm bg-rose-500 inline-block" /> &lt;60% Critical
+              </span>
             </div>
           </div>
         )}

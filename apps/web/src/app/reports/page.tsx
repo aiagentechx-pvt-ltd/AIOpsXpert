@@ -1,19 +1,19 @@
-﻿"use client";
+﻿'use client';
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { reportClient } from '@/lib/api';
-import { 
-  BarChart3, 
-  LayoutDashboard, 
-  Clock, 
-  Share2, 
+import {
+  BarChart3,
+  LayoutDashboard,
+  Clock,
+  Share2,
   Plus,
   ChevronRight,
   TrendingUp,
   PieChart,
   Settings2,
-  Activity
+  Activity,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -38,9 +38,33 @@ export default function ReportsPage() {
   }, []);
 
   const preBuiltReports = [
-    { id: 'mttr', name: 'MTTR Analysis', description: 'Mean Time To Repair trends across assets.', type: 'pre_built', metric: 'MTTR', icon: TrendingUp, color: 'text-rose-400' },
-    { id: 'mtbf', name: 'MTBF Report', description: 'Mean Time Between Failures reliability tracking.', type: 'pre_built', metric: 'MTBF', icon: BarChart3, color: 'text-blue-400' },
-    { id: 'pm-compliance', name: 'PM Compliance', description: 'Preventive maintenance completion rates.', type: 'pre_built', metric: 'PM_COMPLIANCE', icon: PieChart, color: 'text-emerald-400' },
+    {
+      id: 'mttr',
+      name: 'MTTR Analysis',
+      description: 'Mean Time To Repair trends across assets.',
+      type: 'pre_built',
+      metric: 'MTTR',
+      icon: TrendingUp,
+      color: 'text-rose-400',
+    },
+    {
+      id: 'mtbf',
+      name: 'MTBF Report',
+      description: 'Mean Time Between Failures reliability tracking.',
+      type: 'pre_built',
+      metric: 'MTBF',
+      icon: BarChart3,
+      color: 'text-blue-400',
+    },
+    {
+      id: 'pm-compliance',
+      name: 'PM Compliance',
+      description: 'Preventive maintenance completion rates.',
+      type: 'pre_built',
+      metric: 'PM_COMPLIANCE',
+      icon: PieChart,
+      color: 'text-emerald-400',
+    },
   ];
 
   return (
@@ -49,7 +73,8 @@ export default function ReportsPage() {
         <div>
           <h1 className="text-5xl font-extrabold text-white font-heading tracking-tight text-glow">Intelligence Hub</h1>
           <p className="text-muted-foreground mt-3 text-lg max-w-2xl">
-            Empower your facility with data-driven decisions. Access deep reliability analytics or build bespoke operational dashboards.
+            Empower your facility with data-driven decisions. Access deep reliability analytics or build bespoke operational
+            dashboards.
           </p>
         </div>
         <div className="flex items-center gap-4">
@@ -74,20 +99,32 @@ export default function ReportsPage() {
           </h2>
           <span className="text-xs text-muted-foreground uppercase tracking-widest font-bold">Standard Benchmarks</span>
         </div>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {preBuiltReports.map((report) => (
-            <Card key={report.id} className="glass border-border hover:border-primary/50 transition-all group cursor-pointer overflow-hidden relative shadow-2xl">
+            <Card
+              key={report.id}
+              className="glass border-border hover:border-primary/50 transition-all group cursor-pointer overflow-hidden relative shadow-2xl"
+            >
               <div className="absolute -right-8 -top-8 w-32 h-32 bg-primary/5 rounded-full blur-3xl group-hover:bg-primary/10 transition-all duration-500"></div>
               <CardHeader className="p-8">
-                <div className={`w-14 h-14 rounded-2xl bg-background flex items-center justify-center ${report.color} mb-6 border border-border group-hover:scale-110 group-hover:shadow-[0_0_20px_rgba(255,255,255,0.05)] transition-all duration-500`}>
+                <div
+                  className={`w-14 h-14 rounded-2xl bg-background flex items-center justify-center ${report.color} mb-6 border border-border group-hover:scale-110 group-hover:shadow-[0_0_20px_rgba(255,255,255,0.05)] transition-all duration-500`}
+                >
                   <report.icon size={28} />
                 </div>
-                <CardTitle className="text-2xl text-white group-hover:text-primary transition-colors font-heading">{report.name}</CardTitle>
-                <CardDescription className="text-muted-foreground text-sm leading-relaxed mt-2">{report.description}</CardDescription>
+                <CardTitle className="text-2xl text-white group-hover:text-primary transition-colors font-heading">
+                  {report.name}
+                </CardTitle>
+                <CardDescription className="text-muted-foreground text-sm leading-relaxed mt-2">
+                  {report.description}
+                </CardDescription>
               </CardHeader>
               <CardContent className="px-8 pb-8">
-                <Button variant="ghost" className="w-full justify-between text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground hover:text-white p-0 group-hover:translate-x-1 transition-transform">
+                <Button
+                  variant="ghost"
+                  className="w-full justify-between text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground hover:text-white p-0 group-hover:translate-x-1 transition-transform"
+                >
                   View Analytics <ChevronRight size={14} />
                 </Button>
               </CardContent>
@@ -132,13 +169,20 @@ export default function ReportsPage() {
                 <Card className="glass border-border hover:border-secondary/50 transition-all group overflow-hidden shadow-xl hover:-translate-y-1">
                   <CardHeader className="p-6">
                     <div className="flex justify-between items-start">
-                      <Badge variant="outline" className="bg-secondary/10 text-secondary border-secondary/20 px-3 py-1 font-bold">CUSTOM</Badge>
+                      <Badge variant="outline" className="bg-secondary/10 text-secondary border-secondary/20 px-3 py-1 font-bold">
+                        CUSTOM
+                      </Badge>
                       <div className="flex gap-3">
-                         {report.isShared && <Share2 size={16} className="text-muted-foreground" />}
-                         <Settings2 size={16} className="text-muted-foreground hover:text-white cursor-pointer transition-colors" />
+                        {report.isShared && <Share2 size={16} className="text-muted-foreground" />}
+                        <Settings2
+                          size={16}
+                          className="text-muted-foreground hover:text-white cursor-pointer transition-colors"
+                        />
                       </div>
                     </div>
-                    <CardTitle className="text-xl text-white mt-6 group-hover:text-secondary transition-colors font-heading">{report.name}</CardTitle>
+                    <CardTitle className="text-xl text-white mt-6 group-hover:text-secondary transition-colors font-heading">
+                      {report.name}
+                    </CardTitle>
                     <div className="flex items-center gap-3 mt-3">
                       <div className="w-6 h-6 rounded-full bg-background flex items-center justify-center border border-border">
                         <span className="text-[10px] text-white font-bold">{report.createdBy?.charAt(0) || 'S'}</span>
