@@ -66,6 +66,11 @@ function hasCookie(name: string): boolean {
   return document.cookie.split('; ').some((cookie) => cookie.startsWith(`${name}=`));
 }
 
+/** False when nobody is signed in. A sign-out deletes this cookie before it calls the sign-in service. */
+export function hasSignInCookie(): boolean {
+  return hasCookie(AUTH_COOKIE);
+}
+
 function deleteCookie(name: string) {
   if (typeof document === 'undefined') return;
   document.cookie = `${name}=; path=/; max-age=0`;
@@ -91,7 +96,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     // Without this cookie the user signed out, also when the proxy could not delete its own cookies.
-    if (!hasCookie(AUTH_COOKIE)) {
+    if (!hasSignInCookie()) {
       setLoading(false);
       return;
     }

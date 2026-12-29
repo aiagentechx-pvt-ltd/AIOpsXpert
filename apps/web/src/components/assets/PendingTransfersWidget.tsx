@@ -1,7 +1,8 @@
-"use client";
+'use client';
 
 import React, { useEffect, useState } from 'react';
 import { assetClient } from '@/lib/api';
+import { readAnswer } from '@/lib/calibration-schedule-form';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Truck, ArrowRight, Clock, RefreshCw, CheckCircle2 } from 'lucide-react';
@@ -32,8 +33,7 @@ export const PendingTransfersWidget = () => {
   const fetchTransfers = async () => {
     setLoading(true);
     try {
-      const data = await assetClient.getPendingTransfers();
-      setTransfers((data as any[]) ?? []);
+      setTransfers(readAnswer(await assetClient.getPendingTransfers()) ?? []);
     } catch {
       setTransfers([]);
     } finally {
@@ -56,7 +56,9 @@ export const PendingTransfersWidget = () => {
   };
 
   if (loading) {
-    return <div className="h-16 animate-pulse bg-slate-100 dark:bg-background rounded-xl border border-slate-200 dark:border-border mb-6" />;
+    return (
+      <div className="h-16 animate-pulse bg-slate-100 dark:bg-background rounded-xl border border-slate-200 dark:border-border mb-6" />
+    );
   }
 
   // Premium UI Standard: When empty, just show a sleek horizontal banner instead of a giant box
@@ -68,9 +70,16 @@ export const PendingTransfersWidget = () => {
             <div className="p-2 bg-emerald-100 dark:bg-emerald-500/20 rounded-full">
               <CheckCircle2 size={18} />
             </div>
-            <span className="font-semibold text-sm">All assets are currently at their designated sites. No pending transfers.</span>
+            <span className="font-semibold text-sm">
+              All assets are currently at their designated sites. No pending transfers.
+            </span>
           </div>
-          <Button variant="ghost" size="sm" onClick={fetchTransfers} className="text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-500/20">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={fetchTransfers}
+            className="text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-500/20"
+          >
             <RefreshCw size={14} className="mr-2" /> Refresh
           </Button>
         </CardContent>
@@ -90,7 +99,12 @@ export const PendingTransfersWidget = () => {
               {transfers.length} Action Required
             </Badge>
           </div>
-          <Button variant="ghost" size="sm" onClick={fetchTransfers} className="text-slate-500 hover:text-slate-900 dark:text-muted-foreground dark:hover:text-white">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={fetchTransfers}
+            className="text-slate-500 hover:text-slate-900 dark:text-muted-foreground dark:hover:text-white"
+          >
             <RefreshCw size={14} className="mr-2" /> Refresh
           </Button>
         </div>
@@ -99,7 +113,10 @@ export const PendingTransfersWidget = () => {
           {transfers.slice(0, 3).map((t) => {
             const cfg = STATUS_CONFIG[t.status] ?? { label: t.status, color: 'text-slate-500', bg: 'bg-slate-100' };
             return (
-              <div key={t.id} className="p-3 rounded-lg border border-slate-200 dark:border-border bg-slate-50 dark:bg-white/[0.02] hover:bg-slate-100 dark:hover:bg-white/[0.04] transition-colors">
+              <div
+                key={t.id}
+                className="p-3 rounded-lg border border-slate-200 dark:border-border bg-slate-50 dark:bg-white/[0.02] hover:bg-slate-100 dark:hover:bg-white/[0.04] transition-colors"
+              >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-semibold text-slate-900 dark:text-white truncate">
@@ -112,9 +129,7 @@ export const PendingTransfersWidget = () => {
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-1.5 shrink-0">
-                    <Badge className={`${cfg.bg} ${cfg.color} border-none text-[10px]`}>
-                      {cfg.label}
-                    </Badge>
+                    <Badge className={`${cfg.bg} ${cfg.color} border-none text-[10px]`}>{cfg.label}</Badge>
                     <div className="flex items-center gap-1 text-[10px] text-slate-500 dark:text-muted-foreground">
                       <Clock size={10} />
                       {formatDate(t.transferredAt)}
@@ -127,7 +142,9 @@ export const PendingTransfersWidget = () => {
         </div>
         {transfers.length > 3 && (
           <div className="mt-4 text-center">
-            <Button variant="link" className="text-xs text-primary">View all {transfers.length} pending transfers →</Button>
+            <Button variant="link" className="text-xs text-primary">
+              View all {transfers.length} pending transfers →
+            </Button>
           </div>
         )}
       </CardContent>
