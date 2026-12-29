@@ -4,6 +4,7 @@ import React from 'react';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
 import { cn } from '@/lib/utils';
+import { ROUTES } from '@/constants/routes';
 import { useLayout } from './LayoutProvider';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -32,10 +33,10 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
 
   // The Back button can open a page again after a sign-out, without asking the server.
   React.useEffect(() => {
-    if (isSignedOut && !isSignInLoading && pathname !== '/login') router.replace('/login');
+    if (isSignedOut && !isSignInLoading && pathname !== ROUTES.LOGIN) router.replace(ROUTES.LOGIN);
   }, [isSignedOut, isSignInLoading, pathname, router]);
 
-  if (pathname === '/login') {
+  if (pathname === ROUTES.LOGIN) {
     return <>{children}</>;
   }
 
