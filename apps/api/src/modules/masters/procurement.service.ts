@@ -1,5 +1,12 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { PROCUREMENT_REPOSITORY, ProcurementRepository, Vendor, ServiceContract, TenantContext, EntityNotFoundError } from '@aiopsxpert/domain';
+import {
+  PROCUREMENT_REPOSITORY,
+  ProcurementRepository,
+  Vendor,
+  ServiceContract,
+  TenantContext,
+  EntityNotFoundError,
+} from '@aiopsxpert/domain';
 import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
@@ -7,7 +14,7 @@ export class ProcurementService {
   constructor(
     @Inject(PROCUREMENT_REPOSITORY)
     private readonly procurementRepository: ProcurementRepository,
-    private readonly tenantContext: TenantContext
+    private readonly tenantContext: TenantContext,
   ) {}
 
   private get tenantId(): string {
@@ -28,7 +35,7 @@ export class ProcurementService {
     return this.procurementRepository.saveVendor({
       ...data,
       id: uuidv4(),
-      tenantId: this.tenantId
+      tenantId: this.tenantId,
     });
   }
 
@@ -54,7 +61,7 @@ export class ProcurementService {
     return this.procurementRepository.saveContract({
       ...data,
       id: uuidv4(),
-      tenantId: this.tenantId
+      tenantId: this.tenantId,
     });
   }
 
@@ -64,7 +71,7 @@ export class ProcurementService {
       ...contract,
       ...data,
       id,
-      tenantId: this.tenantId
+      tenantId: this.tenantId,
     });
   }
 
@@ -76,8 +83,8 @@ export class ProcurementService {
     const in30Days = new Date();
     in30Days.setDate(now.getDate() + 30);
 
-    const active = contracts.filter(c => c.isActive && new Date(c.endDate) > now);
-    const expiringSoon = contracts.filter(c => {
+    const active = contracts.filter((c) => c.isActive && new Date(c.endDate) > now);
+    const expiringSoon = contracts.filter((c) => {
       const end = new Date(c.endDate);
       return end > now && end <= in30Days;
     });
@@ -92,17 +99,17 @@ export class ProcurementService {
 
     const totalMonthlyValue = active.reduce((sum, c) => sum + toMonthly(c), 0);
 
-    const slasWithResponse = active.filter(c => c.responseSlaMinutes);
+    const slasWithResponse = active.filter((c) => c.responseSlaMinutes);
     const avgResponseSla = slasWithResponse.length
       ? slasWithResponse.reduce((sum, c) => sum + (c.responseSlaMinutes ?? 0), 0) / slasWithResponse.length
       : null;
 
-    const slasWithResolution = active.filter(c => c.resolutionSlaMinutes);
+    const slasWithResolution = active.filter((c) => c.resolutionSlaMinutes);
     const avgResolutionSla = slasWithResolution.length
       ? slasWithResolution.reduce((sum, c) => sum + (c.resolutionSlaMinutes ?? 0), 0) / slasWithResolution.length
       : null;
 
-    const coverageTypes = [...new Set(active.map(c => c.coverageType))];
+    const coverageTypes = [...new Set(active.map((c) => c.coverageType))];
 
     return {
       vendorId: vendor.id,
@@ -118,7 +125,7 @@ export class ProcurementService {
       avgResponseSlaMinutes: avgResponseSla !== null ? Math.round(avgResponseSla) : null,
       avgResolutionSlaMinutes: avgResolutionSla !== null ? Math.round(avgResolutionSla) : null,
       coverageTypes,
-      expiringContracts: expiringSoon.map(c => ({
+      expiringContracts: expiringSoon.map((c) => ({
         contractId: c.id,
         contractNumber: c.contractNumber,
         endDate: c.endDate,
