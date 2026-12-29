@@ -139,7 +139,7 @@ describe('OeeCronService', () => {
     ]);
   });
 
-  /** The record of an earlier day. Its OEE is what the rule reads, so the other figures are left out. */
+  /** The record of an earlier day, with only the two figures that the rule reads. */
   function earlierDay(oee: number, plannedProductionTime = 480): OeeRecord {
     return stub<OeeRecord>({ oee, plannedProductionTime });
   }
