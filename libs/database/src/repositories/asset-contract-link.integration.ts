@@ -77,6 +77,7 @@ describe('The contract of an asset', () => {
     const press = await storeLeasedPress();
     const unitOfWork = new TypeOrmUnitOfWork(AppDataSource);
     const firstContractId = uuidv4();
+    // Resolves once the first change holds the lock.
     let reportFirstRead = () => {};
     const firstHasRead = new Promise<void>((resolve) => (reportFirstRead = resolve));
 
