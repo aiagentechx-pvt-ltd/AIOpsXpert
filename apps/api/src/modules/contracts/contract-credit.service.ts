@@ -89,6 +89,12 @@ export class ContractCreditService implements OnModuleInit {
 
     if (workOrderId) {
       const existing = await this.creditRepo.findOpenForWorkOrder(tenantId, contract.id, workOrderId);
+      if (existing && existing.status !== ContractCreditStatus.Earned) {
+        this.logger.warn(
+          `Credit ${existing.id} is ${existing.status}, so a repeated breach leaves it unchanged (${existing.breachMinutes} minutes recorded, ${input.breachMinutes} reported)`,
+        );
+        return existing;
+      }
       if (existing) {
         return this.recomputeExisting(tenantId, existing, contract, asset, input);
       }

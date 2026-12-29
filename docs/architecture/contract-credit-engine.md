@@ -218,6 +218,8 @@ If the SLA engine emits a follow-up `sla.breached` for the same WO with extended
 
 This is idempotent — running the engine N times on the same event produces the same row content. See [`docs/architecture/idempotency.md`](idempotency.md) for the project's idempotency guarantees.
 
+Only a credit with status `earned` follows a repeated breach. A claimed, applied, disputed or void credit stays as it is, and the API logs a warning with its id and status. A manual recalculation is not limited by the status.
+
 ---
 
 ## UI Surfaces
