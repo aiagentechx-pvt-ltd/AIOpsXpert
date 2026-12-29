@@ -77,11 +77,7 @@ export class RecurrenceEngine {
       return addIntervalsUntilAfter(dueAt, schedule.intervalValue * HOUR_IN_MS, now);
     }
     // Days are added on the local clock, so that the clock time stays when the clocks change.
-    const localDueAt = addIntervalsUntilAfter(
-      toLocalClock(dueAt, tz),
-      schedule.intervalValue * DAY_IN_MS,
-      toLocalClock(now, tz),
-    );
+    const localDueAt = addIntervalsUntilAfter(toLocalClock(dueAt, tz), schedule.intervalValue * DAY_IN_MS, toLocalClock(now, tz));
     return fromLocalClock(localDueAt, tz);
   }
 
