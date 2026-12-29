@@ -17,20 +17,21 @@ import { BaseRequest } from '../base';
 import { PmCategory, PmScheduleStatus, WorkOrderPriority, IntervalType } from '@aiopsxpert/domain';
 
 /** Ten years. */
-const MAX_INTERVAL_DAYS = 3650;
-const MAX_INTERVAL_READING = 1_000_000;
+const MAX_SCHEDULE_INTERVAL_DAYS = 3650;
+const MAX_INTERVAL_OTHER_TYPES = 1_000_000;
 // Counts characters as the database does. `MaxLength` counts some of them less often, such as parts of an emoji.
 const SCHEDULE_NAME_PATTERN = /^.{1,255}$/su;
 
-/** The longest interval of a schedule. Without a type it is the one for meter readings. */
+/** The longest interval of a schedule. Without a type it is the one for every type except days. */
 export function maxIntervalValue(intervalType?: IntervalType): number {
-  return intervalType === IntervalType.Days ? MAX_INTERVAL_DAYS : MAX_INTERVAL_READING;
+  return intervalType === IntervalType.Days ? MAX_SCHEDULE_INTERVAL_DAYS : MAX_INTERVAL_OTHER_TYPES;
 }
 
 export class CreatePmScheduleRequest extends BaseRequest {
   @IsScheduleName() name!: string;
   @IsString() @IsOptional() description?: string;
   @IsEnum(PmCategory) category!: PmCategory;
+  // Loose, like the database: it also stores ids without a UUID version. The same for the other ids of a schedule.
   @IsUUID('loose') assetId!: string;
   @IsArray() @IsOptional() assetIds?: string[];
   @IsUUID('loose') siteId!: string;
@@ -95,7 +96,10 @@ function IsScheduleName(): PropertyDecorator {
 
 /** Reads the `intervalType` of the same request. */
 function IsWithinIntervalLimit(): PropertyDecorator {
-  const limitOf = (request: object | undefined) => maxIntervalValue((request as { intervalType?: IntervalType }).intervalType);
+  const limitOf = (request?: object) =>
+    request instanceof CreatePmScheduleRequest || request instanceof UpdatePmScheduleRequest
+      ? maxIntervalValue(request.intervalType)
+      : maxIntervalValue();
   return ValidateBy({
     name: 'isWithinIntervalLimit',
     validator: {

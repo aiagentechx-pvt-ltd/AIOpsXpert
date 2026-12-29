@@ -217,7 +217,7 @@ describe('PmService (Integration)', () => {
         stored: { intervalType: IntervalType.OdometerKm, intervalValue: 10_000 },
         body: { intervalType: 'days' },
       },
-    ])('#544 TC2 a change is checked with the stored interval type: $problem', async ({ stored, body }) => {
+    ])('#544 TC2 a change is checked with the stored interval type: $problem is refused', async ({ stored, body }) => {
       pmRepo.findById.mockResolvedValue({ id: 's1', ...stored });
 
       await expect(service.updateSchedule('s1', change(body), 'user1')).rejects.toThrow(ValidationError);

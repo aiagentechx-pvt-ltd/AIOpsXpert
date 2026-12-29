@@ -38,8 +38,8 @@ describe('Maintenance schedule requests', () => {
     { value: 'a name of 256 characters', result: 'refused', sent: { name: 'n'.repeat(256) }, refused: ['name'] },
     { value: 'a name of 128 hearts', result: 'refused', sent: { name: HEART.repeat(128) }, refused: ['name'] },
     { value: 'an empty name', result: 'refused', sent: { name: '' }, refused: ['name'] },
-    { value: 'no name in the field', result: 'refused', sent: { name: null }, refused: ['name'] },
-    { value: 'no type in the field', result: 'refused', sent: { intervalType: null }, refused: ['intervalType'] },
+    { value: 'null as its name', result: 'refused', sent: { name: null }, refused: ['name'] },
+    { value: 'null as its interval type', result: 'refused', sent: { intervalType: null }, refused: ['intervalType'] },
   ])('#544 TC1 a schedule with $value is $result', async ({ sent, refused }) => {
     expect(await readRefusedFields(CreatePmScheduleRequest, { ...SCHEDULE, ...sent })).toEqual(refused);
     expect(await readRefusedFields(UpdatePmScheduleRequest, { intervalType: 'days', ...sent })).toEqual(refused);
