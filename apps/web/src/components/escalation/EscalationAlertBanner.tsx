@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import React, { useEffect, useState } from 'react';
 import { AlertCircle, ArrowRight, ShieldAlert } from 'lucide-react';
@@ -42,18 +42,23 @@ export const EscalationAlertBanner = () => {
   if (alerts.length === 0) return null;
 
   const topAlert = alerts[0];
-  const colorClass = 
-    topAlert.status === 'red' ? 'bg-red-500/10 border-red-500/20 text-red-500' :
-    topAlert.status === 'orange' ? 'bg-orange-500/10 border-orange-500/20 text-orange-500' :
-    'bg-amber-500/10 border-amber-500/20 text-amber-500';
+  const colorClass =
+    topAlert.status === 'red'
+      ? 'bg-red-500/10 border-red-500/20 text-red-500'
+      : topAlert.status === 'orange'
+        ? 'bg-orange-500/10 border-orange-500/20 text-orange-500'
+        : 'bg-amber-500/10 border-amber-500/20 text-amber-500';
 
   return (
-    <div className={`p-4 rounded-lg border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2 ${colorClass}`}>
+    <div
+      className={`p-4 rounded-lg border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2 ${colorClass}`}
+    >
       <div className="flex items-center gap-3">
-        <div className={`p-2 rounded-full ${
-          topAlert.status === 'red' ? 'bg-red-500/20' :
-          topAlert.status === 'orange' ? 'bg-orange-500/20' : 'bg-amber-500/20'
-        }`}>
+        <div
+          className={`p-2 rounded-full ${
+            topAlert.status === 'red' ? 'bg-red-500/20' : topAlert.status === 'orange' ? 'bg-orange-500/20' : 'bg-amber-500/20'
+          }`}
+        >
           {topAlert.status === 'red' ? <ShieldAlert size={20} /> : <AlertCircle size={20} />}
         </div>
         <div>
@@ -67,17 +72,17 @@ export const EscalationAlertBanner = () => {
         </div>
       </div>
       <div className="flex items-center gap-2 w-full sm:w-auto">
-        <Button 
-          variant="outline" 
-          size="sm" 
+        <Button
+          variant="outline"
+          size="sm"
           className="w-full sm:w-auto border-current/20 hover:bg-current/10"
           onClick={() => router.push(`/work-orders/${topAlert.workOrderId}`)}
         >
           View WO
         </Button>
-        <Button 
-          variant="default" 
-          size="sm" 
+        <Button
+          variant="default"
+          size="sm"
           className="w-full sm:w-auto gap-2"
           onClick={() => router.push(`/work-orders/${topAlert.workOrderId}?reassign=true`)}
         >
