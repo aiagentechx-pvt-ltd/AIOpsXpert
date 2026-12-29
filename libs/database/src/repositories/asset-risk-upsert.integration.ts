@@ -131,9 +131,11 @@ describe('Asset risk score', () => {
 
     expect(await riskRepo.countHighRisk(TENANT_A)).toBe(1);
   });
+
   it.each([
     { direction: TrendDirection.Increasing, slope: 0.3, hours: 332 },
     { direction: TrendDirection.Stable, slope: 0, hours: null },
+    { direction: TrendDirection.Decreasing, slope: -0.3, hours: null },
   ])('#473 TC1 a predicted score can be saved: $direction', async ({ direction, slope, hours }) => {
     const risk = new RuleBasedPredictor().predict(
       {

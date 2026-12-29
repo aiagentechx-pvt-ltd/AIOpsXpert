@@ -50,10 +50,13 @@ export class TrendDetector {
   }
 }
 
+/** The estimate assumes that an asset fails when its reading has risen to this level. */
+const FAILURE_LEVEL = 100;
+
 /** Whole hours, as the database stores them. Null when the reading is not rising, because then nothing can be estimated. */
 function estimateHoursUntilFailure({ direction, slope }: TrendAnalysis): number | null {
   if (direction !== TrendDirection.Increasing) return null;
-  return Math.max(0, Math.round((100 - slope) / slope));
+  return Math.max(0, Math.round((FAILURE_LEVEL - slope) / slope));
 }
 
 export class RuleBasedPredictor {
