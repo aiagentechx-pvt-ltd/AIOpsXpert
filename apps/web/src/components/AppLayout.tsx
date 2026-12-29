@@ -6,6 +6,8 @@ import { TopBar } from "./TopBar";
 import { cn } from "@/lib/utils";
 import { useLayout } from "./LayoutProvider";
 import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { hasSignInCookie, useAuth } from '@/context/AuthContext';
 import { OnboardingWizard } from "./OnboardingWizard";
 
 interface AppLayoutProps {
@@ -14,6 +16,8 @@ interface AppLayoutProps {
 
 export const AppLayout = ({ children }: AppLayoutProps) => {
   const { sidebarOpen } = useLayout();
+  const { user, loading: isSignInLoading } = useAuth();
+  const t = useTranslations('common');
   const [mounted, setMounted] = React.useState(false);
   const pathname = usePathname();
 
@@ -34,6 +38,11 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
     );
   }
 
+  // At the end of a sign-out the page is still open for a moment before the login page appears.
+  const isSignedOut = !user && !hasSignInCookie();
+  // A page sends its requests as soon as it is rendered, so it waits until the API clients have the sign-in.
+  const canShowPage = !isSignInLoading && !isSignedOut;
+
   return (
     <div className="flex min-h-screen bg-background transition-colors duration-500">
       <Sidebar />
@@ -43,10 +52,16 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
       )}>
         <TopBar />
         <main className="flex-1 overflow-y-auto">
-          {children}
+          {canShowPage ? (
+            children
+          ) : (
+            <p role="status" className="py-12 text-center text-sm text-foreground">
+              {t('loading')}
+            </p>
+          )}
         </main>
       </div>
-      <OnboardingWizard />
+      {canShowPage && <OnboardingWizard />}
     </div>
   );
 };
