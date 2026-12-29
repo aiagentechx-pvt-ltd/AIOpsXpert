@@ -74,7 +74,7 @@ export class OeeCronService {
       const tenants = await this.tenantConfigRepo.findAll();
       for (const tenant of tenants) {
         const tenantId = tenant.tenantId;
-        const activeAssets = await this.assetRepository.findAll(tenantId);
+        const activeAssets = await this.assetRepository.listAllByTenant(tenantId);
       
       const yesterdayStart = new Date();
       yesterdayStart.setDate(yesterdayStart.getDate() - 1);
@@ -116,7 +116,7 @@ export class OeeCronService {
           : 0;
 
         // 3. Get Downtime for yesterday
-        const downtimeRecords = await this.downtimeRepository.findByAssetId(asset.id, tenantId);
+        const downtimeRecords = await this.downtimeRepository.findByAssetId(tenantId, asset.id);
         const yesterdayDowntime = downtimeRecords.filter(d => 
           d.startedAt >= yesterdayStart && d.startedAt <= yesterdayEnd && !d.isPlanned
         );

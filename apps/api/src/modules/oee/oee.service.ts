@@ -96,7 +96,7 @@ export class OeeService {
 
     const records = await this.oeeRepository.findSummary(this.tenantId, undefined, from, to);
 
-    const assets = await this.assetRepository.findAll(this.tenantId);
+    const assets = await this.assetRepository.listAllByTenant(this.tenantId);
     const assetMap = new Map(assets.map(a => [a.id, a]));
 
     const groups = new Map<string, { oeeSum: number; count: number; availability: number; performance: number; quality: number }>();
