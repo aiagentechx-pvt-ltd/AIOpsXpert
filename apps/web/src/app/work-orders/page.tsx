@@ -1,31 +1,15 @@
-﻿"use client";
+﻿'use client';
 
 import React, { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { CreateWorkOrderDialog } from '@/components/work-orders/CreateWorkOrderDialog';
 import { woClient } from '@/lib/api';
 import { MasterViewContainer } from '@/components/MasterViewContainer';
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { 
-  ClipboardList, 
-  Clock, 
-  AlertCircle, 
-  CheckCircle2, 
-  MoreHorizontal,
-  ChevronRight,
-  User,
-  Wrench
-} from 'lucide-react';
+import { ClipboardList, Clock, AlertCircle, CheckCircle2, MoreHorizontal, ChevronRight, User, Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 export default function WorkOrderPage() {
@@ -45,18 +29,18 @@ export default function WorkOrderPage() {
       try {
         const response = await woClient.listWorkOrders();
 
-        
-        const mappedOrders = (response as any).data?.map((wo: any) => ({
-          id: wo.id,
-          title: wo.title || `Work Order #${wo.id.slice(0, 8)}`,
-          type: wo.type,
-          priority: wo.priority,
-          status: wo.status,
-          assetId: wo.assetId,
-          dueDate: wo.dueDate || 'N/A',
-          progress: 0 // In a real system, calculate from tasks
-        })) || [];
-        
+        const mappedOrders =
+          (response as any).data?.map((wo: any) => ({
+            id: wo.id,
+            title: wo.title || `Work Order #${wo.id.slice(0, 8)}`,
+            type: wo.type,
+            priority: wo.priority,
+            status: wo.status,
+            assetId: wo.assetId,
+            dueDate: wo.dueDate || 'N/A',
+            progress: 0, // In a real system, calculate from tasks
+          })) || [];
+
         setWorkOrders(mappedOrders);
       } catch (error) {
       } finally {
@@ -69,30 +53,52 @@ export default function WorkOrderPage() {
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case 'open': return <Badge variant="outline" className="text-blue-400 border-blue-400/30 bg-blue-400/10 uppercase text-[10px]">Open</Badge>;
-      case 'in_progress': return <Badge variant="outline" className="text-amber-400 border-amber-400/30 bg-amber-400/10 uppercase text-[10px]">In Progress</Badge>;
-      case 'completed': return <Badge variant="outline" className="text-emerald-400 border-emerald-400/30 bg-emerald-400/10 uppercase text-[10px]">Completed</Badge>;
-      default: return <Badge variant="outline" className="uppercase text-[10px]">{status}</Badge>;
+      case 'open':
+        return (
+          <Badge variant="outline" className="text-blue-400 border-blue-400/30 bg-blue-400/10 uppercase text-[10px]">
+            Open
+          </Badge>
+        );
+      case 'in_progress':
+        return (
+          <Badge variant="outline" className="text-amber-400 border-amber-400/30 bg-amber-400/10 uppercase text-[10px]">
+            In Progress
+          </Badge>
+        );
+      case 'completed':
+        return (
+          <Badge variant="outline" className="text-emerald-400 border-emerald-400/30 bg-emerald-400/10 uppercase text-[10px]">
+            Completed
+          </Badge>
+        );
+      default:
+        return (
+          <Badge variant="outline" className="uppercase text-[10px]">
+            {status}
+          </Badge>
+        );
     }
   };
 
   const getPriorityBadge = (priority: string) => {
     switch (priority) {
-      case 'critical': return <Badge className="bg-rose-500 text-white border-none text-[10px] uppercase">Critical</Badge>;
-      case 'high': return <Badge className="bg-orange-500 text-white border-none text-[10px] uppercase">High</Badge>;
-      default: return <Badge variant="secondary" className="text-[10px] uppercase">{priority}</Badge>;
+      case 'critical':
+        return <Badge className="bg-rose-500 text-white border-none text-[10px] uppercase">Critical</Badge>;
+      case 'high':
+        return <Badge className="bg-orange-500 text-white border-none text-[10px] uppercase">High</Badge>;
+      default:
+        return (
+          <Badge variant="secondary" className="text-[10px] uppercase">
+            {priority}
+          </Badge>
+        );
     }
   };
 
   return (
     <div className="page-container space-y-8 animate-in fade-in duration-700">
-      <MasterViewContainer
-        title="Work Orders"
-        onSearch={() => {}}
-        onExport={() => {}}
-        onAdd={() => setCreateOpen(true)}
-      >
-        {(viewMode) => (
+      <MasterViewContainer title="Work Orders" onSearch={() => {}} onExport={() => {}} onAdd={() => setCreateOpen(true)}>
+        {(viewMode) =>
           viewMode === 'table' ? (
             <div className="table-wrapper glass border-border overflow-hidden">
               <Table>
@@ -108,7 +114,11 @@ export default function WorkOrderPage() {
                 </TableHeader>
                 <TableBody>
                   {workOrders.map((wo) => (
-                    <TableRow key={wo.id} className="border-border hover:bg-muted/30 transition-colors cursor-pointer group" onClick={() => router.push(`/work-orders/${wo.id}`)}>
+                    <TableRow
+                      key={wo.id}
+                      className="border-border hover:bg-muted/30 transition-colors cursor-pointer group"
+                      onClick={() => router.push(`/work-orders/${wo.id}`)}
+                    >
                       <TableCell>
                         <div className="flex items-center gap-3">
                           <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-all">
@@ -155,7 +165,9 @@ export default function WorkOrderPage() {
                     </div>
                     <div className="mt-4">
                       <CardTitle className="text-lg font-bold font-heading line-clamp-1">{wo.title}</CardTitle>
-                      <CardDescription className="text-[10px] font-mono uppercase tracking-tighter">ID: {wo.id.slice(0, 12)}</CardDescription>
+                      <CardDescription className="text-[10px] font-mono uppercase tracking-tighter">
+                        ID: {wo.id.slice(0, 12)}
+                      </CardDescription>
                     </div>
                   </CardHeader>
                   <CardContent className="space-y-4">
@@ -171,16 +183,22 @@ export default function WorkOrderPage() {
                     </div>
                     <div className="flex items-center justify-between pt-2">
                       <div className="flex -space-x-2">
-                         {(wo.assignees ?? []).slice(0, 3).map((a: any, i: number) => (
-                           <div key={i} className="w-6 h-6 rounded-full border-2 border-background bg-muted flex items-center justify-center overflow-hidden">
-                             <User size={12} className="text-muted-foreground" />
-                           </div>
-                         ))}
-                         {(wo.assignees ?? []).length === 0 && (
-                           <span className="text-xs text-muted-foreground">Unassigned</span>
-                         )}
+                        {(wo.assignees ?? []).slice(0, 3).map((a: any, i: number) => (
+                          <div
+                            key={i}
+                            className="w-6 h-6 rounded-full border-2 border-background bg-muted flex items-center justify-center overflow-hidden"
+                          >
+                            <User size={12} className="text-muted-foreground" />
+                          </div>
+                        ))}
+                        {(wo.assignees ?? []).length === 0 && <span className="text-xs text-muted-foreground">Unassigned</span>}
                       </div>
-                      <Button variant="ghost" size="sm" className="h-8 text-[10px] uppercase font-bold text-primary hover:text-primary hover:bg-primary/10" onClick={() => router.push(`/work-orders/${wo.id}`)}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 text-[10px] uppercase font-bold text-primary hover:text-primary hover:bg-primary/10"
+                        onClick={() => router.push(`/work-orders/${wo.id}`)}
+                      >
                         View Details <ChevronRight size={14} className="ml-1" />
                       </Button>
                     </div>
@@ -189,13 +207,18 @@ export default function WorkOrderPage() {
               ))}
             </div>
           )
-        )}
+        }
       </MasterViewContainer>
 
       <CreateWorkOrderDialog
         open={createOpen}
-        onClose={() => { setCreateOpen(false); router.replace('/work-orders'); }}
-        onSaved={() => { router.replace('/work-orders'); }}
+        onClose={() => {
+          setCreateOpen(false);
+          router.replace('/work-orders');
+        }}
+        onSaved={() => {
+          router.replace('/work-orders');
+        }}
       />
     </div>
   );
