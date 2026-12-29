@@ -72,6 +72,7 @@ All error responses use the `BaseResponse` envelope:
 | `CircularDependencyError` | `400 Bad Request` | `CIRCULAR_DEPENDENCY` | `ERROR_CIRCULAR_DEPENDENCY` |
 | `NoEligibleWorkerError` | `400 Bad Request` | `NO_ELIGIBLE_WORKER` | `ERROR_NO_ELIGIBLE_WORKER` |
 | `AiCredentialUnreadableError` | `422 Unprocessable Entity` | `AI_CREDENTIAL_UNREADABLE` | `ERROR_AI_CREDENTIAL_UNREADABLE` |
+| `AiRoutingNotConfiguredError` | `422 Unprocessable Entity` | `AI_ROUTING_NOT_CONFIGURED` | `ERROR_AI_ROUTING_NOT_CONFIGURED` |
 
 ## Application-Level Errors
 
