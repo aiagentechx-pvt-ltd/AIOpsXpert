@@ -41,7 +41,14 @@ describe('scheduler.constants', () => {
   });
 
   it('daily crons get 3 retries with exponential backoff', () => {
-    for (const jobName of [JOB.pmGenerate, JOB.calibrationGenerateWo, JOB.predictiveDailyRisk, JOB.oeeDailyRollup, JOB.adminHealthScore, JOB.fxSync] as const) {
+    for (const jobName of [
+      JOB.pmGenerate,
+      JOB.calibrationGenerateWo,
+      JOB.predictiveDailyRisk,
+      JOB.oeeDailyRollup,
+      JOB.adminHealthScore,
+      JOB.fxSync,
+    ] as const) {
       expect(JOB_RETRY[jobName].attempts).toBe(3);
       expect(JOB_RETRY[jobName].backoffDelayMs).toBeGreaterThan(0);
     }

@@ -25,10 +25,7 @@
     "test": {
       "executor": "nx:run-commands",
       "options": {
-        "commands": [
-          "tsc -p apps/api/tsconfig.spec.json",
-          "vitest run apps/api libs/workflow libs/assignment libs/integration"
-        ],
+        "commands": ["tsc -p apps/api/tsconfig.spec.json", "vitest run apps/api libs/workflow libs/assignment libs/integration"],
         "parallel": false
       }
     }
