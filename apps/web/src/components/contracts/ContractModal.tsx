@@ -447,7 +447,7 @@ export const ContractModal: React.FC<ContractModalProps> = ({ isOpen, onClose, c
               Cancel
             </Button>
             <Button type="submit" disabled={loading || assets.state === 'loading'} className="btn-premium">
-              {loading ? 'Saving...' : contractToEdit ? 'Update Contract' : 'Create Contract'}
+              {loading ? 'Saving...' : contractToEdit || savedContractId ? 'Update Contract' : 'Create Contract'}
             </Button>
           </DialogFooter>
         </form>
