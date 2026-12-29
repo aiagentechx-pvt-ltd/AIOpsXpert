@@ -10,12 +10,12 @@ export class TypeOrmProcurementRepository implements ProcurementRepository {
     @InjectRepository(VendorEntity)
     private readonly vendorRepo: Repository<VendorEntity>,
     @InjectRepository(ServiceContractEntity)
-    private readonly contractRepo: Repository<ServiceContractEntity>
+    private readonly contractRepo: Repository<ServiceContractEntity>,
   ) {}
 
   async findAllVendors(tenantId: string): Promise<Vendor[]> {
     const entities = await this.vendorRepo.find({ where: { tenantId, isDeleted: false } });
-    return entities.map(e => this.mapToVendorDomain(e));
+    return entities.map((e) => this.mapToVendorDomain(e));
   }
 
   async findVendorById(tenantId: string, id: string): Promise<Vendor | null> {
@@ -32,9 +32,9 @@ export class TypeOrmProcurementRepository implements ProcurementRepository {
   async findAllContracts(tenantId: string): Promise<ServiceContract[]> {
     const entities = await this.contractRepo.find({
       where: { tenantId, isDeleted: false },
-      order: { endDate: 'ASC' }
+      order: { endDate: 'ASC' },
     });
-    return entities.map(e => this.mapToContractDomain(e));
+    return entities.map((e) => this.mapToContractDomain(e));
   }
 
   async findContractById(tenantId: string, id: string): Promise<ServiceContract | null> {
@@ -45,17 +45,17 @@ export class TypeOrmProcurementRepository implements ProcurementRepository {
   async findContractsByIds(tenantId: string, ids: string[]): Promise<ServiceContract[]> {
     if (ids.length === 0) return [];
     const entities = await this.contractRepo.find({ where: { tenantId, id: In(ids), isDeleted: false } });
-    return entities.map(e => this.mapToContractDomain(e));
+    return entities.map((e) => this.mapToContractDomain(e));
   }
 
   async findContractsByVendor(tenantId: string, vendorId: string): Promise<ServiceContract[]> {
     const entities = await this.contractRepo.find({ where: { tenantId, vendorId, isDeleted: false } });
-    return entities.map(e => this.mapToContractDomain(e));
+    return entities.map((e) => this.mapToContractDomain(e));
   }
 
   async findContractsByAsset(tenantId: string, assetId: string): Promise<ServiceContract[]> {
     const entities = await this.contractRepo.find({ where: { tenantId, assetId, isDeleted: false } });
-    return entities.map(e => this.mapToContractDomain(e));
+    return entities.map((e) => this.mapToContractDomain(e));
   }
 
   async saveContract(contract: ServiceContract): Promise<ServiceContract> {
@@ -78,7 +78,7 @@ export class TypeOrmProcurementRepository implements ProcurementRepository {
       isInternal: entity.isInternal,
       rating: entity.rating,
       isActive: entity.isActive,
-      gstNumber: entity.gstNumber
+      gstNumber: entity.gstNumber,
     };
   }
 
