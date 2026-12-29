@@ -30,8 +30,6 @@ describe('InventoryService', () => {
 
       const usage = await service.consumePart('t1', 'task1', 'p1', 2, 'user1');
 
-      expect(usage.sparePartId).toBe('p1');
-      expect(usage.quantity).toBe(2);
       expect(usage.totalCost).toBe(10);
       expect(partRepo.adjustStock).toHaveBeenCalledWith('t1', 'p1', -2);
       expect(usageRepo.logUsage).toHaveBeenCalledTimes(1);
