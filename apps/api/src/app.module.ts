@@ -359,6 +359,8 @@ import { FeatureFlagGuard } from './common/guards/feature-flag.guard';
 import { AiSuggestionService } from './modules/ai-suggestions/ai-suggestion.service';
 import { AiSuggestionController } from './modules/ai-suggestions/ai-suggestion.controller';
 import { AssetHealthService } from './modules/asset-health/asset-health.service';
+import { AssetHealthCalculator } from './modules/asset-health/asset-health.calculator';
+import { AssetHealthCronService } from './modules/asset-health/asset-health-cron.service';
 import { AssetHealthController } from './modules/asset-health/asset-health.controller';
 import { AssetNoteService } from './modules/operational-memory/asset-note.service';
 import { AssetNoteController } from './modules/operational-memory/asset-note.controller';
@@ -542,6 +544,8 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
     IncidentService,
     AiSuggestionService,
     AssetHealthService,
+    AssetHealthCalculator,
+    AssetHealthCronService,
     AssetNoteService,
     AssetIdentificationService,
     ExchangeRateSyncService,
