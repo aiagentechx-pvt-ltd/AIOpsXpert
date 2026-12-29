@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { PmCategory } from '@aiopsxpert/domain';
-import { EMPTY_PM_SCHEDULE_FORM, missingFields, toCreatePmScheduleRequest, type PmScheduleForm } from './pm-schedule-form';
+import { EMPTY_PM_SCHEDULE_FORM, missingFields, toCreatePmScheduleRequest } from './pm-schedule-form';
 
-const filledForm: PmScheduleForm = {
+const filledForm = {
   name: ' Compressor inspection ',
   category: PmCategory.Mechanical,
   assetId: 'asset-1',
@@ -44,7 +44,12 @@ describe('Maintenance schedule form', () => {
     ]);
   });
 
-  it.each(['0', '-1', '1.5', '1e3', '1,000', 'abc'])('#362 TC3 an interval of %s is refused', (intervalDays) => {
+  it('#362 TC3 an interval of 1 and of 3650 is accepted', () => {
+    expect(missingFields({ ...filledForm, intervalDays: '1' })).toEqual([]);
+    expect(missingFields({ ...filledForm, intervalDays: '3650' })).toEqual([]);
+  });
+
+  it.each(['0', '-1', '1.5', '1e3', '1,000', 'abc', '3651'])('#362 TC3 an interval of %s is refused', (intervalDays) => {
     expect(missingFields({ ...filledForm, intervalDays })).toEqual(['intervalDays']);
   });
 });

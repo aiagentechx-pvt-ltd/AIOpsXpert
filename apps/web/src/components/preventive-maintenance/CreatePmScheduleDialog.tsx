@@ -28,7 +28,7 @@ export const CreatePmScheduleDialog: React.FC<Props> = ({ open, onClose, onSaved
   const [error, setError] = useState('');
 
   const missing = showMissing ? missingFields(form) : [];
-  const hasEveryList = [assets, sites, templates].every(({ options }) => options.length > 0);
+  const everyListHasOptions = [assets, sites, templates].every(({ options }) => options.length > 0);
   const change = (changed: Partial<PmScheduleForm>) => setForm((current) => ({ ...current, ...changed }));
 
   useEffect(() => {
@@ -46,20 +46,23 @@ export const CreatePmScheduleDialog: React.FC<Props> = ({ open, onClose, onSaved
     setTemplates(LOADING_CHOICES);
     void loadChoices(assetClient.listAssets()).then(setAssets);
     void loadChoices(siteClient.listSites()).then(setSites);
+    // This client takes the list out of its answer itself, so it is put back into `data`.
     void loadChoices(templateClient.listChecklistTemplates().then((data) => ({ data }))).then(setTemplates);
   }, [open, signInLoading]);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (saving || !hasEveryList) return;
+    if (saving || !everyListHasOptions) return;
     setShowMissing(true);
     const [firstMissing] = missingFields(form);
-    if (firstMissing) return document.getElementById(pmFieldId(firstMissing))?.focus();
+    const { category } = form;
+    // `!category` is among the missing fields; it is repeated for the compiler.
+    if (firstMissing || !category) return document.getElementById(pmFieldId(firstMissing))?.focus();
 
     setSaving(true);
     setError('');
     try {
-      await pmClient.createSchedule(toCreatePmScheduleRequest(form));
+      await pmClient.createSchedule(toCreatePmScheduleRequest({ ...form, category }));
       onSaved();
       onClose();
     } catch (failure) {
@@ -104,7 +107,12 @@ export const CreatePmScheduleDialog: React.FC<Props> = ({ open, onClose, onSaved
               Cancel
             </Button>
             {/* Not `disabled` while a request runs: the button would lose the keyboard focus. */}
-            <Button type="submit" className="min-h-11 aria-disabled:opacity-50" disabled={!hasEveryList} aria-disabled={saving}>
+            <Button
+              type="submit"
+              className="min-h-11 aria-disabled:opacity-50"
+              disabled={!everyListHasOptions}
+              aria-disabled={saving}
+            >
               {saving ? 'Creating…' : 'Create schedule'}
             </Button>
           </DialogFooter>

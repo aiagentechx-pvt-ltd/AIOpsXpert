@@ -6,7 +6,7 @@ import { RequiredSelect } from '@/components/RequiredSelect';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { Choices } from '@/lib/create-work-order-form';
-import type { PmScheduleField, PmScheduleForm } from '@/lib/pm-schedule-form';
+import { MAX_INTERVAL_DAYS, type PmScheduleField, type PmScheduleForm } from '@/lib/pm-schedule-form';
 
 interface PmScheduleFieldsProps {
   form: PmScheduleForm;
@@ -18,10 +18,15 @@ interface PmScheduleFieldsProps {
   onChange: (changed: Partial<PmScheduleForm>) => void;
 }
 
-const CATEGORY_CHOICES = Object.values(PmCategory).map((id) => ({
+const CATEGORIES = Object.values(PmCategory);
+
+const CATEGORY_CHOICES = CATEGORIES.map((id) => ({
   id,
   name: id === PmCategory.Hvac ? 'HVAC' : id.charAt(0).toUpperCase() + id.slice(1),
 }));
+
+/** The database keeps no longer title. */
+const MAX_TEXT_LENGTH = 255;
 
 export function pmFieldId(field: PmScheduleField): string {
   return `pm-${field}`;
@@ -44,7 +49,7 @@ export const PmScheduleFields: React.FC<PmScheduleFieldsProps> = ({ form, assets
       value={form.category}
       options={CATEGORY_CHOICES}
       problem={missing.includes('category') ? 'Select a category.' : null}
-      onChange={(category) => onChange({ category: category as PmScheduleForm['category'] })}
+      onChange={(category) => onChange({ category: CATEGORIES.find((id) => id === category) ?? '' })}
     />
     <ListSelect
       field="assetId"
@@ -75,10 +80,11 @@ export const PmScheduleFields: React.FC<PmScheduleFieldsProps> = ({ form, assets
     />
     <RequiredText
       field="intervalDays"
+      inputMode="numeric"
       label="Repeat every … days"
       placeholder="e.g. 30"
       value={form.intervalDays}
-      problem={missing.includes('intervalDays') ? 'Enter a whole number of at least 1.' : null}
+      problem={missing.includes('intervalDays') ? `Enter a whole number from 1 to ${MAX_INTERVAL_DAYS}.` : null}
       onChange={(intervalDays) => onChange({ intervalDays })}
     />
     <p className="text-xs text-muted-foreground">The first due date is that many days from today.</p>
@@ -120,10 +126,11 @@ interface RequiredTextProps {
   placeholder: string;
   value: string;
   problem: string | null;
+  inputMode?: 'numeric';
   onChange: (text: string) => void;
 }
 
-const RequiredText: React.FC<RequiredTextProps> = ({ field, label, placeholder, value, problem, onChange }) => {
+const RequiredText: React.FC<RequiredTextProps> = ({ field, label, placeholder, value, problem, inputMode, onChange }) => {
   const id = pmFieldId(field);
   return (
     <div className="space-y-1.5">
@@ -135,7 +142,8 @@ const RequiredText: React.FC<RequiredTextProps> = ({ field, label, placeholder, 
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        inputMode={field === 'intervalDays' ? 'numeric' : undefined}
+        inputMode={inputMode}
+        maxLength={MAX_TEXT_LENGTH}
         aria-required
         aria-invalid={problem !== null}
         aria-describedby={problem ? `${id}-problem` : undefined}

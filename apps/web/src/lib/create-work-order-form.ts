@@ -29,7 +29,7 @@ export interface Choice {
   name: string;
 }
 
-/** The sites or assets a select offers. */
+/** The records a select offers, such as sites or assets. */
 export interface Choices {
   state: 'loading' | 'ready' | 'failed';
   options: Choice[];
@@ -56,7 +56,7 @@ export function toCreateWorkOrderRequest(form: WorkOrderForm & { type: WorkOrder
   };
 }
 
-/** The API sends a list inside `data`, although the client types the answer as the list itself. */
+/** The API sends a list inside `data`, although most clients type the answer as the list itself. */
 export async function loadChoices(request: Promise<(Choice[] & { data?: Choice[] }) | { data?: Choice[] }>): Promise<Choices> {
   try {
     const { data } = await request;
@@ -67,7 +67,7 @@ export async function loadChoices(request: Promise<(Choice[] & { data?: Choice[]
   }
 }
 
-/** The API's message when it refused the request; `null` when the work order may have been saved all the same. */
+/** The API's message when it refused the request; `null` when the record may have been saved all the same. */
 export function readRefusal(error: unknown): string | null {
   return error instanceof ApiRequestError && error.status < 500 ? error.message : null;
 }

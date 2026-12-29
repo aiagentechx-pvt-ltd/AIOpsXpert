@@ -23,9 +23,12 @@ export const EMPTY_PM_SCHEDULE_FORM: PmScheduleForm = {
   intervalDays: '',
 };
 
+/** Ten years. The API names no limit, but fails for a number that its database cannot hold. */
+export const MAX_INTERVAL_DAYS = 3650;
+
 const ONLY_DIGITS = /^\d+$/;
 
-/** The fields that are empty, and the interval also when it is no whole number of at least 1. In the order of the dialog. */
+/** The fields that are empty, and the interval also when it is no whole number from 1 to `MAX_INTERVAL_DAYS`. In the order of the dialog. */
 export function missingFields(form: PmScheduleForm): PmScheduleField[] {
   const missing: PmScheduleField[] = [];
   if (!form.name.trim()) missing.push('name');
@@ -33,15 +36,15 @@ export function missingFields(form: PmScheduleForm): PmScheduleField[] {
   if (!form.assetId) missing.push('assetId');
   if (!form.siteId) missing.push('siteId');
   if (!form.checklistTemplateId) missing.push('checklistTemplateId');
-  if (!isInterval(form.intervalDays)) missing.push('intervalDays');
+  if (!isWholeNumberOfDays(form.intervalDays)) missing.push('intervalDays');
   return missing;
 }
 
-/** Call it for a form without missing fields. */
-export function toCreatePmScheduleRequest(form: PmScheduleForm): CreatePmScheduleRequest {
+/** Call it for a form without missing fields: the types only cover the category. */
+export function toCreatePmScheduleRequest(form: PmScheduleForm & { category: PmCategory }): CreatePmScheduleRequest {
   return {
     name: form.name.trim(),
-    category: form.category as PmCategory,
+    category: form.category,
     assetId: form.assetId,
     siteId: form.siteId,
     checklistTemplateId: form.checklistTemplateId,
@@ -50,7 +53,7 @@ export function toCreatePmScheduleRequest(form: PmScheduleForm): CreatePmSchedul
   };
 }
 
-function isInterval(text: string): boolean {
+function isWholeNumberOfDays(text: string): boolean {
   const digits = text.trim();
-  return ONLY_DIGITS.test(digits) && Number(digits) >= 1;
+  return ONLY_DIGITS.test(digits) && Number(digits) >= 1 && Number(digits) <= MAX_INTERVAL_DAYS;
 }
