@@ -181,7 +181,7 @@ export class ContractCreditService implements OnModuleInit {
       return updated;
     }
 
-    // Someone claimed, disputed or voided the credit after it was read.
+    // The credit is no longer earned, or was deleted, since it was read.
     const current = await this.creditRepo.findById(tenantId, id);
     if (current) this.warnCreditUnchanged(current, breach.breachMinutes);
     return current;

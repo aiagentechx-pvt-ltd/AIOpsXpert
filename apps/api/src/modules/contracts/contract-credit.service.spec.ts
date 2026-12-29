@@ -225,14 +225,7 @@ describe('ContractCreditService', () => {
     const warn = vi.spyOn(Logger.prototype, 'warn');
     storedCredit = creditWithStatus(status);
 
-    const credit = await app.get(ContractCreditService).processBreachCredit({
-      tenantId: TENANT_A,
-      assetId: leasedAsset.id,
-      workOrderId: WORK_ORDER_ID,
-      trigger: ContractCreditTrigger.SlaBreached,
-      breachStartedAt: storedCredit.breachStartedAt,
-      breachMinutes: MINUTES_IN_TWO_DAYS,
-    });
+    const credit = await app.get(ContractCreditService).processBreachCredit(longerBreach);
 
     expect(credit).toEqual(creditWithStatus(status));
     expect(updateCredit).not.toHaveBeenCalled();
@@ -307,7 +300,7 @@ describe('ContractCreditService', () => {
   });
 
   it.each([ContractCreditStatus.Earned, ContractCreditStatus.Claimed])(
-    '#421 TC3 an earned credit and a manual recalculation still change: %s',
+    '#421 TC3 a manual recalculation still changes a credit: %s',
     async (status) => {
       storedCredit = creditWithStatus(status);
 
@@ -327,7 +320,7 @@ describe('ContractCreditService', () => {
     },
   );
 
-  it('#421 TC3 an earned credit follows a longer breach and reports its new amount', async () => {
+  it('#421 TC3 an earned credit still changes and reports its new amount', async () => {
     storedCredit = creditWithStatus(ContractCreditStatus.Earned);
 
     const credit = await app.get(ContractCreditService).processBreachCredit(longerBreach);

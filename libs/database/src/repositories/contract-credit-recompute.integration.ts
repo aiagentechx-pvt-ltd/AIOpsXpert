@@ -55,7 +55,12 @@ describe('Recalculating an earned credit', () => {
     const saved = await creditRepo.updateEarnedForRecompute(TENANT_A, credit.id, RECOMPUTE);
 
     // The recalculation names no end of the breach, so the stored one stays.
-    expect(saved).toMatchObject({ ...RECOMPUTE, id: credit.id, status: 'earned', breachEndedAt: BREACH_ENDED_AT });
+    expect(saved).toMatchObject({
+      ...RECOMPUTE,
+      id: credit.id,
+      status: ContractCreditStatus.Earned,
+      breachEndedAt: BREACH_ENDED_AT,
+    });
     expect(saved?.recomputedAt).toBeInstanceOf(Date);
     expect(await creditRepo.findById(TENANT_A, credit.id)).toEqual(saved);
   });
