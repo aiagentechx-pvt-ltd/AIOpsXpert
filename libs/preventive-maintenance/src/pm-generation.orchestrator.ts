@@ -1,8 +1,8 @@
-import { 
-  MaintenanceSchedule, 
-  PmExecutionLogRepository, 
-  PmScheduleRepository, 
-  WorkOrderRepository, 
+import {
+  MaintenanceSchedule,
+  PmExecutionLogRepository,
+  PmScheduleRepository,
+  WorkOrderRepository,
   TenantConfigRepository,
   TenantConfig,
   WorkOrder,
@@ -11,7 +11,7 @@ import {
   PmExecutionLog,
   PmRequiredPart,
   StandardEventType,
-  EventBus
+  EventBus,
 } from '@aiopsxpert/domain';
 import { PmScheduleEngine, PmRecoveryEngine, RecurrenceEngine, assetIdsOf } from './index';
 // Ids are plain uuids, never createId('<prefix>'): the pm_execution_log table stores id as uuid.
@@ -29,14 +29,19 @@ export class PmGenerationOrchestrator {
     private readonly recoveryEngine: PmRecoveryEngine,
     private readonly recurrenceEngine: RecurrenceEngine,
     private readonly unitOfWork: UnitOfWork,
-    private readonly eventBus: Pick<EventBus, 'publish'>
+    private readonly eventBus: Pick<EventBus, 'publish'>,
   ) {}
 
   /**
    * Processes a single PM Schedule that is due.
    * Ensures idempotency via database constraints on PmExecutionLog. A cycle that failed is tried again.
    */
-  async processDueSchedule(tenantId: string, schedule: MaintenanceSchedule, now: Date = new Date(), currentMeterValue?: number): Promise<void> {
+  async processDueSchedule(
+    tenantId: string,
+    schedule: MaintenanceSchedule,
+    now: Date = new Date(),
+    currentMeterValue?: number,
+  ): Promise<void> {
     const tenantConfig = await this.tenantConfigRepo.findByTenantId(tenantId);
     if (!tenantConfig) {
       throw new Error(`Tenant config not found for tenant: ${tenantId}`);
@@ -44,23 +49,31 @@ export class PmGenerationOrchestrator {
 
     // Task 1.3: Shift Awareness
     if (schedule.rrule && !this.recurrenceEngine.shouldGenerateForShift(schedule.rrule, now, tenantConfig.defaultTimezone)) {
-       // Optional: Log that we checked and it's not the right shift window yet
-       return;
+      // Optional: Log that we checked and it's not the right shift window yet
+      return;
     }
 
-    const { log, workOrder, nextDueDate, nextDueOdometer, nextDueRuntimeHours } = this.pmEngine.prepareGeneration(schedule, tenantConfig, now, currentMeterValue);
+    const { log, workOrder, nextDueDate, nextDueOdometer, nextDueRuntimeHours } = this.pmEngine.prepareGeneration(
+      schedule,
+      tenantConfig,
+      now,
+      currentMeterValue,
+    );
 
     // Task 2.1: Inventory Integration
     if (workOrder && schedule.requiredParts?.length) {
-        const hasStock = await this.checkStock(tenantId, schedule.requiredParts);
-        if (!hasStock) {
-            this.eventBus.publish({
-                tenantId,
-                eventType: 'PmLowStockAlert',
-                sourceSystem: 'mms-api',
-                payload: { scheduleId: schedule.id, parts: schedule.requiredParts.map(({ partId, quantity }) => ({ partId, quantity })) }
-            });
-        }
+      const hasStock = await this.checkStock(tenantId, schedule.requiredParts);
+      if (!hasStock) {
+        this.eventBus.publish({
+          tenantId,
+          eventType: 'PmLowStockAlert',
+          sourceSystem: 'mms-api',
+          payload: {
+            scheduleId: schedule.id,
+            parts: schedule.requiredParts.map(({ partId, quantity }) => ({ partId, quantity })),
+          },
+        });
+      }
     }
 
     let newWorkOrder: WorkOrder | undefined;
@@ -92,21 +105,21 @@ export class PmGenerationOrchestrator {
         // 4. Update Schedule Next Due Date & Meter
         schedule.lastExecutedDate = now;
         if (nextDueDate) {
-           schedule.nextDueDate = nextDueDate;
+          schedule.nextDueDate = nextDueDate;
         }
         if (nextDueOdometer) {
-            schedule.nextDueOdometer = nextDueOdometer;
+          schedule.nextDueOdometer = nextDueOdometer;
         }
         if (nextDueRuntimeHours) {
-            schedule.nextDueRuntimeHours = nextDueRuntimeHours;
+          schedule.nextDueRuntimeHours = nextDueRuntimeHours;
         }
 
         if (currentMeterValue !== undefined) {
-            if (schedule.intervalType === 'odometer_km' || schedule.intervalType === 'odometer_miles') {
-                schedule.lastExecutedOdometer = currentMeterValue;
-            } else if (schedule.intervalType === 'runtime_hours') {
-                schedule.lastExecutedRuntimeHours = currentMeterValue;
-            }
+          if (schedule.intervalType === 'odometer_km' || schedule.intervalType === 'odometer_miles') {
+            schedule.lastExecutedOdometer = currentMeterValue;
+          } else if (schedule.intervalType === 'runtime_hours') {
+            schedule.lastExecutedRuntimeHours = currentMeterValue;
+          }
         }
         await this.pmScheduleRepo.save(schedule);
         return savedWorkOrder;
@@ -122,7 +135,7 @@ export class PmGenerationOrchestrator {
         tenantId,
         eventType: StandardEventType.WorkOrderCreated,
         sourceSystem: 'mms-api',
-        payload: { workOrderId: newWorkOrder.id, type: newWorkOrder.type, priority: newWorkOrder.priority }
+        payload: { workOrderId: newWorkOrder.id, type: newWorkOrder.type, priority: newWorkOrder.priority },
       });
     }
   }
@@ -157,71 +170,71 @@ export class PmGenerationOrchestrator {
    * Recovers missed PMs (e.g., if cron was down). One that fails is reported and does not stop the others.
    */
   async recoverMissedExecutions(tenantId: string, now: Date = new Date()): Promise<void> {
-     // Find schedules that are active and due before now
-     const missed = await this.pmScheduleRepo.findMissed(tenantId, now);
-     
-     for (const schedule of missed) {
-        try {
-          await this.recoverMissedExecution(tenantId, schedule, now);
-        } catch (error) {
-          reportFailure('Failed to process a due PM schedule', { tenantId, scheduleId: schedule.id }, error);
-        }
-     }
+    // Find schedules that are active and due before now
+    const missed = await this.pmScheduleRepo.findMissed(tenantId, now);
+
+    for (const schedule of missed) {
+      try {
+        await this.recoverMissedExecution(tenantId, schedule, now);
+      } catch (error) {
+        reportFailure('Failed to process a due PM schedule', { tenantId, scheduleId: schedule.id }, error);
+      }
+    }
   }
 
   private async recoverMissedExecution(tenantId: string, schedule: MaintenanceSchedule, now: Date): Promise<void> {
     const action = this.recoveryEngine.resolveRecoveryAction(schedule, schedule.nextDueDate!, now);
 
     if (action === 'skip') {
-        await this.skipMissed(tenantId, schedule, now);
+      await this.skipMissed(tenantId, schedule, now);
     } else {
-        await this.processDueSchedule(tenantId, schedule, now);
+      await this.processDueSchedule(tenantId, schedule, now);
     }
   }
 
   private async skipMissed(tenantId: string, schedule: MaintenanceSchedule, now: Date): Promise<void> {
-      const tenantConfig = await this.tenantConfigRepo.findByTenantId(tenantId);
-      const tz = tenantConfig?.defaultTimezone || 'UTC';
-      
-      const log = {
-          id: createId(),
-          tenantId,
-          scheduleId: schedule.id,
-          executionDate: now,
-          scheduledDate: schedule.nextDueDate!,
-          idempotencyKey: `pm-skip:${tenantId}:${schedule.id}:${dayjs(schedule.nextDueDate).format('YYYY-MM-DD')}`,
-          status: 'skipped' as const,
-          skipReason: 'Smart recovery: Missed by more than 2x interval',
-          generatedBy: 'system-recovery',
-          createdAt: now
-      };
+    const tenantConfig = await this.tenantConfigRepo.findByTenantId(tenantId);
+    const tz = tenantConfig?.defaultTimezone || 'UTC';
 
-      const nextDueDate = schedule.rrule
-          ? this.recurrenceEngine.getNextOccurrences(schedule.rrule, now, tz, 1).at(0)
-          : this.recurrenceEngine.calculateNextDueDate(schedule, now, tz);
+    const log = {
+      id: createId(),
+      tenantId,
+      scheduleId: schedule.id,
+      executionDate: now,
+      scheduledDate: schedule.nextDueDate!,
+      idempotencyKey: `pm-skip:${tenantId}:${schedule.id}:${dayjs(schedule.nextDueDate).format('YYYY-MM-DD')}`,
+      status: 'skipped' as const,
+      skipReason: 'Smart recovery: Missed by more than 2x interval',
+      generatedBy: 'system-recovery',
+      createdAt: now,
+    };
 
-      await this.unitOfWork.runInTransaction(async () => {
-          const existingLog = await this.executionLogRepo.findByIdempotencyKey(tenantId, log.idempotencyKey);
-          if (!existingLog) {
-              await this.executionLogRepo.save(log);
-          }
+    const nextDueDate = schedule.rrule
+      ? this.recurrenceEngine.getNextOccurrences(schedule.rrule, now, tz, 1).at(0)
+      : this.recurrenceEngine.calculateNextDueDate(schedule, now, tz);
 
-          // Move to next due date, also when an earlier run stored the entry and then failed.
-          if (nextDueDate) {
-              schedule.nextDueDate = nextDueDate;
-              await this.pmScheduleRepo.save(schedule);
-          }
-      });
+    await this.unitOfWork.runInTransaction(async () => {
+      const existingLog = await this.executionLogRepo.findByIdempotencyKey(tenantId, log.idempotencyKey);
+      if (!existingLog) {
+        await this.executionLogRepo.save(log);
+      }
+
+      // Move to next due date, also when an earlier run stored the entry and then failed.
+      if (nextDueDate) {
+        schedule.nextDueDate = nextDueDate;
+        await this.pmScheduleRepo.save(schedule);
+      }
+    });
   }
 
   private async checkStock(tenantId: string, requiredParts: PmRequiredPart[]): Promise<boolean> {
-      for (const req of requiredParts) {
-          const part = await this.partRepo.findById(tenantId, req.partId);
-          if (!part || part.currentStock < req.quantity) {
-              return false;
-          }
+    for (const req of requiredParts) {
+      const part = await this.partRepo.findById(tenantId, req.partId);
+      if (!part || part.currentStock < req.quantity) {
+        return false;
       }
-      return true;
+    }
+    return true;
   }
 }
 

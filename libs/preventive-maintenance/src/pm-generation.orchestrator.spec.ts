@@ -16,7 +16,7 @@ import {
   WorkOrder,
   WorkOrderAsset,
   WorkOrderRepository,
-  WorkOrderStatus
+  WorkOrderStatus,
 } from '@aiopsxpert/domain';
 import { PmGenerationOrchestrator, PmRecoveryEngine, PmScheduleEngine, RecurrenceEngine } from './index';
 
@@ -29,7 +29,7 @@ describe('PmGenerationOrchestrator', () => {
       intervalType: IntervalType.Days,
       intervalValue: 7,
       rrule: 'FREQ=WEEKLY;BYDAY=MO',
-      nextDueDate: new Date('2026-05-10T10:00:00Z')
+      nextDueDate: new Date('2026-05-10T10:00:00Z'),
     } as MaintenanceSchedule;
     const saveLog = vi.fn();
     const recurrenceEngine = new RecurrenceEngine();
@@ -43,7 +43,7 @@ describe('PmGenerationOrchestrator', () => {
       new PmRecoveryEngine(),
       recurrenceEngine,
       { runInTransaction: (work: () => Promise<void>) => work() } as unknown as UnitOfWork,
-      { publish: vi.fn() }
+      { publish: vi.fn() },
     );
 
     await orchestrator.recoverMissedExecutions('tenant_a', NOW);
@@ -74,7 +74,7 @@ const DUE_SCHEDULE: MaintenanceSchedule = {
   status: PmScheduleStatus.Active,
   autoCreateWorkOrder: true,
   isActive: true,
-  version: 1
+  version: 1,
 };
 const IN_SEVEN_DAYS = new Date('2026-06-07T10:00:00Z');
 
@@ -100,8 +100,10 @@ function pmStore(...dueSchedules: MaintenanceSchedule[]) {
     new PmScheduleEngine(recurrenceEngine),
     {
       findMissed: async (_tenantId: string, now: Date) =>
-        [...schedules.values()].filter((schedule) => schedule.nextDueDate && schedule.nextDueDate < now).map((schedule) => ({ ...schedule })),
-      save: saveSchedule
+        [...schedules.values()]
+          .filter((schedule) => schedule.nextDueDate && schedule.nextDueDate < now)
+          .map((schedule) => ({ ...schedule })),
+      save: saveSchedule,
     } as unknown as PmScheduleRepository,
     {
       findByIdempotencyKey: async (_tenantId: string, key: string) =>
@@ -111,7 +113,7 @@ function pmStore(...dueSchedules: MaintenanceSchedule[]) {
         if (other && other.id !== log.id) throw new Error('duplicate key');
         logs.set(log.id, { ...log });
         return log;
-      }
+      },
     } as unknown as PmExecutionLogRepository,
     {
       findById: async (_tenantId: string, id: string) => workOrders.get(id) ?? null,
@@ -120,10 +122,10 @@ function pmStore(...dueSchedules: MaintenanceSchedule[]) {
       saveWorkOrderAsset: async (link: WorkOrderAsset) => {
         links.push(link);
         return link;
-      }
+      },
     } as unknown as WorkOrderRepository,
     {
-      findByTenantId: async () => ({ defaultTimezone: 'UTC', pmAutoApproval: true }) as TenantConfig
+      findByTenantId: async () => ({ defaultTimezone: 'UTC', pmAutoApproval: true }) as TenantConfig,
     } as unknown as TenantConfigRepository,
     { findById: async () => null } as unknown as SparePartRepository,
     new PmRecoveryEngine(),
@@ -133,14 +135,14 @@ function pmStore(...dueSchedules: MaintenanceSchedule[]) {
         const result = await work();
         steps.push('stored');
         return result;
-      }
+      },
     } as unknown as UnitOfWork,
     {
       publish: async (event: PublishEventInput) => {
         steps.push(event);
         return { ...event } as never;
-      }
-    }
+      },
+    },
   );
 
   return { orchestrator, schedules, logs, workOrders, links, steps, saveSchedule, saveWorkOrder };
@@ -165,7 +167,7 @@ describe('PmGenerationOrchestrator with due schedules', () => {
     expect(workOrders).toEqual([expect.objectContaining({ tenantId: 'tenant_a', siteId: 'site_1' })]);
     expect(store.links.map(({ tenantId, workOrderId, assetId }) => ({ tenantId, workOrderId, assetId }))).toEqual([
       { tenantId: 'tenant_a', workOrderId: workOrders[0].id, assetId: 'asset_1' },
-      { tenantId: 'tenant_a', workOrderId: workOrders[0].id, assetId: 'asset_2' }
+      { tenantId: 'tenant_a', workOrderId: workOrders[0].id, assetId: 'asset_2' },
     ]);
     expect(store.schedules.get('schedule_1')?.nextDueDate).toEqual(IN_SEVEN_DAYS);
   });
@@ -183,9 +185,9 @@ describe('PmGenerationOrchestrator with due schedules', () => {
         tenantId: 'tenant_a',
         eventType: 'WorkOrderCreated',
         sourceSystem: 'mms-api',
-        payload: { workOrderId: workOrder.id, type: 'maintenance', priority: 'medium' }
+        payload: { workOrderId: workOrder.id, type: 'maintenance', priority: 'medium' },
       },
-      'stored'
+      'stored',
     ]);
   });
 
@@ -201,7 +203,7 @@ describe('PmGenerationOrchestrator with due schedules', () => {
 
       const [workOrder] = store.workOrders.values();
       expect([...store.logs.values()]).toEqual([
-        expect.objectContaining({ id: failedLog.id, status: 'generated', workOrderId: workOrder.id })
+        expect.objectContaining({ id: failedLog.id, status: 'generated', workOrderId: workOrder.id }),
       ]);
       expect(store.schedules.get('schedule_1')?.nextDueDate).toEqual(IN_SEVEN_DAYS);
     });
@@ -230,11 +232,11 @@ describe('PmGenerationOrchestrator with due schedules', () => {
     expect([...store.logs.values()].map(({ scheduleId, status }) => ({ scheduleId, status }))).toEqual([
       { scheduleId: 'schedule_1', status: 'failed' },
       { scheduleId: 'schedule_2', status: 'generated' },
-      { scheduleId: 'schedule_3', status: 'generated' }
+      { scheduleId: 'schedule_3', status: 'generated' },
     ]);
     expect(store.workOrders.size).toBe(2);
     expect(process.stderr.write).toHaveBeenCalledExactlyOnceWith(
-      expect.stringMatching(/"tenantId":"tenant_a","scheduleId":"schedule_1".*no connection/)
+      expect.stringMatching(/"tenantId":"tenant_a","scheduleId":"schedule_1".*no connection/),
     );
   });
 
@@ -249,7 +251,11 @@ describe('PmGenerationOrchestrator with due schedules', () => {
 
   it('#384 TC6 a long missed schedule moves on once', async () => {
     // The database gives null, not undefined, for a schedule without an rrule.
-    const longMissed = { ...DUE_SCHEDULE, rrule: null, nextDueDate: new Date('2026-05-11T08:00:00Z') } as unknown as MaintenanceSchedule;
+    const longMissed = {
+      ...DUE_SCHEDULE,
+      rrule: null,
+      nextDueDate: new Date('2026-05-11T08:00:00Z'),
+    } as unknown as MaintenanceSchedule;
     const store = pmStore(longMissed);
     store.saveSchedule.mockRejectedValueOnce(new Error('no connection'));
 
