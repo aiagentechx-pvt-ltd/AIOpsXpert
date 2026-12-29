@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { useRouter } from 'next/navigation';
 import { AuthenticationsClient } from '@/lib/iam-client';
 import { clearWebAuth, setWebAuth } from '@/lib/api';
+import { readUserId } from '@/lib/token-user';
 
 const TOKEN_KEY = 'mms_token';
 const REFRESH_KEY = 'mms_refresh_token';
@@ -45,7 +46,7 @@ function decodeJwt(token: string): Record<string, unknown> {
 function userFromToken(accessToken: string, refreshToken?: string): AuthUser {
   const c = decodeJwt(accessToken);
   return {
-    userId: String(c['user_id'] ?? c['id'] ?? c['sub'] ?? ''),
+    userId: readUserId(c),
     email: String(c['email'] ?? ''),
     fullName: String(c['fullName'] ?? c['full_name'] ?? c['name'] ?? ''),
     tenantId: String(c['tenant_id'] ?? c['unitId'] ?? c['unit'] ?? ''),

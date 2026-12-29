@@ -1,10 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { readUserId } from '../../../../../lib/token-user';
 
 // Define the IAM Base URL directly or get from env (not the proxy one)
 const IAM_BACKEND_URL = process.env.IAM_BACKEND_URL || 'http://localhost:8001';
 
 /** Shorter than the browser waits (see `lib/iam-client.ts`), so that the browser still gets the answer that deletes its cookies. */
 const SIGN_OUT_TIMEOUT_MS = 3_000;
+
+/** The last part of the paths that sign a user in, with a password and with a one-time password. */
+const SIGN_IN_ROUTES: ReadonlySet<string> = new Set(['login', 'otpValidationLogin']);
+
+const SESSION_COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'lax',
+  path: '/',
+  maxAge: 7 * 24 * 3600, // 7 days
+} as const;
+
+interface NewSession {
+  token: string;
+  tenantId?: string;
+}
 
 interface ProxyRouteContext {
   params: Promise<{ path: string[] }>;
@@ -42,7 +59,7 @@ async function handleProxy(req: NextRequest, pathArray: string[]) {
       
       const user = {
         token, // we still return token in memory, but not stored in localStorage
-        userId: decodedPayload.sub || decodedPayload.user_id,
+        userId: readUserId(decodedPayload),
         tenantId: decodedPayload.tenant_id || decodedPayload.unitId || tenantId,
         appId: decodedPayload.appId || '',
         name: decodedPayload.name || decodedPayload.username || '',
@@ -98,49 +115,37 @@ async function handleProxy(req: NextRequest, pathArray: string[]) {
 
   const text = await response.text();
 
-  // If this is a login request and it succeeded, we extract the token
-  if (path.endsWith('login') && response.ok) {
-    try {
-      const data = JSON.parse(text);
-      if (data.data?.accessToken) {
-        const nextResponse = new NextResponse(text, {
-          status: response.status,
-          statusText: response.statusText,
-          headers: responseHeaders,
-        });
-        
-        // Set secure HTTP-only cookies
-        nextResponse.cookies.set('mms_token', data.data.accessToken, {
-          httpOnly: true,
-          secure: process.env.NODE_ENV === 'production',
-          sameSite: 'lax',
-          path: '/',
-          maxAge: 7 * 24 * 3600, // 7 days
-        });
-
-        // Store tenantId in a cookie as well so the MMS proxy can access it
-        if (data.data.tenantId || data.data.unitId) {
-            nextResponse.cookies.set('mms_tenant_id', data.data.tenantId || data.data.unitId || '', {
-                httpOnly: true,
-                secure: process.env.NODE_ENV === 'production',
-                sameSite: 'lax',
-                path: '/',
-                maxAge: 7 * 24 * 3600,
-            });
-        }
-
-        return nextResponse;
-      }
-    } catch (e) {
-      // JSON parse failed, fall through
-    }
-  }
-
-  return new NextResponse(text, {
+  const nextResponse = new NextResponse(text, {
     status: response.status,
     statusText: response.statusText,
     headers: responseHeaders,
   });
+  const session = isSignIn(pathArray) && response.ok ? readNewSession(text) : null;
+  if (session) setSessionCookies(nextResponse, session);
+  return nextResponse;
+}
+
+function isSignIn(pathArray: string[]): boolean {
+  return SIGN_IN_ROUTES.has(pathArray[pathArray.length - 1]);
+}
+
+/** The session in the answer to a sign-in, or null when the browser refuses that answer too (see `context/AuthContext.tsx`). */
+function readNewSession(text: string): NewSession | null {
+  try {
+    const answer = JSON.parse(text);
+    if (!answer?.status || !answer.data?.accessToken) return null;
+    return { token: answer.data.accessToken, tenantId: answer.data.tenantId || answer.data.unitId };
+  } catch {
+    // Not JSON, so there is no token in it. The browser gets the answer as it is.
+    return null;
+  }
+}
+
+function setSessionCookies(response: NextResponse, { token, tenantId }: NewSession): void {
+  response.cookies.set('mms_token', token, SESSION_COOKIE_OPTIONS);
+  // The MMS proxy reads the tenant from its own cookie, so that of an earlier user must not stay.
+  if (tenantId) response.cookies.set('mms_tenant_id', tenantId, SESSION_COOKIE_OPTIONS);
+  else response.cookies.delete('mms_tenant_id');
 }
 
 /** Ends the session at the sign-in service, and deletes this browser's session cookies whatever that service answers. */
