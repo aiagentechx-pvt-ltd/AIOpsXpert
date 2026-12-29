@@ -1,4 +1,16 @@
-import { IsString, IsNotEmpty, IsOptional, IsNumber, IsUUID, IsBoolean, IsEnum, IsArray } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsOptional,
+  IsNumber,
+  IsUUID,
+  IsBoolean,
+  IsEnum,
+  IsArray,
+  IsInt,
+  Min,
+  ValidateIf,
+} from 'class-validator';
 import { BaseRequest } from '../base';
 import { PmCategory, PmScheduleStatus, WorkOrderPriority, IntervalType } from '@aiopsxpert/domain';
 
@@ -12,7 +24,7 @@ export class CreatePmScheduleRequest extends BaseRequest {
   @IsUUID() @IsNotEmpty() checklistTemplateId!: string;
   @IsUUID() @IsOptional() procedureId?: string;
   @IsEnum(IntervalType) intervalType!: IntervalType;
-  @IsNumber() intervalValue!: number;
+  @IsInt() @Min(1) intervalValue!: number;
   @IsString() @IsOptional() rrule?: string;
   @IsString() @IsOptional() timezone?: string;
   @IsString() @IsOptional() dualTriggerMode?: 'time_only' | 'meter_only' | 'whichever_first';
@@ -34,7 +46,11 @@ export class UpdatePmScheduleRequest extends BaseRequest {
   @IsString() @IsOptional() name?: string;
   @IsString() @IsOptional() description?: string;
   @IsEnum(IntervalType) @IsOptional() intervalType?: IntervalType;
-  @IsNumber() @IsOptional() intervalValue?: number;
+  // Only a missing interval is left as it is; with IsOptional a null would pass too.
+  @ValidateIf((request: UpdatePmScheduleRequest) => request.intervalValue !== undefined)
+  @IsInt()
+  @Min(1)
+  intervalValue?: number;
   @IsString() @IsOptional() rrule?: string;
   @IsBoolean() @IsOptional() autoCreateWorkOrder?: boolean;
 }

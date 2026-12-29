@@ -132,7 +132,7 @@ export class RecurrenceEngine {
           dates.push(occ);
         }
       }
-    } else {
+    } else if (schedule.intervalValue >= 1) {
       // Simple interval simulation
       let nextSim = this.calculateNextDueDate(schedule, currentDate, tz);
       while (dayjs(nextSim).isBefore(dayjs(toDate).add(1, 'second'))) {
