@@ -48,7 +48,10 @@ export function readScheduleValues(schedule: CalibrationSchedule): CalibrationSc
   };
 }
 
-/** The request that changes a schedule. The asset of a schedule cannot change, so it is left out. */
+/**
+ * The request that changes a schedule. The asset of a schedule cannot change, so it is left out. A cleared tolerance
+ * goes out as an empty text, because the API keeps the old one when the field is missing.
+ */
 export function toScheduleChange({ assetId: _assetId, ...change }: CalibrationScheduleValues): UpdateCalibrationScheduleDto {
   return change;
 }
@@ -62,7 +65,7 @@ export async function findSchedule(
   if (!z.guid().safeParse(id).success) return null;
   try {
     const schedule = readAnswer(await getSchedule(id));
-    if (!schedule) throw new Error('The answer has no schedule');
+    if (!schedule) throw new Error(`The answer has no calibration schedule for id ${id}`);
     return schedule;
   } catch (error) {
     if (error instanceof ApiRequestError && error.status === 404) return null;

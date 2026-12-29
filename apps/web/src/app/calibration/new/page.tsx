@@ -29,6 +29,7 @@ const NEW_SCHEDULE: CalibrationScheduleValues = {
 };
 
 const TEXTS = {
+  asset: 'Asset Selection',
   save: 'Create Schedule',
   saving: 'Creating...',
   saved: 'Calibration schedule created successfully',
