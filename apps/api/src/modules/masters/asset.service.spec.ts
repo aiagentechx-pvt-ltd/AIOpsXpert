@@ -77,7 +77,7 @@ function siteOf(tenantId: string, id: string): Site {
     address: 'Road 1',
     latitude: 17.4,
     longitude: 78.5,
-    siteType: SiteType.Plant,
+    siteType: SiteType.Factory,
     geofenceRadiusMeters: 100,
   };
 }
