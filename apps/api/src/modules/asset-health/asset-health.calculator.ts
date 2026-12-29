@@ -11,10 +11,8 @@ import {
   DOWNTIME_REPOSITORY,
   DowntimeRepository,
   PM_EXECUTION_LOG_REPOSITORY,
-  PM_SCHEDULE_REPOSITORY,
   PmExecutionLog,
   PmExecutionLogRepository,
-  PmScheduleRepository,
   SPARE_PART_USAGE_REPOSITORY,
   SparePartUsageRepository,
   WORK_ORDER_REPOSITORY,
@@ -27,8 +25,7 @@ import { computeAssetHealthScore } from '@aiopsxpert/asset-health';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WINDOW_DAYS = 90;
 const RECURRENCE_DAYS = 30;
-/** `PmExecutionLog` knows neither status, so for now no maintenance counts as done. The formula is as it was. */
-const DONE_PM_STATUSES: readonly string[] = ['completed', 'approved'];
+const DONE_STATUSES = [WorkOrderStatus.Completed, WorkOrderStatus.Approved];
 
 interface AssetToCompute {
   tenantId: string;
@@ -47,8 +44,6 @@ export class AssetHealthCalculator {
   constructor(
     @Inject(ASSET_HEALTH_SCORE_REPOSITORY)
     private readonly healthRepo: AssetHealthRepository,
-    @Inject(PM_SCHEDULE_REPOSITORY)
-    private readonly pmScheduleRepo: PmScheduleRepository,
     @Inject(PM_EXECUTION_LOG_REPOSITORY)
     private readonly pmLogRepo: PmExecutionLogRepository,
     @Inject(DOWNTIME_REPOSITORY)
@@ -69,8 +64,7 @@ export class AssetHealthCalculator {
   }
 
   async computeAndSave({ tenantId, assetId, now, maintenanceLog }: AssetToCompute): Promise<AssetHealthScore> {
-    const [schedules, downtimes, calibrationRecords, calibrationSchedules, spareUsages, workOrders] = await Promise.all([
-      this.pmScheduleRepo.findByAssetId(tenantId, assetId),
+    const [downtimes, calibrationRecords, calibrationSchedules, spareUsages, workOrders] = await Promise.all([
       this.downtimeRepo.findByAssetId(tenantId, assetId),
       this.calibrationRecordRepo.findByAssetId(tenantId, assetId),
       this.calibrationScheduleRepo.findByAssetId(tenantId, assetId),
@@ -78,17 +72,13 @@ export class AssetHealthCalculator {
       this.woRepo.findByAsset(tenantId, assetId),
     ]);
     const windowStartAt = windowStart(now);
-    const scheduleIds = new Set(schedules.map((schedule) => schedule.id));
 
     const score = computeAssetHealthScore({
       tenantId,
       assetId,
       now,
       windowDays: WINDOW_DAYS,
-      totalPmCount: schedules.length,
-      completedPmCount: maintenanceLog.filter(
-        (entry) => scheduleIds.has(entry.scheduleId) && DONE_PM_STATUSES.includes(entry.status),
-      ).length,
+      ...countMaintenance({ maintenanceLog, workOrders, now }),
       unplannedDowntimeCount: downtimes.filter(
         (downtime) => new Date(downtime.reportedAt) >= windowStartAt && !downtime.isPlanned,
       ).length,
@@ -107,6 +97,32 @@ export class AssetHealthCalculator {
 
 function windowStart(now: Date): Date {
   return new Date(now.getTime() - WINDOW_DAYS * DAY_MS);
+}
+
+interface MaintenanceToCount {
+  maintenanceLog: PmExecutionLog[];
+  /** Of one asset: entries of the log with another work order are left out. */
+  workOrders: WorkOrder[];
+  now: Date;
+}
+
+/** Counts the maintenance that is due or done. What is done early counts too, and what was cancelled does not. */
+function countMaintenance({ maintenanceLog, workOrders, now }: MaintenanceToCount) {
+  const statusByWorkOrder = new Map(workOrders.map(({ id, status }) => [id, status]));
+  const counted = { totalPmCount: 0, completedPmCount: 0 };
+  for (const entry of maintenanceLog) {
+    const status = entry.workOrderId && statusByWorkOrder.get(entry.workOrderId);
+    if (!status || entry.status !== 'generated' || status === WorkOrderStatus.Cancelled) continue;
+    const isDone = DONE_STATUSES.includes(status);
+    if (isDone) counted.completedPmCount++;
+    if (isDone || dueDate(entry) <= now) counted.totalPmCount++;
+  }
+  return counted;
+}
+
+/** A meter reading makes its maintenance due at once; the scheduled date is only an estimate then. */
+function dueDate({ meterValueAtExecution, executionDate, scheduledDate }: PmExecutionLog): Date {
+  return new Date(meterValueAtExecution == null ? scheduledDate : executionDate);
 }
 
 /** Two repairs of one asset shortly after each other count as one failure that came back. */

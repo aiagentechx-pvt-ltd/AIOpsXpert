@@ -102,7 +102,7 @@ export class AssetHealthCronService {
     const dueAssets = assets.filter((asset) => !computedAssetIds.has(asset.id));
 
     let failedCount = 0;
-    // One after the other: each asset takes six reads, and a tenant can have thousands of assets.
+    // One after the other: each asset takes five reads, and a tenant can have thousands of assets.
     for (const { id: assetId } of dueAssets) {
       try {
         await this.calculator.computeAndSave({ tenantId, assetId, now, maintenanceLog });

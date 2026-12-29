@@ -1014,6 +1014,7 @@ These capabilities are prioritized to win deals against MaintainX, Facilio, Oxma
   - [x] IoT ingestion service + automation subscriber in `apps/api/src/modules/iot/`
   - [x] Asset health scoring: `libs/predictive/` + `AssetHealthScore` repository
   - [x] Every asset gets a health score each night (#368): `asset-health-cron.service.ts`, by `@Cron` or as one queue job per tenant; unit-tested
+  - [x] The score counts the maintenance that was done (#486): due or done work orders of the last 90 days, by `workOrderId` in the maintenance log; unit-tested
   - [x] Condition threshold rules → event bus trigger in `iot-automation.subscriber.ts`
   - [x] Sensor dashboard: `apps/web/src/app/settings/thresholds/page.tsx`
   - [ ] OT protocol connectors (Ignition, MachineMetrics, Samsara) — connector stubs only, no live adapters
