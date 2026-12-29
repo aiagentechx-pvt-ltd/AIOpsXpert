@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { validate as isUuid } from 'uuid';
 import { IntervalType, MaintenanceSchedule, PmCategory, PmScheduleStatus, TenantConfig } from '@aiopsxpert/domain';
 import { PmScheduleEngine, RecurrenceEngine } from './index';
+import { inTimeZone } from './in-time-zone.test';
 
 const NOW = new Date('2026-05-10T10:00:00Z');
 const TENANT_CONFIG = { defaultTimezone: 'UTC', pmAutoApproval: true } as TenantConfig;
@@ -29,18 +30,6 @@ const DUE_SCHEDULE: MaintenanceSchedule = {
   isActive: true,
   version: 1,
 };
-
-/** Runs the check with the process in the given time zone, as on a server that is set to it. */
-function inTimeZone(timeZone: string, check: () => void): void {
-  const before = process.env.TZ;
-  process.env.TZ = timeZone;
-  try {
-    check();
-  } finally {
-    if (before === undefined) delete process.env.TZ;
-    else process.env.TZ = before;
-  }
-}
 
 describe('PmScheduleEngine', () => {
   const engine = new PmScheduleEngine(new RecurrenceEngine());

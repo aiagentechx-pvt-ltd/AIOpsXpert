@@ -160,7 +160,10 @@ export class PmScheduleEngine {
   }
 }
 
-/** Written in UTC, so that every server and every tenant setting gives the same key, such as 2026-12-29T06:00Z. */
+/**
+ * Such as 2026-12-29T06:00Z. In UTC, so that every server and every tenant setting gives the same key.
+ * Without seconds, because no schedule is due twice in a minute.
+ */
 function toUtcMinute(time: Date): string {
-  return `${time.toISOString().slice(0, 'YYYY-MM-DDTHH:mm'.length)}Z`;
+  return dayjs(time).utc().format('YYYY-MM-DDTHH:mm[Z]');
 }
