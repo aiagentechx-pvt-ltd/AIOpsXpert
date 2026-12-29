@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useCallback } from 'react';
-import { workRequestClient } from '@/lib/api';
 
 // ─── ROI maths ────────────────────────────────────────────────────────────────
 
@@ -78,24 +77,6 @@ function fmt(n: number) {
   return `₹${n.toFixed(0)}`;
 }
 
-// ─── Lead capture ─────────────────────────────────────────────────────────────
-
-async function submitLead(email: string, phone: string, result: RoiResult) {
-  try {
-    await workRequestClient.createWorkRequest({
-      title: 'ROI Calculator Lead',
-      description: `Annual savings estimate: ${fmt(result.annualSavings)}. ROI: ${result.roiPct.toFixed(0)}%`,
-      requestedBy: email,
-      priority: 'medium',
-      category: 'other',
-      tags: ['lead', 'roi-calculator'],
-      metadata: { phone, ...result },
-    });
-  } catch {
-    // non-fatal
-  }
-}
-
 // ─── Component ────────────────────────────────────────────────────────────────
 
 const DEFAULT_INPUTS: RoiInputs = {
@@ -151,21 +132,12 @@ function KpiCard({ label, value, sub, highlight }: { label: string; value: strin
 
 export default function RoiCalculatorPage() {
   const [inputs, setInputs] = useState<RoiInputs>(DEFAULT_INPUTS);
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [submitted, setSubmitted] = useState(false);
 
   const result = calculateRoi(inputs);
 
   const set = useCallback((key: keyof RoiInputs) => (v: number) => {
     setInputs((p) => ({ ...p, [key]: v }));
   }, []);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await submitLead(email, phone, result);
-    setSubmitted(true);
-  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 dark:from-gray-950 dark:to-gray-900 py-12 px-4">
@@ -264,45 +236,6 @@ export default function RoiCalculatorPage() {
                 </div>
               </div>
             </div>
-
-            {/* Lead capture */}
-            {submitted ? (
-              <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-6 text-center">
-                <p className="text-2xl mb-2">✅</p>
-                <p className="font-bold text-green-800 dark:text-green-300">Report sent! Our team will reach out within 24 hours.</p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-900 rounded-xl p-5 shadow space-y-3">
-                <p className="font-semibold text-gray-900 dark:text-white">
-                  Get your personalised savings report
-                </p>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
-                  We'll email you a PDF with these numbers, a 90-day implementation roadmap, and a demo invite.
-                </p>
-                <input
-                  type="email"
-                  required
-                  placeholder="Work email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                <input
-                  type="tel"
-                  placeholder="WhatsApp / phone (optional)"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                <button
-                  type="submit"
-                  className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-sm transition-colors"
-                >
-                  Send me the report →
-                </button>
-                <p className="text-xs text-gray-400 text-center">No spam. Unsubscribe anytime.</p>
-              </form>
-            )}
           </div>
         </div>
 
