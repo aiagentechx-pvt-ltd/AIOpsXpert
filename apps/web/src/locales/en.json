@@ -12,7 +12,9 @@
     "slaCompliance": "SLA Compliance",
     "assetMaster": "Asset Master",
     "siteMaster": "Site Master",
-    "takeAction": "TAKE ACTION"
+    "takeAction": "TAKE ACTION",
+    "oeeEmpty": "There are no equipment effectiveness figures yet.",
+    "oeeFailed": "The equipment effectiveness figures could not be loaded."
   },
   "menu": {
     "dashboard": "Dashboard",
