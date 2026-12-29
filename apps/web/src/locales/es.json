@@ -93,7 +93,11 @@
   "workOrderDetail": {
     "breakdownReason": "Motivo de la avería",
     "unspecified": "Sin especificar",
-    "notes": "Notas"
+    "notes": "Notas",
+    "notFound": "Esta orden de trabajo no existe.",
+    "failed": "No se pudo cargar la orden de trabajo.",
+    "retry": "Reintentar",
+    "timelineFailed": "No se pudo cargar el historial."
   },
   "workOrderForm": {
     "title": "Nueva orden de trabajo",

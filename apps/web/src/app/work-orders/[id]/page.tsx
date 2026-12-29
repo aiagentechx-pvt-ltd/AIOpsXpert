@@ -1,32 +1,26 @@
-"use client";
+'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import type { WorkOrderDetail } from '@aiopsxpert/api-client';
-import { 
-  woClient,
-  workforceClient,
-  auditClient
-} from '@/lib/api';
-import { AuditTimeline } from '@/components/audit/AuditTimeline';
+import { useAuth } from '@/context/AuthContext';
+import { woClient, auditClient } from '@/lib/api';
+import { readAnswer } from '@/lib/calibration-schedule-form';
+import { readWorkOrderFailure, type WorkOrderFailure } from '@/lib/work-order-load';
+import { AuditTimeline, type AuditLogDto } from '@/components/audit/AuditTimeline';
 import { TravelLogPanel } from '@/components/field-service/TravelLogPanel';
-import { 
-  WorkOrderStatus, 
-  WoTaskStatus,
-  WorkOrderPriority,
-  WorkOrderType
-} from '@aiopsxpert/domain';
+import { WorkOrderStatus, WoTaskStatus, WorkOrderPriority, WorkOrderType } from '@aiopsxpert/domain';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { 
-  ChevronLeft, 
-  RefreshCcw, 
-  UserPlus, 
-  CheckCircle2, 
-  Clock, 
+import {
+  ChevronLeft,
+  RefreshCcw,
+  UserPlus,
+  CheckCircle2,
+  Clock,
   AlertCircle,
   Play,
   Pause,
@@ -38,20 +32,27 @@ import {
   RotateCcw,
   Camera,
   MessageSquare,
-  Shuffle
+  Shuffle,
 } from 'lucide-react';
 import { ReassignModal } from '@/components/reassign/ReassignModal';
 
+/** The API saves the audit entries of a work order under exactly this name. */
+const WORK_ORDER_AUDIT_ENTITY_TYPE = 'WORK_ORDER';
+
+type LoadState = 'loading' | 'ready' | WorkOrderFailure;
+
 export default function WorkOrderDetailPage() {
-  const { id } = useParams()!;
+  const { id } = useParams<{ id: string }>()!;
   const router = useRouter();
   const tDetail = useTranslations('workOrderDetail');
-  
+  const tCommon = useTranslations('common');
+  const { user, loading: signInLoading } = useAuth();
+
   const [workOrder, setWorkOrder] = useState<any>(null);
   const [tasks, setTasks] = useState<any[]>([]);
-  const [workers, setWorkers] = useState<any[]>([]);
-  const [auditLogs, setAuditLogs] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  /** Undefined when the entries could not be loaded. */
+  const [auditLogs, setAuditLogs] = useState<AuditLogDto[]>();
+  const [loadState, setLoadState] = useState<LoadState>('loading');
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
   // Review state
@@ -63,33 +64,35 @@ export default function WorkOrderDetailPage() {
   // Reassignment state
   const [reassignTask, setReassignTask] = useState<any>(null);
 
-  const fetchData = async () => {
+  /** Never fails: the page shows what went wrong. The work order that is on the page stays there until the answer is in. */
+  const loadPage = useCallback(async () => {
     try {
-      const woRes = await woClient.getWorkOrder(id as string);
-      const woData = (woRes as any).data ?? woRes;
-      setWorkOrder(woData);
-      setTasks(woData.tasks || []);
-
-      const workersRes = await workforceClient.listUsers();
-      setWorkers((workersRes as any).data || []);
-
-      const auditRes = await auditClient.getEntityLogs('work-order', id as string);
-      setAuditLogs((auditRes as any).data || auditRes);
+      const [workOrderAnswer, savedLogs] = await Promise.all([woClient.getWorkOrder(id), loadAuditLogs(id)]);
+      setWorkOrder(workOrderAnswer.data);
+      setTasks(workOrderAnswer.data?.tasks ?? []);
+      setAuditLogs(savedLogs);
+      setLoadState('ready');
     } catch (error) {
-    } finally {
-      setLoading(false);
+      setLoadState(readWorkOrderFailure(error));
     }
-  };
-
-  useEffect(() => {
-    fetchData();
   }, [id]);
+
+  const openPage = useCallback(async () => {
+    setLoadState('loading');
+    await loadPage();
+  }, [loadPage]);
+
+  // The API client has no token until the sign-in is read, so an earlier request would be refused.
+  // A new token can belong to someone with other access, so it loads the page again.
+  useEffect(() => {
+    if (!signInLoading) void openPage();
+  }, [signInLoading, user?.token, openPage]);
 
   const handleGenerateTasks = async () => {
     setActionLoading('generate');
     try {
       await woClient.generateTasks(id as string, { checklistCategoryId: 'breakdown-cat' });
-      await fetchData();
+      await loadPage();
     } catch (error) {
     } finally {
       setActionLoading(null);
@@ -100,7 +103,7 @@ export default function WorkOrderDetailPage() {
     setActionLoading(taskId);
     try {
       await woClient.assignTask(taskId, { supervisorTriggered: true });
-      await fetchData();
+      await loadPage();
     } catch (error) {
     } finally {
       setActionLoading(null);
@@ -111,7 +114,7 @@ export default function WorkOrderDetailPage() {
     setActionLoading('approve');
     try {
       await woClient.approveWorkOrder(id as string, { byUserId: 'supervisor-1', reason: 'Verified by supervisor' });
-      await fetchData();
+      await loadPage();
     } catch (error) {
     } finally {
       setActionLoading(null);
@@ -125,9 +128,9 @@ export default function WorkOrderDetailPage() {
       await woClient.reviewWorkOrder(id as string, {
         byUserId: 'supervisor-1',
         rating: reviewRating,
-        reviewComment: reviewComment || undefined
+        reviewComment: reviewComment || undefined,
       });
-      await fetchData();
+      await loadPage();
     } catch (error) {
     } finally {
       setActionLoading(null);
@@ -140,9 +143,9 @@ export default function WorkOrderDetailPage() {
     try {
       await woClient.reopenWorkOrder(id as string, {
         byUserId: 'supervisor-1',
-        reason: reopenReason
+        reason: reopenReason,
       });
-      await fetchData();
+      await loadPage();
       setShowReopenForm(false);
       setReopenReason('');
     } catch (error) {
@@ -151,18 +154,49 @@ export default function WorkOrderDetailPage() {
     }
   };
 
-  if (loading) return <div className="flex items-center justify-center min-h-screen text-foreground">Loading Work Order...</div>;
-  if (!workOrder) return <div className="flex items-center justify-center min-h-screen text-foreground">Work Order Not Found</div>;
+  if (loadState === 'loading') {
+    return (
+      <div role="status" className="flex items-center justify-center min-h-screen text-foreground">
+        {tCommon('loading')}
+      </div>
+    );
+  }
+  if (loadState !== 'ready') {
+    return (
+      <div role="alert" className="flex flex-col items-center justify-center gap-4 min-h-screen px-4 text-center text-foreground">
+        <p>{tDetail(loadState)}</p>
+        {loadState === 'failed' && (
+          <Button variant="outline" className="min-h-11" onClick={openPage}>
+            {tDetail('retry')}
+          </Button>
+        )}
+      </div>
+    );
+  }
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case 'open': case 'created': return <Badge className="bg-blue-500/10 text-blue-400 border-blue-500/20 uppercase text-[10px]">Open</Badge>;
-      case 'assigned': return <Badge className="bg-violet-500/10 text-violet-400 border-violet-500/20 uppercase text-[10px]">Assigned</Badge>;
-      case 'in_progress': return <Badge className="bg-amber-500/10 text-amber-400 border-amber-500/20 uppercase text-[10px]">In Progress</Badge>;
-      case 'completed': return <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 uppercase text-[10px]">Completed</Badge>;
-      case 'approved': return <Badge className="bg-primary/10 text-primary border-primary/20 uppercase text-[10px]">Approved</Badge>;
-      case 'reopened': return <Badge className="bg-orange-500/10 text-orange-400 border-orange-500/20 uppercase text-[10px]">Reopened</Badge>;
-      default: return <Badge variant="outline" className="uppercase text-[10px]">{status}</Badge>;
+      case 'open':
+      case 'created':
+        return <Badge className="bg-blue-500/10 text-blue-400 border-blue-500/20 uppercase text-[10px]">Open</Badge>;
+      case 'assigned':
+        return <Badge className="bg-violet-500/10 text-violet-400 border-violet-500/20 uppercase text-[10px]">Assigned</Badge>;
+      case 'in_progress':
+        return <Badge className="bg-amber-500/10 text-amber-400 border-amber-500/20 uppercase text-[10px]">In Progress</Badge>;
+      case 'completed':
+        return (
+          <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 uppercase text-[10px]">Completed</Badge>
+        );
+      case 'approved':
+        return <Badge className="bg-primary/10 text-primary border-primary/20 uppercase text-[10px]">Approved</Badge>;
+      case 'reopened':
+        return <Badge className="bg-orange-500/10 text-orange-400 border-orange-500/20 uppercase text-[10px]">Reopened</Badge>;
+      default:
+        return (
+          <Badge variant="outline" className="uppercase text-[10px]">
+            {status}
+          </Badge>
+        );
     }
   };
 
@@ -178,12 +212,14 @@ export default function WorkOrderDetailPage() {
               <span className="text-xs font-mono text-muted-foreground">WO-#{id?.toString().slice(0, 8)}</span>
               {getStatusBadge(workOrder.status)}
             </div>
-            <h1 className="text-3xl font-bold text-foreground font-heading tracking-tight">{workOrder.title || 'Work Order Detail'}</h1>
+            <h1 className="text-3xl font-bold text-foreground font-heading tracking-tight">
+              {workOrder.title || 'Work Order Detail'}
+            </h1>
             {workOrder.description && <p className="text-sm text-muted-foreground mt-1">{workOrder.description}</p>}
           </div>
         </div>
         <div className="flex gap-3">
-          <Button variant="outline" onClick={fetchData} className="gap-2">
+          <Button variant="outline" onClick={loadPage} className="gap-2">
             <RefreshCcw size={16} className={actionLoading ? 'animate-spin' : ''} /> Refresh
           </Button>
           {workOrder.status === 'completed' && (
@@ -217,16 +253,23 @@ export default function WorkOrderDetailPage() {
                 )}
                 {workOrder.completionRemarks && (
                   <div className="p-4 bg-background rounded-xl border border-border">
-                    <p className="text-[10px] uppercase text-muted-foreground mb-1 flex items-center gap-1"><MessageSquare size={12} /> Mechanic&apos;s Remarks</p>
+                    <p className="text-[10px] uppercase text-muted-foreground mb-1 flex items-center gap-1">
+                      <MessageSquare size={12} /> Mechanic&apos;s Remarks
+                    </p>
                     <p className="text-foreground text-sm leading-relaxed">{workOrder.completionRemarks}</p>
                   </div>
                 )}
                 {workOrder.completionPhotoUrls?.length > 0 && (
                   <div className="p-4 bg-background rounded-xl border border-border">
-                    <p className="text-[10px] uppercase text-muted-foreground mb-2 flex items-center gap-1"><Camera size={12} /> Photos Attached</p>
+                    <p className="text-[10px] uppercase text-muted-foreground mb-2 flex items-center gap-1">
+                      <Camera size={12} /> Photos Attached
+                    </p>
                     <div className="flex gap-2 flex-wrap">
                       {workOrder.completionPhotoUrls.map((url: string, i: number) => (
-                        <div key={i} className="w-20 h-20 rounded-lg bg-white/10 border border-border flex items-center justify-center">
+                        <div
+                          key={i}
+                          className="w-20 h-20 rounded-lg bg-white/10 border border-border flex items-center justify-center"
+                        >
                           <Camera size={20} className="text-muted-foreground" />
                         </div>
                       ))}
@@ -248,15 +291,11 @@ export default function WorkOrderDetailPage() {
               </CardHeader>
               <CardContent className="p-6 space-y-4">
                 <div className="flex gap-2 justify-center">
-                  {[1, 2, 3, 4, 5].map(star => (
-                    <button 
-                      key={star} 
-                      onClick={() => setReviewRating(star)}
-                      className="p-1 hover:scale-125 transition-transform"
-                    >
-                      <Star 
-                        size={32} 
-                        className={star <= reviewRating ? 'text-amber-400 fill-amber-400' : 'text-muted-foreground'} 
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button key={star} onClick={() => setReviewRating(star)} className="p-1 hover:scale-125 transition-transform">
+                      <Star
+                        size={32}
+                        className={star <= reviewRating ? 'text-amber-400 fill-amber-400' : 'text-muted-foreground'}
                       />
                     </button>
                   ))}
@@ -269,15 +308,15 @@ export default function WorkOrderDetailPage() {
                   className="bg-background border-border"
                 />
                 <div className="flex gap-3">
-                  <Button 
-                    className="flex-1 bg-emerald-600 hover:bg-emerald-700 gap-2" 
+                  <Button
+                    className="flex-1 bg-emerald-600 hover:bg-emerald-700 gap-2"
                     onClick={handleSubmitReview}
                     disabled={reviewRating === 0 || !!actionLoading}
                   >
                     <CheckCircle2 size={16} /> Approve & Submit Review
                   </Button>
-                  <Button 
-                    variant="outline" 
+                  <Button
+                    variant="outline"
                     className="gap-2 border-orange-500/30 text-orange-400 hover:bg-orange-500/10"
                     onClick={() => setShowReopenForm(!showReopenForm)}
                   >
@@ -294,7 +333,7 @@ export default function WorkOrderDetailPage() {
                       onChange={(e) => setReopenReason(e.target.value)}
                       className="bg-background border-rose-500/20"
                     />
-                    <Button 
+                    <Button
                       className="w-full bg-rose-600 hover:bg-rose-700 gap-2"
                       onClick={handleReopen}
                       disabled={!reopenReason || !!actionLoading}
@@ -318,13 +357,19 @@ export default function WorkOrderDetailPage() {
               </CardHeader>
               <CardContent className="p-6">
                 <div className="flex gap-1 mb-2">
-                  {[1, 2, 3, 4, 5].map(star => (
-                    <Star key={star} size={20} className={star <= workOrder.reviewRating ? 'text-amber-400 fill-amber-400' : 'text-muted-foreground'} />
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star
+                      key={star}
+                      size={20}
+                      className={star <= workOrder.reviewRating ? 'text-amber-400 fill-amber-400' : 'text-muted-foreground'}
+                    />
                   ))}
                   <span className="text-amber-400 font-bold ml-2">{workOrder.reviewRating}/5</span>
                 </div>
                 {workOrder.reviewComment && <p className="text-sm text-muted-foreground">{workOrder.reviewComment}</p>}
-                <p className="text-[10px] text-muted-foreground mt-2">Reviewed by {workOrder.reviewedBy} at {new Date(workOrder.reviewedAt).toLocaleString()}</p>
+                <p className="text-[10px] text-muted-foreground mt-2">
+                  Reviewed by {workOrder.reviewedBy} at {new Date(workOrder.reviewedAt).toLocaleString()}
+                </p>
               </CardContent>
             </Card>
           )}
@@ -337,7 +382,13 @@ export default function WorkOrderDetailPage() {
                 <CardTitle className="text-lg text-foreground">Execution Tasks</CardTitle>
               </div>
               {tasks.length === 0 && (
-                <Button variant="ghost" size="sm" onClick={handleGenerateTasks} disabled={!!actionLoading} className="text-xs text-primary hover:bg-primary/10">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleGenerateTasks}
+                  disabled={!!actionLoading}
+                  className="text-xs text-primary hover:bg-primary/10"
+                >
                   {actionLoading === 'generate' ? 'Generating...' : 'Auto-Generate Tasks'}
                 </Button>
               )}
@@ -349,7 +400,9 @@ export default function WorkOrderDetailPage() {
                     <AlertCircle className="text-muted-foreground" size={24} />
                   </div>
                   <p className="text-sm text-muted-foreground">No tasks generated for this work order yet.</p>
-                  <Button variant="link" onClick={handleGenerateTasks} className="text-primary mt-2">Initialize breakdown checklist</Button>
+                  <Button variant="link" onClick={handleGenerateTasks} className="text-primary mt-2">
+                    Initialize breakdown checklist
+                  </Button>
                 </div>
               ) : (
                 <div className="divide-y divide-white/5">
@@ -366,32 +419,62 @@ export default function WorkOrderDetailPage() {
                           </div>
                         </div>
                         <div className="flex flex-col items-end gap-2">
-                          {task.status === 'assigned' && <Badge variant="secondary" className="text-[9px] uppercase">Assigned</Badge>}
-                          {task.status === 'in_progress' && <Badge className="bg-amber-500/10 text-amber-500 border-amber-500/20 text-[9px] uppercase animate-pulse">Running</Badge>}
-                          {task.status === 'completed' && <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20 text-[9px] uppercase">Done</Badge>}
-                          {task.status === 'waiting_for_parts' && <Badge className="bg-violet-500/10 text-violet-500 border-violet-500/20 text-[9px] uppercase">Waiting Parts</Badge>}
-                          {task.status === 'unable_to_fix' && <Badge className="bg-rose-500/10 text-rose-500 border-rose-500/20 text-[9px] uppercase">Unable</Badge>}
+                          {task.status === 'assigned' && (
+                            <Badge variant="secondary" className="text-[9px] uppercase">
+                              Assigned
+                            </Badge>
+                          )}
+                          {task.status === 'in_progress' && (
+                            <Badge className="bg-amber-500/10 text-amber-500 border-amber-500/20 text-[9px] uppercase animate-pulse">
+                              Running
+                            </Badge>
+                          )}
+                          {task.status === 'completed' && (
+                            <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20 text-[9px] uppercase">
+                              Done
+                            </Badge>
+                          )}
+                          {task.status === 'waiting_for_parts' && (
+                            <Badge className="bg-violet-500/10 text-violet-500 border-violet-500/20 text-[9px] uppercase">
+                              Waiting Parts
+                            </Badge>
+                          )}
+                          {task.status === 'unable_to_fix' && (
+                            <Badge className="bg-rose-500/10 text-rose-500 border-rose-500/20 text-[9px] uppercase">Unable</Badge>
+                          )}
                         </div>
                       </div>
                       <div className="flex items-center justify-between pt-2">
                         <div className="flex items-center gap-6">
-                           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                             <Clock size={14} className="text-primary" />
-                             SLA: {task.slaMinutes}m
-                           </div>
-                           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                             <AlertTriangle size={14} className={task.slaBreached ? 'text-rose-500' : 'text-emerald-500'} />
-                             {task.slaBreached ? 'Breached' : 'Within SLA'}
-                           </div>
+                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                            <Clock size={14} className="text-primary" />
+                            SLA: {task.slaMinutes}m
+                          </div>
+                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                            <AlertTriangle size={14} className={task.slaBreached ? 'text-rose-500' : 'text-emerald-500'} />
+                            {task.slaBreached ? 'Breached' : 'Within SLA'}
+                          </div>
                         </div>
                         <div className="flex items-center gap-2">
-                          {(task.status === 'assigned' || task.status === 'in_progress' || task.status === 'waiting_for_parts') && (
-                            <Button size="sm" variant="ghost" className="h-8 text-[10px] font-bold uppercase text-amber-400 hover:bg-amber-500/10" onClick={() => setReassignTask(task)}>
+                          {(task.status === 'assigned' ||
+                            task.status === 'in_progress' ||
+                            task.status === 'waiting_for_parts') && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-8 text-[10px] font-bold uppercase text-amber-400 hover:bg-amber-500/10"
+                              onClick={() => setReassignTask(task)}
+                            >
                               <Shuffle size={14} className="mr-1" /> Reassign
                             </Button>
                           )}
                           {task.status === 'assigned' && (
-                            <Button size="sm" variant="ghost" className="h-8 text-[10px] font-bold uppercase text-primary hover:bg-primary/10" onClick={() => handleAssignTask(task.id)}>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-8 text-[10px] font-bold uppercase text-primary hover:bg-primary/10"
+                              onClick={() => handleAssignTask(task.id)}
+                            >
                               <UserPlus size={14} className="mr-2" /> Dispatch
                             </Button>
                           )}
@@ -412,70 +495,85 @@ export default function WorkOrderDetailPage() {
 
           {/* Activity Timeline */}
           <Card className="glass border-border">
-             <CardHeader className="py-4 border-b border-border">
-                <div className="flex items-center gap-2">
-                  <History size={18} className="text-primary" />
-                  <CardTitle className="text-lg text-foreground">Activity Timeline</CardTitle>
-                </div>
-             </CardHeader>
-             <CardContent className="p-6">
+            <CardHeader className="py-4 border-b border-border">
+              <div className="flex items-center gap-2">
+                <History size={18} className="text-primary" />
+                <CardTitle className="text-lg text-foreground">Activity Timeline</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent className="p-6">
+              {auditLogs ? (
                 <AuditTimeline logs={auditLogs} />
-             </CardContent>
+              ) : (
+                <p role="alert" className="text-sm text-foreground">
+                  {tDetail('timelineFailed')}
+                </p>
+              )}
+            </CardContent>
           </Card>
         </div>
 
         {/* Sidebar */}
         <div className="space-y-8">
-           <Card className="glass border-border bg-primary/5">
-              <CardHeader>
-                 <CardTitle className="text-sm font-bold uppercase tracking-widest text-primary">Summary</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                 <div className="grid grid-cols-2 gap-4">
-                    <div>
-                       <p className="text-[10px] uppercase text-muted-foreground mb-1">Priority</p>
-                       <p className={`text-sm font-bold ${workOrder.priority === 'critical' ? 'text-rose-500' : 'text-foreground'}`}>{workOrder.priority?.toUpperCase()}</p>
-                    </div>
-                    <div>
-                       <p className="text-[10px] uppercase text-muted-foreground mb-1">Progress</p>
-                       <p className="text-sm font-bold text-foreground">{workOrder.progressPercentage}%</p>
-                    </div>
-                 </div>
-                 <div className="space-y-2">
-                    <p className="text-[10px] uppercase text-muted-foreground">Created By</p>
-                    <p className="text-sm text-foreground font-medium">{workOrder.createdBy}</p>
-                 </div>
-                 <div className="space-y-2">
-                    <p className="text-[10px] uppercase text-muted-foreground">Type</p>
-                    <Badge variant="outline" className="text-[10px] bg-background uppercase">{workOrder.type}</Badge>
-                 </div>
-              </CardContent>
-           </Card>
+          <Card className="glass border-border bg-primary/5">
+            <CardHeader>
+              <CardTitle className="text-sm font-bold uppercase tracking-widest text-primary">Summary</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-[10px] uppercase text-muted-foreground mb-1">Priority</p>
+                  <p className={`text-sm font-bold ${workOrder.priority === 'critical' ? 'text-rose-500' : 'text-foreground'}`}>
+                    {workOrder.priority?.toUpperCase()}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[10px] uppercase text-muted-foreground mb-1">Progress</p>
+                  <p className="text-sm font-bold text-foreground">{workOrder.progressPercentage}%</p>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <p className="text-[10px] uppercase text-muted-foreground">Created By</p>
+                <p className="text-sm text-foreground font-medium">{workOrder.createdBy}</p>
+              </div>
+              <div className="space-y-2">
+                <p className="text-[10px] uppercase text-muted-foreground">Type</p>
+                <Badge variant="outline" className="text-[10px] bg-background uppercase">
+                  {workOrder.type}
+                </Badge>
+              </div>
+            </CardContent>
+          </Card>
 
-           <Card className="glass border-border">
-              <CardHeader>
-                 <CardTitle className="text-sm font-bold uppercase tracking-widest text-foreground">Metrics</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                 <div className="p-4 bg-background rounded-xl border border-border space-y-3">
-                    <div className="flex justify-between items-center">
-                       <span className="text-xs text-muted-foreground">Total Tasks</span>
-                       <span className="text-xs font-bold text-foreground">{tasks.length}</span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                       <span className="text-xs text-muted-foreground">Completed</span>
-                       <span className="text-xs font-bold text-emerald-400">{tasks.filter(t => t.status === 'completed').length}</span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                       <span className="text-xs text-muted-foreground">SLA Breaches</span>
-                       <span className="text-xs font-bold text-rose-400">{tasks.filter(t => t.slaBreached).length}</span>
-                    </div>
-                    <div className="w-full bg-background h-1.5 rounded-full overflow-hidden mt-2">
-                       <div className="bg-emerald-500 h-full transition-all duration-500" style={{ width: `${workOrder.progressPercentage}%` }} />
-                    </div>
-                 </div>
-              </CardContent>
-           </Card>
+          <Card className="glass border-border">
+            <CardHeader>
+              <CardTitle className="text-sm font-bold uppercase tracking-widest text-foreground">Metrics</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="p-4 bg-background rounded-xl border border-border space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-xs text-muted-foreground">Total Tasks</span>
+                  <span className="text-xs font-bold text-foreground">{tasks.length}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-xs text-muted-foreground">Completed</span>
+                  <span className="text-xs font-bold text-emerald-400">
+                    {tasks.filter((t) => t.status === 'completed').length}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-xs text-muted-foreground">SLA Breaches</span>
+                  <span className="text-xs font-bold text-rose-400">{tasks.filter((t) => t.slaBreached).length}</span>
+                </div>
+                <div className="w-full bg-background h-1.5 rounded-full overflow-hidden mt-2">
+                  <div
+                    className="bg-emerald-500 h-full transition-all duration-500"
+                    style={{ width: `${workOrder.progressPercentage}%` }}
+                  />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
       {/* Reassign Modal */}
@@ -489,12 +587,21 @@ export default function WorkOrderDetailPage() {
           assignedRole={reassignTask.assignedRole || ''}
           onReassigned={() => {
             setReassignTask(null);
-            fetchData();
+            void loadPage();
           }}
         />
       )}
     </div>
   );
+}
+
+/** A failed load of the history must not hide the work order: undefined makes the timeline say so. */
+async function loadAuditLogs(workOrderId: string): Promise<AuditLogDto[] | undefined> {
+  try {
+    return readAnswer<AuditLogDto[]>(await auditClient.getEntityLogs(WORK_ORDER_AUDIT_ENTITY_TYPE, workOrderId));
+  } catch {
+    return undefined;
+  }
 }
 
 /** The reason picked from the tenant's list; it can be there before the work is completed. Only breakdowns have one. */
@@ -506,7 +613,9 @@ function BreakdownReasonCard({ workOrder }: { workOrder: WorkOrderDetail }) {
     <Card className="glass border-border">
       <CardContent className="p-6">
         <h2 className="text-sm text-muted-foreground mb-1">{t('breakdownReason')}</h2>
-        <p className="text-foreground font-bold text-lg [overflow-wrap:anywhere]">{workOrder.breakdownReasonName ?? t('unspecified')}</p>
+        <p className="text-foreground font-bold text-lg [overflow-wrap:anywhere]">
+          {workOrder.breakdownReasonName ?? t('unspecified')}
+        </p>
       </CardContent>
     </Card>
   );

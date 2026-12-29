@@ -135,7 +135,11 @@
   "workOrderDetail": {
     "breakdownReason": "Breakdown reason",
     "unspecified": "Unspecified",
-    "notes": "Notes"
+    "notes": "Notes",
+    "notFound": "This work order does not exist.",
+    "failed": "The work order could not be loaded.",
+    "retry": "Try again",
+    "timelineFailed": "The history could not be loaded."
   },
   "workOrderForm": {
     "title": "New work order",
