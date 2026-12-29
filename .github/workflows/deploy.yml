@@ -2,7 +2,8 @@
 # AIOPSXPERT — CI / Build / Push / Deploy
 #
 # Flow:
-#   1. Lint, architecture lint, unit tests and build (Nx monorepo)
+#   1. Lint, format, architecture lint, unused code, copied code, quality baselines,
+#      licences, unit tests and build (Nx monorepo)
 #   2. Push API + Web images to GHCR as ghcr.io/aiagentechx-pvt-ltd/<name>:sha-<short>,
 #      and :latest when the run is on main
 #   3. Dispatch repository_dispatch to aiagentechx-infra to trigger selective deploy
@@ -70,8 +71,23 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Format of the changed files
+        run: npm run format:check:changed
+
       - name: Architecture lint
         run: npm run depcruise:validate
+
+      - name: Unused code
+        run: npm run quality:knip
+
+      - name: Copied code
+        run: npm run quality:jscpd
+
+      - name: Quality baselines
+        run: npm run quality:baselines
+
+      - name: Licences of the dependencies
+        run: npm run quality:licenses
 
       - name: Unit tests
         run: npm test

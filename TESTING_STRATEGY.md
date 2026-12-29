@@ -197,6 +197,7 @@ The CI pipeline fails if:
 - Coverage drops below minimum threshold
 - Type checking fails
 - Lint errors exist
+- Another check of the local gate fails (see `AGENTS.md`), or a dependency has a licence that `quality/license-policy.json` does not allow
 
 ---
 
