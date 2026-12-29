@@ -69,12 +69,17 @@ describe('Create work order form', () => {
     await expect(loadChoices(Promise.resolve(answer))).resolves.toEqual({ state: 'ready', options: [pune] });
   });
 
-  it('#311 choices that cannot be loaded are told apart from an empty list', async () => {
-    await expect(loadChoices(Promise.reject(new Error('Failed to fetch')))).resolves.toEqual({
-      state: 'failed',
-      options: [],
-    });
-    await expect(loadChoices(Promise.resolve(Object.assign([], { data: [] })))).resolves.toEqual({ state: 'ready', options: [] });
+  it.each([
+    { cause: 'a failed request', request: () => Promise.reject(new Error('Failed to fetch')) },
+    { cause: 'an answer without data', request: () => Promise.resolve([]) },
+  ])('#311 choices that cannot be loaded are told apart from an empty list: $cause', async ({ request }) => {
+    await expect(loadChoices(request())).resolves.toEqual({ state: 'failed', options: [] });
+  });
+
+  it('#311 a tenant without sites gives an empty list', async () => {
+    const answer = Object.assign([], { data: [] });
+
+    await expect(loadChoices(Promise.resolve(answer))).resolves.toEqual({ state: 'ready', options: [] });
   });
 
   it("#311 only a refusal shows the API's message", () => {
