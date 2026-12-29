@@ -15,7 +15,7 @@ import {
   WorkOrderType,
   WorkOrderTypePolicy,
   BusinessCalendar,
-  Holiday
+  Holiday,
 } from '@aiopsxpert/domain';
 
 // Ids are plain uuids, never createId('<prefix>'): the work-order, task, history and checklist tables store id as uuid.
@@ -191,10 +191,8 @@ const taskTransitions: Record<WoTaskStatus, WoTaskStatus[]> = {
   [WoTaskStatus.Paused]: [WoTaskStatus.InProgress, WoTaskStatus.UnableToFix],
   [WoTaskStatus.UnableToFix]: [WoTaskStatus.Assigned],
   [WoTaskStatus.Completed]: [],
-  [WoTaskStatus.WaitingForParts]: [WoTaskStatus.InProgress, WoTaskStatus.UnableToFix]
+  [WoTaskStatus.WaitingForParts]: [WoTaskStatus.InProgress, WoTaskStatus.UnableToFix],
 };
-
-
 
 export * from './sla.engine';
 export * from './breakdown-period';
@@ -232,7 +230,7 @@ export class WorkflowEngine {
       createdAt: now,
       reassignmentCount: 0,
       progressPercentage: 0,
-      version: 1
+      version: 1,
     };
 
     return {
@@ -242,9 +240,9 @@ export class WorkflowEngine {
         metadata: {
           type: workOrder.type,
           priority: workOrder.priority,
-          status: workOrder.status
-        }
-      })
+          status: workOrder.status,
+        },
+      }),
     };
   }
 
@@ -278,8 +276,7 @@ export class WorkflowEngine {
       pauseCount: 0,
       requiresLoto: false,
       lotoStatus: 'pending',
-      version: 1
-
+      version: 1,
     }));
   }
 
@@ -346,7 +343,7 @@ export class WorkflowEngine {
     const now = context.now ?? this.clock();
     return this.transitionTask(task, WoTaskStatus.InProgress, context, {
       startedAt: task.startedAt ?? now,
-      isPaused: false
+      isPaused: false,
     });
   }
 
@@ -356,42 +353,37 @@ export class WorkflowEngine {
       isPaused: true,
       pauseCount: task.pauseCount + 1,
       currentPauseStartedAt: now,
-      pauseReason: context.reason
+      pauseReason: context.reason,
     });
   }
 
   resumeTask(
-    task: WoTask, 
-    context: TaskTransitionContext, 
-    calendar: BusinessCalendar, 
-    holidays: Holiday[]
+    task: WoTask,
+    context: TaskTransitionContext,
+    calendar: BusinessCalendar,
+    holidays: Holiday[],
   ): TaskTransitionResult {
     const now = context.now ?? this.clock();
-    
+
     // Calculate how many business minutes were spent in the current pause
     let businessMinutesInPause = 0;
     if (task.isPaused && task.currentPauseStartedAt) {
       // Import SlaEngine dynamically or use it directly
-      const { SlaEngine } = require('./sla.engine'); 
-      businessMinutesInPause = SlaEngine.calculateBusinessMinutes(
-        task.currentPauseStartedAt, 
-        now, 
-        calendar, 
-        holidays
-      );
+      const { SlaEngine } = require('./sla.engine');
+      businessMinutesInPause = SlaEngine.calculateBusinessMinutes(task.currentPauseStartedAt, now, calendar, holidays);
     }
 
     return this.transitionTask(task, WoTaskStatus.InProgress, context, {
       isPaused: false,
       totalPauseDurationMinutes: (task.totalPauseDurationMinutes ?? 0) + businessMinutesInPause,
       currentPauseStartedAt: undefined,
-      pauseReason: undefined
+      pauseReason: undefined,
     });
   }
 
   markUnableToFix(task: WoTask, context: TaskTransitionContext): TaskTransitionResult {
     return this.transitionTask(task, WoTaskStatus.UnableToFix, context, {
-      isPaused: false
+      isPaused: false,
     });
   }
 
@@ -412,7 +404,7 @@ export class WorkflowEngine {
       isPaused: false,
       slaBreached: actualDuration > task.slaMinutes,
       notes: context.remarks,
-      photoUrls: context.photoUrls
+      photoUrls: context.photoUrls,
     });
   }
 
@@ -436,13 +428,16 @@ export class WorkflowEngine {
       status,
       completedAt,
       progressPercentage,
-      version: workOrder.version + 1
+      version: workOrder.version + 1,
     };
   }
 
-  approveWorkOrder(workOrder: WorkOrder, context: { byUserId: string; reason?: string; expectedVersion: number }): { workOrder: WorkOrder; history: WorkOrderHistory } {
+  approveWorkOrder(
+    workOrder: WorkOrder,
+    context: { byUserId: string; reason?: string; expectedVersion: number },
+  ): { workOrder: WorkOrder; history: WorkOrderHistory } {
     this.assertVersion('WorkOrder', workOrder.id, context.expectedVersion, workOrder.version);
-    
+
     if (workOrder.status === WorkOrderStatus.Approved) {
       throw new InvalidTransitionError('WorkOrder', workOrder.id, workOrder.status, WorkOrderStatus.Approved);
     }
@@ -452,15 +447,15 @@ export class WorkflowEngine {
       ...workOrder,
       status: WorkOrderStatus.Approved,
       approvedAt,
-      version: workOrder.version + 1
+      version: workOrder.version + 1,
     };
 
     const history = this.createHistory(workOrder.tenantId, workOrder.id, 'WorkOrderApproved', {
       fromUserId: context.byUserId,
       reason: context.reason,
       metadata: {
-        approvedAt: approvedAt.toISOString()
-      }
+        approvedAt: approvedAt.toISOString(),
+      },
     });
 
     return { workOrder: updatedWorkOrder, history };
@@ -503,7 +498,7 @@ export class WorkflowEngine {
     return {
       responseTimeMinutes: minutesBetween(workOrder.assignedAt, workOrder.startedAt),
       startDelayMinutes: minutesBetween(workOrder.assignedAt, workOrder.startedAt),
-      mttrMinutes: minutesBetween(workOrder.startedAt, workOrder.completedAt)
+      mttrMinutes: minutesBetween(workOrder.startedAt, workOrder.completedAt),
     };
   }
 
@@ -517,7 +512,7 @@ export class WorkflowEngine {
       reason?: string;
       metadata?: JsonObject;
       timestamp?: Date;
-    } = {}
+    } = {},
   ): WorkOrderHistory {
     return {
       id: createId(),
@@ -528,13 +523,16 @@ export class WorkflowEngine {
       toUserId: options.toUserId,
       reason: options.reason,
       timestamp: options.timestamp ?? this.clock(),
-      metadata: options.metadata ?? {}
+      metadata: options.metadata ?? {},
     };
   }
 
-  cancelWorkOrder(workOrder: WorkOrder, context: { byUserId: string; reason?: string; expectedVersion: number }): { workOrder: WorkOrder; history: WorkOrderHistory } {
+  cancelWorkOrder(
+    workOrder: WorkOrder,
+    context: { byUserId: string; reason?: string; expectedVersion: number },
+  ): { workOrder: WorkOrder; history: WorkOrderHistory } {
     this.assertVersion('WorkOrder', workOrder.id, context.expectedVersion, workOrder.version);
-    
+
     if ([WorkOrderStatus.Completed, WorkOrderStatus.Approved, WorkOrderStatus.Cancelled].includes(workOrder.status)) {
       throw new InvalidTransitionError('WorkOrder', workOrder.id, workOrder.status, WorkOrderStatus.Cancelled);
     }
@@ -543,21 +541,24 @@ export class WorkflowEngine {
     const updatedWorkOrder: WorkOrder = {
       ...workOrder,
       status: WorkOrderStatus.Cancelled,
-      version: workOrder.version + 1
+      version: workOrder.version + 1,
     };
 
     const history = this.createHistory(workOrder.tenantId, workOrder.id, 'WorkOrderCancelled', {
       fromUserId: context.byUserId,
       reason: context.reason,
       metadata: {
-        cancelledAt: cancelledAt.toISOString()
-      }
+        cancelledAt: cancelledAt.toISOString(),
+      },
     });
 
     return { workOrder: updatedWorkOrder, history };
   }
 
-  reopenWorkOrder(workOrder: WorkOrder, context: { byUserId: string; reason: string; expectedVersion: number }): { workOrder: WorkOrder; history: WorkOrderHistory } {
+  reopenWorkOrder(
+    workOrder: WorkOrder,
+    context: { byUserId: string; reason: string; expectedVersion: number },
+  ): { workOrder: WorkOrder; history: WorkOrderHistory } {
     this.assertVersion('WorkOrder', workOrder.id, context.expectedVersion, workOrder.version);
 
     if (![WorkOrderStatus.Completed, WorkOrderStatus.Approved].includes(workOrder.status)) {
@@ -572,7 +573,7 @@ export class WorkflowEngine {
       completedAt: undefined,
       approvedAt: undefined,
       progressPercentage: 0,
-      version: workOrder.version + 1
+      version: workOrder.version + 1,
     };
 
     const history = this.createHistory(workOrder.tenantId, workOrder.id, StandardEventType.WorkOrderReopened, {
@@ -580,14 +581,17 @@ export class WorkflowEngine {
       reason: context.reason,
       metadata: {
         reopenedAt: reopenedAt.toISOString(),
-        previousStatus: workOrder.status
-      }
+        previousStatus: workOrder.status,
+      },
     });
 
     return { workOrder: updatedWorkOrder, history };
   }
 
-  reviewWorkOrder(workOrder: WorkOrder, context: { byUserId: string; rating: number; reviewComment?: string; expectedVersion: number }): { workOrder: WorkOrder; history: WorkOrderHistory } {
+  reviewWorkOrder(
+    workOrder: WorkOrder,
+    context: { byUserId: string; rating: number; reviewComment?: string; expectedVersion: number },
+  ): { workOrder: WorkOrder; history: WorkOrderHistory } {
     this.assertVersion('WorkOrder', workOrder.id, context.expectedVersion, workOrder.version);
 
     const reviewedAt = this.clock();
@@ -597,7 +601,7 @@ export class WorkflowEngine {
       reviewComment: context.reviewComment,
       reviewedBy: context.byUserId,
       reviewedAt,
-      version: workOrder.version + 1
+      version: workOrder.version + 1,
     };
 
     const history = this.createHistory(workOrder.tenantId, workOrder.id, 'WorkOrderReviewed', {
@@ -605,8 +609,8 @@ export class WorkflowEngine {
       metadata: {
         rating: context.rating,
         ...(context.reviewComment ? { reviewComment: context.reviewComment } : {}),
-        reviewedAt: reviewedAt.toISOString()
-      }
+        reviewedAt: reviewedAt.toISOString(),
+      },
     });
 
     return { workOrder: updatedWorkOrder, history };
@@ -616,7 +620,7 @@ export class WorkflowEngine {
     task: WoTask,
     nextStatus: WoTaskStatus,
     context: TaskTransitionContext,
-    patch: Partial<WoTask>
+    patch: Partial<WoTask>,
   ): TaskTransitionResult {
     this.assertVersion('WoTask', task.id, context.expectedVersion, task.version);
 
@@ -628,7 +632,7 @@ export class WorkflowEngine {
       ...task,
       ...patch,
       status: nextStatus,
-      version: task.version + 1
+      version: task.version + 1,
     };
 
     return {
@@ -639,9 +643,9 @@ export class WorkflowEngine {
         metadata: {
           taskId: task.id,
           fromStatus: task.status,
-          toStatus: nextStatus
-        }
-      })
+          toStatus: nextStatus,
+        },
+      }),
     };
   }
 
@@ -659,7 +663,10 @@ export class WorkflowEngine {
   }
 }
 
-export function createDefaultChecklist(tenantId: string, categoryId: string): {
+export function createDefaultChecklist(
+  tenantId: string,
+  categoryId: string,
+): {
   checklist: ChecklistTemplate;
   tasks: TaskTemplate[];
   dependencies: TaskTemplateDependency[];
@@ -682,7 +689,7 @@ export function createDefaultChecklist(tenantId: string, categoryId: string): {
       estimatedDurationMinutes: 15,
       isMandatory: true,
       groupId: 1,
-      sequenceOrder: 1
+      sequenceOrder: 1,
     },
     {
       id: isolateId,
@@ -695,7 +702,7 @@ export function createDefaultChecklist(tenantId: string, categoryId: string): {
       estimatedDurationMinutes: 10,
       isMandatory: true,
       groupId: 1,
-      sequenceOrder: 2
+      sequenceOrder: 2,
     },
     {
       id: repairId,
@@ -708,7 +715,7 @@ export function createDefaultChecklist(tenantId: string, categoryId: string): {
       estimatedDurationMinutes: 45,
       isMandatory: true,
       groupId: 2,
-      sequenceOrder: 1
+      sequenceOrder: 1,
     },
     {
       id: verifyId,
@@ -721,8 +728,8 @@ export function createDefaultChecklist(tenantId: string, categoryId: string): {
       estimatedDurationMinutes: 20,
       isMandatory: true,
       groupId: 3,
-      sequenceOrder: 1
-    }
+      sequenceOrder: 1,
+    },
   ];
 
   const dependencies: TaskTemplateDependency[] = [
@@ -730,20 +737,20 @@ export function createDefaultChecklist(tenantId: string, categoryId: string): {
       id: createId(),
       tenantId,
       taskTemplateId: repairId,
-      dependsOnTaskTemplateId: inspectId
+      dependsOnTaskTemplateId: inspectId,
     },
     {
       id: createId(),
       tenantId,
       taskTemplateId: repairId,
-      dependsOnTaskTemplateId: isolateId
+      dependsOnTaskTemplateId: isolateId,
     },
     {
       id: createId(),
       tenantId,
       taskTemplateId: verifyId,
-      dependsOnTaskTemplateId: repairId
-    }
+      dependsOnTaskTemplateId: repairId,
+    },
   ];
 
   return {
@@ -752,14 +759,17 @@ export function createDefaultChecklist(tenantId: string, categoryId: string): {
       tenantId,
       name: 'Breakdown response checklist',
       categoryId,
-      operationType: WorkOrderType.Breakdown
+      operationType: WorkOrderType.Breakdown,
     },
     tasks,
-    dependencies
+    dependencies,
   };
 }
 
-export function createPmChecklist(tenantId: string, categoryId: string): {
+export function createPmChecklist(
+  tenantId: string,
+  categoryId: string,
+): {
   checklist: ChecklistTemplate;
   tasks: TaskTemplate[];
   dependencies: TaskTemplateDependency[];
@@ -782,7 +792,7 @@ export function createPmChecklist(tenantId: string, categoryId: string): {
       isMandatory: true,
       groupId: 1,
       sequenceOrder: 1,
-      slaMinutes: 30
+      slaMinutes: 30,
     },
     {
       id: performPmId,
@@ -795,7 +805,7 @@ export function createPmChecklist(tenantId: string, categoryId: string): {
       isMandatory: true,
       groupId: 2,
       sequenceOrder: 1,
-      slaMinutes: 120
+      slaMinutes: 120,
     },
     {
       id: recordMeterId,
@@ -808,7 +818,7 @@ export function createPmChecklist(tenantId: string, categoryId: string): {
       isMandatory: true,
       groupId: 2,
       sequenceOrder: 2,
-      slaMinutes: 30
+      slaMinutes: 30,
     },
     {
       id: signOffId,
@@ -821,14 +831,14 @@ export function createPmChecklist(tenantId: string, categoryId: string): {
       isMandatory: true,
       groupId: 3,
       sequenceOrder: 1,
-      slaMinutes: 60
-    }
+      slaMinutes: 60,
+    },
   ];
 
   const dependencies: TaskTemplateDependency[] = [
     { id: createId(), tenantId, taskTemplateId: performPmId, dependsOnTaskTemplateId: reviewSopId },
     { id: createId(), tenantId, taskTemplateId: recordMeterId, dependsOnTaskTemplateId: performPmId },
-    { id: createId(), tenantId, taskTemplateId: signOffId, dependsOnTaskTemplateId: recordMeterId }
+    { id: createId(), tenantId, taskTemplateId: signOffId, dependsOnTaskTemplateId: recordMeterId },
   ];
 
   return {
@@ -837,14 +847,17 @@ export function createPmChecklist(tenantId: string, categoryId: string): {
       tenantId,
       name: 'Preventive maintenance checklist',
       categoryId,
-      operationType: WorkOrderType.Maintenance
+      operationType: WorkOrderType.Maintenance,
     },
     tasks,
-    dependencies
+    dependencies,
   };
 }
 
-export function createQcoChecklist(tenantId: string, categoryId: string): {
+export function createQcoChecklist(
+  tenantId: string,
+  categoryId: string,
+): {
   checklist: ChecklistTemplate;
   tasks: TaskTemplate[];
   dependencies: TaskTemplateDependency[];
@@ -867,7 +880,7 @@ export function createQcoChecklist(tenantId: string, categoryId: string): {
       isMandatory: true,
       groupId: 1,
       sequenceOrder: 1,
-      slaMinutes: 30
+      slaMinutes: 30,
     },
     {
       id: removeToolId,
@@ -880,7 +893,7 @@ export function createQcoChecklist(tenantId: string, categoryId: string): {
       isMandatory: true,
       groupId: 2,
       sequenceOrder: 1,
-      slaMinutes: 60
+      slaMinutes: 60,
     },
     {
       id: installToolId,
@@ -893,7 +906,7 @@ export function createQcoChecklist(tenantId: string, categoryId: string): {
       isMandatory: true,
       groupId: 2,
       sequenceOrder: 2,
-      slaMinutes: 60
+      slaMinutes: 60,
     },
     {
       id: verifyToolId,
@@ -906,14 +919,14 @@ export function createQcoChecklist(tenantId: string, categoryId: string): {
       isMandatory: true,
       groupId: 3,
       sequenceOrder: 1,
-      slaMinutes: 30
-    }
+      slaMinutes: 30,
+    },
   ];
 
   const dependencies: TaskTemplateDependency[] = [
     { id: createId(), tenantId, taskTemplateId: removeToolId, dependsOnTaskTemplateId: prepToolsId },
     { id: createId(), tenantId, taskTemplateId: installToolId, dependsOnTaskTemplateId: removeToolId },
-    { id: createId(), tenantId, taskTemplateId: verifyToolId, dependsOnTaskTemplateId: installToolId }
+    { id: createId(), tenantId, taskTemplateId: verifyToolId, dependsOnTaskTemplateId: installToolId },
   ];
 
   return {
@@ -922,18 +935,22 @@ export function createQcoChecklist(tenantId: string, categoryId: string): {
       tenantId,
       name: 'Quick changeover (QCO) checklist',
       categoryId,
-      operationType: WorkOrderType.Qco
+      operationType: WorkOrderType.Qco,
     },
     tasks,
-    dependencies
+    dependencies,
   };
 }
 
 export function createChecklistByType(tenantId: string, categoryId: string, type: WorkOrderType) {
   switch (type) {
-    case WorkOrderType.Breakdown: return createDefaultChecklist(tenantId, categoryId);
-    case WorkOrderType.Maintenance: return createPmChecklist(tenantId, categoryId);
-    case WorkOrderType.Qco: return createQcoChecklist(tenantId, categoryId);
-    default: return createDefaultChecklist(tenantId, categoryId);
+    case WorkOrderType.Breakdown:
+      return createDefaultChecklist(tenantId, categoryId);
+    case WorkOrderType.Maintenance:
+      return createPmChecklist(tenantId, categoryId);
+    case WorkOrderType.Qco:
+      return createQcoChecklist(tenantId, categoryId);
+    default:
+      return createDefaultChecklist(tenantId, categoryId);
   }
 }
