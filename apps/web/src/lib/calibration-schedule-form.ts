@@ -1,6 +1,6 @@
 import { ApiRequestError } from '@aiopsxpert/api-client';
-import type { AssetResponseDto } from '@aiopsxpert/api-contracts';
-import { CalibrationIntervalType } from '@aiopsxpert/domain';
+import type { AssetResponseDto, UpdateCalibrationScheduleDto } from '@aiopsxpert/api-contracts';
+import { CalibrationIntervalType, type CalibrationSchedule } from '@aiopsxpert/domain';
 import * as z from 'zod';
 
 const INTERVAL_MESSAGE = 'Interval must be a whole number of at least 1';
@@ -31,4 +31,41 @@ export function readCalibrationAssets(answer: AssetResponseDto[]): AssetResponse
 /** The API's own message when it refused the values that were sent; `generalText` for any other failure. */
 export function readScheduleSaveMessage(error: unknown, generalText: string): string {
   return error instanceof ApiRequestError && error.status === 400 ? error.message : generalText;
+}
+
+/** The values the form starts with for a saved schedule. */
+export function readScheduleValues(schedule: CalibrationSchedule): CalibrationScheduleValues {
+  const { assetId, intervalType, intervalValue, standardReference, responsibleRole, tolerance, autoCreateWorkOrder } = schedule;
+  // The API sends null for a schedule without a tolerance, which the form would refuse.
+  return {
+    assetId,
+    intervalType,
+    intervalValue,
+    standardReference,
+    responsibleRole,
+    tolerance: tolerance ?? '',
+    autoCreateWorkOrder,
+  };
+}
+
+/** The request that changes a schedule. The asset of a schedule cannot change, so it is left out. */
+export function toScheduleChange({ assetId: _assetId, ...change }: CalibrationScheduleValues): UpdateCalibrationScheduleDto {
+  return change;
+}
+
+/** `null` when no schedule has this id. Fails when the schedule cannot be read. */
+export async function findSchedule(
+  id: string,
+  getSchedule: (id: string) => Promise<CalibrationSchedule>,
+): Promise<CalibrationSchedule | null> {
+  // The API answers 500, not 404, when the id is not a UUID.
+  if (!z.guid().safeParse(id).success) return null;
+  try {
+    const schedule = readAnswer(await getSchedule(id));
+    if (!schedule) throw new Error('The answer has no schedule');
+    return schedule;
+  } catch (error) {
+    if (error instanceof ApiRequestError && error.status === 404) return null;
+    throw error;
+  }
 }
