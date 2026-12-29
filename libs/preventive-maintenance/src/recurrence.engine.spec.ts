@@ -86,7 +86,7 @@ describe('RecurrenceEngine', () => {
     it('should shift weekend date to Monday', () => {
       const saturday = new Date('2026-05-09T10:00:00Z'); // Saturday
       const adjusted = engine.adjustForCalendar(saturday, calendar, [], []);
-      expect(adjusted.getDay()).toBe(1); // Monday
+      expect(adjusted.getUTCDay()).toBe(1); // Monday
       expect(adjusted.toISOString()).toBe('2026-05-11T10:00:00.000Z');
     });
 
@@ -104,6 +104,55 @@ describe('RecurrenceEngine', () => {
       ];
       const adjusted = engine.adjustForCalendar(monday, calendar, holidays, []);
       expect(adjusted.toISOString()).toBe('2026-05-12T10:00:00.000Z'); // Tuesday
+    });
+
+    describe('with a holiday on Monday 11 May 2026 in Asia/Kolkata', () => {
+      const kolkataCalendar: BusinessCalendar = { ...calendar, timezone: 'Asia/Kolkata' };
+      // The entity types the date as Date, but the database driver gives a date column as text.
+      const holidayAsText = '2026-05-11' as unknown as Date;
+      const holidayAsDate = new Date('2026-05-11T00:00:00Z');
+
+      const holidayOn = (date: Date): Holiday => ({
+        id: 'h1',
+        tenantId: 't1',
+        calendarId: 'cal1',
+        date,
+        name: 'Holiday',
+        isHalfDay: false,
+      });
+
+      it.each([
+        { hour: '03:00', form: 'text', holidayDate: holidayAsText },
+        { hour: '03:00', form: 'a Date', holidayDate: holidayAsDate },
+        { hour: '10:00', form: 'text', holidayDate: holidayAsText },
+        { hour: '10:00', form: 'a Date', holidayDate: holidayAsDate },
+      ])('#357 TC1 a date on a holiday moves to the next day at $hour, holiday as $form', ({ hour, holidayDate }) => {
+        const monday = new Date(`2026-05-11T${hour}:00+05:30`);
+
+        const adjusted = engine.adjustForCalendar(monday, kolkataCalendar, [holidayOn(holidayDate)], []);
+
+        expect(adjusted).toEqual(new Date(`2026-05-12T${hour}:00+05:30`));
+      });
+
+      it.each([
+        { form: 'text', holidayDate: holidayAsText },
+        { form: 'a Date', holidayDate: holidayAsDate },
+      ])('#357 TC2 the day after a holiday stays, holiday as $form', ({ holidayDate }) => {
+        const tuesday = new Date('2026-05-12T03:00:00+05:30');
+
+        const adjusted = engine.adjustForCalendar(tuesday, kolkataCalendar, [holidayOn(holidayDate)], []);
+
+        expect(adjusted).toEqual(tuesday);
+      });
+
+      it('#357 a date on a half-day holiday stays', () => {
+        const monday = new Date('2026-05-11T10:00:00+05:30');
+        const halfDayHoliday = { ...holidayOn(holidayAsDate), isHalfDay: true };
+
+        const adjusted = engine.adjustForCalendar(monday, kolkataCalendar, [halfDayHoliday], []);
+
+        expect(adjusted).toEqual(monday);
+      });
     });
 
     it('should shift past shutdown windows', () => {

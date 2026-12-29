@@ -80,7 +80,9 @@ export class RecurrenceEngine {
       if (needsAdjustment) continue;
 
       // Check Holidays
-      const isHoliday = holidays.some((h) => dayjs(h.date).isSame(adjustedDate, 'day') && !h.isHalfDay);
+      // A holiday is a date without a time (text or midnight UTC), so it is read in UTC and compared as text.
+      const calendarDate = adjustedDate.format('YYYY-MM-DD');
+      const isHoliday = holidays.some((h) => !h.isHalfDay && dayjs.utc(h.date).format('YYYY-MM-DD') === calendarDate);
       if (isHoliday) {
         adjustedDate = adjustedDate.add(1, 'day');
         needsAdjustment = true;
