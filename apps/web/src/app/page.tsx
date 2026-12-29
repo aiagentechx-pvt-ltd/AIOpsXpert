@@ -38,7 +38,7 @@ export default function DashboardPage() {
       ]);
 
       if (metricsRes.success) {
-        setMetrics(metricsRes.data);
+        setMetrics({ site: selectedSite, answer: metricsRes.data });
       }
 
       if (sitesRes.success && sites.length === 0) {
@@ -58,12 +58,6 @@ export default function DashboardPage() {
     return () => clearInterval(interval);
   }, [fetchDashboardData]);
 
-  const selectSite = (siteId: string) => {
-    // The figures of the previous site must not stand under the new one when its request fails.
-    setMetrics(null);
-    setSelectedSite(siteId);
-  };
-
   const fmtMinutes = (min: number | null | undefined): string => {
     if (!min) return '—';
     if (min < 60) return `${Math.round(min)}m`;
@@ -79,7 +73,8 @@ export default function DashboardPage() {
     return `₹${Math.round(val)}/mo`;
   };
 
-  const m = metrics?.metrics;
+  // Figures that were asked for another site never stand under this one.
+  const m = metrics?.site === selectedSite ? metrics.answer?.metrics : undefined;
 
   const stats = [
     { label: t('totalAssets'), value: m?.totalAssets ?? '-', icon: Box, color: 'text-blue-400' },
@@ -140,7 +135,7 @@ export default function DashboardPage() {
           <p className="text-muted-foreground mt-2">{t('subtitle')}</p>
         </div>
         <div className="flex flex-col sm:flex-row gap-3">
-          <Select value={selectedSite} onValueChange={selectSite}>
+          <Select value={selectedSite} onValueChange={setSelectedSite}>
             <SelectTrigger className="w-[200px] bg-white dark:bg-background border border-slate-200 dark:border-border text-slate-900 dark:text-white h-10">
               <SelectValue placeholder="All Sites" />
             </SelectTrigger>
