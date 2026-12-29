@@ -36,19 +36,37 @@ LIMIT 100;
 Stop the API and its worker. This is an outage for every tenant, so do it for a cross-tenant leak, or while wrong data is still being written:
 
 ```bash
-# Docker Compose
+# Docker Compose without docker-compose.scheduler.yml
 docker compose stop api
-# With docker-compose.scheduler.yml, stop the worker too
+
+# Docker Compose with docker-compose.scheduler.yml
 docker compose -f docker-compose.yml -f docker-compose.scheduler.yml stop api api-worker
 
 # If using PM2
 pm2 stop mms-api
 
-# If Kubernetes
-kubectl scale deployment/mms-api deployment/api-worker --replicas=0 -n production
+# If Kubernetes: write down the replica counts first, and check that both are 0 afterwards
+kubectl get deployment api api-worker -n production
+kubectl scale deployment/api deployment/api-worker --replicas=0 -n production
+kubectl get deployment api api-worker -n production
 ```
 
-Start them again only after the cause is fixed and the repair is checked.
+Only after the cause is fixed and the repair is checked, start them again:
+
+```bash
+# Docker Compose without docker-compose.scheduler.yml
+docker compose up -d api
+
+# Docker Compose with docker-compose.scheduler.yml
+docker compose -f docker-compose.yml -f docker-compose.scheduler.yml up -d api api-worker
+
+# If using PM2
+pm2 start mms-api
+
+# If Kubernetes: use the counts you wrote down
+kubectl scale deployment/api --replicas=<api_count> -n production
+kubectl scale deployment/api-worker --replicas=<worker_count> -n production
+```
 
 ### 3. Take a point-in-time snapshot
 
@@ -68,19 +86,21 @@ Do this **before** any repair queries.
 
 ### Cross-tenant data leak
 
+`<receiving_tenant_id>` is the tenant that got the other tenant's rows.
+
 ```sql
 -- Work orders the tenant got since the incident started
 SELECT id, tenant_id, created_at FROM work_order
-WHERE tenant_id = '<victim_tenant_id>'
+WHERE tenant_id = '<receiving_tenant_id>'
   AND created_at > '<incident_start_time>';
 
 -- Work orders of the tenant whose site belongs to another tenant
-SELECT w.id, w.title, w.created_at, s.tenant_id AS site_tenant_id
+SELECT w.id, w.title, w.created_at, w.created_by, s.tenant_id AS site_tenant_id
 FROM work_order w JOIN site s ON s.id::text = w.site_id
-WHERE w.tenant_id = '<victim_tenant_id>' AND s.tenant_id <> w.tenant_id;
+WHERE w.tenant_id = '<receiving_tenant_id>' AND s.tenant_id <> w.tenant_id;
 ```
 
-A row in the second result was written into the wrong tenant. Compare it with the work orders of the tenant in `site_tenant_id` before you repair anything: the row may be the only copy.
+In each row of the second result, the tenant and the site do not match. Find out which of the two is wrong before you repair anything: check `created_by`, the audit log, and the work orders of the tenant in `site_tenant_id`. The row may be the only copy.
 
 ### Missing records
 
@@ -116,14 +136,16 @@ npm run migration:revert  # rolls back last migration
 
 ## Repair queries
 
-**Always run in a transaction with `ROLLBACK` first to confirm the change set.** Name the tenant in every statement:
+**Always run in a transaction with `ROLLBACK` first to confirm the change set.** Use the same `WHERE`, with the tenant and the ids, in all three statements, and show the columns you repair:
 
 ```sql
 BEGIN;
-SELECT COUNT(*) FROM work_order WHERE tenant_id = '<affected_tenant_id>';
--- repair query here, with WHERE tenant_id = '<affected_tenant_id>'
-SELECT COUNT(*) FROM work_order WHERE tenant_id = '<affected_tenant_id>';
-ROLLBACK;  -- compare the counts, then run it again with COMMIT if they are correct
+SELECT id, title, status FROM work_order
+WHERE tenant_id = '<affected_tenant_id>' AND id IN ('<id1>', '<id2>');
+-- repair query here
+SELECT id, title, status FROM work_order
+WHERE tenant_id = '<affected_tenant_id>' AND id IN ('<id1>', '<id2>');
+ROLLBACK;  -- compare the rows, then run it again with COMMIT if only they changed
 ```
 
 ---

@@ -165,7 +165,7 @@ Both check the signature of every event with the same setting, `RAZORPAY_WEBHOOK
    - **No plan:** stop here and report it to the development team.
    - **No row:** ask the customer to open the billing page. That creates a row on the free plan. Then run the `SELECT` again.
 
-   Change the first row only. Run this with `ROLLBACK` first, and with `COMMIT` when the last `SELECT` shows what you want:
+   Write the old `plan_id` and `status` of the first row in an incident note, and change that row only. Run this with `ROLLBACK` first, and with `COMMIT` when the last `SELECT` shows what you want:
    ```sql
    BEGIN;
    UPDATE tenant_subscriptions SET status = 'active', plan_id = '<plan_id>'
@@ -175,7 +175,7 @@ Both check the signature of every event with the same setting, `RAZORPAY_WEBHOOK
    ORDER BY current_period_end DESC;
    ROLLBACK;
    ```
-   File an incident note with the old `plan_id` and `status`. An event that arrives later saves the plan again: run the second `SELECT` after it. If `plan_id` is not the plan you chose, repeat this step and report it to the development team.
+   A `subscription.activated` event that arrives later saves the plan again. Look at the first row after it: if `plan_id` is not the plan you chose, repeat this step and report it to the development team. After a `subscription.cancelled` event, leave the row as it is.
 
 ---
 
