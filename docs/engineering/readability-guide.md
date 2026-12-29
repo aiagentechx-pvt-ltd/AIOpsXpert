@@ -82,16 +82,22 @@ These are the rules that most often separate maintainable code from generated fi
 
 ## The change itself
 
-**R24. One purpose, reviewable in one sitting.** A pull request does one issue, at most about 400 changed lines; split larger work into issues. No renames, reformatting or drive-by refactors mixed into a behaviour change.
+**R24. One purpose, reviewable in one sitting.** A pull request does one issue, at most about 400 changed lines; split larger work into issues. No renames, reformatting or drive-by refactors mixed into a behaviour change. Formatting that the format check asks for is a commit of its own.
 
 **R25. The junior test.** Someone in their first three months could change it safely, using only the module's docs and the readability guide. Before handing a change over, read it that way. If they would need to ask you what something does, rename it, simplify it, explain why in a comment, or add the missing line to the module's docs.
 
 ## Which rules the machine checks
 
+`npm run gate:local` runs every check in this table except the two agents.
+
 | Check | Rules it covers | How |
 | --- | --- | --- |
-| TypeScript compiler | R14 (type errors) | `npx nx run api:build`, `npx nx run web:build` |
+| TypeScript compiler | R14 (type errors) | `npm run build`, `npm test`; the specs of the API and most libraries are not covered yet (#375) |
 | ESLint (with sonarjs, security and no-unsanitized) | R6 (parameters), R7 (nested ternaries), R13 (unused code, `console`), R14 (`any`, `!`) | `npm run lint`; existing violations are in `eslint-suppressions.json`, which may only shrink |
+| knip | R13 (unused files, exports and dependencies) | `npm run quality:knip`; existing findings are in `quality/knip-baseline.json`, which may only shrink |
+| jscpd | R10 (copied code) | `npm run quality:jscpd`; existing copies are in `quality/jscpd-baseline.json`, which may only shrink |
+| Baseline checker | no new entries in the three files above | `npm run quality:baselines`; see `tools/quality/README.md` |
+| Prettier | layout of the changed files | `npm run format:check:changed` |
 | dependency-cruiser | R22 (layer boundaries) | `npm run depcruise:validate` |
 | Unit tests | R20, R21 | `npm test` |
 | `readability-reviewer` agent | R1–R25 | on the branch diff before the pull request |
