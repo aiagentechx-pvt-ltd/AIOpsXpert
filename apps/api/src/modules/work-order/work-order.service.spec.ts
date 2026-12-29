@@ -29,6 +29,7 @@ import {
   BreakdownReason,
   BreakdownReasonRepository,
   EntityNotFoundError,
+  InsufficientStockError,
   UserRole,
   ValidationError,
   VersionConflictError,
@@ -418,7 +419,7 @@ describe('WorkOrderService rows it saves', () => {
     const saveWorkOrder = vi.fn(async (saved: WorkOrder) => saved);
     const saveWorkOrderHistory = vi.fn(async (history: WorkOrderHistory) => history);
     const saveTask = vi.fn(async (task: WoTask) => task);
-    const consumePart = vi.fn();
+    const consumeParts = vi.fn();
     const publish = vi.fn();
     const findReason = async (tenantId: string, id: string) =>
       breakdownReasons.find((reason) => reason.tenantId === tenantId && reason.id === id) ?? null;
@@ -437,7 +438,7 @@ describe('WorkOrderService rows it saves', () => {
       },
       woTypePolicyRepo: { findByTenantAndType: vi.fn().mockResolvedValue(null) },
       breakdownReasonRepo: { findById: findReason },
-      inventoryService: { consumePart },
+      inventoryService: { consumeParts },
       eventBus: { publish },
       audit: new AppAuditService(auditLogRepo, new NoSignatures(), new AuditEngine()),
     });
@@ -452,7 +453,7 @@ describe('WorkOrderService rows it saves', () => {
       saveWorkOrder,
       saveWorkOrderHistory,
       saveTask,
-      consumePart,
+      consumeParts,
       publish,
       reasonHistory,
       reasonAuditRows,
@@ -502,7 +503,7 @@ describe('WorkOrderService rows it saves', () => {
     const completing = serviceWithBreakdownReasons();
     await expect(completeTask(completing.service, reasonId)).rejects.toThrow(EntityNotFoundError);
     expect(completing.saveTask).not.toHaveBeenCalled();
-    expect(completing.consumePart).not.toHaveBeenCalled();
+    expect(completing.consumeParts).not.toHaveBeenCalled();
     expect(completing.saveWorkOrder).not.toHaveBeenCalled();
     expect(completing.saveWorkOrderHistory).not.toHaveBeenCalled();
     expect(completing.auditLogRepo.saved).toHaveLength(0);
@@ -524,7 +525,7 @@ describe('WorkOrderService rows it saves', () => {
     const maintenanceCompleted = serviceWithBreakdownReasons({ type: WorkOrderType.Maintenance });
     await expect(completeTask(maintenanceCompleted.service, 'reason-belt')).rejects.toThrow(ValidationError);
     expect(maintenanceCompleted.saveTask).not.toHaveBeenCalled();
-    expect(maintenanceCompleted.consumePart).not.toHaveBeenCalled();
+    expect(maintenanceCompleted.consumeParts).not.toHaveBeenCalled();
     expect(maintenanceCompleted.saveWorkOrder).not.toHaveBeenCalled();
     expect(maintenanceCompleted.auditLogRepo.saved).toHaveLength(0);
   });
@@ -564,7 +565,7 @@ describe('WorkOrderService rows it saves', () => {
   });
 
   it('#441 TC1 a stale version is refused before anything is stored', async () => {
-    const { service, consumePart, publish, saveTask, saveWorkOrder, saveWorkOrderHistory, auditLogRepo } =
+    const { service, consumeParts, publish, saveTask, saveWorkOrder, saveWorkOrderHistory, auditLogRepo } =
       serviceWithBreakdownReasons();
     const staleVersion = taskInProgress.version - 1;
 
@@ -572,7 +573,7 @@ describe('WorkOrderService rows it saves', () => {
       new VersionConflictError('WoTask', 't-1', staleVersion, taskInProgress.version),
     );
 
-    expect(consumePart).not.toHaveBeenCalled();
+    expect(consumeParts).not.toHaveBeenCalled();
     expect(saveTask).not.toHaveBeenCalled();
     expect(saveWorkOrder).not.toHaveBeenCalled();
     expect(saveWorkOrderHistory).not.toHaveBeenCalled();
@@ -581,12 +582,48 @@ describe('WorkOrderService rows it saves', () => {
   });
 
   it('#441 TC2 the current version completes the task', async () => {
-    const { service, consumePart, saveTask } = serviceWithBreakdownReasons();
+    const { service, consumeParts, saveTask } = serviceWithBreakdownReasons();
 
     await completeTask(service, 'reason-belt', taskInProgress.version);
 
     expect(saveTask.mock.calls[0][0]).toMatchObject({ status: WoTaskStatus.Completed, version: taskInProgress.version + 1 });
-    expect(consumePart).toHaveBeenCalledOnce();
+    expect(consumeParts).toHaveBeenCalledOnce();
+  });
+
+  it('#420 TC1 one refused part takes none, and the task stays open', async () => {
+    const { service, consumeParts, publish, saveTask, saveWorkOrder, saveWorkOrderHistory } = serviceWithBreakdownReasons();
+    const refusal = new InsufficientStockError('Belt', 1, 0);
+    consumeParts.mockRejectedValue(refusal);
+
+    await expect(completeTask(service, 'reason-belt')).rejects.toThrow(refusal);
+
+    expect(saveTask).not.toHaveBeenCalled();
+    expect(saveWorkOrder).not.toHaveBeenCalled();
+    expect(saveWorkOrderHistory).not.toHaveBeenCalled();
+    expect(publish).not.toHaveBeenCalled();
+  });
+
+  it('#420 TC2 all parts of the task are taken in one call', async () => {
+    const { service, consumeParts } = serviceWithBreakdownReasons();
+    const partsConsumed = [
+      { partId: 'part-belt', quantity: 1 },
+      { partId: 'part-seal', quantity: 2 },
+    ];
+
+    await service.completeTask('t-1', {
+      byUserId: 'user-1',
+      expectedVersion: taskInProgress.version,
+      photoUrls: ['photo-1'],
+      partsConsumed,
+      breakdownReasonId: 'reason-belt',
+    });
+
+    expect(consumeParts).toHaveBeenCalledExactlyOnceWith({
+      tenantId: 'tenant-a',
+      taskId: 't-1',
+      parts: partsConsumed,
+      usedBy: 'user-1',
+    });
   });
 
   it('#83 TC6 the detail shows the reason name, or nothing when unspecified', async () => {
