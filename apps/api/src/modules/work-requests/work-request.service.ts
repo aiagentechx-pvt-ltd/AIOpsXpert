@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { isUUID } from 'class-validator';
 import {
   WorkRequest,
   WorkRequestStatus,
@@ -24,7 +25,7 @@ import {
 } from '@aiopsxpert/domain';
 import { EventBus } from '@aiopsxpert/event-bus';
 import { CreateWorkRequestRequest, UpdateWorkRequestStatusRequest } from '@aiopsxpert/api-contracts';
-import { v4 as uuidv4, validate as isUuid } from 'uuid';
+import { v4 as uuidv4 } from 'uuid';
 import { EMAIL_TRANSPORT, EmailTransport } from '@aiopsxpert/domain';
 
 @Injectable()
@@ -53,9 +54,9 @@ export class WorkRequestService {
 
   async create(dto: CreateWorkRequestRequest): Promise<WorkRequest> {
     const tenantId = this.tenantId;
-    await this.requireSiteAndAsset(tenantId, dto);
+    const { siteId, assetId } = await this.requireSiteAndAsset(tenantId, dto);
 
-    const duplicateWarning = dto.assetId ? await this.findDuplicateOpenWorkOrder(tenantId, dto.assetId) : undefined;
+    const duplicateWarning = assetId ? await this.findDuplicateOpenWorkOrder(tenantId, assetId) : undefined;
 
     const workRequest: WorkRequest = {
       id: uuidv4(),
@@ -66,8 +67,8 @@ export class WorkRequestService {
       requestedAt: new Date(),
       priority: dto.priority,
       status: WorkRequestStatus.Submitted,
-      assetId: dto.assetId,
-      siteId: dto.siteId,
+      assetId,
+      siteId,
       photoUrls: dto.photoUrls || [],
       category: dto.category,
       duplicateWorkOrderId: duplicateWarning?.id,
@@ -83,7 +84,7 @@ export class WorkRequestService {
         payload: {
           workRequestId: created.id,
           existingWorkOrderId: duplicateWarning.id,
-          assetId: dto.assetId || null,
+          assetId: assetId || null,
         },
         correlationId: uuidv4(),
       });
@@ -95,19 +96,22 @@ export class WorkRequestService {
   /**
    * Refuses a site or an asset that the tenant does not have. An id that is not a uuid is one of those: the HTTP routes
    * refuse it earlier, but for any other caller the database would fail on it.
+   * Returns the ids as the database holds them, because it finds a row whatever the case of the id.
    */
   private async requireSiteAndAsset(
     tenantId: string,
     request: Pick<CreateWorkRequestRequest, 'siteId' | 'assetId'>,
-  ): Promise<void> {
+  ): Promise<{ siteId: string; assetId?: string }> {
     const { siteId, assetId } = request;
-    const site = isUuid(siteId) ? await this.siteRepo.findById(tenantId, siteId) : null;
+    // Loose, like the database: it also stores ids without a UUID version.
+    const site = isUUID(siteId, 'loose') ? await this.siteRepo.findById(tenantId, siteId) : null;
     if (!site) throw new EntityNotFoundError('Site', siteId);
 
     // The request class lets a null through, which also means that no asset is given.
-    if (assetId === undefined || assetId === null) return;
-    const asset = isUuid(assetId) ? await this.assetRepo.findById(tenantId, assetId) : null;
+    if (assetId === undefined || assetId === null) return { siteId: site.id };
+    const asset = isUUID(assetId, 'loose') ? await this.assetRepo.findById(tenantId, assetId) : null;
     if (!asset) throw new EntityNotFoundError('Asset', assetId);
+    return { siteId: site.id, assetId: asset.id };
   }
 
   private async findDuplicateOpenWorkOrder(tenantId: string, assetId: string): Promise<WorkOrder | undefined> {

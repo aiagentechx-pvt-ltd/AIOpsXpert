@@ -18,13 +18,16 @@ const SITE_ID = 'aaaaaaaa-0000-4000-8000-000000000001';
 const ASSET_ID = 'aaaaaaaa-0000-4000-8000-000000000002';
 const SITE_OF_OTHER_TENANT = 'bbbbbbbb-0000-4000-8000-000000000001';
 const ASSET_OF_OTHER_TENANT = 'bbbbbbbb-0000-4000-8000-000000000002';
+// The database takes ids without a uuid version, such as those of the demo data.
+const DEMO_SITE_ID = '11100001-0000-0000-0000-000000000100';
+const DEMO_ASSET_ID = '11100001-0000-0000-0000-000000000200';
 const UNKNOWN_ID = 'cccccccc-0000-4000-8000-000000000003';
 
-/** Finds a row only in the tenant that owns it. Fails like the database for an id that is not a uuid. */
+/** Like the database: finds a row only in the tenant that owns it, whatever the case of its id, and fails for an id that is not a uuid. */
 function lookUpIn(rows: { id: string; tenantId: string }[]) {
   return async (tenantId: string, id: string) => {
     if (id.length !== UNKNOWN_ID.length) throw new Error('invalid input syntax for type uuid');
-    return rows.find((row) => row.tenantId === tenantId && row.id === id) ?? null;
+    return rows.find((row) => row.tenantId === tenantId && row.id === id.toLowerCase()) ?? null;
   };
 }
 
@@ -55,12 +58,14 @@ function serviceFor(signedInTenantId: string): WorkRequestService {
     sites: {
       findById: lookUpIn([
         { id: SITE_ID, tenantId: TENANT_ID },
+        { id: DEMO_SITE_ID, tenantId: TENANT_ID },
         { id: SITE_OF_OTHER_TENANT, tenantId: OTHER_TENANT_ID },
       ]),
     },
     assets: {
       findById: lookUpIn([
         { id: ASSET_ID, tenantId: TENANT_ID },
+        { id: DEMO_ASSET_ID, tenantId: TENANT_ID },
         { id: ASSET_OF_OTHER_TENANT, tenantId: OTHER_TENANT_ID },
       ]),
     },
@@ -142,6 +147,39 @@ describe.each(ROUTES)('WorkRequestService, $route', ({ route, create }) => {
       expect(createRequest.mock.calls[0][0]).toMatchObject({ tenantId: TENANT_ID, siteId: SITE_ID, assetId });
     },
   );
+});
+
+describe('WorkRequestService.create, ids', () => {
+  it.each([
+    {
+      case: 'an id without a uuid version',
+      sent: { siteId: DEMO_SITE_ID, assetId: DEMO_ASSET_ID },
+      stored: { siteId: DEMO_SITE_ID, assetId: DEMO_ASSET_ID },
+    },
+    {
+      case: 'an id in capital letters',
+      sent: { siteId: SITE_ID.toUpperCase(), assetId: ASSET_ID.toUpperCase() },
+      stored: { siteId: SITE_ID, assetId: ASSET_ID },
+    },
+  ])('#485 TC1 a site is found by $case', async ({ sent, stored }) => {
+    await serviceFor(TENANT_ID).create(requestWith(sent));
+
+    expect(createRequest.mock.calls[0][0]).toMatchObject(stored);
+    expect(findByAsset).toHaveBeenCalledWith(TENANT_ID, stored.assetId);
+    expect(publish).toHaveBeenCalledWith(
+      expect.objectContaining({ payload: expect.objectContaining({ assetId: stored.assetId }) }),
+    );
+  });
+
+  it.each([
+    { field: 'site', siteAndAsset: { siteId: 'site-1' }, error: ['Site', 'site-1'] },
+    { field: 'asset', siteAndAsset: { siteId: SITE_ID, assetId: 'asset-1' }, error: ['Asset', 'asset-1'] },
+  ])('#485 TC2 a value that is no uuid is not looked up: $field', async ({ siteAndAsset, error: [entity, id] }) => {
+    const refused = serviceFor(TENANT_ID).create(requestWith(siteAndAsset));
+
+    // The look-up would fail with an error of the database.
+    await expect(refused).rejects.toThrow(new EntityNotFoundError(entity, id));
+  });
 });
 
 describe('WorkRequestService.convertToWorkOrder', () => {
