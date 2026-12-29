@@ -1,9 +1,5 @@
 import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import {
-  WORK_ORDER_REPOSITORY,
-  WorkOrderRepository,
-  WoSummaryResult,
-} from '@aiopsxpert/domain';
+import { WORK_ORDER_REPOSITORY, WorkOrderRepository, WoSummaryResult } from '@aiopsxpert/domain';
 import { CacheService } from '@aiopsxpert/cache';
 import { LlmRouter } from '@aiopsxpert/ai';
 import { LLM_ROUTER } from '../ai/ai.tokens';
@@ -107,7 +103,11 @@ export class WoSummaryService {
 
   private parseSummary(text: string, wo: { id: string }): WoSummaryResult {
     let body = text.trim();
-    if (body.startsWith('```')) body = body.replace(/^```(?:json)?\s*/i, '').replace(/```$/, '').trim();
+    if (body.startsWith('```'))
+      body = body
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/```$/, '')
+        .trim();
     let raw: RawSummary;
     try {
       raw = JSON.parse(body) as RawSummary;

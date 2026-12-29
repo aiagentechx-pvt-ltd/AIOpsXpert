@@ -38,13 +38,15 @@ describe('WoSummaryService', () => {
   });
 
   it('computes and caches a summary on first call', async () => {
-    const llm = makeLlm(JSON.stringify({
-      inferredRootCause: 'Worn oil seal',
-      keyEvents: [{ at: '2026-04-01T09:00:00Z', label: 'Inspection found leak' }],
-      timeToResolveHours: 3.5,
-      partsUsed: [{ partId: 'p_seal', name: 'Oil Seal', qty: 2 }],
-      summary: 'Replaced worn oil seal; resolved in 3.5h.',
-    }));
+    const llm = makeLlm(
+      JSON.stringify({
+        inferredRootCause: 'Worn oil seal',
+        keyEvents: [{ at: '2026-04-01T09:00:00Z', label: 'Inspection found leak' }],
+        timeToResolveHours: 3.5,
+        partsUsed: [{ partId: 'p_seal', name: 'Oil Seal', qty: 2 }],
+        summary: 'Replaced worn oil seal; resolved in 3.5h.',
+      }),
+    );
     const svc = new WoSummaryService(makeWoRepo(), llm);
     const result1 = await svc.getSummary('t1', 'wo_1');
     const result2 = await svc.getSummary('t1', 'wo_1');
@@ -63,13 +65,15 @@ describe('WoSummaryService', () => {
   });
 
   it('regenerate bypasses cache', async () => {
-    const llm = makeLlm(JSON.stringify({
-      inferredRootCause: 'Initial',
-      keyEvents: [],
-      timeToResolveHours: 1,
-      partsUsed: [],
-      summary: 'first',
-    }));
+    const llm = makeLlm(
+      JSON.stringify({
+        inferredRootCause: 'Initial',
+        keyEvents: [],
+        timeToResolveHours: 1,
+        partsUsed: [],
+        summary: 'first',
+      }),
+    );
     const svc = new WoSummaryService(makeWoRepo(), llm);
     await svc.getSummary('t1', 'wo_1');
     expect(llm.complete).toHaveBeenCalledOnce();
