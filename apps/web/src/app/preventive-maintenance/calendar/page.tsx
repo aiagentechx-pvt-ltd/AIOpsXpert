@@ -87,7 +87,7 @@ export default function PmCalendarPage() {
             <ChevronLeft size={20} />
           </Button>
           <div>
-            <h1 className="text-3xl font-bold text-white font-heading">PM Calendar</h1>
+            <h1 className="text-3xl font-bold text-foreground font-heading">PM Calendar</h1>
             <p className="text-muted-foreground text-sm">Visualize and manage upcoming maintenance tasks.</p>
           </div>
         </div>
@@ -96,7 +96,7 @@ export default function PmCalendarPage() {
             <Button variant="ghost" size="icon" onClick={prevMonth} className="rounded-none hover:bg-white/10">
               <ChevronLeft size={16} />
             </Button>
-            <div className="px-4 flex items-center justify-center min-w-[140px] text-sm font-bold text-white border-x border-border">
+            <div className="px-4 flex items-center justify-center min-w-[140px] text-sm font-bold text-foreground border-x border-border">
               {monthName} {year}
             </div>
             <Button variant="ghost" size="icon" onClick={nextMonth} className="rounded-none hover:bg-white/10">

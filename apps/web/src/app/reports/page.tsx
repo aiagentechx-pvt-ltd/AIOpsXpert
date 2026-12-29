@@ -144,7 +144,7 @@ export default function ReportsPage() {
                 <div className="mx-auto w-24 h-24 rounded-3xl bg-background flex items-center justify-center text-muted-foreground mb-8 border border-border animate-pulse">
                   <LayoutDashboard size={40} />
                 </div>
-                <h3 className="text-2xl font-bold text-white">No custom dashboards yet</h3>
+                <h3 className="text-2xl font-bold text-foreground">No custom dashboards yet</h3>
                 <p className="text-muted-foreground mt-3 text-lg max-w-md mx-auto">
                   Combine metrics, charts, and maps into a single unified view tailored for your team.
                 </p>
@@ -176,7 +176,7 @@ export default function ReportsPage() {
                           />
                         </div>
                       </div>
-                      <CardTitle className="text-xl text-white mt-6 group-hover:text-secondary transition-colors font-heading">
+                      <CardTitle className="text-xl text-foreground mt-6 group-hover:text-secondary transition-colors font-heading">
                         {report.name}
                       </CardTitle>
                       <div className="flex items-center gap-3 mt-3">

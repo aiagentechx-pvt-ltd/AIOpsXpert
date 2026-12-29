@@ -42,18 +42,18 @@ export default function EscalationMatrixPage() {
               <Table>
                 <TableHeader className="bg-white/[0.02]">
                   <TableRow className="border-border">
-                    <TableHead className="text-white">Rule Name</TableHead>
-                    <TableHead className="text-white">Condition</TableHead>
-                    <TableHead className="text-white">Delay</TableHead>
-                    <TableHead className="text-white">Action</TableHead>
-                    <TableHead className="text-white">Status</TableHead>
-                    <TableHead className="text-right text-white">Manage</TableHead>
+                    <TableHead className="text-foreground">Rule Name</TableHead>
+                    <TableHead className="text-foreground">Condition</TableHead>
+                    <TableHead className="text-foreground">Delay</TableHead>
+                    <TableHead className="text-foreground">Action</TableHead>
+                    <TableHead className="text-foreground">Status</TableHead>
+                    <TableHead className="text-right text-foreground">Manage</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {rules.map((r) => (
                     <TableRow key={r.id} className="border-border hover:bg-white/[0.02]">
-                      <TableCell className="font-medium text-white">{r.name}</TableCell>
+                      <TableCell className="font-medium text-foreground">{r.name}</TableCell>
                       <TableCell>
                         <Badge variant="outline" className="text-amber-400 border-amber-400/20 bg-amber-400/5">
                           {formatCondition(r.triggerCondition)}
@@ -67,7 +67,7 @@ export default function EscalationMatrixPage() {
                           ) : (
                             <RefreshCw size={14} className="text-emerald-400" />
                           )}
-                          <span className="text-sm text-white">{formatCondition(r.escalationAction)}</span>
+                          <span className="text-sm text-foreground">{formatCondition(r.escalationAction)}</span>
                         </div>
                       </TableCell>
                       <TableCell>

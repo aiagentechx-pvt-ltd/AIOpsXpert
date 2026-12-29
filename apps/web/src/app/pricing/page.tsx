@@ -60,9 +60,9 @@ export default function PricingPage() {
             )}
 
             <CardHeader className="p-6">
-              <CardTitle className="text-xl font-bold text-white font-heading mb-1">{plan.name}</CardTitle>
+              <CardTitle className="text-xl font-bold text-foreground font-heading mb-1">{plan.name}</CardTitle>
               <div className="flex items-baseline gap-1 mb-4">
-                <span className="text-3xl font-bold text-white">${plan.monthlyPrice}</span>
+                <span className="text-3xl font-bold text-foreground">${plan.monthlyPrice}</span>
                 <span className="text-muted-foreground text-xs">/mo</span>
               </div>
               <CardDescription className="text-xs line-clamp-2">Best for {plan.tier} usage requirements.</CardDescription>
@@ -70,29 +70,29 @@ export default function PricingPage() {
 
             <CardContent className="p-6 pt-0 flex-1">
               <div className="space-y-3">
-                <p className="text-[10px] font-bold text-white/40 uppercase tracking-[0.2em]">Limits</p>
+                <p className="text-[10px] font-bold text-foreground/40 uppercase tracking-[0.2em]">Limits</p>
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-xs text-white/80">
+                  <div className="flex items-center gap-2 text-xs text-foreground/80">
                     <Check size={12} className="text-primary" />
                     <span>{plan.limits.maxAssets === -1 ? 'Unlimited' : plan.limits.maxAssets} Assets</span>
                   </div>
-                  <div className="flex items-center gap-2 text-xs text-white/80">
+                  <div className="flex items-center gap-2 text-xs text-foreground/80">
                     <Check size={12} className="text-primary" />
                     <span>{plan.limits.maxUsers === -1 ? 'Unlimited' : plan.limits.maxUsers} Users</span>
                   </div>
-                  <div className="flex items-center gap-2 text-xs text-white/80">
+                  <div className="flex items-center gap-2 text-xs text-foreground/80">
                     <Check size={12} className="text-primary" />
                     <span>{plan.limits.maxSites === -1 ? 'Unlimited' : plan.limits.maxSites} Sites</span>
                   </div>
                 </div>
 
-                <p className="text-[10px] font-bold text-white/40 uppercase tracking-[0.2em] mt-6">Features</p>
+                <p className="text-[10px] font-bold text-foreground/40 uppercase tracking-[0.2em] mt-6">Features</p>
                 {plan.limits.features.slice(0, 5).map((feature: string, fIdx: number) => (
                   <div key={fIdx} className="flex items-center gap-2">
                     <div className="bg-emerald-500/10 rounded-full p-0.5">
                       <Check size={10} className="text-emerald-500" />
                     </div>
-                    <span className="text-[11px] text-white/70 capitalize">{feature.replace(/_/g, ' ')}</span>
+                    <span className="text-[11px] text-foreground/70 capitalize">{feature.replace(/_/g, ' ')}</span>
                   </div>
                 ))}
               </div>
@@ -102,7 +102,7 @@ export default function PricingPage() {
               <Button
                 onClick={() => handleUpgrade(plan.id)}
                 disabled={submitting === plan.id}
-                className={`w-full h-10 text-xs font-bold tracking-wide transition-all ${plan.tier === 'pro' ? 'btn-premium' : 'glass border-border text-white hover:bg-white/10'}`}
+                className={`w-full h-10 text-xs font-bold tracking-wide transition-all ${plan.tier === 'pro' ? 'btn-premium' : 'glass border-border text-foreground hover:bg-muted'}`}
               >
                 {submitting === plan.id ? 'Processing...' : plan.monthlyPrice === 0 ? 'Current Plan' : 'Select Plan'}
               </Button>

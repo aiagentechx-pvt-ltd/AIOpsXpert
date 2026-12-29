@@ -1209,16 +1209,10 @@
     "@typescript-eslint/no-unused-vars": {
       "count": 8
     },
-    "no-nested-ternary": {
-      "count": 1
-    },
     "sonarjs/no-dead-store": {
       "count": 1
     },
     "sonarjs/no-ignored-exceptions": {
-      "count": 1
-    },
-    "sonarjs/no-nested-conditional": {
       "count": 1
     },
     "sonarjs/no-unused-vars": {
