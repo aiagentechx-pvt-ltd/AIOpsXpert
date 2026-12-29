@@ -45,4 +45,6 @@ Only the owner does this, and on purpose, for example when a new lint rule is ad
 - `allowedLicenses` holds the licences any package may have.
 - `exceptions` holds packages with another licence, each with that licence and the reason. A name may end with `*` for the packages of each platform.
 
-When it fails, use another package, or ask the owner. Only the owner adds a licence or an exception. The check cannot see who changed the file, so reviewers: look at every change to `quality/license-policy.json`.
+When it refuses a package, use another one, or ask the owner. It also fails when no package needs an exception any more: remove that exception. The output names the packages it could not check: they are for another platform, and the lock file gives no licence for them.
+
+Only the owner adds a licence or an exception. The check cannot see who changed the file, so reviewers: look at every change to `quality/license-policy.json`.

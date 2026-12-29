@@ -2,9 +2,9 @@
  * Fails when a dependency has a licence that quality/license-policy.json does not allow, or
  * when the policy has an exception that no dependency needs.
  *
- * The list of packages comes from package-lock.json, also those of other platforms, so the
- * result is the same on every machine. The licence comes from the installed package.json,
- * because the lock file leaves out many.
+ * The list of packages comes from package-lock.json. The licence comes from the installed
+ * package.json, because the lock file leaves out many. A package for another platform is not
+ * installed: then the licence in the lock file counts, and the output names those without one.
  *
  * Usage: npm run quality:licenses
  */
@@ -46,11 +46,9 @@ function main() {
     process.exitCode = 1;
     return;
   }
-  const uncheckedCount = packages.length - checkedPackages.length;
-  process.stdout.write(
-    `${checkedPackages.length} licences are allowed by ${POLICY_PATH}. ` +
-      `Not checked: ${uncheckedCount} packages for other platforms, whose licence the lock file does not name.\n`,
-  );
+  const uncheckedNames = packages.filter(({ license }) => license === undefined).map(({ name }) => name);
+  process.stdout.write(`Not checked, for other platforms and without a licence in the lock file: ${uncheckedNames.join(', ')}\n`);
+  process.stdout.write(`No licence outside ${POLICY_PATH}. Checked: ${checkedPackages.length} packages.\n`);
 }
 
 main();

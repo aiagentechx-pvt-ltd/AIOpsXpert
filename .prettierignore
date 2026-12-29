@@ -5,7 +5,7 @@ eslint-suppressions.json
 # Merged migrations are never edited.
 libs/database/src/migrations/
 
-# Formatting it would change the build and deploy jobs, which only the owner changes.
+# Formatting it would touch the build and deploy jobs in a change to the checks.
 .github/workflows/deploy.yml
 
 # Prettier realigns whole tables, which would bury a one-line change to a document.
