@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { ProcurementRepository, Vendor, ServiceContract } from '@aiopsxpert/domain';
 import { VendorEntity, ServiceContractEntity } from '../entities/contract.entity';
 
@@ -40,6 +40,12 @@ export class TypeOrmProcurementRepository implements ProcurementRepository {
   async findContractById(tenantId: string, id: string): Promise<ServiceContract | null> {
     const entity = await this.contractRepo.findOne({ where: { tenantId, id, isDeleted: false } });
     return entity ? this.mapToContractDomain(entity) : null;
+  }
+
+  async findContractsByIds(tenantId: string, ids: string[]): Promise<ServiceContract[]> {
+    if (ids.length === 0) return [];
+    const entities = await this.contractRepo.find({ where: { tenantId, id: In(ids), isDeleted: false } });
+    return entities.map(e => this.mapToContractDomain(e));
   }
 
   async findContractsByVendor(tenantId: string, vendorId: string): Promise<ServiceContract[]> {
@@ -109,15 +115,15 @@ export class TypeOrmProcurementRepository implements ProcurementRepository {
       responseSlaMinutes: entity.responseSlaMinutes,
       resolutionSlaMinutes: entity.resolutionSlaMinutes,
       currencyCode: entity.currencyCode,
-      costPerPeriod: entity.costPerPeriod,
+      costPerPeriod: storedAmount(entity.costPerPeriod),
       costPeriod: entity.costPeriod as any,
       autoRenew: entity.autoRenew,
       renewalReminderDays: entity.renewalReminderDays,
       termsDocumentUrl: entity.termsDocumentUrl,
       isActive: entity.isActive,
       creditModel: entity.creditModel,
-      creditUnitAmount: entity.creditUnitAmount,
-      creditCapPerMonth: entity.creditCapPerMonth,
+      creditUnitAmount: storedAmount(entity.creditUnitAmount),
+      creditCapPerMonth: storedAmount(entity.creditCapPerMonth),
       gracePeriodMinutes: entity.gracePeriodMinutes,
     };
   }
@@ -149,4 +155,9 @@ export class TypeOrmProcurementRepository implements ProcurementRepository {
     entity.gracePeriodMinutes = domain.gracePeriodMinutes;
     return entity;
   }
+}
+
+/** The database gives a numeric column as text, and `null` when it is not set, whatever the entity's type says. */
+function storedAmount(value: number | string | null | undefined): number | undefined {
+  return value === null || value === undefined ? undefined : Number(value);
 }

@@ -2,6 +2,8 @@ import { Asset, VehicleProfile, MachineProfile, MedicalEquipmentProfile } from '
 
 export interface AssetRepository {
   findById(tenantId: string, id: string): Promise<Asset | null>;
+  /** In no set order. An id without a current asset of the tenant is left out. */
+  findByIds(tenantId: string, ids: string[]): Promise<Asset[]>;
   findAll(tenantId: string, options?: { categoryId?: string; limit?: number; offset?: number }): Promise<Asset[]>;
   /** Every asset of the tenant that is not deleted, newest first and then by id. Unlike `findAll`, it has no limit. */
   listAllByTenant(tenantId: string): Promise<Asset[]>;

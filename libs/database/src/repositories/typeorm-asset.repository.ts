@@ -1,4 +1,4 @@
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { Asset, AssetRepository } from '@aiopsxpert/domain';
 import { AssetEntity } from '../entities/asset.entity';
 
@@ -12,6 +12,14 @@ export class TypeOrmAssetRepository implements AssetRepository {
       where: { tenantId, id, isDeleted: false }
     });
     return entity ? this.mapToDomain(entity) : null;
+  }
+
+  async findByIds(tenantId: string, ids: string[]): Promise<Asset[]> {
+    if (ids.length === 0) return [];
+    const entities = await this.repository.find({
+      where: { tenantId, id: In(ids), isDeleted: false }
+    });
+    return entities.map(entity => this.mapToDomain(entity));
   }
 
   async countByTenant(tenantId: string): Promise<number> {
