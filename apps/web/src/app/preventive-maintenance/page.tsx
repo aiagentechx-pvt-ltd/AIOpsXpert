@@ -1,4 +1,4 @@
-﻿"use client";
+﻿'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -6,14 +6,7 @@ import { CreatePmScheduleDialog } from '@/components/preventive-maintenance/Crea
 import { useAuth } from '@/context/AuthContext';
 import { pmClient } from '@/lib/api';
 import { MasterViewContainer } from '@/components/MasterViewContainer';
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -37,7 +30,7 @@ export default function PmMasterPage() {
     setLoadState('loading');
     try {
       const data = await pmClient.listSchedules();
-      setSchedules(Array.isArray(data) ? data : (data as any)?.data ?? []);
+      setSchedules(Array.isArray(data) ? data : ((data as any)?.data ?? []));
       setLoadState('ready');
     } catch {
       setLoadState('loadFailed');
@@ -62,10 +55,14 @@ export default function PmMasterPage() {
 
   const getPriorityBadge = (priority: string) => {
     switch (priority) {
-      case 'critical': return <Badge className="bg-red-600">Critical</Badge>;
-      case 'high': return <Badge variant="destructive">High</Badge>;
-      case 'medium': return <Badge className="bg-amber-600">Medium</Badge>;
-      default: return <Badge variant="secondary">Low</Badge>;
+      case 'critical':
+        return <Badge className="bg-red-600">Critical</Badge>;
+      case 'high':
+        return <Badge variant="destructive">High</Badge>;
+      case 'medium':
+        return <Badge className="bg-amber-600">Medium</Badge>;
+      default:
+        return <Badge variant="secondary">Low</Badge>;
     }
   };
 
@@ -80,26 +77,26 @@ export default function PmMasterPage() {
           <Button variant="outline" className="glass" onClick={() => router.push('/preventive-maintenance/calendar')}>
             <Calendar className="mr-2 h-4 w-4" /> Calendar View
           </Button>
-          <Button onClick={() => setCreateOpen(true)}>
-            + Add Schedule
-          </Button>
+          <Button onClick={() => setCreateOpen(true)}>+ Add Schedule</Button>
         </div>
       </div>
 
-      <MasterViewContainer
-        title=""
-        onSearch={() => {}}
-        onExport={() => {}}
-      >
+      <MasterViewContainer title="" onSearch={() => {}} onExport={() => {}}>
         {(viewMode) => {
           if (loadState === 'loading') {
-            return <p role="status" className="py-12 text-center text-sm text-foreground">Loading schedules…</p>;
+            return (
+              <p role="status" className="py-12 text-center text-sm text-foreground">
+                Loading schedules…
+              </p>
+            );
           }
           if (loadState === 'loadFailed') {
             return (
               <div role="alert" className="space-y-4 py-12 text-center text-sm text-foreground">
                 <p>The maintenance schedules could not be loaded.</p>
-                <Button variant="outline" className="min-h-11 text-foreground" onClick={loadPage}>Try again</Button>
+                <Button variant="outline" className="min-h-11 text-foreground" onClick={loadPage}>
+                  Try again
+                </Button>
               </div>
             );
           }
@@ -135,13 +132,13 @@ export default function PmMasterPage() {
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <Clock size={14} className="text-primary" />
-                          <span>Every {pm.intervalValue} {pm.intervalType}</span>
+                          <span>
+                            Every {pm.intervalValue} {pm.intervalType}
+                          </span>
                         </div>
                       </TableCell>
                       <TableCell>{getStatusBadge(pm.nextDue)}</TableCell>
-                      <TableCell className="text-white">
-                        {new Date(pm.nextDue).toLocaleDateString()}
-                      </TableCell>
+                      <TableCell className="text-white">{new Date(pm.nextDue).toLocaleDateString()}</TableCell>
                       <TableCell>
                         {pm.autoSchedule ? (
                           <div className="flex items-center gap-1 text-emerald-500">
@@ -155,7 +152,12 @@ export default function PmMasterPage() {
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
-                          <Button variant="ghost" size="icon" className="hover:bg-primary/20 text-primary" title="Generate Work Order">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="hover:bg-primary/20 text-primary"
+                            title="Generate Work Order"
+                          >
                             <Play className="h-4 w-4" />
                           </Button>
                           <Button variant="ghost" size="icon" className="hover:bg-white/10 text-muted-foreground">
@@ -190,15 +192,21 @@ export default function PmMasterPage() {
                       <div className="flex justify-between items-center mt-2">
                         <span>Auto-Schedule:</span>
                         {pm.autoSchedule ? (
-                          <Badge variant="outline" className="text-[10px] h-5 border-emerald-500/50 text-emerald-400">Cron Enabled</Badge>
+                          <Badge variant="outline" className="text-[10px] h-5 border-emerald-500/50 text-emerald-400">
+                            Cron Enabled
+                          </Badge>
                         ) : (
-                          <Badge variant="outline" className="text-[10px] h-5 border-white/20">Manual Trigger</Badge>
+                          <Badge variant="outline" className="text-[10px] h-5 border-white/20">
+                            Manual Trigger
+                          </Badge>
                         )}
                       </div>
                     </div>
                   </CardContent>
                   <CardFooter className="pt-4 border-t border-border flex justify-between items-center">
-                    <Button variant="ghost" className="text-primary hover:bg-primary/10 h-8 px-3 text-xs">Edit Schedule</Button>
+                    <Button variant="ghost" className="text-primary hover:bg-primary/10 h-8 px-3 text-xs">
+                      Edit Schedule
+                    </Button>
                     <Button size="sm" className="h-8 px-3 text-xs gap-2">
                       <Play size={12} /> Generate WO
                     </Button>
@@ -212,8 +220,11 @@ export default function PmMasterPage() {
 
       <CreatePmScheduleDialog
         open={createOpen}
-        onClose={() => { setCreateOpen(false); router.replace('/preventive-maintenance'); }}
-        onSaved={() => { router.replace('/preventive-maintenance'); }}
+        onClose={() => {
+          setCreateOpen(false);
+          router.replace('/preventive-maintenance');
+        }}
+        onSaved={loadPage}
       />
     </div>
   );

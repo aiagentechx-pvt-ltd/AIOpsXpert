@@ -2106,11 +2106,6 @@
       "count": 1
     }
   },
-  "apps/web/src/components/preventive-maintenance/CreatePmScheduleDialog.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 3
-    }
-  },
   "apps/web/src/components/reassign/ReassignModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 5
