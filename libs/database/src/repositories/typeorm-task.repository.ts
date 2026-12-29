@@ -7,9 +7,13 @@ import {
   TaskRepository,
   WoTask,
   WoTaskAssignment,
+  WoTaskStatus,
 } from '@aiopsxpert/domain';
 import { v4 as uuidv4 } from 'uuid';
 import { WoTaskEntity, WoTaskAssignmentEntity } from '../entities/task.entity';
+
+/** The statuses in which the time limit of a task runs. */
+const STARTED_STATUSES = [WoTaskStatus.InProgress, WoTaskStatus.Paused];
 
 @Injectable()
 export class TypeOrmTaskRepository implements TaskRepository {
@@ -274,6 +278,35 @@ export class TypeOrmTaskRepository implements TaskRepository {
       .orderBy('t.createdAt', 'ASC')
       .getMany();
     return entities.map(e => this.mapToTaskDomain(e));
+  }
+
+  async listOverdueTasks(tenantId: string, now: Date): Promise<WoTask[]> {
+    const entities = await this.taskRepo
+      .createQueryBuilder('t')
+      .where('t.tenantId = :tenantId', { tenantId })
+      .andWhere('t.status IN (:...statuses)', { statuses: STARTED_STATUSES })
+      .andWhere('t.isDeleted = false')
+      .andWhere('t.slaBreached = false')
+      .andWhere('t.slaMinutes > 0')
+      .andWhere("t.startedAt + t.slaMinutes * interval '1 minute' < :now", { now })
+      .orderBy("t.startedAt + t.slaMinutes * interval '1 minute'", 'ASC')
+      .getMany();
+    return entities.map((entity) => this.mapToTaskDomain(entity));
+  }
+
+  async markSlaBreached(tenantId: string, taskId: string): Promise<boolean> {
+    const result = await this.taskRepo
+      .createQueryBuilder()
+      .update(WoTaskEntity)
+      // TypeORM raises the version of every update that does not set it.
+      .set({ slaBreached: true, version: () => 'version' })
+      .where('id = :taskId', { taskId })
+      .andWhere('tenantId = :tenantId', { tenantId })
+      .andWhere('status IN (:...statuses)', { statuses: STARTED_STATUSES })
+      .andWhere('isDeleted = false')
+      .andWhere('slaBreached = false')
+      .execute();
+    return result.affected === 1;
   }
 
   async listTasksByStatus(tenantId: string, status: string): Promise<WoTask[]> {

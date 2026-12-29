@@ -31,6 +31,18 @@ export interface TaskRepository {
   getLastAssignmentTimestamps(tenantId: string, userIds: string[]): Promise<Record<string, Date>>;
   listTasksByAssignedUser(tenantId: string, userId: string): Promise<WoTask[]>;
   listActiveTasks(tenantId: string): Promise<WoTask[]>;
+  /**
+   * Tasks in progress or paused with `slaBreached` false whose `startedAt` plus `slaMinutes` lies before `now`,
+   * longest overdue first. Paused time counts, and a task with 0 minutes is never listed.
+   * `WorkflowEngine.completeTask` and `getSlaAlerts` measure the same limit in whole minutes, so within half a minute
+   * of the limit they can differ from this list.
+   */
+  listOverdueTasks(tenantId: string, now: Date): Promise<WoTask[]>;
+  /**
+   * Sets `slaBreached` on a task that is in progress or paused, and answers true only to the caller that changed it.
+   * It does not check the time. The task's version stays, so an open screen can still save.
+   */
+  markSlaBreached(tenantId: string, taskId: string): Promise<boolean>;
   listTasksByStatus(tenantId: string, status: string): Promise<WoTask[]>;
   listActiveWorkerLoads(tenantId: string): Promise<any[]>; // Returns WorkerLoadItem[]
 }
