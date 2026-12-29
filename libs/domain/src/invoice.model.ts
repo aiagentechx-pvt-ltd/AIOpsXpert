@@ -28,6 +28,8 @@ export interface Invoice extends TenantScoped {
   attachmentUrl?: string;
   submittedAt?: Date;
   approvedAt?: Date;
+  /** User id of the approver. That user may not release the payment. */
+  approvedBy?: string;
   paidAt?: Date;
   rejectionReason?: string;
   lineItems?: InvoiceLineItem[];
