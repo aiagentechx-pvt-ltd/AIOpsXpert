@@ -3,9 +3,7 @@ import { PmExecutionLog, PmExecutionLogRepository } from '@aiopsxpert/domain';
 import { PmExecutionLogEntity } from '../entities/pm-execution-log.entity';
 
 export class TypeOrmPmExecutionLogRepository implements PmExecutionLogRepository {
-  constructor(
-    private readonly repository: Repository<PmExecutionLogEntity>
-  ) {}
+  constructor(private readonly repository: Repository<PmExecutionLogEntity>) {}
 
   async save(log: PmExecutionLog): Promise<PmExecutionLog> {
     const entity = this.mapToEntity(log);
@@ -15,7 +13,7 @@ export class TypeOrmPmExecutionLogRepository implements PmExecutionLogRepository
 
   async findByIdempotencyKey(tenantId: string, key: string): Promise<PmExecutionLog | null> {
     const entity = await this.repository.findOne({
-      where: { tenantId, idempotencyKey: key }
+      where: { tenantId, idempotencyKey: key },
     });
     return entity ? this.mapToDomain(entity) : null;
   }
@@ -24,19 +22,19 @@ export class TypeOrmPmExecutionLogRepository implements PmExecutionLogRepository
     const entities = await this.repository.find({
       where: { tenantId, scheduleId },
       order: { executionDate: 'DESC' },
-      take: limit
+      take: limit,
     });
-    return entities.map(entity => this.mapToDomain(entity));
+    return entities.map((entity) => this.mapToDomain(entity));
   }
 
   async findInDateRange(tenantId: string, from: Date, to: Date): Promise<PmExecutionLog[]> {
     const entities = await this.repository.find({
       where: {
         tenantId,
-        executionDate: Between(from, to)
-      }
+        executionDate: Between(from, to),
+      },
     });
-    return entities.map(entity => this.mapToDomain(entity));
+    return entities.map((entity) => this.mapToDomain(entity));
   }
 
   async findMissedExecutions(tenantId: string, since: Date): Promise<PmExecutionLog[]> {
@@ -44,10 +42,10 @@ export class TypeOrmPmExecutionLogRepository implements PmExecutionLogRepository
       where: {
         tenantId,
         scheduledDate: LessThanOrEqual(new Date()),
-        createdAt: LessThanOrEqual(since)
-      }
+        createdAt: LessThanOrEqual(since),
+      },
     });
-    return entities.map(entity => this.mapToDomain(entity));
+    return entities.map((entity) => this.mapToDomain(entity));
   }
 
   private mapToDomain(entity: PmExecutionLogEntity): PmExecutionLog {
@@ -64,8 +62,9 @@ export class TypeOrmPmExecutionLogRepository implements PmExecutionLogRepository
       failureReason: entity.failureReason,
       generatedBy: entity.generatedBy,
       // Null when it was not stored, whatever the entity's type says. Number(null) would make it 0.
-      meterValueAtExecution: entity.meterValueAtExecution == null ? entity.meterValueAtExecution : Number(entity.meterValueAtExecution),
-      createdAt: entity.createdAt
+      meterValueAtExecution:
+        entity.meterValueAtExecution == null ? entity.meterValueAtExecution : Number(entity.meterValueAtExecution),
+      createdAt: entity.createdAt,
     };
   }
 

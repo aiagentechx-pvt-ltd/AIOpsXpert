@@ -52,9 +52,8 @@ export class TypeOrmOeeRepository implements OeeRepository {
   }
 
   async findSummary(tenantId: string, siteId?: string, from?: Date, to?: Date): Promise<OeeRecord[]> {
-    const query = this.repo.createQueryBuilder('oee')
-      .where('oee.tenantId = :tenantId', { tenantId });
-      
+    const query = this.repo.createQueryBuilder('oee').where('oee.tenantId = :tenantId', { tenantId });
+
     if (siteId) {
       query.andWhere('oee.siteId = :siteId', { siteId });
     }
@@ -64,9 +63,9 @@ export class TypeOrmOeeRepository implements OeeRepository {
     if (to) {
       query.andWhere('oee.date <= :to', { to });
     }
-    
+
     query.orderBy('oee.date', 'DESC');
-    
+
     const entities = await query.getMany();
     return entities.map((entity) => this.mapToDomain(entity));
   }

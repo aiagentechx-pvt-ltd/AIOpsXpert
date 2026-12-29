@@ -122,11 +122,7 @@ describe('Numeric columns', () => {
       effectiveDate: DAY,
       source: 'manual',
     });
-    return [
-      saved,
-      await repo.findLatestExchangeRate(BASE_CURRENCY, 'INR'),
-      ...(await repo.findExchangeRates(BASE_CURRENCY)),
-    ];
+    return [saved, await repo.findLatestExchangeRate(BASE_CURRENCY, 'INR'), ...(await repo.findExchangeRates(BASE_CURRENCY))];
   }
 
   async function maintenanceLogAnswers(meterValueAtExecution?: number): Promise<(PmExecutionLog | null)[]> {
@@ -144,11 +140,7 @@ describe('Numeric columns', () => {
       meterValueAtExecution,
       createdAt: NOON,
     });
-    return [
-      saved,
-      await repo.findByIdempotencyKey(TENANT, scheduleId),
-      ...(await repo.findByScheduleId(TENANT, scheduleId)),
-    ];
+    return [saved, await repo.findByIdempotencyKey(TENANT, scheduleId), ...(await repo.findByScheduleId(TENANT, scheduleId))];
   }
 
   async function taskAnswers(measurementValue?: number): Promise<(WoTask | null)[]> {

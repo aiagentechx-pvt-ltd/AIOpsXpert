@@ -10,7 +10,7 @@ export class TypeOrmFinancialRepository implements FinancialRepository {
     @InjectRepository(CurrencyMasterEntity)
     private readonly currencyRepo: Repository<CurrencyMasterEntity>,
     @InjectRepository(ExchangeRateEntity)
-    private readonly rateRepo: Repository<ExchangeRateEntity>
+    private readonly rateRepo: Repository<ExchangeRateEntity>,
   ) {}
 
   async findAllCurrencies(): Promise<CurrencyMaster[]> {
@@ -33,7 +33,7 @@ export class TypeOrmFinancialRepository implements FinancialRepository {
   async findLatestExchangeRate(baseCode: string, targetCode: string): Promise<ExchangeRate | null> {
     const entity = await this.rateRepo.findOne({
       where: { baseCurrencyCode: baseCode, targetCurrencyCode: targetCode },
-      order: { effectiveDate: 'DESC' }
+      order: { effectiveDate: 'DESC' },
     });
     return entity ? this.mapToExchangeRateDomain(entity) : null;
   }

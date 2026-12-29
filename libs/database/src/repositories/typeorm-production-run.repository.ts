@@ -40,10 +40,10 @@ export class TypeOrmProductionRunRepository implements ProductionRunRepository {
 
   async listBySiteAndDate(siteId: string, startDate: Date, endDate: Date, tenantId: string): Promise<ProductionRun[]> {
     const runs = await this.repo.find({
-      where: { 
-        siteId, 
+      where: {
+        siteId,
         tenantId,
-        startTime: Between(startDate, endDate)
+        startTime: Between(startDate, endDate),
       },
       order: { startTime: 'ASC' },
     });
