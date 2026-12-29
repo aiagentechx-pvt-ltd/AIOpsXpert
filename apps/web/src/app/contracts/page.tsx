@@ -57,11 +57,12 @@ function formatCoverage(coverage: string): string {
   return map[coverage] || coverage;
 }
 
-function formatCurrency(amount: number | undefined, currency: string = 'USD'): string {
+/** The API sends `null` for a contract without a currency. */
+function formatCurrency(amount: number | undefined, currency?: string | null): string {
   if (!amount) return '—';
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
-    currency,
+    currency: currency || 'USD',
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(amount);

@@ -47,7 +47,7 @@ const REFUSED_VALUES: [field: string, values: unknown[]][] = [
   ['resolutionSlaMinutes', REFUSED_WHOLE_NUMBERS],
   ['renewalReminderDays', REFUSED_WHOLE_NUMBERS],
   ['gracePeriodMinutes', REFUSED_WHOLE_NUMBERS],
-  ['currencyCode', ['EURO', ...REFUSED_TEXTS]],
+  ['currencyCode', ['EURO', 'US', 'U$D', ' ', ...REFUSED_TEXTS]],
   ['termsDocumentUrl', REFUSED_TEXTS],
   ['costPeriod', ['weekly', '']],
   ['costPerPeriod', [...REFUSED_AMOUNTS, 10_000_000_000]],
@@ -85,6 +85,11 @@ describe('Service contract requests', () => {
 
     expect(await readRefusedFields(CreateServiceContractRequest, { ...REQUIRED, ...cleared })).toEqual([]);
     expect(await readRefusedFields(UpdateServiceContractRequest, cleared)).toEqual([]);
+  });
+
+  it('#543 an empty currency is read as none, because amounts cannot be shown with it', async () => {
+    expect(plainToInstance(UpdateServiceContractRequest, { currencyCode: '' }).currencyCode).toBeNull();
+    expect(await readRefusedFields(UpdateServiceContractRequest, { currencyCode: '' })).toEqual([]);
   });
 
   it('#543 an id in capitals is read in lower case, as the database gives it', () => {

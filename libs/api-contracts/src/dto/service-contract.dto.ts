@@ -9,7 +9,6 @@ import {
   IsUUID,
   Matches,
   Max,
-  MaxLength,
   Min,
   ValidateBy,
   ValidateIf,
@@ -25,6 +24,8 @@ const MAX_WHOLE_NUMBER = 2_147_483_647;
 
 // Used with the strict ISO check: the pattern refuses a time part, the check refuses days such as 2026-02-30.
 const CALENDAR_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+/** The pages can show an amount only with a code of this form. */
+const CURRENCY_CODE_PATTERN = /^[A-Z]{3}$/i;
 const NOT_BLANK_PATTERN = /\S/;
 /** The database refuses a zero character. The others, such as a tab or a new line, have no place in a number, a code or an address. */
 const NO_CONTROL_CHARACTERS_PATTERN = /^\P{Cc}*$/u;
@@ -47,8 +48,9 @@ class ServiceContractOptions {
   @IsOptional()
   resolutionSlaMinutes?: number | null;
 
-  @HasNoControlCharacters()
-  @MaxLength(3)
+  /** Such as USD. The form sends an empty text for no currency, which is stored as `null`. */
+  @Matches(CURRENCY_CODE_PATTERN, { message: '$property must be three letters' })
+  @Transform(({ value }) => (value === '' ? null : value))
   @IsOptional()
   currencyCode?: string | null;
 
