@@ -454,6 +454,7 @@ describe('WorkOrderService rows it saves', () => {
   const completeTask = (service: WorkOrderService, breakdownReasonId?: string) =>
     service.completeTask('t-1', {
       byUserId: 'user-1',
+      expectedVersion: taskInProgress.version,
       photoUrls: ['photo-1'],
       partsConsumed: [{ partId: 'part-belt', quantity: 1 }],
       breakdownReasonId,

@@ -175,7 +175,6 @@ async function bootstrap() {
     .addTag('OEE', 'Overall Equipment Effectiveness and production KPIs')
     .addTag('Billing', 'Subscriptions, plans, and Razorpay/UPI Autopay')
     .addTag('Reporting', 'GST summaries, energy KPIs, and custom reports')
-    .addTag('Public', 'Public work-request portal and webhook endpoints')
     .addApiKey({ type: 'apiKey', name: 'x-api-key', in: 'header' }, 'ApiKey')
     .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT' }, 'JWT')
     .build();

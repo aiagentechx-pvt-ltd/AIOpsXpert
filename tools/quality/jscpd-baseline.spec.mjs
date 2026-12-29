@@ -19,6 +19,11 @@ function reportOf(...duplicates) {
 const recordedCopies = reportOf(cloneBetween({ name: SERVICE, start: 10, end: 29 }, { name: DIALOG, start: 40, end: 59 }));
 const baseline = Object.fromEntries(recordedCopies);
 
+const withWindowsPath = (place) => ({ ...place, name: place.name.replaceAll('/', '\\') });
+const recordedCopiesOnWindows = reportOf(
+  cloneBetween(withWindowsPath({ name: SERVICE, start: 10, end: 29 }), withWindowsPath({ name: DIALOG, start: 40, end: 59 })),
+);
+
 describe('summariseCopiedCode', () => {
   it('#40 TC1 counts the tokens of every copied line once, also when two clones overlap', () => {
     const copiedCode = reportOf(
@@ -57,6 +62,23 @@ describe('compareWithBaseline', () => {
 
   it('#40 TC2 names both places when a block is copied into a new file', () => {
     const { newFindings } = compareWithBaseline(recordedCopies, {}, MIN_TOKENS);
+
+    expect(newFindings).toEqual([
+      `${SERVICE}: 200 copied tokens, the baseline allows 0 (10-29 as in ${DIALOG}:40-59)`,
+      `${DIALOG}: 200 copied tokens, the baseline allows 0 (40-59 as in ${SERVICE}:10-29)`,
+    ]);
+  });
+
+  it('#448 TC1 a report with Windows paths equals the baseline', () => {
+    expect(recordedCopiesOnWindows).toEqual(recordedCopies);
+    expect(compareWithBaseline(recordedCopiesOnWindows, baseline, MIN_TOKENS)).toEqual({
+      newFindings: [],
+      staleEntries: [],
+    });
+  });
+
+  it('#448 TC2 a new copy in a report with Windows paths is named with slashes', () => {
+    const { newFindings } = compareWithBaseline(recordedCopiesOnWindows, {}, MIN_TOKENS);
 
     expect(newFindings).toEqual([
       `${SERVICE}: 200 copied tokens, the baseline allows 0 (10-29 as in ${DIALOG}:40-59)`,

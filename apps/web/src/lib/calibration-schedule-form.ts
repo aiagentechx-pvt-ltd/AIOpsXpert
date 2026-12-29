@@ -1,3 +1,4 @@
+import { ApiRequestError } from '@aiopsxpert/api-client';
 import type { AssetResponseDto } from '@aiopsxpert/api-contracts';
 import { CalibrationIntervalType } from '@aiopsxpert/domain';
 import * as z from 'zod';
@@ -17,7 +18,7 @@ export const calibrationScheduleSchema = z.object({
 
 export type CalibrationScheduleValues = z.output<typeof calibrationScheduleSchema>;
 
-/** The API sends its result inside `data`, but the asset and calibration clients type the whole answer as the result. */
+/** The API sends its result inside `data`, but several clients type the whole answer as the result. Other pages use this too. */
 export function readAnswer<Result>(answer: Result & { data?: Result }): Result | undefined {
   return answer.data;
 }
@@ -25,4 +26,9 @@ export function readAnswer<Result>(answer: Result & { data?: Result }): Result |
 export function readCalibrationAssets(answer: AssetResponseDto[]): AssetResponseDto[] {
   const assets = readAnswer(answer) ?? [];
   return assets.filter((asset) => asset.requiresCalibration);
+}
+
+/** The API's own message when it refused the values that were sent; `generalText` for any other failure. */
+export function readScheduleSaveMessage(error: unknown, generalText: string): string {
+  return error instanceof ApiRequestError && error.status === 400 ? error.message : generalText;
 }

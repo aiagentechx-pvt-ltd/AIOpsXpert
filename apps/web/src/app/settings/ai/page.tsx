@@ -32,7 +32,7 @@ export default function AiSettingsPage() {
           <Sparkles size={24} />
         </div>
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-white font-heading">AI Settings</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground font-heading">AI Settings</h1>
           <p className="text-muted-foreground text-sm mt-0.5">Manage LLM provider credentials, feature routing, and usage.</p>
         </div>
       </div>

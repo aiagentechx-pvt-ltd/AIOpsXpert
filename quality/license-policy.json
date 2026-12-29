@@ -1,0 +1,47 @@
+{
+  "allowedLicenses": [
+    "0BSD",
+    "Apache-2.0",
+    "BlueOak-1.0.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "CC0-1.0",
+    "ISC",
+    "MIT",
+    "PSF-2.0",
+    "Python-2.0",
+    "Zlib"
+  ],
+  "exceptions": [
+    {
+      "packages": ["@react-leaflet/core", "react-leaflet"],
+      "license": "Hippocratic-2.1",
+      "reason": "Shows the dispatch map in the web app. Not an open-source licence: it sets conditions on how the software is used. For the owner to accept or replace."
+    },
+    {
+      "packages": ["@img/sharp-*"],
+      "license": "LGPL-3.0-or-later",
+      "reason": "Image library that Next.js installs, used unchanged as a separate library file."
+    },
+    {
+      "packages": ["@sonarsource/analyzer-commons-configurations", "eslint-plugin-sonarjs"],
+      "license": "LGPL-3.0-only",
+      "reason": "Lint rules. Used in development only."
+    },
+    {
+      "packages": ["eslint-plugin-no-unsanitized", "lightningcss*"],
+      "license": "MPL-2.0",
+      "reason": "Lint rules and the CSS compiler, used unchanged and in development only."
+    },
+    {
+      "packages": ["caniuse-lite"],
+      "license": "CC-BY-4.0",
+      "reason": "Browser data that Next.js installs, used unchanged."
+    },
+    {
+      "packages": ["png-js"],
+      "license": "none declared",
+      "reason": "Its package.json names no licence. Its LICENSE file is MIT."
+    }
+  ]
+}
