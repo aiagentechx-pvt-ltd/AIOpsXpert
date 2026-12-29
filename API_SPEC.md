@@ -630,6 +630,87 @@ Connecting, testing and removing each write one audit row with entity type `PAYO
 
 ---
 
+# Vendor Bank Account Endpoints
+
+The bank account that a vendor is paid to. New details take effect only after a second admin has confirmed them, so a tenant needs two admins.
+
+**Auth:** `settings:manage` permission required for every route. The tenant comes from the token.
+
+No answer holds the full account number.
+
+---
+
+## GET /masters/procurement/vendors/:vendorId/bank-accounts
+
+**Response:** `200 OK`
+
+```json
+{
+  "active": {
+    "id": "0b7c1f0a-5a0e-4d57-9b1c-6a1f4f1f7a01",
+    "holderName": "Shree Traders",
+    "ifsc": "HDFC0001234",
+    "status": "active",
+    "accountLastFour": "5678",
+    "enteredBy": "3f0c8a52-6a0e-4b53-9f1c-0d7f6f1b2a11",
+    "decidedBy": "8d1e4c77-2b9a-4f06-8a35-5c2e9b7d4e22",
+    "canConfirm": false
+  },
+  "pending": null
+}
+```
+
+- `active`: the account in use, or `null`.
+- `pending`: the account that waits for a second admin, or `null`. It has no `accountLastFour`.
+- `canConfirm`: true when the account is pending and another admin entered it.
+
+---
+
+## POST /masters/procurement/vendors/:vendorId/bank-accounts
+
+Enter new details. They are stored as pending, an earlier pending account becomes `rejected`, and the active one stays in use.
+
+**Request Body:**
+
+```json
+{
+  "holderName": "Shree Traders",
+  "ifsc": "HDFC0001234",
+  "accountNumber": "50100012345678",
+  "accountNumberAgain": "50100012345678"
+}
+```
+
+- `holderName`: 3 to 120 characters: letters `a` to `z`, digits, spaces and `’ - _ / ( ) .`, with a letter, a digit or a full stop at the end. A straight apostrophe is stored as `’`; any other name is refused.
+- `ifsc`: four letters, a zero and six letters or digits. Stored in capitals.
+- `accountNumber`: 5 to 35 letters or digits. `accountNumberAgain` must be the same.
+
+**Response:** `201 Created` with the pending account.
+
+---
+
+## POST /masters/procurement/vendors/:vendorId/bank-accounts/:id/confirm
+
+Make the pending account the active one. The earlier active one becomes `replaced`.
+
+**Request Body:** `{ "accountLastFour": "5678" }`, typed from the vendor's paper.
+
+**Response:** `200 OK` with the active account.
+
+**Errors:** `400`: the digits are wrong. `403`: the same person entered the account.
+
+---
+
+## POST /masters/procurement/vendors/:vendorId/bank-accounts/:id/reject
+
+Reject the pending account. The person who entered it may do this too. **Response:** `200 OK` with the rejected account.
+
+**Errors of these routes:** `400` with `intlCode: "ERROR_VALIDATION"`: a field is missing or malformed. `401`: a change without a user id in the token. `404` with `intlCode: "ERROR_NOT_FOUND"`: the tenant has no such vendor, or the vendor no such account. `409` with `intlCode: "ERROR_PAYOUT_CONFLICT"`: the account is no longer pending.
+
+Entering, confirming and rejecting each write one audit row with entity type `VENDOR_BANK_ACCOUNT`, the user and the id of the account. The row for confirming also has the last four digits. The change and its audit row are saved together.
+
+---
+
 # Breakdown Control Center Endpoints
 
 **Auth:** `breakdown-control-center:read` permission required. The tenant and the sites a user may see come from the token; a `tenantId` parameter is ignored. A user without sites in the token sees all sites of the tenant.
