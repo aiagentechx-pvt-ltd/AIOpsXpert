@@ -1,13 +1,21 @@
 import { Injectable, Inject } from '@nestjs/common';
+import { isUUID } from 'class-validator';
+import type { CreateServiceContractRequest, UpdateServiceContractRequest } from '@aiopsxpert/api-contracts';
 import {
+  ContractCreditModel,
   PROCUREMENT_REPOSITORY,
   ProcurementRepository,
   Vendor,
   ServiceContract,
   TenantContext,
   EntityNotFoundError,
+  ValidationError,
 } from '@aiopsxpert/domain';
 import { v4 as uuidv4 } from 'uuid';
+
+const MAX_PERCENTAGE = 100;
+
+type ContractFields = Omit<ServiceContract, 'id' | 'tenantId'>;
 
 @Injectable()
 export class ProcurementService {
@@ -57,22 +65,27 @@ export class ProcurementService {
     return this.procurementRepository.findContractsByAsset(this.tenantId, assetId);
   }
 
-  async createContract(data: any): Promise<ServiceContract> {
-    return this.procurementRepository.saveContract({
-      ...data,
-      id: uuidv4(),
-      tenantId: this.tenantId,
-    });
+  async createContract(request: CreateServiceContractRequest): Promise<ServiceContract> {
+    return this.saveValidContract({ ...toSentFields(request), id: uuidv4(), tenantId: this.tenantId });
   }
 
-  async updateContract(id: string, data: any): Promise<ServiceContract> {
+  async updateContract(id: string, request: UpdateServiceContractRequest): Promise<ServiceContract> {
     const contract = await this.getContract(id);
-    return this.procurementRepository.saveContract({
-      ...contract,
-      ...data,
-      id,
-      tenantId: this.tenantId,
-    });
+    return this.saveValidContract({ ...contract, ...toSentFields(request) });
+  }
+
+  /** Checks the contract as it would be saved, because a change can send only one of two values that belong together. */
+  private async saveValidContract(contract: ServiceContract): Promise<ServiceContract> {
+    assertContractIsValid(contract);
+    const vendor = await this.findContractVendor(contract.vendorId);
+    // The vendor's id as it is stored, because contracts are found by it as text and a request may write it in capitals.
+    return this.procurementRepository.saveContract({ ...contract, vendorId: vendor.id });
+  }
+
+  private async findContractVendor(vendorId: string): Promise<Vendor> {
+    // An older contract can hold any text here, and the database fails when it looks for one that is no id.
+    if (!isUUID(vendorId, 'loose')) throw new EntityNotFoundError('Vendor', vendorId);
+    return this.getVendor(vendorId);
   }
 
   async getVendorPerformance(vendorId: string): Promise<any> {
@@ -132,5 +145,23 @@ export class ProcurementService {
         contractType: c.contractType,
       })),
     };
+  }
+}
+
+/**
+ * The fields that were sent. The request object holds a field that was left out as `undefined`, and it must not replace
+ * a stored value.
+ */
+function toSentFields(request: CreateServiceContractRequest | UpdateServiceContractRequest): ContractFields {
+  const sentFields = Object.fromEntries(Object.entries(request).filter(([, value]) => value !== undefined));
+  // The repository takes and gives dates as YYYY-MM-DD and an empty field as null, which its type does not say.
+  return sentFields as unknown as ContractFields;
+}
+
+function assertContractIsValid({ startDate, endDate, creditModel, creditUnitAmount }: ServiceContract): void {
+  if (endDate < startDate) throw new ValidationError('endDate must not be before startDate');
+  const percentage = creditUnitAmount ?? 0;
+  if (creditModel === ContractCreditModel.PercentOfMonthly && (percentage <= 0 || percentage > MAX_PERCENTAGE)) {
+    throw new ValidationError('creditUnitAmount must be above 0 and at most 100 when creditModel is percent_of_monthly');
   }
 }
