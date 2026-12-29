@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Param, Post, Put } from '@nestjs/common';
+import { CreateServiceContractRequest, UpdateServiceContractRequest } from '@aiopsxpert/api-contracts';
 import { ProcurementService } from './procurement.service';
 import { VendorIntelligenceService } from './vendor-intelligence.service';
 import { RequiresCapability } from '../../common/decorators/requires-capability.decorator';
@@ -58,12 +59,12 @@ export class ProcurementController {
   }
 
   @Post('contracts')
-  createContract(@Body() body: any) {
+  createContract(@Body() body: CreateServiceContractRequest) {
     return this.procurementService.createContract(body);
   }
 
   @Put('contracts/:id')
-  updateContract(@Param('id') id: string, @Body() body: any) {
+  updateContract(@Param('id') id: string, @Body() body: UpdateServiceContractRequest) {
     return this.procurementService.updateContract(id, body);
   }
 }

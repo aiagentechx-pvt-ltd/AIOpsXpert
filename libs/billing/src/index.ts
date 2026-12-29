@@ -13,15 +13,24 @@ export {
 
 export { findContractSlaBreaches, type ContractSlaBreach, type ContractSlaBreachInput } from './contract-sla-breach.rules';
 
+export { assertContractTermsAreValid } from './contract-terms.rules';
+
 export class PlanLimitExceededError extends Error {
-  constructor(public metric: string, public limit: number, public current: number) {
+  constructor(
+    public metric: string,
+    public limit: number,
+    public current: number,
+  ) {
     super(`Plan limit exceeded for ${metric}: limit is ${limit}, current is ${current}`);
     this.name = 'PlanLimitExceededError';
   }
 }
 
 export class FeatureNotAvailableError extends Error {
-  constructor(public featureKey: string, public tier: SubscriptionTier) {
+  constructor(
+    public featureKey: string,
+    public tier: SubscriptionTier,
+  ) {
     super(`Feature "${featureKey}" is not available on the ${tier} plan.`);
     this.name = 'FeatureNotAvailableError';
   }
@@ -33,7 +42,7 @@ export class BillingEngine {
    */
   static checkFeatureAccess(plan: SubscriptionPlan, featureKey: string): boolean {
     if (!plan.isActive) return false;
-    
+
     // Enterprise plan has everything
     if (plan.tier === SubscriptionTier.Enterprise) return true;
 
@@ -45,19 +54,30 @@ export class BillingEngine {
    * Throws PlanLimitExceededError if limit is reached.
    */
   static validateUsage(
-    plan: SubscriptionPlan, 
+    plan: SubscriptionPlan,
     metric: 'assetsCount' | 'usersCount' | 'sitesCount' | 'monthlyWorkOrderCount' | 'storageBytes',
-    currentValue: number
+    currentValue: number,
   ): void {
     let limit: number;
-    
+
     switch (metric) {
-      case 'assetsCount': limit = plan.limits.maxAssets; break;
-      case 'usersCount': limit = plan.limits.maxUsers; break;
-      case 'sitesCount': limit = plan.limits.maxSites; break;
-      case 'monthlyWorkOrderCount': limit = plan.limits.maxWorkOrdersPerMonth; break;
-      case 'storageBytes': limit = plan.limits.maxStorageGb * 1024 * 1024 * 1024; break;
-      default: return;
+      case 'assetsCount':
+        limit = plan.limits.maxAssets;
+        break;
+      case 'usersCount':
+        limit = plan.limits.maxUsers;
+        break;
+      case 'sitesCount':
+        limit = plan.limits.maxSites;
+        break;
+      case 'monthlyWorkOrderCount':
+        limit = plan.limits.maxWorkOrdersPerMonth;
+        break;
+      case 'storageBytes':
+        limit = plan.limits.maxStorageGb * 1024 * 1024 * 1024;
+        break;
+      default:
+        return;
     }
 
     // -1 often denotes unlimited
@@ -75,7 +95,7 @@ export class BillingEngine {
       users: { used: usage.usersCount, limit: plan.limits.maxUsers },
       sites: { used: usage.sitesCount, limit: plan.limits.maxSites },
       workOrders: { used: usage.monthlyWorkOrderCount, limit: plan.limits.maxWorkOrdersPerMonth },
-      storage: { used: usage.storageBytes, limit: plan.limits.maxStorageGb * 1024 * 1024 * 1024 }
+      storage: { used: usage.storageBytes, limit: plan.limits.maxStorageGb * 1024 * 1024 * 1024 },
     };
   }
 }

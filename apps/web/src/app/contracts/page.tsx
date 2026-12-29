@@ -1,22 +1,23 @@
-﻿"use client";
+﻿'use client';
 
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { MasterViewContainer } from '@/components/MasterViewContainer';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader, 
-  TableRow 
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { 
-  MoreHorizontal, FileText, Calendar, DollarSign, 
-  UserCheck, ShieldCheck, AlertTriangle, Clock,
-  RefreshCw, ChevronRight, X
+import {
+  MoreHorizontal,
+  FileText,
+  Calendar,
+  DollarSign,
+  UserCheck,
+  ShieldCheck,
+  AlertTriangle,
+  Clock,
+  RefreshCw,
+  ChevronRight,
+  X,
 } from 'lucide-react';
 import { procurementClient, contractCreditClient } from '@/lib/api';
 import { ContractModal } from '@/components/contracts/ContractModal';
@@ -56,11 +57,12 @@ function formatCoverage(coverage: string): string {
   return map[coverage] || coverage;
 }
 
-function formatCurrency(amount: number | undefined, currency: string = 'USD'): string {
+/** The API sends `null` for a contract without a currency. */
+function formatCurrency(amount: number | undefined, currency?: string | null): string {
   if (!amount) return '—';
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
-    currency,
+    currency: currency || 'USD',
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(amount);
@@ -114,18 +116,19 @@ export default function ContractsPage() {
   const filteredContracts = useMemo(() => {
     if (!searchTerm) return contracts;
     const term = searchTerm.toLowerCase();
-    return contracts.filter((c) =>
-      c.contractNumber?.toLowerCase().includes(term) ||
-      formatContractType(c.contractType)?.toLowerCase().includes(term) ||
-      c.vendorId?.toLowerCase().includes(term)
+    return contracts.filter(
+      (c) =>
+        c.contractNumber?.toLowerCase().includes(term) ||
+        formatContractType(c.contractType)?.toLowerCase().includes(term) ||
+        c.vendorId?.toLowerCase().includes(term),
     );
   }, [contracts, searchTerm]);
 
   // Metrics computed from live data
   const metrics = useMemo(() => {
-    const active = contracts.filter(c => computeContractStatus(c) === 'active').length;
-    const expiringSoon = contracts.filter(c => computeContractStatus(c) === 'expiring_soon').length;
-    const expired = contracts.filter(c => computeContractStatus(c) === 'expired').length;
+    const active = contracts.filter((c) => computeContractStatus(c) === 'active').length;
+    const expiringSoon = contracts.filter((c) => computeContractStatus(c) === 'expiring_soon').length;
+    const expired = contracts.filter((c) => computeContractStatus(c) === 'expired').length;
     const totalValue = contracts.reduce((sum, c) => sum + (c.costPerPeriod || 0), 0);
     return { active, expiringSoon, expired, totalValue, total: contracts.length };
   }, [contracts]);
@@ -133,11 +136,16 @@ export default function ContractsPage() {
   const getStatusBadge = (contract: any) => {
     const status = computeContractStatus(contract);
     switch (status) {
-      case 'active': return <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20">Active</Badge>;
-      case 'expiring_soon': return <Badge className="bg-amber-500/10 text-amber-500 border-amber-500/20">Expiring Soon</Badge>;
-      case 'expired': return <Badge className="bg-rose-500/10 text-rose-500 border-rose-500/20">Expired</Badge>;
-      case 'inactive': return <Badge className="bg-zinc-500/10 text-zinc-400 border-zinc-500/20">Inactive</Badge>;
-      default: return <Badge variant="outline">{status}</Badge>;
+      case 'active':
+        return <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20">Active</Badge>;
+      case 'expiring_soon':
+        return <Badge className="bg-amber-500/10 text-amber-500 border-amber-500/20">Expiring Soon</Badge>;
+      case 'expired':
+        return <Badge className="bg-rose-500/10 text-rose-500 border-rose-500/20">Expired</Badge>;
+      case 'inactive':
+        return <Badge className="bg-zinc-500/10 text-zinc-400 border-zinc-500/20">Inactive</Badge>;
+      default:
+        return <Badge variant="outline">{status}</Badge>;
     }
   };
 
@@ -150,9 +158,7 @@ export default function ContractsPage() {
       rental_service: 'bg-teal-500/10 text-teal-400 border-teal-500/20',
     };
     return (
-      <Badge className={colorMap[type] || 'bg-zinc-500/10 text-zinc-400 border-zinc-500/20'}>
-        {formatContractType(type)}
-      </Badge>
+      <Badge className={colorMap[type] || 'bg-zinc-500/10 text-zinc-400 border-zinc-500/20'}>{formatContractType(type)}</Badge>
     );
   };
 
@@ -162,8 +168,12 @@ export default function ContractsPage() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           {[...Array(4)].map((_, i) => (
             <Card key={i} className="bg-card border-border animate-pulse">
-              <CardHeader className="pb-2"><div className="h-3 w-24 bg-white/10 rounded" /></CardHeader>
-              <CardContent><div className="h-7 w-20 bg-white/10 rounded mt-2" /></CardContent>
+              <CardHeader className="pb-2">
+                <div className="h-3 w-24 bg-white/10 rounded" />
+              </CardHeader>
+              <CardContent>
+                <div className="h-7 w-20 bg-white/10 rounded mt-2" />
+              </CardContent>
             </Card>
           ))}
         </div>
@@ -190,7 +200,9 @@ export default function ContractsPage() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
         <Card className="bg-card border-border bg-primary/5">
           <CardHeader className="pb-2">
-            <CardTitle className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Total Contracts</CardTitle>
+            <CardTitle className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">
+              Total Contracts
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-white">{metrics.total}</div>
@@ -201,7 +213,9 @@ export default function ContractsPage() {
         </Card>
         <Card className="bg-card border-border">
           <CardHeader className="pb-2">
-            <CardTitle className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Active Contracts</CardTitle>
+            <CardTitle className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">
+              Active Contracts
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-emerald-500">{metrics.active}</div>
@@ -225,12 +239,12 @@ export default function ContractsPage() {
         </Card>
         <Card className="bg-card border-border">
           <CardHeader className="pb-2">
-            <CardTitle className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Total Annual Value</CardTitle>
+            <CardTitle className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">
+              Total Annual Value
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-white">
-              {formatCurrency(metrics.totalValue)}
-            </div>
+            <div className="text-2xl font-bold text-white">{formatCurrency(metrics.totalValue)}</div>
             <p className="text-[10px] text-muted-foreground mt-1 flex items-center gap-1">
               <DollarSign size={12} /> Per-period costs
             </p>
@@ -257,7 +271,7 @@ export default function ContractsPage() {
           setIsModalOpen(true);
         }}
       >
-        {(viewMode) => (
+        {(viewMode) =>
           filteredContracts.length === 0 && !loading ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <div className="w-16 h-16 rounded-2xl bg-background flex items-center justify-center mb-4 border border-border">
@@ -268,7 +282,13 @@ export default function ContractsPage() {
                 {searchTerm ? 'No contracts match your search criteria.' : 'Get started by creating your first service contract.'}
               </p>
               {!searchTerm && (
-                <Button onClick={() => { setEditingContract(null); setIsModalOpen(true); }} className="btn-premium">
+                <Button
+                  onClick={() => {
+                    setEditingContract(null);
+                    setIsModalOpen(true);
+                  }}
+                  className="btn-premium"
+                >
                   Create First Contract
                 </Button>
               )}
@@ -291,8 +311,8 @@ export default function ContractsPage() {
                   {filteredContracts.map((contract) => {
                     const daysLeft = getDaysUntilExpiry(contract.endDate);
                     return (
-                      <TableRow 
-                        key={contract.id} 
+                      <TableRow
+                        key={contract.id}
                         className="border-border table-row-hover cursor-pointer"
                         onClick={() => setSelectedContract(contract)}
                       >
@@ -319,7 +339,15 @@ export default function ContractsPage() {
                         <TableCell>
                           <div className="flex items-center gap-2 text-xs">
                             <Calendar size={12} className="text-muted-foreground" />
-                            <span className={daysLeft <= 30 && daysLeft >= 0 ? 'text-amber-400 font-medium' : daysLeft < 0 ? 'text-rose-400' : 'text-muted-foreground'}>
+                            <span
+                              className={
+                                daysLeft <= 30 && daysLeft >= 0
+                                  ? 'text-amber-400 font-medium'
+                                  : daysLeft < 0
+                                    ? 'text-rose-400'
+                                    : 'text-muted-foreground'
+                              }
+                            >
                               {new Date(contract.endDate).toLocaleDateString()}
                             </span>
                             {daysLeft >= 0 && daysLeft <= 90 && (
@@ -328,9 +356,9 @@ export default function ContractsPage() {
                           </div>
                         </TableCell>
                         <TableCell className="text-right">
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             className="hover:bg-white/10 text-muted-foreground"
                             onClick={(e) => {
                               e.stopPropagation();
@@ -353,60 +381,58 @@ export default function ContractsPage() {
                 const daysLeft = getDaysUntilExpiry(contract.endDate);
                 const status = computeContractStatus(contract);
                 return (
-                  <Card 
-                    key={contract.id} 
+                  <Card
+                    key={contract.id}
                     className="bg-card border-border hover:border-primary/50 transition-all group overflow-hidden cursor-pointer"
                     onClick={() => setSelectedContract(contract)}
                   >
                     <CardHeader className="pb-4">
                       <div className="flex justify-between items-start mb-2">
-                         <div className="p-2 rounded bg-background border border-border group-hover:bg-primary/10 group-hover:border-primary/30 transition-colors">
-                            <ShieldCheck className="text-primary" size={24} />
-                         </div>
-                         {getStatusBadge(contract)}
+                        <div className="p-2 rounded bg-background border border-border group-hover:bg-primary/10 group-hover:border-primary/30 transition-colors">
+                          <ShieldCheck className="text-primary" size={24} />
+                        </div>
+                        {getStatusBadge(contract)}
                       </div>
                       <CardTitle className="text-lg font-bold text-white font-heading">{contract.contractNumber}</CardTitle>
-                      <div className="flex items-center gap-2 mt-1">
-                        {getTypeBadge(contract.contractType)}
-                      </div>
+                      <div className="flex items-center gap-2 mt-1">{getTypeBadge(contract.contractType)}</div>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                       <div className="grid grid-cols-2 gap-4">
-                          <div className="bg-background p-3 rounded-lg border border-border">
-                             <p className="text-[10px] text-muted-foreground uppercase mb-1">Contract Value</p>
-                             <p className="text-sm font-bold text-white">
-                               {formatCurrency(contract.costPerPeriod, contract.currencyCode)}
-                             </p>
-                             <p className="text-[10px] text-muted-foreground">per {contract.costPeriod || 'period'}</p>
-                          </div>
-                          <div className="bg-background p-3 rounded-lg border border-border">
-                             <p className="text-[10px] text-muted-foreground uppercase mb-1">Expires</p>
-                             <p className="text-sm font-bold text-white">{new Date(contract.endDate).toLocaleDateString()}</p>
-                             {daysLeft >= 0 ? (
-                               <p className={`text-[10px] ${daysLeft <= 30 ? 'text-amber-400' : 'text-muted-foreground'}`}>
-                                 {daysLeft} days remaining
-                               </p>
-                             ) : (
-                               <p className="text-[10px] text-rose-400">{Math.abs(daysLeft)} days overdue</p>
-                             )}
-                          </div>
-                       </div>
-                       <div className="flex items-center justify-between text-xs text-muted-foreground">
-                         <span className="flex items-center gap-1">
-                           <UserCheck size={12} />
-                           {formatCoverage(contract.coverageType)}
-                         </span>
-                         {contract.autoRenew && (
-                           <span className="flex items-center gap-1 text-emerald-400">
-                             <RefreshCw size={12} />
-                             Auto-renew
-                           </span>
-                         )}
-                       </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="bg-background p-3 rounded-lg border border-border">
+                          <p className="text-[10px] text-muted-foreground uppercase mb-1">Contract Value</p>
+                          <p className="text-sm font-bold text-white">
+                            {formatCurrency(contract.costPerPeriod, contract.currencyCode)}
+                          </p>
+                          <p className="text-[10px] text-muted-foreground">per {contract.costPeriod || 'period'}</p>
+                        </div>
+                        <div className="bg-background p-3 rounded-lg border border-border">
+                          <p className="text-[10px] text-muted-foreground uppercase mb-1">Expires</p>
+                          <p className="text-sm font-bold text-white">{new Date(contract.endDate).toLocaleDateString()}</p>
+                          {daysLeft >= 0 ? (
+                            <p className={`text-[10px] ${daysLeft <= 30 ? 'text-amber-400' : 'text-muted-foreground'}`}>
+                              {daysLeft} days remaining
+                            </p>
+                          ) : (
+                            <p className="text-[10px] text-rose-400">{Math.abs(daysLeft)} days overdue</p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between text-xs text-muted-foreground">
+                        <span className="flex items-center gap-1">
+                          <UserCheck size={12} />
+                          {formatCoverage(contract.coverageType)}
+                        </span>
+                        {contract.autoRenew && (
+                          <span className="flex items-center gap-1 text-emerald-400">
+                            <RefreshCw size={12} />
+                            Auto-renew
+                          </span>
+                        )}
+                      </div>
                     </CardContent>
                     <CardFooter className="pt-4 border-t border-border flex gap-2">
-                      <Button 
-                        variant="outline" 
+                      <Button
+                        variant="outline"
                         className="flex-1 bg-card text-white text-xs h-9 hover:border-primary/50"
                         onClick={(e) => {
                           e.stopPropagation();
@@ -415,7 +441,7 @@ export default function ContractsPage() {
                       >
                         View Details
                       </Button>
-                      <Button 
+                      <Button
                         className="flex-1 btn-premium text-xs h-9"
                         onClick={(e) => {
                           e.stopPropagation();
@@ -431,7 +457,7 @@ export default function ContractsPage() {
               })}
             </div>
           )
-        )}
+        }
       </MasterViewContainer>
 
       {/* Contract Detail Slide-Out Panel */}
@@ -449,7 +475,12 @@ export default function ContractsPage() {
                     {getStatusBadge(selectedContract)}
                   </div>
                 </div>
-                <Button variant="ghost" size="icon" onClick={() => setSelectedContract(null)} className="text-muted-foreground hover:text-white">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setSelectedContract(null)}
+                  className="text-muted-foreground hover:text-white"
+                >
                   <X size={20} />
                 </Button>
               </div>
@@ -462,7 +493,9 @@ export default function ContractsPage() {
                 </div>
                 <div className="bg-background p-4 rounded-lg border border-border">
                   <p className="text-[10px] text-muted-foreground uppercase mb-1 tracking-widest">Cost</p>
-                  <p className="text-sm font-bold text-white">{formatCurrency(selectedContract.costPerPeriod, selectedContract.currencyCode)}</p>
+                  <p className="text-sm font-bold text-white">
+                    {formatCurrency(selectedContract.costPerPeriod, selectedContract.currencyCode)}
+                  </p>
                   <p className="text-[10px] text-muted-foreground">per {selectedContract.costPeriod || 'period'}</p>
                 </div>
               </div>
@@ -473,15 +506,22 @@ export default function ContractsPage() {
                 <div className="bg-background p-4 rounded-lg border border-border space-y-3">
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-muted-foreground">Start Date</span>
-                    <span className="text-sm text-white font-medium">{new Date(selectedContract.startDate).toLocaleDateString()}</span>
+                    <span className="text-sm text-white font-medium">
+                      {new Date(selectedContract.startDate).toLocaleDateString()}
+                    </span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-muted-foreground">End Date</span>
-                    <span className="text-sm text-white font-medium">{new Date(selectedContract.endDate).toLocaleDateString()}</span>
+                    <span className="text-sm text-white font-medium">
+                      {new Date(selectedContract.endDate).toLocaleDateString()}
+                    </span>
                   </div>
                   {(() => {
                     const daysLeft = getDaysUntilExpiry(selectedContract.endDate);
-                    const totalDays = Math.ceil((new Date(selectedContract.endDate).getTime() - new Date(selectedContract.startDate).getTime()) / (1000 * 60 * 60 * 24));
+                    const totalDays = Math.ceil(
+                      (new Date(selectedContract.endDate).getTime() - new Date(selectedContract.startDate).getTime()) /
+                        (1000 * 60 * 60 * 24),
+                    );
                     const progress = Math.max(0, Math.min(100, ((totalDays - daysLeft) / totalDays) * 100));
                     return (
                       <>
@@ -511,7 +551,9 @@ export default function ContractsPage() {
                         <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Response Time</p>
                       </div>
                       <p className="text-lg font-bold text-white">
-                        {selectedContract.responseSlaMinutes ? `${Math.floor(selectedContract.responseSlaMinutes / 60)}h ${selectedContract.responseSlaMinutes % 60}m` : '—'}
+                        {selectedContract.responseSlaMinutes
+                          ? `${Math.floor(selectedContract.responseSlaMinutes / 60)}h ${selectedContract.responseSlaMinutes % 60}m`
+                          : '—'}
                       </p>
                     </div>
                     <div className="bg-background p-4 rounded-lg border border-border">
@@ -520,7 +562,9 @@ export default function ContractsPage() {
                         <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Resolution Time</p>
                       </div>
                       <p className="text-lg font-bold text-white">
-                        {selectedContract.resolutionSlaMinutes ? `${Math.floor(selectedContract.resolutionSlaMinutes / 60)}h` : '—'}
+                        {selectedContract.resolutionSlaMinutes
+                          ? `${Math.floor(selectedContract.resolutionSlaMinutes / 60)}h`
+                          : '—'}
                       </p>
                     </div>
                   </div>
@@ -533,7 +577,11 @@ export default function ContractsPage() {
                 <div className="bg-background p-4 rounded-lg border border-border space-y-3">
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-muted-foreground">Auto-Renew</span>
-                    <Badge className={selectedContract.autoRenew ? 'bg-emerald-500/10 text-emerald-400' : 'bg-zinc-500/10 text-zinc-400'}>
+                    <Badge
+                      className={
+                        selectedContract.autoRenew ? 'bg-emerald-500/10 text-emerald-400' : 'bg-zinc-500/10 text-zinc-400'
+                      }
+                    >
                       {selectedContract.autoRenew ? 'Enabled' : 'Disabled'}
                     </Badge>
                   </div>
@@ -554,7 +602,12 @@ export default function ContractsPage() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <h3 className="text-sm font-bold text-white uppercase tracking-widest">SLA Credits</h3>
-                  <Button variant="ghost" size="sm" onClick={() => loadCredits(selectedContract.id)} className="text-muted-foreground hover:text-white h-7 text-xs">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => loadCredits(selectedContract.id)}
+                    className="text-muted-foreground hover:text-white h-7 text-xs"
+                  >
                     <RefreshCw size={12} className="mr-1" /> Refresh
                   </Button>
                 </div>
@@ -567,7 +620,9 @@ export default function ContractsPage() {
                 ) : credits.length === 0 ? (
                   <div className="bg-background p-4 rounded-lg border border-border text-center">
                     <p className="text-xs text-muted-foreground">No credits earned yet</p>
-                    <p className="text-[10px] text-muted-foreground mt-1">Credits appear automatically when vendor SLA is breached</p>
+                    <p className="text-[10px] text-muted-foreground mt-1">
+                      Credits appear automatically when vendor SLA is breached
+                    </p>
                   </div>
                 ) : (
                   <div className="space-y-2 max-h-48 overflow-y-auto">
@@ -580,11 +635,19 @@ export default function ContractsPage() {
                         void: 'bg-zinc-500/10 text-zinc-400 border-zinc-500/20',
                       };
                       return (
-                        <div key={credit.id} className="bg-background p-3 rounded-lg border border-border flex items-center justify-between gap-3">
+                        <div
+                          key={credit.id}
+                          className="bg-background p-3 rounded-lg border border-border flex items-center justify-between gap-3"
+                        >
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                              <span className="text-sm font-bold text-white">{credit.currencyCode} {Number(credit.creditAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
-                              <Badge className={`text-[10px] ${statusColor[credit.status] ?? 'bg-zinc-500/10 text-zinc-400'}`}>{credit.status}</Badge>
+                              <span className="text-sm font-bold text-white">
+                                {credit.currencyCode}{' '}
+                                {Number(credit.creditAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                              </span>
+                              <Badge className={`text-[10px] ${statusColor[credit.status] ?? 'bg-zinc-500/10 text-zinc-400'}`}>
+                                {credit.status}
+                              </Badge>
                             </div>
                             <p className="text-[10px] text-muted-foreground truncate mt-0.5">
                               {credit.breachMinutes}m breach · {new Date(credit.breachStartedAt).toLocaleDateString()}

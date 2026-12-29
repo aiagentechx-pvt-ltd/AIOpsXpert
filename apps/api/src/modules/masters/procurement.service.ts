@@ -1,5 +1,15 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { PROCUREMENT_REPOSITORY, ProcurementRepository, Vendor, ServiceContract, TenantContext, EntityNotFoundError } from '@aiopsxpert/domain';
+import { isUUID } from 'class-validator';
+import { assertContractTermsAreValid } from '@aiopsxpert/billing';
+import type { CreateServiceContractRequest, UpdateServiceContractRequest } from '@aiopsxpert/api-contracts';
+import {
+  PROCUREMENT_REPOSITORY,
+  ProcurementRepository,
+  Vendor,
+  ServiceContract,
+  TenantContext,
+  EntityNotFoundError,
+} from '@aiopsxpert/domain';
 import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
@@ -7,7 +17,7 @@ export class ProcurementService {
   constructor(
     @Inject(PROCUREMENT_REPOSITORY)
     private readonly procurementRepository: ProcurementRepository,
-    private readonly tenantContext: TenantContext
+    private readonly tenantContext: TenantContext,
   ) {}
 
   private get tenantId(): string {
@@ -28,7 +38,7 @@ export class ProcurementService {
     return this.procurementRepository.saveVendor({
       ...data,
       id: uuidv4(),
-      tenantId: this.tenantId
+      tenantId: this.tenantId,
     });
   }
 
@@ -50,22 +60,28 @@ export class ProcurementService {
     return this.procurementRepository.findContractsByAsset(this.tenantId, assetId);
   }
 
-  async createContract(data: any): Promise<ServiceContract> {
-    return this.procurementRepository.saveContract({
-      ...data,
-      id: uuidv4(),
-      tenantId: this.tenantId
-    });
+  async createContract(request: CreateServiceContractRequest): Promise<ServiceContract> {
+    const contract = { ...toSentFields(request), id: uuidv4(), tenantId: this.tenantId };
+    // The request has the required fields, and the database fills in the ones with a default.
+    return this.saveValidContract(contract as ServiceContract);
   }
 
-  async updateContract(id: string, data: any): Promise<ServiceContract> {
+  async updateContract(id: string, request: UpdateServiceContractRequest): Promise<ServiceContract> {
     const contract = await this.getContract(id);
-    return this.procurementRepository.saveContract({
-      ...contract,
-      ...data,
-      id,
-      tenantId: this.tenantId
-    });
+    return this.saveValidContract({ ...contract, ...toSentFields(request) });
+  }
+
+  /** Checks the contract as it would be saved, because a change can send only one of two values that belong together. */
+  private async saveValidContract(contract: ServiceContract): Promise<ServiceContract> {
+    assertContractTermsAreValid(contract);
+    await this.assertVendorExists(contract.vendorId);
+    return this.procurementRepository.saveContract(contract);
+  }
+
+  private async assertVendorExists(vendorId: string): Promise<void> {
+    // An older contract can hold any text here, and the database fails when it looks for one that is not a UUID.
+    if (!isUUID(vendorId, 'loose')) throw new EntityNotFoundError('Vendor', vendorId);
+    await this.getVendor(vendorId);
   }
 
   async getVendorPerformance(vendorId: string): Promise<any> {
@@ -76,8 +92,8 @@ export class ProcurementService {
     const in30Days = new Date();
     in30Days.setDate(now.getDate() + 30);
 
-    const active = contracts.filter(c => c.isActive && new Date(c.endDate) > now);
-    const expiringSoon = contracts.filter(c => {
+    const active = contracts.filter((c) => c.isActive && new Date(c.endDate) > now);
+    const expiringSoon = contracts.filter((c) => {
       const end = new Date(c.endDate);
       return end > now && end <= in30Days;
     });
@@ -92,17 +108,17 @@ export class ProcurementService {
 
     const totalMonthlyValue = active.reduce((sum, c) => sum + toMonthly(c), 0);
 
-    const slasWithResponse = active.filter(c => c.responseSlaMinutes);
+    const slasWithResponse = active.filter((c) => c.responseSlaMinutes);
     const avgResponseSla = slasWithResponse.length
       ? slasWithResponse.reduce((sum, c) => sum + (c.responseSlaMinutes ?? 0), 0) / slasWithResponse.length
       : null;
 
-    const slasWithResolution = active.filter(c => c.resolutionSlaMinutes);
+    const slasWithResolution = active.filter((c) => c.resolutionSlaMinutes);
     const avgResolutionSla = slasWithResolution.length
       ? slasWithResolution.reduce((sum, c) => sum + (c.resolutionSlaMinutes ?? 0), 0) / slasWithResolution.length
       : null;
 
-    const coverageTypes = [...new Set(active.map(c => c.coverageType))];
+    const coverageTypes = [...new Set(active.map((c) => c.coverageType))];
 
     return {
       vendorId: vendor.id,
@@ -118,7 +134,7 @@ export class ProcurementService {
       avgResponseSlaMinutes: avgResponseSla !== null ? Math.round(avgResponseSla) : null,
       avgResolutionSlaMinutes: avgResolutionSla !== null ? Math.round(avgResolutionSla) : null,
       coverageTypes,
-      expiringContracts: expiringSoon.map(c => ({
+      expiringContracts: expiringSoon.map((c) => ({
         contractId: c.id,
         contractNumber: c.contractNumber,
         endDate: c.endDate,
@@ -126,4 +142,14 @@ export class ProcurementService {
       })),
     };
   }
+}
+
+/**
+ * The fields that were sent. The request object holds a field that was left out as `undefined`, and it must not replace
+ * a stored value.
+ */
+function toSentFields(request: CreateServiceContractRequest | UpdateServiceContractRequest): Partial<ServiceContract> {
+  const sentFields = Object.fromEntries(Object.entries(request).filter(([, value]) => value !== undefined));
+  // The repository takes and gives dates as YYYY-MM-DD and an empty field as null, which the type does not say.
+  return sentFields as unknown as Partial<ServiceContract>;
 }

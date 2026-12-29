@@ -329,6 +329,7 @@ export interface DashboardResponse {
 }
 
 export * from './dto/asset.dto';
+export * from './dto/service-contract.dto';
 export * from './dto/site.dto';
 export * from './dto/workforce.dto';
 export * from './dto/designation.dto';
