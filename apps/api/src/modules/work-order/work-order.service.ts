@@ -10,7 +10,7 @@ import {
   GenerateTasksRequest,
   ReassignTaskRequest,
   TransitionTaskRequest,
-  BulkReassignTasksRequest
+  BulkReassignTasksRequest,
 } from '@aiopsxpert/api-contracts';
 import { AssignmentDecision, AssignmentEngine, WorkerLoadItem } from '@aiopsxpert/assignment';
 import {
@@ -67,7 +67,13 @@ import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { InMemoryEventBus } from '@aiopsxpert/event-bus';
 // Ids are plain uuids, never createId('<prefix>'): the tables written here store id as uuid.
 import { createId } from '@aiopsxpert/utils';
-import { WorkflowEngine, createChecklistByType, AutomationEngine, getDefaultPolicy, recordBreakdownReason } from '@aiopsxpert/workflow';
+import {
+  WorkflowEngine,
+  createChecklistByType,
+  AutomationEngine,
+  getDefaultPolicy,
+  recordBreakdownReason,
+} from '@aiopsxpert/workflow';
 import { InventoryService } from '@aiopsxpert/inventory';
 import { AppAuditService } from '../audit/app-audit.service';
 
@@ -111,8 +117,8 @@ export class WorkOrderService {
     private readonly downtimeRepo: DowntimeRepository,
     @Inject(BREAKDOWN_REASON_REPOSITORY)
     private readonly breakdownReasonRepo: BreakdownReasonRepository,
-    private readonly tenantContext: TenantContext
-  ) { }
+    private readonly tenantContext: TenantContext,
+  ) {}
 
   private get tenantId(): string {
     return this.tenantContext.tenantId;
@@ -139,7 +145,7 @@ export class WorkOrderService {
   private async saveRecordedBreakdownReason(
     previous: WorkOrder,
     recorded: ReturnType<typeof recordBreakdownReason>,
-    byUserId: string
+    byUserId: string,
   ) {
     await this.repository.saveWorkOrderHistory(recorded.history);
     await this.audit.record({
@@ -151,23 +157,22 @@ export class WorkOrderService {
       context: {
         tenantId: recorded.workOrder.tenantId,
         performedBy: byUserId,
-        reason: 'Breakdown reason recorded'
-      }
+        reason: 'Breakdown reason recorded',
+      },
     });
   }
-
 
   async createWorkOrder(input: CreateWorkOrderRequest & { createdBy: string }) {
     const tenantId = this.tenantId;
     const policy = await this.getWoTypePolicy(input.type);
-    
-    const created = this.workflow.createWorkOrder({ 
-      ...input, 
-      tenantId, 
+
+    const created = this.workflow.createWorkOrder({
+      ...input,
+      tenantId,
       siteId: input.siteId,
-      title: input.title, 
+      title: input.title,
       description: input.description,
-      startAsDraft: input.startAsDraft
+      startAsDraft: input.startAsDraft,
     });
     const reasonRecording = input.breakdownReasonId
       ? await this.applyBreakdownReason(created.workOrder, input.breakdownReasonId, input.createdBy)
@@ -179,7 +184,7 @@ export class WorkOrderService {
         id: createId(),
         tenantId: tenantId,
         workOrderId: savedWorkOrder.id,
-        assetId
+        assetId,
       });
 
       // Auto-create Downtime if policy requires it
@@ -195,18 +200,20 @@ export class WorkOrderService {
             causeCategory: DowntimeCauseCategory.Breakdown,
             reportedBy: savedWorkOrder.createdBy,
             reportedAt: created.workOrder.createdAt,
-            isPlanned: false
+            isPlanned: false,
           });
         }
       }
 
       // Vendor WO Auto-Check
       const contracts = await this.procurementRepo.findContractsByAsset(tenantId, assetId);
-      const activeContracts = contracts.filter(c => c.isActive && new Date() >= new Date(c.startDate) && new Date() <= new Date(c.endDate));
-      
+      const activeContracts = contracts.filter(
+        (c) => c.isActive && new Date() >= new Date(c.startDate) && new Date() <= new Date(c.endDate),
+      );
+
       for (const contract of activeContracts) {
         const hist = this.workflow.createHistory(tenantId, savedWorkOrder.id, 'SystemComment', {
-            reason: `Asset is currently under active contract (${contract.contractType}) with Vendor ${contract.vendorId}. Contract #: ${contract.contractNumber}`
+          reason: `Asset is currently under active contract (${contract.contractType}) with Vendor ${contract.vendorId}. Contract #: ${contract.contractNumber}`,
         });
         await this.repository.saveWorkOrderHistory(hist);
       }
@@ -221,8 +228,8 @@ export class WorkOrderService {
       payload: {
         workOrderId: created.workOrder.id,
         type: created.workOrder.type,
-        priority: created.workOrder.priority
-      }
+        priority: created.workOrder.priority,
+      },
     });
 
     await this.audit.record({
@@ -232,22 +239,21 @@ export class WorkOrderService {
       newValue: {
         type: created.workOrder.type,
         priority: created.workOrder.priority,
-        status: created.workOrder.status
+        status: created.workOrder.status,
       },
       context: {
         tenantId: tenantId,
         performedBy: input.createdBy,
-        reason: 'Work order created'
-      }
+        reason: 'Work order created',
+      },
     });
     if (reasonRecording) {
       await this.saveRecordedBreakdownReason(created.workOrder, reasonRecording, input.createdBy);
     }
 
-
     return {
       workOrder: savedWorkOrder,
-      history: created.history
+      history: created.history,
     };
   }
 
@@ -273,7 +279,7 @@ export class WorkOrderService {
   }
 
   private async withTasksAndHistory(
-    workOrders: WorkOrder[]
+    workOrders: WorkOrder[],
   ): Promise<Array<WorkOrder & { tasks: WoTask[]; history: WorkOrderHistory[] }>> {
     const tenantId = this.tenantId;
     const workOrderIds = workOrders.map((workOrder) => workOrder.id);
@@ -283,7 +289,7 @@ export class WorkOrderService {
     return workOrders.map((workOrder) => ({
       ...workOrder,
       tasks: tasks.get(workOrder.id) ?? [],
-      history: history.get(workOrder.id) ?? []
+      history: history.get(workOrder.id) ?? [],
     }));
   }
 
@@ -302,7 +308,9 @@ export class WorkOrderService {
     const tenantId = this.tenantId;
     const workOrder = await this.getWorkOrder(tenantId, workOrderId);
     const checklist = createChecklistByType(tenantId, input.checklistCategoryId, workOrder.type);
-    const assetIds = input.assetIds ?? (await this.repository.listWorkOrderAssetsByWorkOrderId(tenantId, workOrderId)).map((item) => item.assetId);
+    const assetIds =
+      input.assetIds ??
+      (await this.repository.listWorkOrderAssetsByWorkOrderId(tenantId, workOrderId)).map((item) => item.assetId);
 
     const generated = this.workflow.generateTasks({
       tenantId: workOrder.tenantId,
@@ -311,15 +319,15 @@ export class WorkOrderService {
       taskTemplates: checklist.tasks,
       dependencies: checklist.dependencies,
       assetIds,
-      assetStrategy: input.assetStrategy
+      assetStrategy: input.assetStrategy,
     });
 
     await this.taskRepo.saveTasks(generated);
 
     await this.repository.saveWorkOrderHistory(
       this.workflow.createHistory(workOrder.tenantId, workOrder.id, 'TasksGenerated', {
-        metadata: { taskCount: generated.length }
-      })
+        metadata: { taskCount: generated.length },
+      }),
     );
 
     return generated;
@@ -331,17 +339,20 @@ export class WorkOrderService {
     const workOrder = await this.getWorkOrder(tenantId, task.workOrderId);
 
     const allUsers = await this.workforceRepo.listUsersByTenant(tenantId);
-    const users = allUsers.filter(u => u.role === task.assignedRole);
+    const users = allUsers.filter((u) => u.role === task.assignedRole);
     const sessions = await this.workforceRepo.listActiveSessions(tenantId);
     const rules = await this.assignmentRuleRepo.findActiveByTenant(tenantId);
     const loadItems: WorkerLoadItem[] = await this.taskRepo.listActiveWorkerLoads(tenantId);
-    const lastAssignmentTimestamps = await this.taskRepo.getLastAssignmentTimestamps(tenantId, users.map(u => u.id));
+    const lastAssignmentTimestamps = await this.taskRepo.getLastAssignmentTimestamps(
+      tenantId,
+      users.map((u) => u.id),
+    );
 
     const asset = task.assetId ? await this.assetRepo.findById(tenantId, task.assetId) : null;
     const skillRequirements = asset ? await this.skillRepo.findRequirementsByAssetCategory(tenantId, asset.categoryId) : [];
-    
-    const userIds = users.map(u => u.id);
-    const userSkills = (await Promise.all(userIds.map(id => this.skillRepo.findUserSkills(tenantId, id)))).flat();
+
+    const userIds = users.map((u) => u.id);
+    const userSkills = (await Promise.all(userIds.map((id) => this.skillRepo.findUserSkills(tenantId, id)))).flat();
 
     const decision = this.assignmentEngine.assign({
       tenantId: task.tenantId,
@@ -358,15 +369,15 @@ export class WorkOrderService {
       lastAssignmentTimestamps,
       options: {
         supervisorTriggered: input.supervisorTriggered,
-        allowCrossSkill: input.allowCrossSkill
-      }
+        allowCrossSkill: input.allowCrossSkill,
+      },
     });
 
     await this.taskRepo.saveAssignment(decision.assignment);
     await this.taskRepo.saveTask({
       ...task,
       status: WoTaskStatus.Assigned,
-      version: task.version + 1
+      version: task.version + 1,
     });
 
     await this.repository.saveWorkOrderHistory(
@@ -376,9 +387,9 @@ export class WorkOrderService {
           taskId,
           loadScore: decision.log.loadScore,
           wasIdle: decision.log.wasIdle,
-          wasPreempted: decision.log.wasPreempted
-        }
-      })
+          wasPreempted: decision.log.wasPreempted,
+        },
+      }),
     );
 
     workOrder.status = WorkOrderStatus.Assigned;
@@ -398,8 +409,8 @@ export class WorkOrderService {
         wasPreempted: decision.log.wasPreempted,
         taskName: task.name,
         workOrderTitle: workOrder.title ?? null,
-        assetId: task.assetId ?? null
-      }
+        assetId: task.assetId ?? null,
+      },
     });
 
     return decision;
@@ -412,7 +423,7 @@ export class WorkOrderService {
     const result = this.workflow.startTask(task, {
       byUserId: input.byUserId as string,
       expectedVersion: input.expectedVersion,
-      reason: input.reason
+      reason: input.reason,
     });
 
     await this.taskRepo.saveTask(result.task);
@@ -444,19 +455,13 @@ export class WorkOrderService {
       expectedVersion: task.version,
       policy,
       workOrderType: workOrder.type,
-      breakdownReasonId: workOrderWithReason.breakdownReasonId
+      breakdownReasonId: workOrderWithReason.breakdownReasonId,
     });
 
     // Inventory consumption
     if (input.partsConsumed && input.partsConsumed.length > 0) {
       for (const part of input.partsConsumed) {
-        await this.inventoryService.consumePart(
-          tenantId,
-          taskId,
-          part.partId,
-          part.quantity,
-          input.byUserId as string
-        );
+        await this.inventoryService.consumePart(tenantId, taskId, part.partId, part.quantity, input.byUserId as string);
       }
     }
 
@@ -492,8 +497,8 @@ export class WorkOrderService {
         taskId,
         workOrderId: task.workOrderId,
         actualDuration: result.task.actualDuration ?? null,
-        slaBreached: result.task.slaBreached
-      }
+        slaBreached: result.task.slaBreached,
+      },
     });
 
     return result;
@@ -505,7 +510,7 @@ export class WorkOrderService {
     const result = this.workflow.pauseTask(task, {
       byUserId: input.byUserId as string,
       expectedVersion: input.expectedVersion,
-      reason: input.reason
+      reason: input.reason,
     });
 
     await this.taskRepo.saveTask(result.task);
@@ -521,11 +526,16 @@ export class WorkOrderService {
     if (!calendar) throw new EntityNotFoundError('BusinessCalendar');
     const holidays = await this.calendarRepo.findHolidaysByCalendar(tenantId, calendar.id);
 
-    const result = this.workflow.resumeTask(task, {
-      byUserId: input.byUserId as string,
-      expectedVersion: input.expectedVersion,
-      reason: input.reason
-    }, calendar, holidays);
+    const result = this.workflow.resumeTask(
+      task,
+      {
+        byUserId: input.byUserId as string,
+        expectedVersion: input.expectedVersion,
+        reason: input.reason,
+      },
+      calendar,
+      holidays,
+    );
 
     await this.taskRepo.saveTask(result.task);
     await this.repository.saveWorkOrderHistory(result.history);
@@ -538,7 +548,7 @@ export class WorkOrderService {
     const result = this.workflow.markUnableToFix(task, {
       byUserId: input.byUserId as string,
       expectedVersion: input.expectedVersion,
-      reason: input.reason
+      reason: input.reason,
     });
 
     await this.taskRepo.saveTask(result.task);
@@ -546,22 +556,22 @@ export class WorkOrderService {
     return result;
   }
 
-
   async getAssetQrView(assetId: string) {
     const tenantId = this.tenantId;
     const assetRecords = await this.repository.listWorkOrderAssetsByAssetId(tenantId, assetId);
     const workOrderIds = assetRecords.map((item) => item.workOrderId);
     const activeWorkOrders = (await Promise.all(workOrderIds.map((id) => this.getWorkOrder(tenantId, id)))).filter(
-      (workOrder) => ![WorkOrderStatus.Completed, WorkOrderStatus.Approved, WorkOrderStatus.Cancelled].includes(workOrder.status)
+      (workOrder) => ![WorkOrderStatus.Completed, WorkOrderStatus.Approved, WorkOrderStatus.Cancelled].includes(workOrder.status),
     );
 
     return {
       assetId,
       activeWorkOrders,
-      tasks: await Promise.all(activeWorkOrders.map(wo => this.taskRepo.listTasksByWorkOrder(tenantId, wo.id))).then(res => res.flat())
+      tasks: await Promise.all(activeWorkOrders.map((wo) => this.taskRepo.listTasksByWorkOrder(tenantId, wo.id))).then((res) =>
+        res.flat(),
+      ),
     };
   }
-
 
   async reassignTask(taskId: string, input: ReassignTaskRequest): Promise<AssignmentDecision | any> {
     const tenantId = this.tenantId;
@@ -581,13 +591,16 @@ export class WorkOrderService {
       const sessions = await this.workforceRepo.listActiveSessions(tenantId);
       const rules = await this.assignmentRuleRepo.findActiveByTenant(tenantId);
       const loadItems = await this.taskRepo.listActiveWorkerLoads(tenantId);
-      const lastAssignmentTimestamps = await this.taskRepo.getLastAssignmentTimestamps(tenantId, users.map(u => u.id));
+      const lastAssignmentTimestamps = await this.taskRepo.getLastAssignmentTimestamps(
+        tenantId,
+        users.map((u) => u.id),
+      );
 
       const asset = task.assetId ? await this.assetRepo.findById(tenantId, task.assetId) : null;
       const skillRequirements = asset ? await this.skillRepo.findRequirementsByAssetCategory(tenantId, asset.categoryId) : [];
-      
-      const userIds = users.map(u => u.id);
-      const userSkills = (await Promise.all(userIds.map(id => this.skillRepo.findUserSkills(tenantId, id)))).flat();
+
+      const userIds = users.map((u) => u.id);
+      const userSkills = (await Promise.all(userIds.map((id) => this.skillRepo.findUserSkills(tenantId, id)))).flat();
 
       decision = this.assignmentEngine.assign({
         tenantId: task.tenantId,
@@ -604,8 +617,8 @@ export class WorkOrderService {
         lastAssignmentTimestamps,
         options: {
           supervisorTriggered: input.supervisorTriggered,
-          allowCrossSkill: input.allowCrossSkill
-        }
+          allowCrossSkill: input.allowCrossSkill,
+        },
       });
       targetUser = decision.selectedUser;
     }
@@ -617,14 +630,14 @@ export class WorkOrderService {
       userId: targetUser.id,
       role: task.assignedRole,
       status: AssignmentStatus.Assigned,
-      assignedAt: new Date()
+      assignedAt: new Date(),
     };
 
     const updatedTask: WoTask = {
       ...task,
       status: WoTaskStatus.Assigned,
       isPaused: false,
-      version: task.version + 1
+      version: task.version + 1,
     };
 
     await this.taskRepo.saveTask(updatedTask);
@@ -640,9 +653,9 @@ export class WorkOrderService {
           targetUserId: targetUser.id,
           loadScore: decision?.log?.loadScore ?? null,
           wasIdle: decision?.log?.wasIdle ?? null,
-          wasPreempted: decision?.log?.wasPreempted ?? null
-        }
-      })
+          wasPreempted: decision?.log?.wasPreempted ?? null,
+        },
+      }),
     );
 
     workOrder.reassignmentCount += 1;
@@ -662,8 +675,8 @@ export class WorkOrderService {
         wasPreempted: decision?.log?.wasPreempted ?? null,
         taskName: task.name,
         workOrderTitle: workOrder.title ?? null,
-        assetId: task.assetId ?? null
-      }
+        assetId: task.assetId ?? null,
+      },
     });
 
     return decision || { assignment, selectedUser: targetUser };
@@ -684,7 +697,7 @@ export class WorkOrderService {
           byUserId: input.byUserId,
           expectedVersion: task.version,
           cause: 'unable_to_fix',
-          reason: input.reason || 'Bulk reassignment'
+          reason: input.reason || 'Bulk reassignment',
         });
         results.push({ taskId, success: true, result });
       } catch (err: any) {
@@ -694,7 +707,6 @@ export class WorkOrderService {
     return { results };
   }
 
-
   async approveWorkOrder(workOrderId: string, input: ApproveWorkOrderRequest) {
     const tenantId = this.tenantId;
     const workOrder = await this.getWorkOrder(tenantId, workOrderId);
@@ -702,7 +714,7 @@ export class WorkOrderService {
     const { workOrder: updatedWorkOrder, history } = this.workflow.approveWorkOrder(workOrder, {
       byUserId: input.byUserId as string,
       reason: input.reason,
-      expectedVersion: workOrder.version
+      expectedVersion: workOrder.version,
     });
 
     await this.repository.saveWorkOrderHistory(history);
@@ -713,13 +725,13 @@ export class WorkOrderService {
       action: 'APPROVED',
       newValue: {
         status: updatedWorkOrder.status,
-        approvedAt: updatedWorkOrder.approvedAt?.toISOString() ?? null
+        approvedAt: updatedWorkOrder.approvedAt?.toISOString() ?? null,
       },
       context: {
         tenantId: updatedWorkOrder.tenantId,
         performedBy: input.byUserId as string,
-        reason: input.reason ?? 'Work order approved'
-      }
+        reason: input.reason ?? 'Work order approved',
+      },
     });
 
     return updatedWorkOrder;
@@ -732,7 +744,7 @@ export class WorkOrderService {
     const { workOrder: updatedWorkOrder, history } = this.workflow.cancelWorkOrder(workOrder, {
       byUserId: input.byUserId as string,
       reason: input.reason,
-      expectedVersion: workOrder.version
+      expectedVersion: workOrder.version,
     });
 
     await this.repository.saveWorkOrderHistory(history);
@@ -742,13 +754,13 @@ export class WorkOrderService {
       entityId: updatedWorkOrder.id,
       action: 'CANCELLED',
       newValue: {
-        status: updatedWorkOrder.status
+        status: updatedWorkOrder.status,
       },
       context: {
         tenantId: updatedWorkOrder.tenantId,
         performedBy: input.byUserId as string,
-        reason: input.reason ?? 'Work order cancelled'
-      }
+        reason: input.reason ?? 'Work order cancelled',
+      },
     });
 
     return updatedWorkOrder;
@@ -763,7 +775,7 @@ export class WorkOrderService {
       tenantId: workOrder.tenantId,
       inspectionId,
       name: item.name,
-      status: item.status
+      status: item.status,
     }));
 
     const inspection: Inspection = {
@@ -775,7 +787,7 @@ export class WorkOrderService {
       inspectedAt: new Date(),
       status: input.status,
       items,
-      remarks: input.remarks
+      remarks: input.remarks,
     };
 
     const saved = await this.repository.saveInspection(inspection, items);
@@ -786,9 +798,9 @@ export class WorkOrderService {
         metadata: {
           inspectionId: inspection.id,
           status: inspection.status,
-          itemCount: items.length
-        }
-      })
+          itemCount: items.length,
+        },
+      }),
     );
 
     await this.audit.record({
@@ -798,13 +810,13 @@ export class WorkOrderService {
       newValue: {
         status: inspection.status,
         remarks: inspection.remarks ?? null,
-        itemCount: items.length
+        itemCount: items.length,
       },
       context: {
         tenantId: workOrder.tenantId,
         performedBy: input.inspectorId,
-        reason: input.remarks ?? 'Inspection recorded'
-      }
+        reason: input.remarks ?? 'Inspection recorded',
+      },
     });
 
     return saved;
@@ -815,9 +827,6 @@ export class WorkOrderService {
     await this.getWorkOrder(tenantId, workOrderId);
     return this.repository.listInspections(tenantId, workOrderId);
   }
-
-
-
 
   private async getWorkOrder(tenantId: string, workOrderId: string): Promise<WorkOrder> {
     const found = await this.repository.findById(tenantId, workOrderId);
@@ -836,13 +845,13 @@ export class WorkOrderService {
   async getActivityFeed() {
     const tenantId = this.tenantId;
     const history = await this.repository.listRecentHistory(tenantId, 15);
-    return history.map(h => ({
+    return history.map((h) => ({
       id: h.id,
       type: h.eventType,
       userId: h.fromUserId || 'system',
       timestamp: h.timestamp,
       workOrderId: h.workOrderId,
-      metadata: h.metadata
+      metadata: h.metadata,
     }));
   }
 
@@ -851,7 +860,11 @@ export class WorkOrderService {
     const workOrder = await this.getWorkOrder(tenantId, workOrderId);
     const tasks = await this.taskRepo.listTasksByWorkOrder(tenantId, workOrderId);
     const history = await this.repository.listWorkOrderHistory(tenantId, workOrderId);
-    const detail: WorkOrder & { tasks: WoTask[]; history: WorkOrderHistory[]; breakdownReasonName?: string } = { ...workOrder, tasks, history };
+    const detail: WorkOrder & { tasks: WoTask[]; history: WorkOrderHistory[]; breakdownReasonName?: string } = {
+      ...workOrder,
+      tasks,
+      history,
+    };
     if (!workOrder.breakdownReasonId) {
       return detail;
     }
@@ -871,7 +884,7 @@ export class WorkOrderService {
       byUserId: input.byUserId as string,
       rating: input.rating,
       reviewComment: input.reviewComment,
-      expectedVersion: workOrder.version
+      expectedVersion: workOrder.version,
     });
 
     await this.repository.saveWorkOrderHistory(history);
@@ -883,13 +896,13 @@ export class WorkOrderService {
       action: 'REVIEWED',
       newValue: {
         ...(updatedWorkOrder.reviewRating ? { rating: updatedWorkOrder.reviewRating } : {}),
-        ...(updatedWorkOrder.reviewComment ? { reviewComment: updatedWorkOrder.reviewComment } : {})
+        ...(updatedWorkOrder.reviewComment ? { reviewComment: updatedWorkOrder.reviewComment } : {}),
       },
       context: {
         tenantId: updatedWorkOrder.tenantId,
         performedBy: input.byUserId as string,
-        reason: `Rated ${input.rating}/5`
-      }
+        reason: `Rated ${input.rating}/5`,
+      },
     });
 
     return updatedWorkOrder;
@@ -902,7 +915,7 @@ export class WorkOrderService {
     const { workOrder: updatedWorkOrder, history } = this.workflow.reopenWorkOrder(workOrder, {
       byUserId: input.byUserId as string,
       reason: input.reason,
-      expectedVersion: workOrder.version
+      expectedVersion: workOrder.version,
     });
 
     await this.repository.saveWorkOrderHistory(history);
@@ -918,7 +931,7 @@ export class WorkOrderService {
           completedAt: undefined,
           actualDuration: undefined,
           slaBreached: false,
-          version: task.version + 1
+          version: task.version + 1,
         });
       }
     }
@@ -931,8 +944,8 @@ export class WorkOrderService {
       context: {
         tenantId: updatedWorkOrder.tenantId,
         performedBy: input.byUserId as string,
-        reason: input.reason
-      }
+        reason: input.reason,
+      },
     });
 
     void this.eventBus.publish({
@@ -942,8 +955,8 @@ export class WorkOrderService {
       payload: {
         workOrderId: updatedWorkOrder.id,
         reason: input.reason,
-        byUserId: input.byUserId as string
-      }
+        byUserId: input.byUserId as string,
+      },
     });
 
     return updatedWorkOrder;
@@ -954,19 +967,21 @@ export class WorkOrderService {
     const tasks = await this.taskRepo.listTasksByAssignedUser(tenantId, userId);
 
     // Enrich tasks with work order info
-    const enrichedTasks = await Promise.all(tasks.map(async (task) => {
-      const workOrder = await this.repository.findById(tenantId, task.workOrderId);
-      const workOrderAssets = await this.repository.listWorkOrderAssetsByWorkOrderId(tenantId, task.workOrderId);
-      return {
-        ...task,
-        workOrderTitle: workOrder?.title,
-        workOrderType: workOrder?.type,
-        workOrderPriority: workOrder?.priority,
-        workOrderCreatedBy: workOrder?.createdBy,
-        // Lets the app match a scanned asset to the technician's open task.
-        workOrderAssetIds: workOrderAssets.map((a) => a.assetId)
-      };
-    }));
+    const enrichedTasks = await Promise.all(
+      tasks.map(async (task) => {
+        const workOrder = await this.repository.findById(tenantId, task.workOrderId);
+        const workOrderAssets = await this.repository.listWorkOrderAssetsByWorkOrderId(tenantId, task.workOrderId);
+        return {
+          ...task,
+          workOrderTitle: workOrder?.title,
+          workOrderType: workOrder?.type,
+          workOrderPriority: workOrder?.priority,
+          workOrderCreatedBy: workOrder?.createdBy,
+          // Lets the app match a scanned asset to the technician's open task.
+          workOrderAssetIds: workOrderAssets.map((a) => a.assetId),
+        };
+      }),
+    );
 
     return enrichedTasks;
   }
@@ -981,7 +996,7 @@ export class WorkOrderService {
       status: WoTaskStatus.WaitingForParts,
       isPaused: true,
       pauseReason: input.reason ?? 'Waiting for spare parts',
-      version: task.version + 1
+      version: task.version + 1,
     };
 
     await this.taskRepo.saveTask(updatedTask);
@@ -989,8 +1004,8 @@ export class WorkOrderService {
       this.workflow.createHistory(task.tenantId, task.workOrderId, 'TaskWaitingForParts', {
         fromUserId: input.byUserId as string,
         reason: input.reason,
-        metadata: { taskId }
-      })
+        metadata: { taskId },
+      }),
     );
 
     return { task: updatedTask };
