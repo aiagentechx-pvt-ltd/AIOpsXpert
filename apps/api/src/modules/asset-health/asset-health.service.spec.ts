@@ -8,6 +8,7 @@ import {
   WorkOrderRepository,
   WorkOrderStatus,
 } from '@aiopsxpert/domain';
+import { AssetHealthCalculator } from './asset-health.calculator';
 import { AssetHealthService } from './asset-health.service';
 
 const NOW = '2026-12-29T06:00:00Z';
@@ -39,9 +40,8 @@ describe('AssetHealthService', () => {
       findByAsset: async (_tenantId, assetId) => workOrdersByAsset.get(assetId) ?? [],
     };
     const healthScores: Partial<AssetHealthRepository> = { findLatest: async () => null, save: async (score) => score };
-    return new AssetHealthService(
+    const calculator = new AssetHealthCalculator(
       stub(healthScores),
-      stub({ findById: async (_tenantId: string, id: string) => stub<Asset>({ id }) }),
       stub({ findByAssetId: findsNothing }) /* pmScheduleRepo */,
       stub({ findInDateRange: findsNothing }) /* pmLogRepo */,
       stub({ findByAssetId: findsNothing }) /* downtimeRepo */,
@@ -49,6 +49,14 @@ describe('AssetHealthService', () => {
       stub({ findByAssetId: findsNothing }) /* calibrationScheduleRepo */,
       stub({ findByAsset: findsNothing }) /* spareUsageRepo */,
       stub(workOrders),
+    );
+    return new AssetHealthService(
+      stub(healthScores),
+      stub({ findById: async (_tenantId: string, id: string) => stub<Asset>({ id }) }),
+      stub({ findByAssetId: findsNothing }) /* downtimeRepo */,
+      stub({ findByAsset: findsNothing }) /* spareUsageRepo */,
+      stub(workOrders),
+      calculator,
       new TenantContext('tenant-a'),
     );
   }

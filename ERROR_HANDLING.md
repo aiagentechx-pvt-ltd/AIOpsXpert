@@ -79,6 +79,7 @@ All error responses use the `BaseResponse` envelope:
 |---|---|---|---|
 | Entity not found | `404 Not Found` | `NOT_FOUND` | `ERROR_NOT_FOUND` |
 | Validation failed | `400 Bad Request` | `VALIDATION_ERROR` | `ERROR_VALIDATION` |
+| Body is not valid JSON (fixed message) | `400 Bad Request` | `VALIDATION_ERROR` | `ERROR_VALIDATION` |
 | Duplicate entity | `409 Conflict` | `DUPLICATE_ENTITY` | `ERROR_DUPLICATE` |
 
 ## Security Errors
