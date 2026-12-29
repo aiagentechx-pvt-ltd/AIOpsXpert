@@ -98,9 +98,6 @@
     }
   },
   "apps/api/src/main.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 3
-    },
     "security/detect-object-injection": {
       "count": 1
     }

@@ -12,6 +12,7 @@ import { AppDataSource } from '@aiopsxpert/database';
 import { TransformInterceptor } from './interceptors/transform.interceptor';
 import { GlobalExceptionFilter } from './filters/global-exception.filter';
 import { keepExpress4RequestDefaults } from './common/http/express-4-request-defaults';
+import { readJsonBodies } from './common/http/json-body';
 import { baseLogger } from './common/logger/structured-logger.service';
 import { mountQueueAdminPage } from './scheduler/queue-admin-page';
 import pinoHttp from 'pino-http';
@@ -154,14 +155,7 @@ async function bootstrap() {
   app.useGlobalFilters(new GlobalExceptionFilter());
   app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));
 
-  // Enable raw body so the Razorpay webhook handler can verify the HMAC
-  // (NestJS rawBody requires the option at creation time, so we handle it
-  // via the middleware approach — pino-http parses body only after it's read).
-  (app as any).useBodyParser?.('json', {
-    verify: (req: any, _res: any, buf: Buffer) => {
-      req.rawBody = buf;
-    },
-  });
+  readJsonBodies(app);
 
   // ─── OpenAPI / Swagger ─────────────────────────────────────────────────────
   const config = new DocumentBuilder()
