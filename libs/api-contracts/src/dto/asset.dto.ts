@@ -1,8 +1,18 @@
-import { IsString, IsNotEmpty, IsOptional, IsEnum, IsNumber, IsBoolean, IsDateString, IsUUID, ValidateIf, ValidateNested } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsOptional,
+  IsEnum,
+  IsNumber,
+  IsBoolean,
+  IsDateString,
+  IsUUID,
+  ValidateIf,
+  ValidateNested,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { BaseRequest, BaseResponse } from '../base';
 import { AssetStatus, AssetOwnership, DowntimeCauseCategory } from '@aiopsxpert/domain';
-
 
 export class CreateVehicleProfileDto {
   @IsString()
@@ -141,6 +151,7 @@ export class LinkAssetContractRequest {
 export class AssetResponseDto {
   id!: string;
   name!: string;
+  serialNumber?: string;
   description?: string;
   categoryId!: string;
   status!: AssetStatus;
