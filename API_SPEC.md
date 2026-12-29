@@ -761,7 +761,7 @@ Get the QR action view for an asset.
 
 Get supervisor dashboard metrics.
 
-**Query:** `siteId` (uuid, optional). With a site, the figures count only that site's assets and work orders. The list of workers, `idleWorkers` and the SLA figures stay the tenant's.
+**Query:** `siteId` (uuid, optional). With a site, the figures count only that site's assets and work orders. The list of workers, `idleWorkers` and `slaWarnings` stay the tenant's, so `slaCompliance` does not hold for one site yet (#498).
 
 **Errors:** `404 ERROR_NOT_FOUND` when the site does not exist in the tenant. `400 ERROR_VALIDATION` when `siteId` is not a uuid.
 

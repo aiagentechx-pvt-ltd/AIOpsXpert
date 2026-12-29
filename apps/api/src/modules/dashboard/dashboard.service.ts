@@ -25,6 +25,9 @@ import { calculateMTTR, calculateMTBF } from '@aiopsxpert/reporting';
 import { DashboardResponse } from '@aiopsxpert/api-contracts';
 import { CacheService, cacheKey, CACHE_TTL } from '@aiopsxpert/cache';
 
+/** How many active work orders are read for the downtime and the list. */
+const ACTIVE_WORK_ORDER_LIMIT = 100;
+
 /** The figures that come from the assets, of the tenant or of one site. */
 interface AssetFigures {
   totalAssets: number;
@@ -53,16 +56,20 @@ export class DashboardService {
   /** The figures of the tenant, or of one of its sites. Fails when the tenant does not have the site. */
   async getMetrics(requestedSiteId?: string): Promise<DashboardResponse> {
     const tenantId = this.tenantContext.tenantId;
-    const siteId = requestedSiteId && (await this.findSiteId(tenantId, requestedSiteId));
-    const ck = cacheKey.dashboard(siteId ? `${tenantId}:${siteId}` : tenantId);
+    if (!requestedSiteId) return this.readCached(cacheKey.dashboard(tenantId), () => this.fetchMetrics(tenantId));
 
-    return this.cache.getOrSet(ck, () => this.fetchMetrics(tenantId, siteId), CACHE_TTL.dashboardMetrics);
+    const siteId = await this.findSiteId(tenantId, requestedSiteId);
+    return this.readCached(cacheKey.dashboard(`${tenantId}:${siteId}`), () => this.fetchMetrics(tenantId, siteId));
   }
 
   /** Invalidate the dashboard cache for this tenant (call after WO status changes). */
   async invalidate(): Promise<void> {
     const tenantId = this.tenantContext.tenantId;
     await this.cache.flush(`dashboard:${tenantId}`);
+  }
+
+  private readCached(key: string, fetch: () => Promise<DashboardResponse>): Promise<DashboardResponse> {
+    return this.cache.getOrSet(key, fetch, CACHE_TTL.dashboardMetrics);
   }
 
   /** The id as it is stored: a request may write it in capitals, which would match no asset. */
@@ -111,7 +118,7 @@ export class DashboardService {
         this.woRepo.calculateSlaCompliance(tenantId),
         this.woRepo.countActiveWorkOrders(tenantId, siteId),
         this.woRepo.countSlaWarnings(tenantId),
-        this.woRepo.listActiveWorkOrdersForDashboard(tenantId, 100, siteId),
+        this.woRepo.listActiveWorkOrdersForDashboard(tenantId, ACTIVE_WORK_ORDER_LIMIT, siteId),
         this.workforceRepo.listActiveSessions(tenantId),
         this.workforceRepo.listUsersByTenant(tenantId),
         this.taskRepo.listActiveWorkerLoads(tenantId),

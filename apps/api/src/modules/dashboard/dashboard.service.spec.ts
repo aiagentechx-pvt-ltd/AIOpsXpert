@@ -133,6 +133,12 @@ describe('the figures of the dashboard', () => {
     });
   });
 
+  it('#497 the kept answer of one site is not given for another', async () => {
+    const answers = [await service.getMetrics(), await service.getMetrics(PUNE), await service.getMetrics(DELHI)];
+
+    expect(answers.map(({ metrics }) => metrics.totalMonthlyAssetCost)).toEqual([1000.3, 0.3, 1000]);
+  });
+
   it('#497 a site without assets has no figures of the others', async () => {
     const { metrics } = await service.getMetrics(EMPTY_SITE);
 
