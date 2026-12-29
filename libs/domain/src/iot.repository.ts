@@ -1,9 +1,4 @@
-import {
-  SensorDevice,
-  SensorReading,
-  ConditionThreshold,
-  SensorAlert
-} from './iot.interfaces';
+import { SensorDevice, SensorReading, ConditionThreshold, SensorAlert } from './iot.interfaces';
 import { AssetHealthScore } from './asset-health';
 import { AssetRiskScore } from './interfaces';
 
@@ -22,8 +17,6 @@ export interface SensorReadingRepository {
   getAggregates(tenantId: string, assetId: string, readingType: string, from: Date, to: Date, interval: string): Promise<any[]>;
 }
 
-
-
 export interface ConditionThresholdRepository {
   save(threshold: ConditionThreshold): Promise<ConditionThreshold>;
   findByAsset(tenantId: string, assetId: string): Promise<ConditionThreshold[]>;
@@ -34,7 +27,8 @@ export interface ConditionThresholdRepository {
 export interface AssetRiskRepository {
   upsert(risk: AssetRiskScore): Promise<AssetRiskScore>;
   findByAsset(tenantId: string, assetId: string): Promise<AssetRiskScore | null>;
-  countHighRisk(tenantId: string): Promise<number>;
+  /** With asset ids, only the scores of those assets; none for an empty list. */
+  countHighRisk(tenantId: string, assetIds?: string[]): Promise<number>;
 }
 
 export interface SensorAlertRepository {
