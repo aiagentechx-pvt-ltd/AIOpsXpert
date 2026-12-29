@@ -2185,11 +2185,6 @@
       "count": 1
     }
   },
-  "apps/web/src/components/ui/textarea.tsx": {
-    "@typescript-eslint/no-empty-object-type": {
-      "count": 1
-    }
-  },
   "apps/web/src/components/warehouse/LocationDialog.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 2
@@ -3523,14 +3518,6 @@
       "count": 1
     },
     "sonarjs/no-ignored-exceptions": {
-      "count": 1
-    }
-  },
-  "libs/integration/src/console-email-transport.ts": {
-    "no-console": {
-      "count": 6
-    },
-    "no-restricted-syntax": {
       "count": 1
     }
   },

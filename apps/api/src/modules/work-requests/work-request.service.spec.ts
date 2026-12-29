@@ -34,7 +34,7 @@ const saveWorkOrder = vi.fn(async (workOrder: object) => workOrder);
 const saveWorkOrderAsset = vi.fn();
 const publish = vi.fn();
 
-function serviceFor(signedInTenantId: string): WorkRequestService {
+function createService(): WorkRequestService {
   const doubles = {
     workRequests: {
       create: createRequest,
@@ -68,7 +68,7 @@ function serviceFor(signedInTenantId: string): WorkRequestService {
     { publish },
     doubles.sites,
     doubles.assets,
-    new TenantContext(signedInTenantId),
+    new TenantContext(TENANT_ID),
   ]);
 }
 
@@ -109,7 +109,7 @@ describe('WorkRequestService.create', () => {
   it.each(REFUSED_REQUESTS)(
     '#439 TC1 an unknown $field is refused before anything is stored',
     async ({ siteAndAsset, error: [entity, id] }) => {
-      await expect(serviceFor(TENANT_ID).create(requestWith(siteAndAsset))).rejects.toThrow(new EntityNotFoundError(entity, id));
+      await expect(createService().create(requestWith(siteAndAsset))).rejects.toThrow(new EntityNotFoundError(entity, id));
 
       expect(findByAsset).not.toHaveBeenCalled();
       expect(createRequest).not.toHaveBeenCalled();
@@ -120,7 +120,7 @@ describe('WorkRequestService.create', () => {
   it.each([{ assetId: ASSET_ID }, { assetId: undefined }])(
     '#439 TC2 a request keeps its site and asset: asset $assetId',
     async ({ assetId }) => {
-      await serviceFor(TENANT_ID).create(requestWith({ siteId: SITE_ID, assetId }));
+      await createService().create(requestWith({ siteId: SITE_ID, assetId }));
 
       expect(createRequest.mock.calls[0][0]).toMatchObject({ tenantId: TENANT_ID, siteId: SITE_ID, assetId });
     },
@@ -138,7 +138,7 @@ describe('WorkRequestService.convertToWorkOrder', () => {
       assetId: ASSET_ID,
     });
 
-    const workOrder = await serviceFor(TENANT_ID).convertToWorkOrder('request-1', 'user-1');
+    const workOrder = await createService().convertToWorkOrder('request-1', 'user-1');
 
     expect(workOrder).toMatchObject({ tenantId: TENANT_ID, siteId: SITE_ID });
     expect(saveWorkOrderAsset).toHaveBeenCalledWith(expect.objectContaining({ workOrderId: workOrder.id, assetId: ASSET_ID }));

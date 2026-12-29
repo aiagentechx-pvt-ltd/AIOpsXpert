@@ -381,7 +381,6 @@ apps/web/src/components/ui/sonner.tsx
 apps/web/src/components/ui/switch.tsx
 apps/web/src/components/ui/table.tsx
 apps/web/src/components/ui/tabs.tsx
-apps/web/src/components/ui/textarea.tsx
 apps/web/src/components/warehouse/LocationDialog.tsx
 apps/web/src/components/warehouse/MaterialDialog.tsx
 apps/web/src/components/warehouse/ReceiveStockDialog.tsx
@@ -857,7 +856,6 @@ libs/domain/src/context.ts
 libs/domain/src/data-import.repository.ts
 libs/domain/src/designation.repository.ts
 libs/domain/src/downtime.repository.ts
-libs/domain/src/email-transport.interface.ts
 libs/domain/src/errors.ts
 libs/domain/src/escalation-rule.repository.ts
 libs/domain/src/feature-flag.repository.ts
@@ -947,7 +945,6 @@ libs/incident-command/src/incident.engine.spec.ts
 libs/incident-command/src/incident.engine.ts
 libs/incident-command/src/index.ts
 libs/integration/src/connector-reliability.ts
-libs/integration/src/console-email-transport.ts
 libs/integration/src/index.ts
 libs/integration/src/integration.spec.ts
 libs/integration/src/iot-connectors.spec.ts

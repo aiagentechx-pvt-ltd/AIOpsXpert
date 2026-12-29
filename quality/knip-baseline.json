@@ -65,9 +65,6 @@
     "apps/web/src/components/ui/table.tsx": {
       "exports": 2
     },
-    "apps/web/src/components/ui/textarea.tsx": {
-      "types": 1
-    },
     "apps/web/src/config.ts": {
       "files": 1
     },
@@ -86,9 +83,6 @@
     "libs/database/src/seeders/pm-template.seeder.ts": {
       "files": 1
     },
-    "libs/domain/src/email-transport.interface.ts": {
-      "files": 1
-    },
     "libs/domain/src/pricing.interfaces.ts": {
       "files": 1
     },
@@ -102,5 +96,13 @@
       "files": 1
     }
   },
-  "unusedDependencies": ["@bull-board/nestjs", "jest", "multer", "react-intl", "redlock", "swagger-ui-express", "ts-jest"]
+  "unusedDependencies": [
+    "@bull-board/nestjs",
+    "jest",
+    "multer",
+    "react-intl",
+    "redlock",
+    "swagger-ui-express",
+    "ts-jest"
+  ]
 }

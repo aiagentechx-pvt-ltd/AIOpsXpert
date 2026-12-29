@@ -30,9 +30,13 @@ describe('WorkRequestController', () => {
     expect(isPublic).toBe(false);
   });
 
-  it('#447 TC1 requests are created on one route only', () => {
-    const createRoutes = routes.map(({ route }) => route).filter((route) => route.startsWith('POST'));
-
-    expect(createRoutes).toEqual(['POST /', 'POST :id/convert']);
+  it('#447 TC1 no route is named public', () => {
+    expect(routes.map(({ route }) => route)).toEqual([
+      'POST /',
+      'GET /',
+      'GET :id',
+      'PATCH :id/status',
+      'POST :id/convert',
+    ]);
   });
 });
