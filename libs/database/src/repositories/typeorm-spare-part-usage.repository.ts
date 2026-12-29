@@ -1,7 +1,8 @@
-import { Repository, SelectQueryBuilder } from 'typeorm';
+import { Brackets, Repository, SelectQueryBuilder } from 'typeorm';
 import { SparePartUsage, SparePartUsageRepository } from '@aiopsxpert/domain';
 import { SparePartUsageEntity } from '../entities/spare-part-usage.entity';
 import { WoTaskEntity } from '../entities/task.entity';
+import { WorkOrderAssetEntity } from '../entities/work-order.entity';
 
 export class TypeOrmSparePartUsageRepository implements SparePartUsageRepository {
   constructor(
@@ -60,8 +61,32 @@ export class TypeOrmSparePartUsageRepository implements SparePartUsageRepository
     return this.usageOnTasks(tenantId).andWhere('task.workOrderId = :workOrderId', { workOrderId });
   }
 
+  /**
+   * A task without an asset counts for its work order's only asset. With several assets on the work order,
+   * nobody can tell which one used the part.
+   */
   private usageOnAsset(tenantId: string, assetId: string): SelectQueryBuilder<SparePartUsageEntity> {
-    return this.usageOnTasks(tenantId).andWhere('task.assetId = :assetId', { assetId });
+    return this.usageOnTasks(tenantId).andWhere(
+      new Brackets((condition) =>
+        condition
+          .where('task.assetId = :assetId', { assetId })
+          .orWhere(`task.assetId IS NULL AND task.workOrderId IN ${this.workOrdersOfOneAsset().getQuery()}`)
+      )
+    );
+  }
+
+  /** The work orders linked to the asset `:assetId` of `:tenantId` and to no other one. The outer query sets both. */
+  private workOrdersOfOneAsset(): SelectQueryBuilder<WorkOrderAssetEntity> {
+    return this.repository.manager
+      .createQueryBuilder()
+      .subQuery()
+      .select('link.workOrderId')
+      .from(WorkOrderAssetEntity, 'link')
+      .where('link.tenantId = :tenantId')
+      .andWhere('link.isDeleted = false')
+      .groupBy('link.workOrderId')
+      // The two are equal only when every link names the same asset.
+      .having('MIN(link.assetId) = :assetId AND MAX(link.assetId) = :assetId');
   }
 
   /** A usage names only its task, so the task says on which asset and work order the part was used. */

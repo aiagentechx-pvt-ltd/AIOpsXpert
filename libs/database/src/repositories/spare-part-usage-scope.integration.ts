@@ -4,6 +4,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { AppDataSource } from '../data-source';
 import { SparePartUsageEntity } from '../entities/spare-part-usage.entity';
 import { WoTaskEntity } from '../entities/task.entity';
+import { WorkOrderAssetEntity } from '../entities/work-order.entity';
 import { TypeOrmSparePartUsageRepository } from './typeorm-spare-part-usage.repository';
 
 describe('Spare part usage of an asset and of a work order', () => {
@@ -36,6 +37,7 @@ describe('Spare part usage of an asset and of a work order', () => {
     for (const tenantId of [TENANT_A, TENANT_B]) {
       await AppDataSource.getRepository(SparePartUsageEntity).delete({ tenantId });
       await AppDataSource.getRepository(WoTaskEntity).delete({ tenantId });
+      await AppDataSource.getRepository(WorkOrderAssetEntity).delete({ tenantId });
     }
   }
 
@@ -56,6 +58,16 @@ describe('Spare part usage of an asset and of a work order', () => {
       ...overrides,
     });
     return id;
+  }
+
+  async function linkToPumpWorkOrder(assetId: string, overrides: Partial<WorkOrderAssetEntity> = {}): Promise<void> {
+    await AppDataSource.getRepository(WorkOrderAssetEntity).insert({
+      id: uuidv4(),
+      tenantId: TENANT_A,
+      workOrderId: PUMP_WORK_ORDER_ID,
+      assetId,
+      ...overrides,
+    });
   }
 
   /** Returns the id of a new usage, for tenant A unless told otherwise. */
@@ -130,6 +142,44 @@ describe('Spare part usage of an asset and of a work order', () => {
       expect(idsOf(await usageRepo.findByWorkOrder(tenantId, PUMP_WORK_ORDER_ID))).toEqual([usageId]);
       expect(await usageRepo.totalCostByWorkOrder(tenantId, PUMP_WORK_ORDER_ID)).toBe(cost);
     }
+  });
+
+  describe('#387 TC5 a task without an asset uses the only asset of its work order', () => {
+    let usageId: string;
+
+    beforeEach(async () => {
+      usageId = await storedUsage({ woTaskId: await storedTask({ assetId: undefined }), totalCost: 30 });
+      await linkToPumpWorkOrder(PUMP_ID);
+    });
+
+    it('counts for the only linked asset', async () => {
+      // The same asset linked twice, a link that was removed and a link of another tenant name no second asset.
+      await linkToPumpWorkOrder(PUMP_ID);
+      await linkToPumpWorkOrder(FAN_ID, { isDeleted: true });
+      await linkToPumpWorkOrder(FAN_ID, { tenantId: TENANT_B });
+
+      expect(idsOf(await usageRepo.findByAsset(TENANT_A, PUMP_ID))).toEqual([usageId]);
+      expect(await usageRepo.totalCostByAsset(TENANT_A, PUMP_ID)).toBe(30);
+      expect(await usageRepo.findByAsset(TENANT_A, FAN_ID)).toEqual([]);
+    });
+
+    it('counts for no asset when two are linked', async () => {
+      await linkToPumpWorkOrder(FAN_ID);
+
+      for (const assetId of [PUMP_ID, FAN_ID]) {
+        expect(await usageRepo.findByAsset(TENANT_A, assetId)).toEqual([]);
+        expect(await usageRepo.totalCostByAsset(TENANT_A, assetId)).toBe(0);
+      }
+      expect(idsOf(await usageRepo.findByWorkOrder(TENANT_A, PUMP_WORK_ORDER_ID))).toEqual([usageId]);
+      expect(await usageRepo.totalCostByWorkOrder(TENANT_A, PUMP_WORK_ORDER_ID)).toBe(30);
+    });
+
+    it("the asset of the task goes before the work order's", async () => {
+      const fanUsageId = await storedUsage({ woTaskId: await storedTask({ assetId: FAN_ID }), totalCost: 700 });
+
+      expect(idsOf(await usageRepo.findByAsset(TENANT_A, FAN_ID))).toEqual([fanUsageId]);
+      expect(idsOf(await usageRepo.findByAsset(TENANT_A, PUMP_ID))).toEqual([usageId]);
+    });
   });
 
   it('#387 usage of a deleted task and deleted usage are left out', async () => {
