@@ -42,7 +42,14 @@ describe('scheduler.constants', () => {
   });
 
   it('daily crons get 3 retries with exponential backoff', () => {
-    for (const jobName of [JOB.pmGenerate, JOB.calibrationGenerateWo, JOB.predictiveDailyRisk, JOB.oeeDailyRollup, JOB.adminHealthScore, JOB.fxSync] as const) {
+    for (const jobName of [
+      JOB.pmGenerate,
+      JOB.calibrationGenerateWo,
+      JOB.predictiveDailyRisk,
+      JOB.oeeDailyRollup,
+      JOB.adminHealthScore,
+      JOB.fxSync,
+    ] as const) {
       expect(JOB_RETRY[jobName].attempts).toBe(3);
       expect(JOB_RETRY[jobName].backoffDelayMs).toBeGreaterThan(0);
     }
@@ -57,11 +64,13 @@ describe('scheduler.constants', () => {
   });
 
   it('isBullDriver reads the per-job env var', () => {
-    process.env[JOB_DRIVER_ENV[JOB.fxSync]] = 'bull';
+    expect(JOB_DRIVER_ENV[JOB.fxSync]).toBe('SCHEDULER_FX_DRIVER');
+
+    process.env.SCHEDULER_FX_DRIVER = 'bull';
     expect(isBullDriver(JOB.fxSync)).toBe(true);
-    process.env[JOB_DRIVER_ENV[JOB.fxSync]] = 'legacy';
+    process.env.SCHEDULER_FX_DRIVER = 'legacy';
     expect(isBullDriver(JOB.fxSync)).toBe(false);
-    delete process.env[JOB_DRIVER_ENV[JOB.fxSync]];
+    delete process.env.SCHEDULER_FX_DRIVER;
     expect(isBullDriver(JOB.fxSync)).toBe(false);
   });
 

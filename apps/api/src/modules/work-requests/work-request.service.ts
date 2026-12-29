@@ -12,8 +12,6 @@ import {
   WorkOrderStatus,
   EVENT_BUS,
   StandardEventType,
-  TENANT_CONFIG_REPOSITORY,
-  TenantConfigRepository,
   TenantContext,
   EntityNotFoundError,
   ASSET_REPOSITORY,
@@ -25,7 +23,6 @@ import {
 import { EventBus } from '@aiopsxpert/event-bus';
 import { CreateWorkRequestRequest, UpdateWorkRequestStatusRequest } from '@aiopsxpert/api-contracts';
 import { v4 as uuidv4, validate as isUuid } from 'uuid';
-import { EMAIL_TRANSPORT, EmailTransport } from '@aiopsxpert/domain';
 
 @Injectable()
 export class WorkRequestService {
@@ -36,10 +33,6 @@ export class WorkRequestService {
     private readonly workOrderRepo: WorkOrderRepository,
     @Inject(EVENT_BUS)
     private readonly eventBus: EventBus,
-    @Inject(TENANT_CONFIG_REPOSITORY)
-    private readonly tenantConfigRepo: TenantConfigRepository,
-    @Inject(EMAIL_TRANSPORT)
-    private readonly emailTransport: EmailTransport,
     @Inject(SITE_REPOSITORY)
     private readonly siteRepo: SiteRepository,
     @Inject(ASSET_REPOSITORY)
@@ -209,53 +202,5 @@ export class WorkRequestService {
     });
 
     return savedWo;
-  }
-
-  async createPublic(dto: CreateWorkRequestRequest, token: string): Promise<WorkRequest> {
-    // Find tenant by public access token
-    const configs = await this.tenantConfigRepo.findAll();
-    const tenantConfig = configs.find((c) => c.publicAccessToken === token);
-
-    if (!tenantConfig) {
-      throw new ValidationError('Invalid or expired public access token');
-    }
-    await this.requireSiteAndAsset(tenantConfig.tenantId, dto);
-
-    const workRequest: WorkRequest = {
-      id: uuidv4(),
-      tenantId: tenantConfig.tenantId,
-      title: dto.title,
-      description: dto.description,
-      requestedBy: dto.requestedBy || 'Public User',
-      requestedAt: new Date(),
-      priority: dto.priority,
-      status: WorkRequestStatus.Submitted,
-      assetId: dto.assetId,
-      siteId: dto.siteId,
-      photoUrls: dto.photoUrls || [],
-      category: dto.category,
-    };
-
-    const created = await this.workRequestRepo.create(workRequest);
-
-    // Send email notification to configured contact
-    if (tenantConfig.contactEmail) {
-      await this.emailTransport.sendEmail(
-        tenantConfig.contactEmail,
-        `New Work Request Submitted: ${workRequest.title}`,
-        `A new work request has been submitted by ${workRequest.requestedBy}.\nPriority: ${workRequest.priority}\nDescription: ${workRequest.description}`,
-      );
-    }
-
-    // Publish event
-    await this.eventBus.publish({
-      tenantId: tenantConfig.tenantId,
-      eventType: 'RequestSubmitted',
-      sourceSystem: 'mms-api-public',
-      payload: { workRequestId: created.id },
-      correlationId: uuidv4(),
-    });
-
-    return created;
   }
 }

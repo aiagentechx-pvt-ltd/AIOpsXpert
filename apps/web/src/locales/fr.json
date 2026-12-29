@@ -12,7 +12,9 @@
     "slaCompliance": "Conformité SLA",
     "assetMaster": "Maître des actifs",
     "siteMaster": "Maître des sites",
-    "takeAction": "AGIR"
+    "takeAction": "AGIR",
+    "oeeEmpty": "Il n’y a pas encore de chiffres d’efficacité des équipements.",
+    "oeeFailed": "Les chiffres d’efficacité des équipements n’ont pas pu être chargés."
   },
   "menu": {
     "dashboard": "Tableau de bord",
@@ -115,6 +117,10 @@
     "create": "Créer l’ordre de travail",
     "creating": "Création…",
     "unconfirmed": "La création de l’ordre de travail n’a pas pu être confirmée. Regardez dans la liste avant de réessayer.",
+    "siteUnknown": "Site inconnu",
+    "listFailed": "Les ordres de travail n’ont pas pu être chargés.",
+    "retry": "Réessayer",
+    "listEmpty": "Il n’y a pas encore d’ordre de travail.",
     "types": {
       "maintenance": "Maintenance",
       "breakdown": "Panne",

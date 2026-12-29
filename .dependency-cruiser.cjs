@@ -18,6 +18,10 @@
  * Pure engines must NEVER depend on NestJS, TypeORM, HTTP, or other infrastructure.
  * libs/domain must NEVER depend on libs/database or any framework.
  */
+
+// With and without node_modules, because a package that is not installed keeps its plain name.
+const FRAMEWORK_AND_INFRASTRUCTURE_PACKAGES = '^(node_modules/)?(@nestjs|typeorm|express|kafkajs|ioredis|pg)(/|$)';
+
 module.exports = {
   forbidden: [
     {
@@ -58,51 +62,28 @@ module.exports = {
         'libs/domain is the dependency root. It must not import frameworks, ORM, HTTP, message bus libraries, or libs/database.',
       from: { path: '^libs/domain/' },
       to: {
-        path: [
-          '^node_modules/@nestjs/',
-          '^node_modules/typeorm',
-          '^node_modules/express',
-          '^node_modules/kafkajs',
-          '^node_modules/ioredis',
-          '^node_modules/pg',
-          '^libs/database/',
-        ],
+        path: [FRAMEWORK_AND_INFRASTRUCTURE_PACKAGES, '^libs/database/'],
       },
     },
     {
       name: 'pure-engines-no-infra',
       severity: 'error',
       comment:
-        'Pure business engines (workflow, assignment, audit, preventive-maintenance, calibration, reporting, inventory, notification, feature-flags, predictive, gps) must not import NestJS, TypeORM, HTTP server, message brokers, Redis, or libs/database. They depend only on libs/domain and pure utility libraries.',
+        'Pure business engines (workflow, assignment, audit, preventive-maintenance, calibration, reporting, inventory, notification, feature-flags, predictive, gps) must not import NestJS, TypeORM, HTTP server, message brokers, Redis, or libs/database. They depend only on libs/domain and pure utility libraries. libs/cache is not one of them: it is an infrastructure adapter (ADR-0002).',
       from: {
-        path:
-          '^libs/(workflow|assignment|audit|preventive-maintenance|calibration|reporting|inventory|notification|feature-flags|predictive|gps|iot|migration|integration|cache|billing)/',
+        path: '^libs/(workflow|assignment|audit|preventive-maintenance|calibration|reporting|inventory|notification|feature-flags|predictive|gps|iot|migration|integration|billing)/',
       },
       to: {
-        path: [
-          '^node_modules/@nestjs/',
-          '^node_modules/typeorm',
-          '^node_modules/express',
-          '^node_modules/kafkajs',
-          '^node_modules/ioredis',
-          '^node_modules/pg',
-          '^libs/database/',
-        ],
+        path: [FRAMEWORK_AND_INFRASTRUCTURE_PACKAGES, '^libs/database/'],
       },
     },
     {
       name: 'auth-no-framework',
       severity: 'error',
-      comment:
-        'libs/auth is a pure JWT/permissions library. It must not import NestJS or other server framework code.',
+      comment: 'libs/auth is a pure JWT/permissions library. It must not import NestJS or other server framework code.',
       from: { path: '^libs/auth/' },
       to: {
-        path: [
-          '^node_modules/@nestjs/',
-          '^node_modules/typeorm',
-          '^node_modules/express',
-          '^libs/database/',
-        ],
+        path: [FRAMEWORK_AND_INFRASTRUCTURE_PACKAGES, '^libs/database/'],
       },
     },
     {
@@ -130,8 +111,7 @@ module.exports = {
     {
       name: 'apps-not-importing-each-other',
       severity: 'error',
-      comment:
-        'apps must not depend on each other. Shared code belongs in libs.',
+      comment: 'apps must not depend on each other. Shared code belongs in libs.',
       from: { path: '^apps/(api|web)/' },
       to: {
         path: ['^apps/api/', '^apps/web/'],
@@ -149,12 +129,7 @@ module.exports = {
         'The Next.js web app must not bundle server-only libraries (NestJS, TypeORM, database adapters). Use libs/api-client for backend calls.',
       from: { path: '^apps/web/' },
       to: {
-        path: [
-          '^node_modules/@nestjs/',
-          '^node_modules/typeorm',
-          '^node_modules/kafkajs',
-          '^libs/database/',
-        ],
+        path: ['^node_modules/@nestjs/', '^node_modules/typeorm', '^node_modules/kafkajs', '^libs/database/'],
       },
     },
     // The React Native app lives in its own repository (aiopsxpert-mobile) and
@@ -170,8 +145,8 @@ module.exports = {
     doNotFollow: { path: ['node_modules', 'dist', '\\.next', 'coverage'] },
     exclude: {
       path: [
-        'node_modules',
-        'dist',
+        // Not every dist: packages such as @nestjs/swagger have their code in one.
+        '^(libs|apps)/[^/]+/dist/',
         '\\.next',
         'coverage',
         '\\.spec\\.ts$',
@@ -179,8 +154,9 @@ module.exports = {
         '\\.integration\\.ts$',
       ],
     },
+    // A package missing here, or matched by `exclude`, is not in the graph, and the rules that forbid it never fire.
     includeOnly: {
-      path: ['^libs/', '^apps/'],
+      path: ['^libs/', '^apps/', FRAMEWORK_AND_INFRASTRUCTURE_PACKAGES],
     },
     tsConfig: { fileName: 'tsconfig.base.json' },
     enhancedResolveOptions: {

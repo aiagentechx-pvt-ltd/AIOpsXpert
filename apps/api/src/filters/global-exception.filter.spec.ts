@@ -1,7 +1,7 @@
 import { ArgumentsHost, Logger } from '@nestjs/common';
 import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-host';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AiCredentialUnreadableError } from '@aiopsxpert/domain';
+import { AiCredentialUnreadableError, InsufficientStockError } from '@aiopsxpert/domain';
 import { GlobalExceptionFilter } from './global-exception.filter';
 
 const REQUEST = { method: 'POST', url: '/ai/draft', tenantContext: { tenantId: 'tenant-a', userId: 'user-1' } };
@@ -44,6 +44,22 @@ describe('GlobalExceptionFilter', () => {
           details: undefined,
         },
         intlCode: 'ERROR_AI_CREDENTIAL_UNREADABLE',
+      },
+    });
+  });
+
+  it('#374 TC4 too little stock is answered with 409', () => {
+    expect(answerTo(new InsufficientStockError('Widget', 3, 2))).toEqual({
+      status: 409,
+      body: {
+        success: false,
+        data: null,
+        error: {
+          code: 'INSUFFICIENT_STOCK',
+          message: 'Insufficient stock for part Widget. Requested: 3, Available: 2',
+          details: undefined,
+        },
+        intlCode: 'ERROR_INSUFFICIENT_STOCK',
       },
     });
   });

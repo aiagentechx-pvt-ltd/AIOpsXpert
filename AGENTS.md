@@ -43,7 +43,7 @@ Switching andrej-karpathy-skills on in the settings file does not install it on 
 
 **Never** push to `main`, merge or approve your own work, force-push a shared branch, edit a merged migration, hand-edit `package-lock.json`, or add a dependency without approval.
 
-**Local gate.** Run it before you push and paste the results into the pull request. CI runs lint, the architecture check, the tests and the build on every pull request into `main`, with a secret scan and the database migration guard. CI does not run the other checks yet (#44). CI is the merge gate: merge only when every check has passed.
+**Local gate.** Run it before you push and paste the results into the pull request. CI runs the same checks on every pull request into `main`, with a licence check of the dependencies (`npm run quality:licenses`), a secret scan and the database migration guard. CI is the merge gate: merge only when every check has passed.
 
 ```bash
 git fetch origin

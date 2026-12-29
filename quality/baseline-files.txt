@@ -296,8 +296,6 @@ apps/web/src/app/preventive-maintenance/page.tsx
 apps/web/src/app/pricing/page.tsx
 apps/web/src/app/procedures/new/page.tsx
 apps/web/src/app/procedures/page.tsx
-apps/web/src/app/public/request/[tenantId]/page.tsx
-apps/web/src/app/public/request/confirmation/page.tsx
 apps/web/src/app/reports/[id]/page.tsx
 apps/web/src/app/reports/builder/page.tsx
 apps/web/src/app/reports/page.tsx
@@ -350,7 +348,6 @@ apps/web/src/components/breakdown-control-center/BreakdownFilterBar.tsx
 apps/web/src/components/breakdown-control-center/BreakdownPeriodPicker.tsx
 apps/web/src/components/breakdown-control-center/FilterMultiSelect.tsx
 apps/web/src/components/calibration/CalibrationDashboard.tsx
-apps/web/src/components/calibration/RecordCalibrationForm.tsx
 apps/web/src/components/contracts/ContractModal.tsx
 apps/web/src/components/escalation/EscalationAlertBanner.tsx
 apps/web/src/components/field-service/TravelLogPanel.tsx
@@ -368,7 +365,6 @@ apps/web/src/components/settings/BreakdownReasonList.tsx
 apps/web/src/components/settings/BreakdownSlaDialog.tsx
 apps/web/src/components/settings/BreakdownSlaList.tsx
 apps/web/src/components/settings/SlaMinutesField.tsx
-apps/web/src/components/ui/alert.tsx
 apps/web/src/components/ui/badge.tsx
 apps/web/src/components/ui/button.tsx
 apps/web/src/components/ui/card.tsx
@@ -384,7 +380,6 @@ apps/web/src/components/ui/sonner.tsx
 apps/web/src/components/ui/switch.tsx
 apps/web/src/components/ui/table.tsx
 apps/web/src/components/ui/tabs.tsx
-apps/web/src/components/ui/textarea.tsx
 apps/web/src/components/warehouse/LocationDialog.tsx
 apps/web/src/components/warehouse/MaterialDialog.tsx
 apps/web/src/components/warehouse/ReceiveStockDialog.tsx
@@ -479,7 +474,6 @@ libs/api-client/src/payment.client.ts
 libs/api-client/src/pm.client.ts
 libs/api-client/src/procedure.client.ts
 libs/api-client/src/procurement.client.ts
-libs/api-client/src/public.client.ts
 libs/api-client/src/report.client.ts
 libs/api-client/src/site.client.ts
 libs/api-client/src/template.client.ts
@@ -861,7 +855,6 @@ libs/domain/src/context.ts
 libs/domain/src/data-import.repository.ts
 libs/domain/src/designation.repository.ts
 libs/domain/src/downtime.repository.ts
-libs/domain/src/email-transport.interface.ts
 libs/domain/src/errors.ts
 libs/domain/src/escalation-rule.repository.ts
 libs/domain/src/feature-flag.repository.ts
@@ -951,7 +944,6 @@ libs/incident-command/src/incident.engine.spec.ts
 libs/incident-command/src/incident.engine.ts
 libs/incident-command/src/index.ts
 libs/integration/src/connector-reliability.ts
-libs/integration/src/console-email-transport.ts
 libs/integration/src/index.ts
 libs/integration/src/integration.spec.ts
 libs/integration/src/iot-connectors.spec.ts
@@ -1001,12 +993,9 @@ libs/preventive-maintenance/src/pm-generation.orchestrator.spec.ts
 libs/preventive-maintenance/src/pm-generation.orchestrator.ts
 libs/preventive-maintenance/src/pm-lifecycle.engine.ts
 libs/preventive-maintenance/src/pm-numbering.engine.ts
-libs/preventive-maintenance/src/pm-onboarding.engine.spec.ts
-libs/preventive-maintenance/src/pm-onboarding.engine.ts
 libs/preventive-maintenance/src/pm-recovery.engine.spec.ts
 libs/preventive-maintenance/src/pm-recovery.engine.ts
 libs/preventive-maintenance/src/pm-schedule.engine.spec.ts
-libs/preventive-maintenance/src/pm-templates.constants.ts
 libs/preventive-maintenance/src/recurrence.engine.spec.ts
 libs/preventive-maintenance/src/recurrence.engine.ts
 libs/process-workflow/src/engine.spec.ts
