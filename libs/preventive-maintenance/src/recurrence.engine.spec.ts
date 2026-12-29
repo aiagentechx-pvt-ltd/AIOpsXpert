@@ -1,4 +1,5 @@
 import { RecurrenceEngine } from './recurrence.engine';
+import { inTimeZone } from './in-time-zone.test';
 import {
   BusinessCalendar,
   Holiday,
@@ -34,6 +35,58 @@ describe('RecurrenceEngine', () => {
       expect(occurrences[0].toISOString()).toBe('2026-02-01T00:00:00.000Z');
       expect(occurrences[1].toISOString()).toBe('2026-03-01T00:00:00.000Z');
       expect(occurrences[2].toISOString()).toBe('2026-04-01T00:00:00.000Z');
+    });
+
+    describe.each(['UTC', 'Asia/Kolkata'])('on a server in %s', (serverTimeZone) => {
+      const run = new Date('2026-12-10T10:00:00Z');
+
+      it.each(['UTC', 'America/New_York', 'Asia/Kolkata'])(
+        `#406 TC1 a daily rule is due once a day, at the time of the run: %s, server in ${serverTimeZone}`,
+        (timeZone) => {
+          inTimeZone(serverTimeZone, () => {
+            expect(engine.getNextOccurrences('FREQ=DAILY', run, timeZone, 2)).toEqual([
+              new Date('2026-12-11T10:00:00Z'),
+              new Date('2026-12-12T10:00:00Z'),
+            ]);
+          });
+        },
+      );
+
+      it(`#406 a rule keeps its hour in the time zone of the tenant, server in ${serverTimeZone}`, () => {
+        inTimeZone(serverTimeZone, () => {
+          const everyShift = 'DTSTART:20260101T060000Z\nRRULE:FREQ=HOURLY;INTERVAL=8';
+
+          expect(engine.getNextOccurrences(everyShift, run, 'Asia/Kolkata', 2)).toEqual([
+            new Date('2026-12-10T22:00:00+05:30'),
+            new Date('2026-12-11T06:00:00+05:30'),
+          ]);
+        });
+      });
+
+      it(`#406 a rule with a zone and an exception keeps both, server in ${serverTimeZone}`, () => {
+        inTimeZone(serverTimeZone, () => {
+          const dailyExceptTomorrow = [
+            'DTSTART;TZID=America/New_York:20260101T060000',
+            'RRULE:FREQ=DAILY',
+            'EXDATE;TZID=America/New_York:20261211T060000',
+          ].join('\n');
+
+          expect(engine.getNextOccurrences(dailyExceptTomorrow, run, 'America/New_York', 2)).toEqual([
+            new Date('2026-12-10T06:00:00-05:00'),
+            new Date('2026-12-12T06:00:00-05:00'),
+          ]);
+        });
+      });
+
+      it(`#406 a daily rule keeps its local time when the clocks change, server in ${serverTimeZone}`, () => {
+        inTimeZone(serverTimeZone, () => {
+          const beforeTheChange = new Date('2026-03-07T09:00:00Z');
+
+          expect(engine.getNextOccurrences('FREQ=DAILY', beforeTheChange, 'America/New_York', 1)).toEqual([
+            new Date('2026-03-08T08:00:00Z'),
+          ]);
+        });
+      });
     });
 
     it('should validate valid rrule', () => {

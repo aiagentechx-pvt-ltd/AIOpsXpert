@@ -16,7 +16,6 @@ import {
 import { PmScheduleEngine, PmRecoveryEngine, RecurrenceEngine } from './index';
 // Ids are plain uuids, never createId('<prefix>'): the tables written here store id as uuid.
 import { createId } from '@aiopsxpert/utils';
-import dayjs from 'dayjs';
 
 export class PmGenerationOrchestrator {
   constructor(
@@ -195,13 +194,14 @@ export class PmGenerationOrchestrator {
     const tenantConfig = await this.tenantConfigRepo.findByTenantId(tenantId);
     const tz = tenantConfig?.defaultTimezone || 'UTC';
 
+    const dueAt = schedule.nextDueDate!;
     const log = {
       id: createId(),
       tenantId,
       scheduleId: schedule.id,
       executionDate: now,
-      scheduledDate: schedule.nextDueDate!,
-      idempotencyKey: `pm-skip:${tenantId}:${schedule.id}:${dayjs(schedule.nextDueDate).format('YYYY-MM-DD')}`,
+      scheduledDate: dueAt,
+      idempotencyKey: this.pmEngine.generateSkipKey(tenantId, schedule.id, dueAt),
       status: 'skipped' as const,
       skipReason: 'Smart recovery: Missed by more than 2x interval',
       generatedBy: 'system-recovery',

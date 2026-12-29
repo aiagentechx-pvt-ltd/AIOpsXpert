@@ -1328,11 +1328,6 @@ export interface PricingPlanRepository {
   savePlan(plan: SubscriptionPlan): Promise<SubscriptionPlan>;
 }
 
-export const EMAIL_TRANSPORT = 'EMAIL_TRANSPORT';
-export interface EmailTransport {
-  sendEmail(to: string, subject: string, body: string, html?: string): Promise<void>;
-}
-
 export interface ReportDefinition extends TenantScoped {
   id: string;
   name: string;
@@ -1802,6 +1797,14 @@ export interface CreateContractCreditEventInput {
 
 export const CONTRACT_CREDIT_EVENT_REPOSITORY = Symbol('CONTRACT_CREDIT_EVENT_REPOSITORY');
 
+/** What a recalculation changes. Without `breachEndedAt`, the stored one stays. */
+export interface ContractCreditRecomputePatch {
+  breachEndedAt?: Date;
+  breachMinutes: number;
+  creditAmount: number;
+  computationVersion: number;
+}
+
 export interface ContractCreditEventRepository {
   create(input: CreateContractCreditEventInput): Promise<ContractCreditEvent>;
   findById(tenantId: string, id: string): Promise<ContractCreditEvent | null>;
@@ -1841,16 +1844,14 @@ export interface ContractCreditEventRepository {
   /**
    * Recompute path — same idempotency key, updated breach duration & amount.
    */
-  updateForRecompute(
+  updateForRecompute(tenantId: string, id: string, patch: ContractCreditRecomputePatch): Promise<ContractCreditEvent>;
+
+  /** As `updateForRecompute`, but only while the credit is "earned". Answers null when it saved nothing. */
+  updateEarnedForRecompute(
     tenantId: string,
     id: string,
-    patch: {
-      breachEndedAt?: Date;
-      breachMinutes: number;
-      creditAmount: number;
-      computationVersion: number;
-    },
-  ): Promise<ContractCreditEvent>;
+    patch: ContractCreditRecomputePatch,
+  ): Promise<ContractCreditEvent | null>;
 }
 
 // ============================================================================

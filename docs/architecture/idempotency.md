@@ -71,7 +71,7 @@ await db.query('UPDATE asset SET maintenance_count=$2 WHERE id=$1', [id, count])
 | Job | Uniqueness Key | Transactional Guard | Semantic Dedupe | Replay Tolerance |
 |---|---|---|---|---|
 | `escalation.evaluate` | `(tenantId, taskId, slot5min)` | None — re-evaluation idempotent by design | TaskEscalated event already deduped downstream | Safe — read-only over open tasks |
-| `pm.generate` | `(tenantId, scheduleId, dueDate)` | `uq_wo_source` on `work_order` | N/A (no external sends) | Orchestrator's `recoverMissedExecutions` is replay-safe |
+| `pm.generate` | `(tenantId, scheduleId, due time in UTC, to the minute)` | `uq_wo_source` on `work_order` | N/A (no external sends) | Orchestrator's `recoverMissedExecutions` is replay-safe |
 | `calibration.generate-wo` | `(tenantId, calibrationScheduleId, slotIso)` | **TODO** — add `uq_calibration_wo_source` constraint | N/A | Asset status update is idempotent (set, not increment) |
 | `oee.daily-rollup` | `(assetId, oeeDate)` | **TODO** — add `UNIQUE(asset_id, oee_date)` on `oee_records` | N/A | Recomputed from production_run + downtime — replay-safe |
 | `predictive.daily-risk` | `(tenantId, assetId, ymd)` | Risk repo `upsert` keys on `(tenantId, assetId)` | **TODO**: high-risk event publish is currently re-publishes on retry — add `already-published-today` check | Probabilities recomputed from sensor data — replay-safe |

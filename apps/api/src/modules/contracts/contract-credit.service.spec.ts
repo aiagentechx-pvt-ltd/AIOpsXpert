@@ -42,6 +42,16 @@ const leasedAsset = {
   ownershipContractRef: contract.id,
 };
 
+/** The breach of `creditWithStatus`, reported again after it lasted longer. */
+const longerBreach = {
+  tenantId: TENANT_A,
+  assetId: leasedAsset.id,
+  workOrderId: WORK_ORDER_ID,
+  trigger: ContractCreditTrigger.SlaBreached,
+  breachStartedAt: new Date('2026-12-29T00:00:00Z'),
+  breachMinutes: MINUTES_IN_TWO_DAYS,
+};
+
 /** A credit for the first day of a breach. */
 function creditWithStatus(status: ContractCreditStatus): ContractCreditEvent {
   const createdAt = new Date('2026-12-29T00:00:00Z');
@@ -105,20 +115,24 @@ describe('ContractCreditService', () => {
   let eventBus: RecordingEventBus;
   let createCredit: ReturnType<typeof vi.fn>;
   let updateCredit: ReturnType<typeof vi.fn>;
+  let updateEarnedCredit: ReturnType<typeof vi.fn>;
   let storedCredit: ContractCreditEvent | null;
 
   beforeEach(async () => {
     eventBus = new RecordingEventBus();
     createCredit = vi.fn(async (credit: CreateContractCreditEventInput) => ({ id: 'credit-1', ...credit }));
     storedCredit = null;
-    updateCredit = vi.fn(async (_tenantId: string, _id: string, patch: Partial<ContractCreditEvent>) => ({
+    const applyPatch = async (_tenantId: string, _id: string, patch: Partial<ContractCreditEvent>) => ({
       ...storedCredit,
       ...patch,
-    }));
+    });
+    updateCredit = vi.fn(applyPatch);
+    updateEarnedCredit = vi.fn(applyPatch);
     const creditRepository = {
       findById: async () => storedCredit,
       findOpenForWorkOrder: async () => storedCredit,
       updateForRecompute: updateCredit,
+      updateEarnedForRecompute: updateEarnedCredit,
       sumEarnedInWindow: async () => 0,
       create: createCredit,
     };
@@ -211,17 +225,11 @@ describe('ContractCreditService', () => {
     const warn = vi.spyOn(Logger.prototype, 'warn');
     storedCredit = creditWithStatus(status);
 
-    const credit = await app.get(ContractCreditService).processBreachCredit({
-      tenantId: TENANT_A,
-      assetId: leasedAsset.id,
-      workOrderId: WORK_ORDER_ID,
-      trigger: ContractCreditTrigger.SlaBreached,
-      breachStartedAt: storedCredit.breachStartedAt,
-      breachMinutes: MINUTES_IN_TWO_DAYS,
-    });
+    const credit = await app.get(ContractCreditService).processBreachCredit(longerBreach);
 
     expect(credit).toEqual(creditWithStatus(status));
     expect(updateCredit).not.toHaveBeenCalled();
+    expect(updateEarnedCredit).not.toHaveBeenCalled();
     expect(createCredit).not.toHaveBeenCalled();
     expect(eventBus.publish).not.toHaveBeenCalled();
     expect(warn).toHaveBeenCalledWith(expect.stringContaining(`credit-1 (tenant ${TENANT_A}) is ${status}`));
@@ -237,8 +245,8 @@ describe('ContractCreditService', () => {
       breachMinutes: MINUTES_IN_TWO_DAYS,
     });
 
-    expect(updateCredit).toHaveBeenCalledOnce();
-    expect(updateCredit).toHaveBeenCalledWith(
+    expect(updateEarnedCredit).toHaveBeenCalledOnce();
+    expect(updateEarnedCredit).toHaveBeenCalledWith(
       TENANT_A,
       'credit-1',
       expect.objectContaining({ breachMinutes: MINUTES_IN_TWO_DAYS, creditAmount: 1000 }),
@@ -258,5 +266,72 @@ describe('ContractCreditService', () => {
       .manualRecompute(TENANT_A, 'credit-1', { breachMinutes: MINUTES_IN_TWO_DAYS });
 
     expect(credit).toMatchObject({ breachMinutes: MINUTES_IN_TWO_DAYS, creditAmount: 1000 });
+  });
+
+  it('#421 TC2 a credit claimed meanwhile is left alone', async () => {
+    const warn = vi.spyOn(Logger.prototype, 'warn');
+    storedCredit = creditWithStatus(ContractCreditStatus.Earned);
+    updateEarnedCredit.mockImplementation(async () => {
+      storedCredit = creditWithStatus(ContractCreditStatus.Claimed);
+      return null;
+    });
+
+    const credit = await app.get(ContractCreditService).processBreachCredit(longerBreach);
+
+    expect(updateEarnedCredit).toHaveBeenCalledOnce();
+    expect(credit).toEqual(creditWithStatus(ContractCreditStatus.Claimed));
+    expect(updateCredit).not.toHaveBeenCalled();
+    expect(eventBus.publish).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining(`credit-1 (tenant ${TENANT_A}) is claimed`));
+    warn.mockRestore();
+  });
+
+  it('#421 a credit deleted meanwhile is not returned', async () => {
+    storedCredit = creditWithStatus(ContractCreditStatus.Earned);
+    updateEarnedCredit.mockImplementation(async () => {
+      storedCredit = null;
+      return null;
+    });
+
+    const credit = await app.get(ContractCreditService).processBreachCredit(longerBreach);
+
+    expect(credit).toBeNull();
+    expect(eventBus.publish).not.toHaveBeenCalled();
+  });
+
+  it.each([ContractCreditStatus.Earned, ContractCreditStatus.Claimed])(
+    '#421 TC3 a manual recalculation still changes a credit: %s',
+    async (status) => {
+      storedCredit = creditWithStatus(status);
+
+      const credit = await app
+        .get(ContractCreditService)
+        .manualRecompute(TENANT_A, 'credit-1', { breachMinutes: MINUTES_IN_TWO_DAYS });
+
+      expect(credit).toMatchObject({ status, breachMinutes: MINUTES_IN_TWO_DAYS, creditAmount: 1000 });
+      expect(updateCredit).toHaveBeenCalledOnce();
+      expect(updateEarnedCredit).not.toHaveBeenCalled();
+      expect(eventBus.publish).toHaveBeenCalledWith(
+        expect.objectContaining({
+          eventType: StandardEventType.ContractCreditRecomputed,
+          payload: { creditEventId: 'credit-1', contractId: contract.id, previousAmount: 500, newAmount: 1000 },
+        }),
+      );
+    },
+  );
+
+  it('#421 TC3 an earned credit still changes and reports its new amount', async () => {
+    storedCredit = creditWithStatus(ContractCreditStatus.Earned);
+
+    const credit = await app.get(ContractCreditService).processBreachCredit(longerBreach);
+
+    expect(credit).toMatchObject({ breachMinutes: MINUTES_IN_TWO_DAYS, creditAmount: 1000 });
+    expect(updateCredit).not.toHaveBeenCalled();
+    expect(eventBus.publish).toHaveBeenCalledWith(
+      expect.objectContaining({
+        eventType: StandardEventType.ContractCreditRecomputed,
+        payload: { creditEventId: 'credit-1', contractId: contract.id, previousAmount: 500, newAmount: 1000 },
+      }),
+    );
   });
 });
