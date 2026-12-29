@@ -105,6 +105,7 @@ export class RecurrenceEngine {
   /**
    * Generates a forecast of all PM occurrences for a date range.
    * Used for calendar view and resource planning.
+   * A stored schedule without an rrule and with an interval below 1 cannot be planned, so it has no dates.
    */
   forecast(
     schedule: MaintenanceSchedule,
@@ -132,7 +133,7 @@ export class RecurrenceEngine {
           dates.push(occ);
         }
       }
-    } else {
+    } else if (schedule.intervalValue >= 1) {
       // Simple interval simulation
       let nextSim = this.calculateNextDueDate(schedule, currentDate, tz);
       while (dayjs(nextSim).isBefore(dayjs(toDate).add(1, 'second'))) {

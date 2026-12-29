@@ -1,4 +1,15 @@
-import { IsString, IsOptional, IsEnum, IsNotEmpty, IsNumber, IsBoolean, ValidateNested } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsEnum,
+  IsNotEmpty,
+  IsNumber,
+  IsBoolean,
+  ValidateNested,
+  IsInt,
+  Min,
+  ValidateIf,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { CalibrationIntervalType, CalibrationResult } from '@aiopsxpert/domain';
 import { BaseRequest } from '../base';
@@ -16,8 +27,8 @@ export class CreateCalibrationScheduleDto extends BaseRequest {
   @IsNotEmpty()
   intervalType!: CalibrationIntervalType;
 
-  @IsNumber()
-  @IsNotEmpty()
+  @IsInt()
+  @Min(1)
   intervalValue!: number;
 
   @IsString()
@@ -42,8 +53,10 @@ export class UpdateCalibrationScheduleDto extends BaseRequest {
   @IsOptional()
   intervalType?: CalibrationIntervalType;
 
-  @IsNumber()
-  @IsOptional()
+  // A change may leave the interval out. When it is sent, null is refused like any other wrong value.
+  @ValidateIf((request: UpdateCalibrationScheduleDto) => request.intervalValue !== undefined)
+  @IsInt()
+  @Min(1)
   intervalValue?: number;
 
   @IsString()
