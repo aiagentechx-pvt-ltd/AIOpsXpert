@@ -1,16 +1,27 @@
 import { Injectable, Inject, Logger } from '@nestjs/common';
 import {
-  ASSET_REPOSITORY, AssetRepository,
-  SITE_REPOSITORY, SiteRepository,
+  ASSET_REPOSITORY,
+  AssetRepository,
+  SITE_REPOSITORY,
+  SiteRepository,
   WORK_ORDER_REPOSITORY,
-  PM_SCHEDULE_REPOSITORY, PmScheduleRepository,
-  WORKFORCE_REPOSITORY, WorkforceRepository,
-  TEMPLATE_REPOSITORY, TemplateRepository,
+  PM_SCHEDULE_REPOSITORY,
+  PmScheduleRepository,
+  WORKFORCE_REPOSITORY,
+  WorkforceRepository,
+  TEMPLATE_REPOSITORY,
+  TemplateRepository,
   TenantContext,
-  AssetStatus, AssetType, AssetOwnership,
-  WorkOrderType, WorkOrderStatus, WorkOrderPriority,
+  AssetStatus,
+  AssetType,
+  AssetOwnership,
+  WorkOrderType,
+  WorkOrderStatus,
+  WorkOrderPriority,
   SiteType,
-  IntervalType, PmCategory, PmScheduleStatus,
+  IntervalType,
+  PmCategory,
+  PmScheduleStatus,
 } from '@aiopsxpert/domain';
 // Ids are plain uuids, never createId('<prefix>'): the site, asset, work_order, checklist_template and maintenance_schedules tables store id as uuid.
 import { createId } from '@aiopsxpert/utils';
@@ -93,9 +104,24 @@ export class TenantSampleDataService {
 
     // 3. Create 3 work orders across the first 3 assets
     const woConfigs = [
-      { title: 'Routine inspection — motor bearing check', type: WorkOrderType.Maintenance, priority: WorkOrderPriority.Medium, status: WorkOrderStatus.Created },
-      { title: 'Oil change & lubrication', type: WorkOrderType.Maintenance, priority: WorkOrderPriority.Low, status: WorkOrderStatus.InProgress },
-      { title: 'Electrical fault — tripped breaker', type: WorkOrderType.Breakdown, priority: WorkOrderPriority.High, status: WorkOrderStatus.Created },
+      {
+        title: 'Routine inspection — motor bearing check',
+        type: WorkOrderType.Maintenance,
+        priority: WorkOrderPriority.Medium,
+        status: WorkOrderStatus.Created,
+      },
+      {
+        title: 'Oil change & lubrication',
+        type: WorkOrderType.Maintenance,
+        priority: WorkOrderPriority.Low,
+        status: WorkOrderStatus.InProgress,
+      },
+      {
+        title: 'Electrical fault — tripped breaker',
+        type: WorkOrderType.Breakdown,
+        priority: WorkOrderPriority.High,
+        status: WorkOrderStatus.Created,
+      },
     ];
 
     const workOrderIds: string[] = [];

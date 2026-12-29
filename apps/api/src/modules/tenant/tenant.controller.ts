@@ -16,10 +16,7 @@ export class TenantController {
 
   @Post(':id/onboard')
   @RequirePermissions('admin:manage')
-  async onboardTenant(
-    @Param('id') id: string,
-    @Body('industry') industry: 'PHARMA' | 'AUTOMOTIVE' | 'GENERAL',
-  ) {
+  async onboardTenant(@Param('id') id: string, @Body('industry') industry: 'PHARMA' | 'AUTOMOTIVE' | 'GENERAL') {
     await this.onboardingService.seedTenant(id, industry);
     return { success: true, message: `Tenant ${id} onboarded with ${industry} templates` };
   }
@@ -29,9 +26,7 @@ export class TenantController {
    * new users can explore the product without manually creating records.
    */
   @Post('current/seed-sample-data')
-  async seedSampleData(
-    @Body('industry') industry: 'PHARMA' | 'AUTOMOTIVE' | 'GENERAL' = 'GENERAL',
-  ) {
+  async seedSampleData(@Body('industry') industry: 'PHARMA' | 'AUTOMOTIVE' | 'GENERAL' = 'GENERAL') {
     const result = await this.sampleDataService.seedSampleData(industry);
     return { success: true, ...result };
   }
@@ -44,14 +39,8 @@ export class TenantController {
   }
 
   @Patch('current/onboarding-progress/step')
-  async markStep(
-    @Body('userId') userId: string,
-    @Body('step') step: string,
-  ) {
-    return this.progressService.markStep(
-      userId ?? this.tenantContext.tenantId,
-      step as any,
-    );
+  async markStep(@Body('userId') userId: string, @Body('step') step: string) {
+    return this.progressService.markStep(userId ?? this.tenantContext.tenantId, step as any);
   }
 
   @Post('current/onboarding-progress/skip')

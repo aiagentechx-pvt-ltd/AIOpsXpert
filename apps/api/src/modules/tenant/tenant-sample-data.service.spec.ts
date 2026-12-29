@@ -12,7 +12,7 @@ import {
   TemplateRepository,
   TenantContext,
   WorkOrderType,
-  WorkforceRepository
+  WorkforceRepository,
 } from '@aiopsxpert/domain';
 import { TenantSampleDataService } from './tenant-sample-data.service';
 
@@ -48,7 +48,7 @@ function setUp({ tenantId = 'tenant-a', timezone }: { tenantId?: string; timezon
     workOrderRepo,
     pmScheduleRepo as Partial<PmScheduleRepository> as PmScheduleRepository,
     {} as WorkforceRepository,
-    templateRepo as TemplateRepository
+    templateRepo as TemplateRepository,
   );
   return { service, siteRepo, assetRepo, workOrderRepo, pmScheduleRepo, checklistRepo };
 }
@@ -69,7 +69,7 @@ describe('TenantSampleDataService', () => {
       const ids = [seeded.siteId, ...seeded.assetIds, ...seeded.workOrderIds, ...seeded.pmScheduleIds];
       expect(ids).toHaveLength(SEEDED_ROW_COUNT);
       expect(ids.filter((id) => !isUuid(id))).toEqual([]);
-    }
+    },
   );
 
   it.each(['PHARMA', 'AUTOMOTIVE', 'GENERAL'] as const)(
@@ -85,19 +85,19 @@ describe('TenantSampleDataService', () => {
           tenantId: 'tenant-a',
           name: expect.stringMatching(/demo/i),
           categoryId: 'cat_general',
-          operationType: WorkOrderType.Maintenance
-        })
+          operationType: WorkOrderType.Maintenance,
+        }),
       ]);
       expect(isUuid(checklist.id)).toBe(true);
 
       const expected = { category: PmCategory.General, timezone: 'Asia/Kolkata', checklistTemplateId: checklist.id };
       expect(pmScheduleRepo.saved).toEqual([expect.objectContaining(expected), expect.objectContaining(expected)]);
-    }
+    },
   );
 
   it.each([
     { given: 'no time zone', timezone: undefined },
-    { given: 'an empty time zone', timezone: '' }
+    { given: 'an empty time zone', timezone: '' },
   ])('#184 TC2 demo schedules use UTC when the tenant context has $given', async ({ timezone }) => {
     const { service, pmScheduleRepo } = setUp({ timezone });
 
@@ -108,7 +108,7 @@ describe('TenantSampleDataService', () => {
 
   it.each([
     { runs: 'two runs by one tenant', secondTenantId: 'tenant-a' },
-    { runs: 'two tenants', secondTenantId: 'tenant-b' }
+    { runs: 'two tenants', secondTenantId: 'tenant-b' },
   ])('#184 TC3 no serial number is used twice: $runs', async ({ secondTenantId }) => {
     const first = setUp({ tenantId: 'tenant-a' });
     const second = setUp({ tenantId: secondTenantId });
