@@ -32,6 +32,7 @@ describe('CreateAssetDto', () => {
 
   it.each([
     { case: 'no site', site: {}, refused: [] },
+    { case: 'null for no site', site: { siteId: null }, refused: [] },
     { case: 'a site', site: { siteId: '4be0643f-1d98-473b-97cd-ca98a65347dd' }, refused: [] },
     { case: 'an id without a uuid version', site: { siteId: '11100001-0000-0000-0000-000000000100' }, refused: [] },
     { case: 'a value that is no uuid', site: { siteId: 'site-1' }, refused: ['siteId'] },

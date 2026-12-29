@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { isUUID } from 'class-validator';
 import { describe, expect, it, vi } from 'vitest';
 import type {
   Asset,
@@ -86,7 +87,7 @@ function siteOf(tenantId: string, id: string): Site {
 function siteRepository(sites: Site[]): Partial<SiteRepository> {
   return {
     findById: async (tenantId, id) => {
-      if (id.length !== PLANT.id.length) throw new Error('invalid input syntax for type uuid');
+      if (!isUUID(id, 'loose')) throw new Error('invalid input syntax for type uuid');
       return sites.find((site) => site.tenantId === tenantId && site.id === id.toLowerCase()) ?? null;
     },
     findAll: async (tenantId) => sites.filter((site) => site.tenantId === tenantId),
@@ -254,9 +255,9 @@ describe('AssetService', () => {
     { case: 'as the database holds its id', siteId: WAREHOUSE.id },
     { case: 'with its id in capital letters', siteId: WAREHOUSE.id.toUpperCase() },
   ])('#479 TC1 a new asset is stored at the chosen site, $case', async ({ siteId }) => {
-    const { service: twoSites, assetRepo } = assetService([], {}, [PLANT, WAREHOUSE]);
+    const { service: serviceWithTwoSites, assetRepo } = assetService([], {}, [PLANT, WAREHOUSE]);
 
-    await twoSites.createAsset(newPress({ siteId }));
+    await serviceWithTwoSites.createAsset(newPress({ siteId }));
 
     expect(assetRepo.save).toHaveBeenCalledWith(expect.objectContaining({ name: 'Press', siteId: WAREHOUSE.id }));
   });
@@ -267,19 +268,22 @@ describe('AssetService', () => {
     { case: 'with an id that is not a uuid', siteId: 'site-default' },
     { case: 'with an empty id', siteId: '' },
   ])('#479 TC2 an unknown site is refused before anything is stored: one $case', async ({ siteId }) => {
-    const { service: oneSite, assetRepo, profileRepo, subscriptionRepo } = assetService([], {}, [PLANT, SITE_OF_OTHER_TENANT]);
+    const { service: serviceWithOneSite, assetRepo, profileRepo, subscriptionRepo } = assetService([], {}, [PLANT, SITE_OF_OTHER_TENANT]);
 
-    await expect(oneSite.createAsset(newPress({ siteId }))).rejects.toThrow(new EntityNotFoundError('Site', siteId));
+    await expect(serviceWithOneSite.createAsset(newPress({ siteId }))).rejects.toThrow(new EntityNotFoundError('Site', siteId));
 
     for (const store of [assetRepo.save, profileRepo.saveMachineProfile, subscriptionRepo.updateUsage]) {
       expect(store).not.toHaveBeenCalled();
     }
   });
 
-  it('#479 TC3 without a site: the only site is used', async () => {
-    const { service: oneSite, assetRepo } = assetService([], {}, [PLANT, SITE_OF_OTHER_TENANT]);
+  it.each([
+    { case: 'left out', request: newPress() },
+    { case: 'sent as null', request: Object.assign(newPress(), { siteId: null }) },
+  ])('#479 TC3 without a site: the only site is used, $case', async ({ request }) => {
+    const { service: serviceWithOneSite, assetRepo } = assetService([], {}, [PLANT, SITE_OF_OTHER_TENANT]);
 
-    await oneSite.createAsset(newPress());
+    await serviceWithOneSite.createAsset(request);
 
     expect(assetRepo.save).toHaveBeenCalledWith(expect.objectContaining({ siteId: PLANT.id }));
   });
@@ -288,9 +292,9 @@ describe('AssetService', () => {
     { case: 'refused when the tenant has none', sites: [SITE_OF_OTHER_TENANT] },
     { case: 'refused when the tenant has two', sites: [PLANT, WAREHOUSE] },
   ])('#479 TC3 without a site: $case', async ({ sites }) => {
-    const { service: noOnlySite, assetRepo } = assetService([], {}, sites);
+    const { service: serviceWithoutOnlySite, assetRepo } = assetService([], {}, sites);
 
-    await expect(noOnlySite.createAsset(newPress())).rejects.toThrow(ValidationError);
+    await expect(serviceWithoutOnlySite.createAsset(newPress())).rejects.toThrow(ValidationError);
 
     expect(assetRepo.save).not.toHaveBeenCalled();
   });

@@ -159,7 +159,7 @@ export class AssetService {
 
   /**
    * The site of a new asset: the one that was asked for, or the only one of the tenant.
-   * Returns the id as the database holds it, because the asset stores it as text.
+   * Returns the id as the database holds it: the asset stores it as text, so an id in capitals would not match its site.
    */
   private async chooseSiteId(requestedId?: string): Promise<string> {
     // The request class lets a null through, which also means that no site is given.
@@ -170,6 +170,7 @@ export class AssetService {
       return onlySite.id;
     }
 
+    // The HTTP route refuses an id that is not a uuid earlier, but for any other caller the database would fail on it.
     // Loose, like the database: it also stores ids without a UUID version.
     const site = isUUID(requestedId, 'loose') ? await this.siteRepo.findById(this.tenantId, requestedId) : null;
     if (!site) throw new EntityNotFoundError('Site', requestedId);

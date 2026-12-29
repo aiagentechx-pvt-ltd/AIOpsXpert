@@ -179,6 +179,7 @@ Create an asset.
 **Errors:**
 
 - `400` with `intlCode: "ERROR_VALIDATION"`: a field is missing or not valid, or `siteId` is left out and the tenant has no site or more than one.
+- `402` with `intlCode: "ERROR_PLAN_LIMIT_EXCEEDED"`: the plan of the tenant allows no more assets.
 - `404` with `intlCode: "ERROR_NOT_FOUND"`: the tenant has no such site.
 
 ---
