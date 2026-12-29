@@ -1001,12 +1001,9 @@ libs/preventive-maintenance/src/pm-generation.orchestrator.spec.ts
 libs/preventive-maintenance/src/pm-generation.orchestrator.ts
 libs/preventive-maintenance/src/pm-lifecycle.engine.ts
 libs/preventive-maintenance/src/pm-numbering.engine.ts
-libs/preventive-maintenance/src/pm-onboarding.engine.spec.ts
-libs/preventive-maintenance/src/pm-onboarding.engine.ts
 libs/preventive-maintenance/src/pm-recovery.engine.spec.ts
 libs/preventive-maintenance/src/pm-recovery.engine.ts
 libs/preventive-maintenance/src/pm-schedule.engine.spec.ts
-libs/preventive-maintenance/src/pm-templates.constants.ts
 libs/preventive-maintenance/src/recurrence.engine.spec.ts
 libs/preventive-maintenance/src/recurrence.engine.ts
 libs/process-workflow/src/engine.spec.ts

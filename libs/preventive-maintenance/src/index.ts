@@ -1,5 +1,4 @@
 export { PmLifecycleEngine } from './pm-lifecycle.engine';
-export { PmOnboardingEngine } from './pm-onboarding.engine';
 export { PmRecoveryEngine } from './pm-recovery.engine';
 export { PmNumberingEngine } from './pm-numbering.engine';
 export { PmGenerationOrchestrator } from './pm-generation.orchestrator';
