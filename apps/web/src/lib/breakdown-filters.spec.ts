@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   findRangeProblem,
+  hasAnyFilter,
   MAX_FILTER_VALUES,
   readBreakdownQuery,
   todayIn,
@@ -123,5 +124,19 @@ describe('Breakdown filters in the address bar (#104)', () => {
     const params = new URLSearchParams('tab=analytics&preset=yesterday&siteIds=s1&priorities=high&statuses=created');
 
     expect(withoutFilters(params).toString()).toBe('tab=analytics&preset=yesterday');
+  });
+
+  it.each([
+    ['preset=yesterday', false],
+    ['priorities=unknown', false],
+    ['siteIds=s1', true],
+    ['assetIds=a1', true],
+    ['assetCategoryIds=c1', true],
+    ['breakdownReasonIds=r1', true],
+    ['technicianUserIds=u1', true],
+    ['priorities=high', true],
+    ['statuses=created', true],
+  ])('#105 the address "%s" has a filter: %s', (address, expected) => {
+    expect(hasAnyFilter(readBreakdownQuery(new URLSearchParams(address)))).toBe(expected);
   });
 });

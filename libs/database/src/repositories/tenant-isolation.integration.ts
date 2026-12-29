@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { AppDataSource } from '../data-source';
 import { TypeOrmWorkOrderRepository } from './work-order.repository';
 import { TypeOrmAssetRepository } from './typeorm-asset.repository';
@@ -11,6 +11,7 @@ import { InvoiceEntity } from '../entities/invoice.entity';
 import { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import { InspectionEntity, InspectionItemEntity } from '../entities/inspection.entity';
 import { WorkOrderStatus, WorkOrderPriority, WorkOrderType, InvoiceStatus, AssetStatus, AssetType } from '@aiopsxpert/domain';
+import type { WorkOrderHistory } from '@aiopsxpert/domain';
 import { v4 as uuidv4 } from 'uuid';
 
 describe('Tenant Isolation Integration (Database)', () => {
@@ -49,6 +50,8 @@ describe('Tenant Isolation Integration (Database)', () => {
 
   afterAll(async () => {
     // Cleanup
+    await AppDataSource.getRepository(WorkOrderHistoryEntity).delete({ tenantId: TENANT_A });
+    await AppDataSource.getRepository(WorkOrderHistoryEntity).delete({ tenantId: TENANT_B });
     await AppDataSource.getRepository(WorkOrderEntity).delete({ tenantId: TENANT_A });
     await AppDataSource.getRepository(WorkOrderEntity).delete({ tenantId: TENANT_B });
     await AppDataSource.getRepository(AssetEntity).delete({ tenantId: TENANT_A });
@@ -125,6 +128,21 @@ describe('Tenant Isolation Integration (Database)', () => {
     }
   }
 
+  async function seedHistory(tenantId: string, workOrderId: string, eventType: string): Promise<void> {
+    await workOrderRepo.saveWorkOrderHistory({
+      id: uuidv4(),
+      tenantId,
+      workOrderId,
+      eventType,
+      timestamp: new Date(),
+      metadata: {},
+    });
+  }
+
+  function sortById(history: WorkOrderHistory[]): WorkOrderHistory[] {
+    return [...history].sort((first, second) => first.id.localeCompare(second.id));
+  }
+
   describe('WorkOrderRepository Isolation', () => {
     it('should strictly return only records for Tenant A on list/findAll', async () => {
       const results = await workOrderRepo.findByTenant(TENANT_A, { skip: 0, take: 50 });
@@ -142,6 +160,53 @@ describe('Tenant Isolation Integration (Database)', () => {
       // Regardless of the internal math, the base query must restrict to TENANT_A.
       // If it leaked, it would count TENANT_B's as well. Since we seeded 5, total should be 5.
       expect(metricsA.totalCompleted).toBe(4);
+    });
+
+    it('#321 TC2 history of many work orders matches loading it one by one', async () => {
+      const pumpWorkOrderId = uuidv4();
+      const fanWorkOrderId = uuidv4();
+      await seedHistory(TENANT_A, pumpWorkOrderId, 'created');
+      await seedHistory(TENANT_A, fanWorkOrderId, 'created');
+      await seedHistory(TENANT_A, pumpWorkOrderId, 'assigned');
+
+      const history = await workOrderRepo.listHistoryByWorkOrders(TENANT_A, [pumpWorkOrderId, fanWorkOrderId]);
+
+      const historyOneByOne = [
+        ...(await workOrderRepo.listWorkOrderHistory(TENANT_A, pumpWorkOrderId)),
+        ...(await workOrderRepo.listWorkOrderHistory(TENANT_A, fanWorkOrderId)),
+      ];
+      expect(historyOneByOne).toHaveLength(3);
+      // Neither method sets an order, so the rows are compared by id.
+      expect(sortById(history)).toEqual(sortById(historyOneByOne));
+    });
+
+    it("#321 TC3 another tenant's history is never returned", async () => {
+      const ownWorkOrderId = uuidv4();
+      const otherTenantWorkOrderId = uuidv4();
+      await seedHistory(TENANT_A, ownWorkOrderId, 'created');
+      await seedHistory(TENANT_B, otherTenantWorkOrderId, 'created');
+
+      const history = await workOrderRepo.listHistoryByWorkOrders(TENANT_A, [ownWorkOrderId, otherTenantWorkOrderId]);
+
+      expect(history.map((entry) => entry.workOrderId)).toEqual([ownWorkOrderId]);
+    });
+
+    it('#321 TC4 an empty list of work orders returns no history without a query', async () => {
+      const historyEntityRepo = AppDataSource.getRepository(WorkOrderHistoryEntity);
+      const findSpy = vi.spyOn(historyEntityRepo, 'find');
+      const watchedWorkOrderRepo = new TypeOrmWorkOrderRepository(
+        AppDataSource.getRepository(WorkOrderEntity),
+        AppDataSource.getRepository(WorkOrderAssetEntity),
+        historyEntityRepo,
+        AppDataSource.getRepository(InspectionEntity),
+        AppDataSource.getRepository(InspectionItemEntity),
+      );
+      try {
+        expect(await watchedWorkOrderRepo.listHistoryByWorkOrders(TENANT_A, [])).toEqual([]);
+        expect(findSpy).not.toHaveBeenCalled();
+      } finally {
+        findSpy.mockRestore();
+      }
     });
   });
 

@@ -73,6 +73,16 @@ export class TypeOrmWorkOrderRepository implements WorkOrderRepository {
     return entities.map((entity) => this.toDomainWorkOrderHistory(entity));
   }
 
+  /**
+   * History of many work orders in one query. Each id is one query parameter, and PostgreSQL
+   * allows 65,535 of them in a query, shared with the other filters.
+   */
+  async listHistoryByWorkOrders(tenantId: string, workOrderIds: string[]): Promise<WorkOrderHistory[]> {
+    if (workOrderIds.length === 0) return [];
+    const entities = await this.workOrderHistoryRepo.find({ where: { tenantId, workOrderId: In(workOrderIds) } });
+    return entities.map((entity) => this.toDomainWorkOrderHistory(entity));
+  }
+
   async saveInspection(
     inspection: Inspection,
     items: InspectionItem[]

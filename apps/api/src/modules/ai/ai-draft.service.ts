@@ -1,11 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import {
-  ASSET_REPOSITORY,
-  AssetRepository,
-  SPARE_PART_REPOSITORY,
-  SparePartRepository,
-  WoDraftResult,
-} from '@aiopsxpert/domain';
+import { ASSET_REPOSITORY, AssetRepository, SPARE_PART_REPOSITORY, SparePartRepository, WoDraftResult } from '@aiopsxpert/domain';
 import { LlmRouter } from '@aiopsxpert/ai';
 import { LLM_ROUTER } from './ai.tokens';
 
@@ -67,7 +61,7 @@ export class AiDraftService {
       },
     });
 
-    const parsed = this.parseDraftJson(resp.text);
+    const parsed = this.parseDraftJson(tenantId, resp.text);
     return this.hydrate(tenantId, parsed, input);
   }
 
@@ -79,17 +73,21 @@ export class AiDraftService {
     return lines.join('\n');
   }
 
-  private parseDraftJson(text: string): RawDraft {
+  private parseDraftJson(tenantId: string, text: string): RawDraft {
     let body = text.trim();
     // Some providers wrap JSON in ```json fences despite instructions — strip them.
     if (body.startsWith('```')) {
-      body = body.replace(/^```(?:json)?\s*/i, '').replace(/```$/, '').trim();
+      body = body
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/```$/, '')
+        .trim();
     }
     let raw: RawDraft;
     try {
       raw = JSON.parse(body) as RawDraft;
     } catch (err) {
-      this.logger.warn(`AI draft returned unparseable JSON: ${body.slice(0, 200)}`);
+      // The parse error quotes the answer, so neither the log nor the thrown error may carry it.
+      this.logger.warn(`The AI draft for tenant ${tenantId} is not valid JSON (${text.length} characters).`);
       throw new Error('AI_DRAFT_PARSE_FAILED');
     }
     if (!raw.title || !raw.type || !raw.priority) {
@@ -102,8 +100,9 @@ export class AiDraftService {
     let suggestedAssetId: string | undefined;
     if (raw.suggestedAssetName) {
       try {
-        const candidates = await (this.assetRepo as unknown as { searchByName?: (t: string, q: string) => Promise<Array<{ id: string }>> })
-          .searchByName?.(tenantId, raw.suggestedAssetName);
+        const candidates = await (
+          this.assetRepo as unknown as { searchByName?: (t: string, q: string) => Promise<Array<{ id: string }>> }
+        ).searchByName?.(tenantId, raw.suggestedAssetName);
         suggestedAssetId = candidates?.[0]?.id;
       } catch {
         // Asset hint is best-effort — never block the draft.
@@ -114,10 +113,13 @@ export class AiDraftService {
     for (const p of raw.suggestedParts ?? []) {
       let partId: string | undefined;
       try {
-        const candidates = await (this.partsRepo as unknown as { searchByName?: (t: string, q: string) => Promise<Array<{ id: string }>> })
-          .searchByName?.(tenantId, p.partName);
+        const candidates = await (
+          this.partsRepo as unknown as { searchByName?: (t: string, q: string) => Promise<Array<{ id: string }>> }
+        ).searchByName?.(tenantId, p.partName);
         partId = candidates?.[0]?.id;
-      } catch { /* best-effort */ }
+      } catch {
+        /* best-effort */
+      }
       suggestedParts.push({ partId, partName: p.partName, qty: p.qty, reason: p.reason });
     }
 

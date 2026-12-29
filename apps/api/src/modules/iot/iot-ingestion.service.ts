@@ -1,5 +1,5 @@
 import { Injectable, Inject, Logger } from '@nestjs/common';
-import { 
+import {
   SENSOR_READING_REPOSITORY,
   SensorReadingRepository,
   CONDITION_THRESHOLD_REPOSITORY,
@@ -11,13 +11,9 @@ import {
   SensorReading,
   EVENT_BUS,
   EventBus,
-  StandardEventType
+  StandardEventType,
 } from '@aiopsxpert/domain';
-import { 
-  ConditionAutomationEngine,
-  HealthScoreCalculator,
-  ThresholdEvaluator 
-} from '@aiopsxpert/iot';
+import { ConditionAutomationEngine, HealthScoreCalculator, ThresholdEvaluator } from '@aiopsxpert/iot';
 import { AnomalyAnalysisService } from '../predictive/anomaly-analysis.service';
 import { createId } from '@aiopsxpert/utils';
 import * as crypto from 'crypto';
@@ -50,8 +46,8 @@ export class IoTIngestionService {
 
     // 1. Save readings to TimescaleDB (TypeORM save handles upsert/duplicates if IDs are provided)
     // We filter out any potential duplicates that might have been processed in the same batch
-    const uniqueReadings = Array.from(new Map(readings.map(r => [r.id, r])).values());
-    
+    const uniqueReadings = Array.from(new Map(readings.map((r) => [r.id, r])).values());
+
     await this.readingRepo.bulkInsert(uniqueReadings);
     this.metrics.ingestionRate.inc({ tenant: tenantId, protocol: 'mqtt' }, uniqueReadings.length);
 
@@ -80,11 +76,11 @@ export class IoTIngestionService {
 
     for (const reading of readings) {
       const breach = this.thresholdEval.evaluate(reading, thresholds);
-      
+
       if (breach && breach.isBreached) {
         // If it requires sustained duration, we need historical readings
         let shouldAlert = true;
-        
+
         if (breach.threshold.sustainedDurationMinutes > 0) {
           const from = new Date(reading.timestamp.getTime() - breach.threshold.sustainedDurationMinutes * 60000);
           const history = await this.readingRepo.findByAsset(tenantId, assetId, from, reading.timestamp);
@@ -100,7 +96,8 @@ export class IoTIngestionService {
 
   private async triggerAlert(tenantId: string, reading: SensorReading, threshold: any, severity: string) {
     const alert = {
-      id: createId('alrt'),
+      // Ids are plain uuids, never createId('<prefix>'): the sensor_alerts table stores id as uuid.
+      id: createId(),
       tenantId,
       deviceId: reading.deviceId,
       assetId: reading.assetId,
@@ -118,7 +115,7 @@ export class IoTIngestionService {
       tenantId,
       eventType: 'SensorAlertTriggered',
       sourceSystem: 'IoT',
-      payload: { alert, thresholdAction: threshold.action }
+      payload: { alert, thresholdAction: threshold.action },
     });
   }
 

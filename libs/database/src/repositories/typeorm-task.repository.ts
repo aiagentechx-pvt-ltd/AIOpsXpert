@@ -1,15 +1,19 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, In, Repository } from 'typeorm';
 import {
   ClaimTaskInput,
   TaskAlreadyClaimedError,
   TaskRepository,
   WoTask,
   WoTaskAssignment,
+  WoTaskStatus,
 } from '@aiopsxpert/domain';
 import { v4 as uuidv4 } from 'uuid';
 import { WoTaskEntity, WoTaskAssignmentEntity } from '../entities/task.entity';
+
+/** The statuses in which the time limit of a task runs. */
+const STARTED_STATUSES = [WoTaskStatus.InProgress, WoTaskStatus.Paused];
 
 @Injectable()
 export class TypeOrmTaskRepository implements TaskRepository {
@@ -97,6 +101,19 @@ export class TypeOrmTaskRepository implements TaskRepository {
 
   async listTasksByWorkOrder(tenantId: string, workOrderId: string): Promise<WoTask[]> {
     const entities = await this.taskRepo.find({ where: { tenantId, workOrderId, isDeleted: false }, order: { createdAt: 'ASC' } });
+    return entities.map(e => this.mapToTaskDomain(e));
+  }
+
+  /**
+   * Tasks of many work orders in one query. Each id is one query parameter, and PostgreSQL
+   * allows 65,535 of them in a query, shared with the other filters.
+   */
+  async listTasksByWorkOrders(tenantId: string, workOrderIds: string[]): Promise<WoTask[]> {
+    if (workOrderIds.length === 0) return [];
+    const entities = await this.taskRepo.find({
+      where: { tenantId, workOrderId: In(workOrderIds), isDeleted: false },
+      order: { createdAt: 'ASC' }
+    });
     return entities.map(e => this.mapToTaskDomain(e));
   }
 
@@ -274,6 +291,35 @@ export class TypeOrmTaskRepository implements TaskRepository {
       .orderBy('t.createdAt', 'ASC')
       .getMany();
     return entities.map(e => this.mapToTaskDomain(e));
+  }
+
+  async listOverdueTasks(tenantId: string, now: Date): Promise<WoTask[]> {
+    const entities = await this.taskRepo
+      .createQueryBuilder('t')
+      .where('t.tenantId = :tenantId', { tenantId })
+      .andWhere('t.status IN (:...statuses)', { statuses: STARTED_STATUSES })
+      .andWhere('t.isDeleted = false')
+      .andWhere('t.slaBreached = false')
+      .andWhere('t.slaMinutes > 0')
+      .andWhere("t.startedAt + t.slaMinutes * interval '1 minute' < :now", { now })
+      .orderBy("t.startedAt + t.slaMinutes * interval '1 minute'", 'ASC')
+      .getMany();
+    return entities.map((entity) => this.mapToTaskDomain(entity));
+  }
+
+  async markSlaBreached(tenantId: string, taskId: string): Promise<boolean> {
+    const result = await this.taskRepo
+      .createQueryBuilder()
+      .update(WoTaskEntity)
+      // TypeORM raises the version of every update that does not set it.
+      .set({ slaBreached: true, version: () => 'version' })
+      .where('id = :taskId', { taskId })
+      .andWhere('tenantId = :tenantId', { tenantId })
+      .andWhere('status IN (:...statuses)', { statuses: STARTED_STATUSES })
+      .andWhere('isDeleted = false')
+      .andWhere('slaBreached = false')
+      .execute();
+    return result.affected === 1;
   }
 
   async listTasksByStatus(tenantId: string, status: string): Promise<WoTask[]> {

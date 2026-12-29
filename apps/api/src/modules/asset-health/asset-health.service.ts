@@ -98,9 +98,9 @@ export class AssetHealthService {
     const now = new Date();
     const windowStart = new Date(now.getTime() - windowDays * 24 * 60 * 60 * 1000);
 
-    const [downtimes, allWos, spareUsages] = await Promise.all([
+    const [downtimes, workOrdersOfAsset, spareUsages] = await Promise.all([
       this.downtimeRepo.findByAssetId(tenantId, assetId),
-      this.woRepo.listWorkOrders(tenantId),
+      this.woRepo.findByAsset(tenantId, assetId),
       this.spareUsageRepo.findByAsset(tenantId, assetId),
     ]);
 
@@ -112,10 +112,8 @@ export class AssetHealthService {
         isPlanned: !!d.isPlanned,
       }));
 
-    const assetWos = allWos.filter((wo) =>
-      wo.status === WorkOrderStatus.Completed &&
-      wo.completedAt &&
-      new Date(wo.completedAt) >= windowStart,
+    const assetWos = workOrdersOfAsset.filter(
+      (wo) => wo.status === WorkOrderStatus.Completed && wo.completedAt && new Date(wo.completedAt) >= windowStart,
     );
 
     const closedWoTimes = assetWos.map((wo) => new Date(wo.completedAt!).getTime());
@@ -147,7 +145,7 @@ export class AssetHealthService {
     const windowDays = 90;
     const windowStart = new Date(now.getTime() - windowDays * 24 * 60 * 60 * 1000);
 
-    const [schedules, allLogsInWindow, downtimes, calibrationRecords, calibrationSchedules, spareUsages, allWos] =
+    const [schedules, allLogsInWindow, downtimes, calibrationRecords, calibrationSchedules, spareUsages, workOrdersOfAsset] =
       await Promise.all([
         this.pmScheduleRepo.findByAssetId(tenantId, assetId),
         this.pmLogRepo.findInDateRange(tenantId, windowStart, now),
@@ -155,7 +153,7 @@ export class AssetHealthService {
         this.calibrationRecordRepo.findByAssetId(tenantId, assetId),
         this.calibrationScheduleRepo.findByAssetId(tenantId, assetId),
         this.spareUsageRepo.findByAsset(tenantId, assetId),
-        this.woRepo.listWorkOrders(tenantId),
+        this.woRepo.findByAsset(tenantId, assetId),
       ]);
 
     const scheduleIds = new Set(schedules.map((s) => s.id));
@@ -165,18 +163,12 @@ export class AssetHealthService {
       (l) => (l as any).status === 'completed' || (l as any).status === 'approved',
     ).length;
 
-    const downtimesInWindow = downtimes.filter(
-      (d) => new Date(d.reportedAt) >= windowStart && !d.isPlanned,
-    );
+    const downtimesInWindow = downtimes.filter((d) => new Date(d.reportedAt) >= windowStart && !d.isPlanned);
     const unplannedDowntimeCount = downtimesInWindow.length;
 
-    const assetWos = allWos.filter((wo) => {
-      // Only WOs on this asset that were closed in the window
-      return (
-        wo.status === WorkOrderStatus.Completed &&
-        wo.completedAt &&
-        new Date(wo.completedAt) >= windowStart
-      );
+    const assetWos = workOrdersOfAsset.filter((wo) => {
+      // Only those closed in the window
+      return wo.status === WorkOrderStatus.Completed && wo.completedAt && new Date(wo.completedAt) >= windowStart;
     });
 
     let failureRecurrenceCount = 0;
@@ -184,7 +176,10 @@ export class AssetHealthService {
     for (let i = 0; i < closedWoDates.length; i++) {
       for (let j = i + 1; j < closedWoDates.length; j++) {
         const diffDays = Math.abs(closedWoDates[j] - closedWoDates[i]) / (24 * 60 * 60 * 1000);
-        if (diffDays <= 30) { failureRecurrenceCount++; break; }
+        if (diffDays <= 30) {
+          failureRecurrenceCount++;
+          break;
+        }
       }
     }
 
@@ -195,14 +190,10 @@ export class AssetHealthService {
       ? Math.floor((now.getTime() - new Date(lastCalibration.calibratedAt).getTime()) / (24 * 60 * 60 * 1000))
       : undefined;
 
-    const activeCalibSchedule = calibrationSchedules.find(
-      (s) => s.isActive && s.intervalType === 'days',
-    );
+    const activeCalibSchedule = calibrationSchedules.find((s) => s.isActive && s.intervalType === 'days');
     const calibrationIntervalDays = activeCalibSchedule?.intervalValue;
 
-    const spareUsagesInWindow = spareUsages.filter(
-      (u) => u.usedAt && new Date(u.usedAt) >= windowStart,
-    );
+    const spareUsagesInWindow = spareUsages.filter((u) => u.usedAt && new Date(u.usedAt) >= windowStart);
     const spareUsageCount = spareUsagesInWindow.length;
     const sensorAnomalyCount = 0; // populated by predictive engine when available
 

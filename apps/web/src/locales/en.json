@@ -198,6 +198,26 @@
     "reloadFailed": "Someone else changed this reason, and the current values could not be loaded. Retry before you save."
   },
   "breakdownControlCenter": {
+    "title": "Breakdown Control Center",
+    "description": "Breakdown figures for the chosen period and filters.",
+    "figures": "Breakdown figures",
+    "period": "{period}, time zone {timeZone}",
+    "updating": "Updating the figures...",
+    "noValue": "no value",
+    "loadFailed": "The figures could not be loaded.",
+    "noAccess": "You do not have access to the breakdown figures. Ask an administrator.",
+    "invalidPeriod": "There are no figures for this period. Choose another one.",
+    "empty": "No breakdowns in this period. Try another period or other filters.",
+    "kpi": {
+      "breakdownCount": "Breakdowns",
+      "totalDowntime": "Total downtime (minutes)",
+      "averageDowntime": "Average downtime (minutes)",
+      "meanTimeToRespond": "Mean time to respond (minutes)",
+      "meanTimeToRepair": "Mean time to repair (minutes)",
+      "open": "Open now",
+      "resolved": "Resolved: {count}",
+      "pastSla": "Past SLA"
+    },
     "filters": {
       "title": "Breakdown filters",
       "period": "Period",
