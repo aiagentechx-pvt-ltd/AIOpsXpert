@@ -224,9 +224,7 @@ export default function PmMasterPage() {
           setCreateOpen(false);
           router.replace('/preventive-maintenance');
         }}
-        onSaved={() => {
-          router.replace('/preventive-maintenance');
-        }}
+        onSaved={loadPage}
       />
     </div>
   );

@@ -1,13 +1,13 @@
-"use client";
+'use client';
 
-import React, { useState, useEffect } from 'react';
-import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
-} from '@/components/ui/dialog';
+import React, { useEffect, useState } from 'react';
+import { pmFieldId, PmScheduleFields } from '@/components/preventive-maintenance/PmScheduleFields';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { assetClient } from '@/lib/api';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useAuth } from '@/context/AuthContext';
+import { assetClient, pmClient, siteClient, templateClient } from '@/lib/api';
+import { LOADING_CHOICES, loadChoices, readRefusal } from '@/lib/create-work-order-form';
+import { EMPTY_PM_SCHEDULE_FORM, missingFields, toCreatePmScheduleRequest, type PmScheduleForm } from '@/lib/pm-schedule-form';
 
 interface Props {
   open: boolean;
@@ -15,86 +15,97 @@ interface Props {
   onSaved: () => void;
 }
 
-const FREQUENCIES = ['daily', 'weekly', 'monthly', 'quarterly', 'yearly'] as const;
+const UNCONFIRMED = 'No confirmation came back. Check the list before you try again: the schedule may have been saved.';
 
 export const CreatePmScheduleDialog: React.FC<Props> = ({ open, onClose, onSaved }) => {
-  const [title, setTitle] = useState('');
-  const [assetId, setAssetId] = useState('');
-  const [frequency, setFrequency] = useState<string>('monthly');
-  const [startDate, setStartDate] = useState('');
-  const [assets, setAssets] = useState<any[]>([]);
+  const { loading: signInLoading } = useAuth();
+  const [form, setForm] = useState(EMPTY_PM_SCHEDULE_FORM);
+  const [assets, setAssets] = useState(LOADING_CHOICES);
+  const [sites, setSites] = useState(LOADING_CHOICES);
+  const [templates, setTemplates] = useState(LOADING_CHOICES);
+  const [showMissing, setShowMissing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
+  const missing = showMissing ? missingFields(form) : [];
+  const hasEveryList = [assets, sites, templates].every(({ options }) => options.length > 0);
+  const change = (changed: Partial<PmScheduleForm>) => setForm((current) => ({ ...current, ...changed }));
+
   useEffect(() => {
     if (!open) return;
-    setTitle(''); setAssetId(''); setFrequency('monthly'); setStartDate(''); setError('');
-    assetClient.listAssets().then((data: any) => {
-      setAssets(Array.isArray(data) ? data : data?.data ?? []);
-    }).catch(() => {});
+    setForm(EMPTY_PM_SCHEDULE_FORM);
+    setShowMissing(false);
+    setError('');
   }, [open]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!title.trim() || !startDate) { setError('Title and start date are required.'); return; }
-    setSaving(true); setError('');
+  // The API client has no token until the sign-in is read, so an earlier request would be refused.
+  useEffect(() => {
+    if (!open || signInLoading) return;
+    setAssets(LOADING_CHOICES);
+    setSites(LOADING_CHOICES);
+    setTemplates(LOADING_CHOICES);
+    void loadChoices(assetClient.listAssets()).then(setAssets);
+    void loadChoices(siteClient.listSites()).then(setSites);
+    void loadChoices(templateClient.listChecklistTemplates().then((data) => ({ data }))).then(setTemplates);
+  }, [open, signInLoading]);
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (saving || !hasEveryList) return;
+    setShowMissing(true);
+    const [firstMissing] = missingFields(form);
+    if (firstMissing) return document.getElementById(pmFieldId(firstMissing))?.focus();
+
+    setSaving(true);
+    setError('');
     try {
-      // Replace with actual PM client call when available
-      await new Promise(r => setTimeout(r, 500));
-      onSaved(); onClose();
-    } catch {
-      setError('Failed to create PM schedule. Please try again.');
+      await pmClient.createSchedule(toCreatePmScheduleRequest(form));
+      onSaved();
+      onClose();
+    } catch (failure) {
+      setError(readRefusal(failure) ?? UNCONFIRMED);
     } finally {
       setSaving(false);
     }
   };
 
+  // Escape and the close button do nothing while a request runs: closing would hide its answer.
   return (
-    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="sm:max-w-[520px] bg-background border-border">
-        <form onSubmit={handleSubmit}>
+    <Dialog open={open} onOpenChange={(isOpen) => !isOpen && !saving && onClose()}>
+      <DialogContent className="sm:max-w-[520px] max-h-[90vh] overflow-y-auto bg-background border-border">
+        <form onSubmit={handleSubmit} noValidate>
           <DialogHeader>
             <DialogTitle className="text-lg font-semibold text-foreground">New PM Schedule</DialogTitle>
+            <DialogDescription>The new schedule is saved as a draft.</DialogDescription>
           </DialogHeader>
 
-          {error && (
-            <div className="mt-4 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
-              {error}
-            </div>
-          )}
-
-          <div className="mt-4 grid gap-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="pm-title">Schedule Title <span className="text-destructive">*</span></Label>
-              <Input id="pm-title" value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Monthly Compressor Inspection" required className="border-border bg-background text-foreground focus-visible:ring-ring" />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="pm-asset">Asset</Label>
-              <select id="pm-asset" value={assetId} onChange={e => setAssetId(e.target.value)} className="w-full h-10 rounded-md border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
-                <option value="">Select asset…</option>
-                {assets.map((a: any) => <option key={a.id} value={a.id}>{a.name ?? a.id}</option>)}
-              </select>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="pm-freq">Frequency</Label>
-                <select id="pm-freq" value={frequency} onChange={e => setFrequency(e.target.value)} className="w-full h-10 rounded-md border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
-                  {FREQUENCIES.map(f => <option key={f} value={f}>{f.charAt(0).toUpperCase() + f.slice(1)}</option>)}
-                </select>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="pm-start">Start Date <span className="text-destructive">*</span></Label>
-                <Input id="pm-start" type="date" value={startDate} onChange={e => setStartDate(e.target.value)} required className="border-border bg-background text-foreground focus-visible:ring-ring" />
-              </div>
-            </div>
+          <div className="mt-4 space-y-4">
+            <PmScheduleFields
+              form={form}
+              assets={assets}
+              sites={sites}
+              templates={templates}
+              missing={missing}
+              onChange={change}
+            />
           </div>
 
+          {error && (
+            <p
+              role="alert"
+              className="mt-4 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-300"
+            >
+              {error}
+            </p>
+          )}
+
           <DialogFooter className="mt-6 gap-2">
-            <Button type="button" variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
-            <Button type="submit" disabled={saving}>
-              {saving ? 'Creating…' : 'Create Schedule'}
+            <Button type="button" variant="outline" className="min-h-11" onClick={onClose} disabled={saving}>
+              Cancel
+            </Button>
+            {/* Not `disabled` while a request runs: the button would lose the keyboard focus. */}
+            <Button type="submit" className="min-h-11 aria-disabled:opacity-50" disabled={!hasEveryList} aria-disabled={saving}>
+              {saving ? 'Creating…' : 'Create schedule'}
             </Button>
           </DialogFooter>
         </form>

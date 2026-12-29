@@ -57,7 +57,7 @@ export function toCreateWorkOrderRequest(form: WorkOrderForm & { type: WorkOrder
 }
 
 /** The API sends a list inside `data`, although the client types the answer as the list itself. */
-export async function loadChoices(request: Promise<Choice[] & { data?: Choice[] }>): Promise<Choices> {
+export async function loadChoices(request: Promise<(Choice[] & { data?: Choice[] }) | { data?: Choice[] }>): Promise<Choices> {
   try {
     const { data } = await request;
     return data ? { state: 'ready', options: data } : { state: 'failed', options: [] };
