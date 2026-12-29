@@ -1,8 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, LessThanOrEqual, LessThan } from 'typeorm';
-import { CalibrationSchedule, CalibrationScheduleRepository } from '@aiopsxpert/domain';
+import { QueryFailedError, Repository, LessThanOrEqual, LessThan } from 'typeorm';
+import { CalibrationSchedule, CalibrationScheduleRepository, ValidationError } from '@aiopsxpert/domain';
 import { CalibrationScheduleEntity } from '../entities/calibration-schedule.entity';
+
+/** Unique on (tenant_id, asset_id, standard_reference), created by the AddCalibrationTables migration. */
+const UNIQUE_STANDARD_CONSTRAINT = 'UQ_calibration_schedule_tenant_asset_standard';
 
 @Injectable()
 export class TypeOrmCalibrationScheduleRepository implements CalibrationScheduleRepository {
@@ -57,9 +60,15 @@ export class TypeOrmCalibrationScheduleRepository implements CalibrationSchedule
   }
 
   async save(schedule: CalibrationSchedule): Promise<CalibrationSchedule> {
-    const entity = this.mapToEntity(schedule);
-    const saved = await this.repository.save(entity);
-    return this.mapToDomain(saved);
+    try {
+      const saved = await this.repository.save(this.mapToEntity(schedule));
+      return this.mapToDomain(saved);
+    } catch (error) {
+      if (!isStandardTaken(error)) throw error;
+      throw new ValidationError(
+        `This asset already has a calibration schedule for the standard "${schedule.standardReference}".`,
+      );
+    }
   }
 
   async delete(tenantId: string, id: string): Promise<void> {
@@ -102,4 +111,12 @@ export class TypeOrmCalibrationScheduleRepository implements CalibrationSchedule
     entity.isActive = domain.isActive;
     return entity;
   }
+}
+
+function isStandardTaken(error: unknown): boolean {
+  return (
+    error instanceof QueryFailedError &&
+    'constraint' in error.driverError &&
+    error.driverError.constraint === UNIQUE_STANDARD_CONSTRAINT
+  );
 }
