@@ -41,10 +41,10 @@ export class InMemoryPayoutAccountRepository implements PayoutAccountRepository 
   }
 }
 
-/** Puts the accounts and the audit rows back when the work fails, as a rolled back transaction does. */
-export class InMemoryUnitOfWork implements UnitOfWork {
+/** Puts the stored accounts and the audit rows back when the work fails, as a rolled back transaction does. */
+export class InMemoryUnitOfWork<Account> implements UnitOfWork {
   constructor(
-    private readonly accountRepo: InMemoryPayoutAccountRepository,
+    private readonly accountRepo: { stored: Account[] },
     private readonly auditLogRepo: InMemoryAuditLogRepository,
   ) {}
 

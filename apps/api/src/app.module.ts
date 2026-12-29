@@ -368,6 +368,7 @@ import { AssetIdentificationService } from './modules/assets/asset-identificatio
 import { AssetIdentificationController } from './modules/assets/asset-identification.controller';
 import { EhsModule } from './modules/ehs/ehs.module';
 import { PayoutsModule } from './modules/payouts/payouts.module';
+import { VendorBankAccountsModule } from './modules/vendor-bank-accounts/vendor-bank-accounts.module';
 import { LineClearanceModule } from './modules/line-clearance/line-clearance.module';
 import { ContractCreditService } from './modules/contracts/contract-credit.service';
 import { ContractCreditController } from './modules/contracts/contract-credit.controller';
@@ -426,6 +427,7 @@ import { WarehouseService } from './modules/warehouse/warehouse.service';
     EhsModule,
     LineClearanceModule,
     PayoutsModule,
+    VendorBankAccountsModule,
   ],
   controllers: [
     DashboardController,

@@ -338,6 +338,7 @@ export * from './dto/ai-suggestion.dto';
 export * from './dto/breakdown-control-center.dto';
 export * from './dto/breakdown-sla-target.dto';
 export * from './dto/payout-account.dto';
+export * from './dto/vendor-bank-account.dto';
 export * from './dto/work-request.dto';
 export * from './dto/spare-part.dto';
 export * from './dto/spare-part-usage.dto';
