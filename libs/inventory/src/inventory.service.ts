@@ -34,7 +34,8 @@ export class InventoryService {
 
     // 2. Record usage
     const usage: SparePartUsage = {
-      id: createId('usage'),
+      // Ids are plain uuids, never createId('<prefix>'): the spare_part_usage table stores id as uuid.
+      id: createId(),
       tenantId,
       woTaskId: taskId,
       sparePartId: partId,
