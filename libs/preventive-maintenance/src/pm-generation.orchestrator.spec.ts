@@ -77,7 +77,7 @@ const DUE_SCHEDULE: MaintenanceSchedule = {
   isActive: true,
   version: 1,
 };
-const IN_SEVEN_DAYS = new Date('2026-06-07T10:00:00Z');
+const IN_SEVEN_DAYS = new Date('2026-06-07T08:00:00Z');
 
 /** Stand-ins that keep what is saved. Like a database they hand out copies, and one cycle has at most one entry. */
 function pmStore(...dueSchedules: MaintenanceSchedule[]) {
@@ -281,7 +281,7 @@ describe('PmGenerationOrchestrator with due schedules', () => {
     const longMissed = {
       ...DUE_SCHEDULE,
       rrule: null,
-      nextDueDate: new Date('2026-05-11T08:00:00Z'),
+      nextDueDate: new Date('2026-05-10T08:00:00Z'),
     } as unknown as MaintenanceSchedule;
     const store = pmStore(longMissed);
     store.saveSchedule.mockRejectedValueOnce(new Error('no connection'));
@@ -310,6 +310,38 @@ describe('PmGenerationOrchestrator with due schedules', () => {
     expect(store.workOrders.size).toBe(3);
     expect([...store.logs.values()].map(({ status }) => status)).toEqual(['generated', 'generated', 'generated']);
   });
+
+  it('#471 TC2 missed times are passed over', async () => {
+    const run = new Date('2026-05-31T23:10:00Z');
+    const store = pmStore({
+      ...DUE_SCHEDULE,
+      intervalType: IntervalType.Hours,
+      intervalValue: 8,
+      nextDueDate: new Date('2026-05-31T06:00:00Z'),
+    });
+
+    await store.orchestrator.recoverMissedExecutions('tenant_a', run);
+    await store.orchestrator.recoverMissedExecutions('tenant_a', run);
+
+    expect(store.workOrders.size).toBe(1);
+    expect(store.schedules.get('schedule_1')).toMatchObject({
+      nextDueDate: new Date('2026-06-01T06:00:00Z'),
+      lastExecutedDate: run,
+    });
+  });
+
+  it.each([{ rrule: undefined }, { rrule: 'FREQ=WEEKLY' }])(
+    '#471 TC4 a skipped cycle does not move the plan: rule $rrule',
+    async ({ rrule }) => {
+      // A Sunday, three weeks before the run.
+      const store = pmStore({ ...DUE_SCHEDULE, rrule, nextDueDate: new Date('2026-05-10T06:00:00Z') });
+
+      await store.orchestrator.recoverMissedExecutions('tenant_a', NOW);
+
+      expect([...store.logs.values()].map((log) => log.status)).toEqual(['skipped']);
+      expect(store.schedules.get('schedule_1')?.nextDueDate).toEqual(new Date('2026-06-07T06:00:00Z'));
+    },
+  );
 
   it('#406 TC2 one due time gives one work order, also when it is processed again', async () => {
     const store = pmStore(DUE_SCHEDULE);

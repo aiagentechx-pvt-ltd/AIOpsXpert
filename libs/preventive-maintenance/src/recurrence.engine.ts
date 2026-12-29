@@ -1,3 +1,4 @@
+import { isTimeZone } from 'class-validator';
 import { BusinessCalendar, Holiday, MaintenanceSchedule, IntervalType } from '@aiopsxpert/domain';
 import { ShutdownWindow } from '@aiopsxpert/domain';
 import { RRule, rrulestr } from 'rrule';
@@ -16,10 +17,8 @@ export class RecurrenceEngine {
    */
   getNextOccurrences(rruleString: string, after: Date, tz: string, count: number): Date[] {
     const localAfter = toLocalClock(after, tz);
-    const startLine = `DTSTART:${dayjs.utc(localAfter).format('YYYYMMDDTHHmmss[Z]')}\n`;
-    const ruleWithStart = rruleString.includes('DTSTART') ? rruleString : startLine + rruleString;
     // Read without any zone: the library would convert with the time zone of the server.
-    const rule = rrulestr(ruleWithStart.replace(/;TZID=[^:;]+/gi, ''));
+    const rule = rrulestr(withStart(rruleString, localAfter).replace(/;TZID=[^:;]+/gi, ''));
     const inTenYears = dayjs(localAfter).add(10, 'year').toDate();
     return rule
       .between(localAfter, inTenYears, false)
@@ -52,6 +51,38 @@ export class RecurrenceEngine {
     }
 
     return nextDate.toDate();
+  }
+
+  /**
+   * The due time after a cycle that is done: the first planned time after `now`. Planned times count from the due time of
+   * that cycle, so a late run does not move them, and those that passed in between are left out.
+   * A schedule without a due time counts from `now`.
+   */
+  calculateNextPlannedDate(schedule: MaintenanceSchedule, now: Date, tenantTimeZone: string): Date | undefined {
+    // A stored time zone may be older than the check on saving, and an unknown one must not stop the schedule.
+    const tz = isTimeZone(schedule.timezone) ? schedule.timezone : tenantTimeZone;
+    const dueAt = schedule.nextDueDate ?? now;
+
+    if (schedule.rrule) {
+      // A cycle can be done before it is due.
+      const after = dueAt > now ? dueAt : now;
+      const [nextOccurrence] = this.getNextOccurrences(withStart(schedule.rrule, toLocalClock(dueAt, tz)), after, tz, 1);
+      return nextOccurrence;
+    }
+
+    // Such an interval has no planned times.
+    if (schedule.intervalValue < 1) return this.calculateNextDueDate(schedule, now, tz);
+
+    if (schedule.intervalType === IntervalType.Hours) {
+      return addIntervalsUntilAfter(dueAt, schedule.intervalValue * HOUR_IN_MS, now);
+    }
+    // Days are added on the local clock, so that the clock time stays when the clocks change.
+    const localDueAt = addIntervalsUntilAfter(
+      toLocalClock(dueAt, tz),
+      schedule.intervalValue * DAY_IN_MS,
+      toLocalClock(now, tz),
+    );
+    return fromLocalClock(localDueAt, tz);
   }
 
   /**
@@ -180,6 +211,21 @@ export class RecurrenceEngine {
 }
 
 const CLOCK_FORMAT = 'YYYY-MM-DDTHH:mm:ss';
+const HOUR_IN_MS = 60 * 60 * 1000;
+const DAY_IN_MS = 24 * HOUR_IN_MS;
+
+/** The first time after `now` that lies one or more whole intervals after `start`. */
+function addIntervalsUntilAfter(start: Date, intervalInMs: number, now: Date): Date {
+  const passedIntervals = Math.floor((now.getTime() - start.getTime()) / intervalInMs);
+  const intervals = Math.max(passedIntervals + 1, 1);
+  return new Date(start.getTime() + intervals * intervalInMs);
+}
+
+/** The rule with a start, given as a local clock time. A rule that has one keeps it. */
+function withStart(rruleString: string, localStart: Date): string {
+  if (rruleString.includes('DTSTART')) return rruleString;
+  return `DTSTART:${dayjs.utc(localStart).format('YYYYMMDDTHHmmss[Z]')}\n${rruleString}`;
+}
 
 /** What the clock in `tz` shows at a moment, written as if it were UTC. */
 function toLocalClock(time: Date, tz: string): Date {

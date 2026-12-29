@@ -124,6 +124,111 @@ describe('RecurrenceEngine', () => {
     });
   });
 
+  describe('calculateNextPlannedDate', () => {
+    const everyEightHours: MaintenanceSchedule = {
+      id: 'pm1',
+      tenantId: 't1',
+      version: 1,
+      code: 'PM-1',
+      name: 'Lubricate',
+      category: PmCategory.Mechanical,
+      assetId: 'a1',
+      siteId: 's1',
+      checklistTemplateId: 'c1',
+      intervalType: IntervalType.Hours,
+      intervalValue: 8,
+      timezone: 'UTC',
+      nextDueDate: new Date('2026-12-10T06:00:00Z'),
+      dualTriggerMode: 'time_only',
+      requiresLoto: false,
+      requiresPermit: false,
+      status: PmScheduleStatus.Active,
+      autoCreateWorkOrder: true,
+      isActive: true,
+    };
+    const dailyInBerlin: MaintenanceSchedule = {
+      ...everyEightHours,
+      intervalType: IntervalType.Days,
+      intervalValue: 1,
+      timezone: 'Europe/Berlin',
+    };
+    const byRule = (rrule: string) => ({ ...everyEightHours, rrule });
+
+    it.each([
+      { plan: 'an interval', schedule: everyEightHours },
+      { plan: 'a rule without a start', schedule: byRule('FREQ=HOURLY;INTERVAL=8') },
+    ])('#471 TC1 a late run does not move the plan: $plan', ({ schedule }) => {
+      const run = new Date('2026-12-10T06:40:00Z');
+
+      expect(engine.calculateNextPlannedDate(schedule, run, 'UTC')).toEqual(new Date('2026-12-10T14:00:00Z'));
+    });
+
+    it('#471 TC1 a rule for every second week keeps its weeks', () => {
+      // Planned for Thursday 10 December, run in the week between.
+      const run = new Date('2026-12-18T09:00:00Z');
+
+      expect(engine.calculateNextPlannedDate(byRule('FREQ=WEEKLY;INTERVAL=2'), run, 'UTC')).toEqual(
+        new Date('2026-12-24T06:00:00Z'),
+      );
+    });
+
+    it.each([
+      { case: 'two of the day', run: '2026-12-10T23:10:00Z', next: '2026-12-11T06:00:00Z' },
+      { case: 'the run comes at a planned time', run: '2026-12-10T14:00:00Z', next: '2026-12-10T22:00:00Z' },
+      { case: 'those of a year', run: '2027-12-10T23:10:00Z', next: '2027-12-11T06:00:00Z' },
+    ])('#471 TC2 missed times are passed over: $case', ({ run, next }) => {
+      expect(engine.calculateNextPlannedDate(everyEightHours, new Date(run), 'UTC')).toEqual(new Date(next));
+    });
+
+    describe.each(['UTC', 'Asia/Kolkata'])('on a server in %s', (serverTimeZone) => {
+      it.each([
+        { change: 'to summer time', due: '2026-03-28T06:00:00+01:00', next: '2026-03-29T06:00:00+02:00' },
+        { change: 'to winter time', due: '2026-10-24T06:00:00+02:00', next: '2026-10-25T06:00:00+01:00' },
+      ])(`#471 TC3 the clock time stays when the clocks change $change, server in ${serverTimeZone}`, ({ due, next }) => {
+        inTimeZone(serverTimeZone, () => {
+          const dueAt = new Date(due);
+          const run = new Date(dueAt.getTime() + 40 * 60_000);
+
+          expect(engine.calculateNextPlannedDate({ ...dailyInBerlin, nextDueDate: dueAt }, run, 'UTC')).toEqual(new Date(next));
+          expect(
+            engine.calculateNextPlannedDate({ ...dailyInBerlin, nextDueDate: dueAt, rrule: 'FREQ=DAILY' }, run, 'UTC'),
+          ).toEqual(new Date(next));
+        });
+      });
+    });
+
+    it('#471 a cycle that is done before it is due moves on once', () => {
+      const early = new Date('2026-12-09T12:00:00Z');
+
+      expect(engine.calculateNextPlannedDate(everyEightHours, early, 'UTC')).toEqual(new Date('2026-12-10T14:00:00Z'));
+      expect(engine.calculateNextPlannedDate(byRule('FREQ=HOURLY;INTERVAL=8'), early, 'UTC')).toEqual(
+        new Date('2026-12-10T14:00:00Z'),
+      );
+    });
+
+    it('#471 a schedule without a due time counts from the run', () => {
+      const run = new Date('2026-12-10T06:40:00Z');
+
+      expect(engine.calculateNextPlannedDate({ ...everyEightHours, nextDueDate: undefined }, run, 'UTC')).toEqual(
+        new Date('2026-12-10T14:40:00Z'),
+      );
+    });
+
+    it('#471 a stored time zone that does not exist falls back to the one of the tenant', () => {
+      const schedule = { ...dailyInBerlin, timezone: 'Mars/Base', nextDueDate: new Date('2026-03-28T06:00:00+01:00') };
+
+      expect(engine.calculateNextPlannedDate(schedule, new Date('2026-03-28T07:00:00+01:00'), 'Europe/Berlin')).toEqual(
+        new Date('2026-03-29T06:00:00+02:00'),
+      );
+    });
+
+    it('#471 a stored interval below 1 counts from the run', () => {
+      const run = new Date('2026-12-10T06:40:00Z');
+
+      expect(engine.calculateNextPlannedDate({ ...everyEightHours, intervalValue: 0 }, run, 'UTC')).toEqual(run);
+    });
+  });
+
   describe('adjustForCalendar', () => {
     const calendar: BusinessCalendar = {
       id: 'cal1',
