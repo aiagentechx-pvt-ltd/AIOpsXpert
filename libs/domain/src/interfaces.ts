@@ -551,6 +551,14 @@ export interface Asset extends TenantScoped {
   customAttributes?: JsonObject;
   isDeleted?: boolean;
   deletedAt?: Date;
+  /**
+   * `createdAt`, `updatedAt` and `version` are set by the database: filled on a read asset and on
+   * the result of saving a new one, and ignored when saving. The result of saving an existing asset
+   * again can lack them, because the database returns only what changed: read the asset again.
+   */
+  createdAt?: Date;
+  updatedAt?: Date;
+  version?: number;
 }
 
 export type AssetCategoryApprovalStatus = 'draft' | 'active' | 'restricted' | 'retired';

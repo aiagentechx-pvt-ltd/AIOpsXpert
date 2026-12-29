@@ -134,7 +134,11 @@ export class TypeOrmAssetRepository implements AssetRepository {
       nfcTag: entity.nfcTag,
       customAttributes: entity.customAttributes,
       isDeleted: entity.isDeleted,
-      deletedAt: entity.deletedAt
+      deletedAt: entity.deletedAt,
+      // The database sets these three, so mapToEntity leaves them out.
+      createdAt: entity.createdAt,
+      updatedAt: entity.updatedAt,
+      version: entity.version
     };
   }
 
