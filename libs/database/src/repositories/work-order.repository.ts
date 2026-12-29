@@ -132,11 +132,12 @@ export class TypeOrmWorkOrderRepository implements WorkOrderRepository {
     return entities.map((entity) => this.toDomainWorkOrderHistory(entity));
   }
 
-  async countActiveWorkOrders(tenantId: string): Promise<number> {
+  async countActiveWorkOrders(tenantId: string, siteId?: string): Promise<number> {
     const statuses = ['draft', 'created', 'assigned', 'in_progress', 'paused', 'reopened'];
     return this.workOrderRepo.count({
       where: {
         tenantId,
+        ...(siteId && { siteId }),
         status: In(statuses),
       },
     });
@@ -183,11 +184,12 @@ export class TypeOrmWorkOrderRepository implements WorkOrderRepository {
     return { totalCompleted };
   }
 
-  async listActiveWorkOrdersForDashboard(tenantId: string, limit: number): Promise<WorkOrder[]> {
+  async listActiveWorkOrdersForDashboard(tenantId: string, limit: number, siteId?: string): Promise<WorkOrder[]> {
     const statuses = ['created', 'assigned', 'in_progress', 'paused', 'reopened'];
     const entities = await this.workOrderRepo.find({
       where: {
         tenantId,
+        ...(siteId && { siteId }),
         status: In(statuses),
       },
       order: { priority: 'DESC', createdAt: 'DESC' },

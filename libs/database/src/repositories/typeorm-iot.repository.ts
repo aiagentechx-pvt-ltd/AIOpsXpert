@@ -1,4 +1,4 @@
-import { Repository, Between, MoreThan } from 'typeorm';
+import { In, Repository, Between, MoreThan } from 'typeorm';
 import {
   SensorDevice,
   SensorReading,
@@ -251,10 +251,11 @@ export class TypeOrmAssetRiskRepository implements AssetRiskRepository {
     return entity ? this.toDomain(entity) : null;
   }
 
-  async countHighRisk(tenantId: string): Promise<number> {
+  async countHighRisk(tenantId: string, assetIds?: string[]): Promise<number> {
     return await this.repo.count({
       where: {
         tenantId,
+        ...(assetIds && { assetId: In(assetIds) }),
         probabilityOfFailure: MoreThan(0.7),
       },
     });

@@ -27,7 +27,8 @@ export interface ConditionThresholdRepository {
 export interface AssetRiskRepository {
   upsert(risk: AssetRiskScore): Promise<AssetRiskScore>;
   findByAsset(tenantId: string, assetId: string): Promise<AssetRiskScore | null>;
-  countHighRisk(tenantId: string): Promise<number>;
+  /** With asset ids, only the scores of those assets; none for an empty list. */
+  countHighRisk(tenantId: string, assetIds?: string[]): Promise<number>;
 }
 
 export interface SensorAlertRepository {

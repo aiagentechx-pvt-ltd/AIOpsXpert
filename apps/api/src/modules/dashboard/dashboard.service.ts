@@ -17,11 +17,22 @@ import {
   DowntimeRepository,
   WorkOrderType,
   WorkOrderStatus,
+  EntityNotFoundError,
+  type DowntimeRecord,
 } from '@aiopsxpert/domain';
 import { AssignmentEngine } from '@aiopsxpert/assignment';
 import { calculateMTTR, calculateMTBF } from '@aiopsxpert/reporting';
 import { DashboardResponse } from '@aiopsxpert/api-contracts';
 import { CacheService, cacheKey, CACHE_TTL } from '@aiopsxpert/cache';
+
+/** The figures that come from the assets, of the tenant or of one site. */
+interface AssetFigures {
+  totalAssets: number;
+  activeSites: number;
+  highRiskCount: number;
+  downtime: DowntimeRecord[];
+  monthlyCost: number;
+}
 
 @Injectable()
 export class DashboardService {
@@ -39,8 +50,10 @@ export class DashboardService {
     private readonly tenantContext: TenantContext,
   ) {}
 
-  async getMetrics(siteId?: string): Promise<DashboardResponse> {
+  /** The figures of the tenant, or of one of its sites. Fails when the tenant does not have the site. */
+  async getMetrics(requestedSiteId?: string): Promise<DashboardResponse> {
     const tenantId = this.tenantContext.tenantId;
+    const siteId = requestedSiteId && (await this.findSiteId(tenantId, requestedSiteId));
     const ck = cacheKey.dashboard(siteId ? `${tenantId}:${siteId}` : tenantId);
 
     return this.cache.getOrSet(ck, () => this.fetchMetrics(tenantId, siteId), CACHE_TTL.dashboardMetrics);
@@ -52,41 +65,57 @@ export class DashboardService {
     await this.cache.flush(`dashboard:${tenantId}`);
   }
 
+  /** The id as it is stored: a request may write it in capitals, which would match no asset. */
+  private async findSiteId(tenantId: string, requestedSiteId: string): Promise<string> {
+    const site = await this.siteRepo.findById(tenantId, requestedSiteId);
+    if (!site) throw new EntityNotFoundError('Site', requestedSiteId);
+    return site.id;
+  }
+
+  private async readTenantFigures(tenantId: string, downtimeSince: Date): Promise<AssetFigures> {
+    const [totalAssets, activeSites, highRiskCount, downtime, monthlyCost] = await Promise.all([
+      this.assetRepo.countByTenant(tenantId),
+      this.siteRepo.countActive(tenantId),
+      this.riskRepo.countHighRisk(tenantId),
+      this.downtimeRepo.findByTenantSince(tenantId, downtimeSince),
+      this.assetRepo.sumOwnershipCostByTenant(tenantId),
+    ]);
+    return { totalAssets, activeSites, highRiskCount, downtime, monthlyCost };
+  }
+
+  private async readSiteFigures(tenantId: string, siteId: string, downtimeSince: Date): Promise<AssetFigures> {
+    const [tenantAssets, tenantDowntime] = await Promise.all([
+      this.assetRepo.listAllByTenant(tenantId),
+      this.downtimeRepo.findByTenantSince(tenantId, downtimeSince),
+    ]);
+    const assets = tenantAssets.filter((asset) => asset.siteId === siteId);
+    const assetIds = new Set(assets.map((asset) => asset.id));
+    // Whole hundredths, because adding fractions drifts from the sum that the database makes for the tenant.
+    const costInHundredths = assets.reduce((sum, asset) => sum + Math.round((asset.ownershipCostPerMonth ?? 0) * 100), 0);
+
+    return {
+      totalAssets: assets.length,
+      activeSites: 1,
+      highRiskCount: await this.riskRepo.countHighRisk(tenantId, [...assetIds]),
+      downtime: tenantDowntime.filter((record) => assetIds.has(record.assetId)),
+      monthlyCost: costInHundredths / 100,
+    };
+  }
+
   private async fetchMetrics(tenantId: string, siteId?: string): Promise<DashboardResponse> {
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 
-    let [
-      totalAssets,
-      activeSites,
-      slaComplianceValue,
-      activeCount,
-      slaWarningCount,
-      activeWorkOrders,
-      sessions,
-      users,
-      highRiskCount,
-      workerLoadItems,
-      recentDowntime,
-      totalMonthlyAssetCost,
-    ] = await Promise.all([
-      this.assetRepo.countByTenant(tenantId),
-      this.siteRepo.countActive(tenantId),
-      this.woRepo.calculateSlaCompliance(tenantId),
-      this.woRepo.countActiveWorkOrders(tenantId),
-      this.woRepo.countSlaWarnings(tenantId),
-      this.woRepo.listActiveWorkOrdersForDashboard(tenantId, 100),
-      this.workforceRepo.listActiveSessions(tenantId),
-      this.workforceRepo.listUsersByTenant(tenantId),
-      this.riskRepo.countHighRisk(tenantId),
-      this.taskRepo.listActiveWorkerLoads(tenantId),
-      this.downtimeRepo.findByTenantSince(tenantId, thirtyDaysAgo),
-      this.assetRepo.sumOwnershipCostByTenant(tenantId),
-    ]);
-
-    if (siteId) {
-      activeWorkOrders = activeWorkOrders.filter((wo) => wo.siteId === siteId);
-      activeCount = activeWorkOrders.length;
-    }
+    const [figures, slaComplianceValue, activeCount, slaWarningCount, activeWorkOrders, sessions, users, workerLoadItems] =
+      await Promise.all([
+        siteId ? this.readSiteFigures(tenantId, siteId, thirtyDaysAgo) : this.readTenantFigures(tenantId, thirtyDaysAgo),
+        this.woRepo.calculateSlaCompliance(tenantId),
+        this.woRepo.countActiveWorkOrders(tenantId, siteId),
+        this.woRepo.countSlaWarnings(tenantId),
+        this.woRepo.listActiveWorkOrdersForDashboard(tenantId, 100, siteId),
+        this.workforceRepo.listActiveSessions(tenantId),
+        this.workforceRepo.listUsersByTenant(tenantId),
+        this.taskRepo.listActiveWorkerLoads(tenantId),
+      ]);
 
     // Current downtime: sum of hours that breakdown/corrective WOs have been open.
     const breakdownTypes = new Set<WorkOrderType>([WorkOrderType.Breakdown]);
@@ -113,23 +142,23 @@ export class DashboardService {
     const idleSessionUserIds = new Set(sessions.map((s) => s.userId));
 
     const totalPeriodMinutes = 30 * 24 * 60;
-    const mttrMinutes = Math.round(calculateMTTR(recentDowntime));
-    const mtbfMinutes = Math.round(calculateMTBF(recentDowntime, totalPeriodMinutes));
+    const mttrMinutes = Math.round(calculateMTTR(figures.downtime));
+    const mtbfMinutes = Math.round(calculateMTBF(figures.downtime, totalPeriodMinutes));
 
     return {
       metrics: {
-        totalAssets,
-        activeSites,
+        totalAssets: figures.totalAssets,
+        activeSites: figures.activeSites,
         currentDowntime,
         slaCompliance,
         activeWorkOrders: activeCount,
         idleWorkers: sessions.length,
         slaWarnings: slaWarningCount,
         failedIntegrations: 0, // Requires IntegrationLogRepository — tracked in FEATURES.md
-        predictiveRiskCount: highRiskCount,
+        predictiveRiskCount: figures.highRiskCount,
         mttrMinutes,
         mtbfMinutes,
-        totalMonthlyAssetCost,
+        totalMonthlyAssetCost: figures.monthlyCost,
       },
       workerLoad: users.slice(0, 5).map((u) => ({
         userId: u.id,
