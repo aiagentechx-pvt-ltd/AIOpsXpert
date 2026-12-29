@@ -360,11 +360,14 @@ describe('Vendor payouts', () => {
       expect((await payoutAccountRepo.findActive(TENANT_ID))?.id).toBe(newer.id);
     });
 
-    /** Other test files run at the same time, so this can also count one of their connections. */
+    /**
+     * Matches the alias at the start of the query, because PostgreSQL keeps only the first 1,023 bytes.
+     * Other test files run at the same time, so this can also count one of their connections.
+     */
     async function countWaitingForPayoutAccount(): Promise<number> {
       const rows = await AppDataSource.query(
         `SELECT pid FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'
-           AND query LIKE '%tenant_payout_account%'`,
+           AND query LIKE '%TenantPayoutAccountEntity%'`,
       );
       return rows.length;
     }
