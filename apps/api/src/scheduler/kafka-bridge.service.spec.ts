@@ -88,7 +88,7 @@ describe('KafkaBridgeService', () => {
     expect(jobs.map((job) => job.id)).toEqual([jobId]);
   });
 
-  it('#353 TC2 the same event gives the same job id', async () => {
+  it('#353 TC2 the same event gives the same job id, and another event a different one', async () => {
     const bus = makeBus();
     const queue = makeQueue();
     new KafkaBridgeService(bus as never, queue).onModuleInit();
