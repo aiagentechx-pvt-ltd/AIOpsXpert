@@ -898,6 +898,8 @@ Health check endpoint (no auth required).
 | `404` | `NotFoundError` | `ERROR_NOT_FOUND` | Entity not found |
 | `409` | `VersionConflictError` | `ERROR_VERSION_CONFLICT` | Optimistic concurrency conflict |
 | `409` | `InsufficientStockError` | `ERROR_INSUFFICIENT_STOCK` | Fewer pieces of a part in stock than asked for |
+| `413` | | `ERROR_PAYLOAD_TOO_LARGE` | The request body is too large |
+| `415` | | `ERROR_UNSUPPORTED_MEDIA_TYPE` | The character set or encoding of the request body is not supported |
 | `429` | `RateLimitError` | `ERROR_RATE_LIMITED` | Too many requests |
 | `500` | `InternalError` | `ERROR_INTERNAL` | Unexpected server error |
 
