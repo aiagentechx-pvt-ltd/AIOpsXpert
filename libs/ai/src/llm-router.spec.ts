@@ -43,10 +43,11 @@ const answerThatIsNoJson = async () => new Response(`${API_KEY} ?`, { status: 20
 describe('LlmRouter', () => {
   const kms = new EnvKmsClient(randomBytes(32).toString('base64'));
   const fetchStandIn = vi.fn<typeof fetch>();
-  /** Gives the router the tenant's data key. */
+  /** Null means that no data encryption key is stored. */
   const loadDek = vi.fn<() => Promise<Buffer | null>>();
   const savedUnderAnotherDek = new Set<AiProviderName>();
   const inactive = new Set<AiProviderName>();
+  const overItsCostLimit = new Set<AiProviderName>();
   let wrappedDek: Buffer;
   let loggedStatuses: AiUsageStatus[];
 
@@ -56,6 +57,7 @@ describe('LlmRouter', () => {
     loadDek.mockReset().mockImplementation(async () => wrappedDek);
     savedUnderAnotherDek.clear();
     inactive.clear();
+    overItsCostLimit.clear();
     fetchStandIn.mockReset();
     vi.stubGlobal('fetch', fetchStandIn);
   });
@@ -84,6 +86,7 @@ describe('LlmRouter', () => {
           apiKeyCiphertext: (savedUnderAnotherDek.has(provider) ? anotherCipher : cipher).encrypt(API_KEY),
           endpointUrl: `https://${provider}.test`,
           isActive: !inactive.has(provider),
+          costCapMonthly: overItsCostLimit.has(provider) ? 0 : undefined,
         }),
       ]),
     );
@@ -106,6 +109,7 @@ describe('LlmRouter', () => {
           loggedStatuses.push(entry.status);
           return { ...entry, id: loggedStatuses.length };
         },
+        monthToDateCost: async () => 0,
       }),
       kms,
       loadDek,
@@ -248,6 +252,7 @@ describe('LlmRouter', () => {
     message: `The saved key for ${provider} cannot be read. An admin must enter it again in the AI settings.`,
   });
 
+  // `complete` has the cases #307 TC1, TC2 and TC3; the same cases for `embed` are #307 TC5.
   describe.each([
     { method: 'complete', testCase: { named: 'TC1', nextStep: 'TC2', failure: 'TC3' }, call: complete, answer: { text: 'pong' } },
     { method: 'embed', testCase: { named: 'TC5', nextStep: 'TC5', failure: 'TC5' }, call: embed, answer: [0.5] },
@@ -288,6 +293,15 @@ describe('LlmRouter', () => {
       expect(await errorOf(call(router))).toBe(failure);
       expect(fetchStandIn).not.toHaveBeenCalled();
     });
+  });
+
+  it('#307 a later step over its cost limit does not hide the unreadable key', async () => {
+    savedUnderAnotherDek.add('self-hosted');
+    overItsCostLimit.add('openai');
+
+    await expect(complete(await routerWith('self-hosted', 'openai'))).rejects.toMatchObject(unreadableKeyOf('self-hosted'));
+
+    expect(loggedStatuses).toEqual(['error', 'cost_capped']);
   });
 
   it.each([

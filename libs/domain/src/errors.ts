@@ -87,7 +87,7 @@ export class AiCredentialNotFoundError extends DomainError {
   }
 }
 
-/** Thrown when the tenant's data key does not open a saved provider key, so only entering the key again helps. */
+/** Thrown when the tenant has no data encryption key, or it does not open a saved provider key, so only entering the key again helps. */
 export class AiCredentialUnreadableError extends DomainError {
   constructor(provider: string) {
     super(

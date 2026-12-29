@@ -80,7 +80,7 @@ export class LlmRouter {
     private readonly routingRepo: TenantAiRoutingRepository,
     private readonly usageLogRepo: TenantAiUsageLogRepository,
     private readonly kms: KmsClient,
-    /** The tenant's wrapped data key, or null when none is stored. */
+    /** The tenant's wrapped data encryption key, or null when none is stored. */
     private readonly tenantDekResolver: (tenantId: string) => Promise<Buffer | null>,
     private readonly pricingResolver: PricingResolver = new FallbackPricingResolver(),
   ) {}
@@ -197,6 +197,7 @@ export class LlmRouter {
       throw new AiRoutingNotConfiguredError(tenantId, featureKey);
     }
 
+    // Set only while the last failed step had an unreadable key: as in `complete`, the last failure decides.
     let unreadableKeyError: AiCredentialUnreadableError | undefined;
 
     for (const step of chain) {
@@ -227,7 +228,6 @@ export class LlmRouter {
       }
     }
 
-    // As in `complete`, the last failure decides.
     throw unreadableKeyError ?? new Error(`No embedding-capable provider available for ${featureKey}`);
   }
 
@@ -252,6 +252,7 @@ export class LlmRouter {
     try {
       return cipher.decryptToString(credential.apiKeyCiphertext);
     } catch {
+      // The error of the cipher says nothing that helps, so it is left out on purpose.
       throw new AiCredentialUnreadableError(credential.provider);
     }
   }
