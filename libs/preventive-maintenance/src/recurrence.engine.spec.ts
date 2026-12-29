@@ -1,5 +1,13 @@
 import { RecurrenceEngine } from './recurrence.engine';
-import { BusinessCalendar, Holiday, ShutdownWindow, MaintenanceSchedule, IntervalType, PmCategory, PmScheduleStatus } from '@aiopsxpert/domain';
+import {
+  BusinessCalendar,
+  Holiday,
+  ShutdownWindow,
+  MaintenanceSchedule,
+  IntervalType,
+  PmCategory,
+  PmScheduleStatus,
+} from '@aiopsxpert/domain';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
@@ -72,55 +80,115 @@ describe('RecurrenceEngine', () => {
       workDays: [1, 2, 3, 4, 5], // Mon-Fri
       workStartTime: '09:00',
       workEndTime: '17:00',
-      is24x7: false
+      is24x7: false,
     };
 
     it('should shift weekend date to Monday', () => {
       const saturday = new Date('2026-05-09T10:00:00Z'); // Saturday
       const adjusted = engine.adjustForCalendar(saturday, calendar, [], []);
-      expect(adjusted.getDay()).toBe(1); // Monday
+      expect(adjusted.getUTCDay()).toBe(1); // Monday
       expect(adjusted.toISOString()).toBe('2026-05-11T10:00:00.000Z');
     });
 
     it('should skip over holidays', () => {
       const monday = new Date('2026-05-11T10:00:00Z');
       const holidays: Holiday[] = [
-        { id: 'h1', tenantId: 't1', calendarId: 'cal1', date: new Date('2026-05-11T00:00:00Z'), name: 'Holiday', isHalfDay: false }
+        {
+          id: 'h1',
+          tenantId: 't1',
+          calendarId: 'cal1',
+          date: new Date('2026-05-11T00:00:00Z'),
+          name: 'Holiday',
+          isHalfDay: false,
+        },
       ];
       const adjusted = engine.adjustForCalendar(monday, calendar, holidays, []);
       expect(adjusted.toISOString()).toBe('2026-05-12T10:00:00.000Z'); // Tuesday
     });
 
+    describe('with a holiday on Monday 11 May 2026 in Asia/Kolkata', () => {
+      const kolkataCalendar: BusinessCalendar = { ...calendar, timezone: 'Asia/Kolkata' };
+      // The entity types the date as Date, but the database driver gives a date column as text.
+      const holidayAsText = '2026-05-11' as unknown as Date;
+      const holidayAsDate = new Date('2026-05-11T00:00:00Z');
+
+      const holidayOn = (date: Date): Holiday => ({
+        id: 'h1',
+        tenantId: 't1',
+        calendarId: 'cal1',
+        date,
+        name: 'Holiday',
+        isHalfDay: false,
+      });
+
+      it.each([
+        { hour: '03:00', form: 'text', holidayDate: holidayAsText },
+        { hour: '03:00', form: 'a Date', holidayDate: holidayAsDate },
+        { hour: '10:00', form: 'text', holidayDate: holidayAsText },
+        { hour: '10:00', form: 'a Date', holidayDate: holidayAsDate },
+      ])('#357 TC1 a date on a holiday moves to the next day at $hour, holiday as $form', ({ hour, holidayDate }) => {
+        const monday = new Date(`2026-05-11T${hour}:00+05:30`);
+
+        const adjusted = engine.adjustForCalendar(monday, kolkataCalendar, [holidayOn(holidayDate)], []);
+
+        expect(adjusted).toEqual(new Date(`2026-05-12T${hour}:00+05:30`));
+      });
+
+      it.each([
+        { form: 'text', holidayDate: holidayAsText },
+        { form: 'a Date', holidayDate: holidayAsDate },
+      ])('#357 TC2 the day after a holiday stays, holiday as $form', ({ holidayDate }) => {
+        const tuesday = new Date('2026-05-12T03:00:00+05:30');
+
+        const adjusted = engine.adjustForCalendar(tuesday, kolkataCalendar, [holidayOn(holidayDate)], []);
+
+        expect(adjusted).toEqual(tuesday);
+      });
+
+      it('#357 a date on a half-day holiday stays', () => {
+        const monday = new Date('2026-05-11T10:00:00+05:30');
+        const halfDayHoliday = { ...holidayOn(holidayAsDate), isHalfDay: true };
+
+        const adjusted = engine.adjustForCalendar(monday, kolkataCalendar, [halfDayHoliday], []);
+
+        expect(adjusted).toEqual(monday);
+      });
+    });
+
     it('should shift past shutdown windows', () => {
-       const wednesday = new Date('2026-05-13T10:00:00Z');
-       const shutdowns: ShutdownWindow[] = [
-         {
-           id: 'sd1', tenantId: 't1', siteId: 's1', name: 'Plant Maint',
-           startDate: new Date('2026-05-12T00:00:00Z'),
-           endDate: new Date('2026-05-15T23:59:59Z'), // Ends Friday night
-           reason: 'Annual', isRecurring: false
-         }
-       ];
-       const adjusted = engine.adjustForCalendar(wednesday, calendar, [], shutdowns);
-       // Should skip to Saturday, then weekend logic pushes to Monday
-       expect(adjusted.toISOString()).toBe('2026-05-18T00:00:00.000Z'); // Monday May 18
+      const wednesday = new Date('2026-05-13T10:00:00Z');
+      const shutdowns: ShutdownWindow[] = [
+        {
+          id: 'sd1',
+          tenantId: 't1',
+          siteId: 's1',
+          name: 'Plant Maint',
+          startDate: new Date('2026-05-12T00:00:00Z'),
+          endDate: new Date('2026-05-15T23:59:59Z'), // Ends Friday night
+          reason: 'Annual',
+          isRecurring: false,
+        },
+      ];
+      const adjusted = engine.adjustForCalendar(wednesday, calendar, [], shutdowns);
+      // Should skip to Saturday, then weekend logic pushes to Monday
+      expect(adjusted.toISOString()).toBe('2026-05-18T00:00:00.000Z'); // Monday May 18
     });
   });
 
   describe('forecast', () => {
     it('should forecast dates based on interval', () => {
-       const schedule: Partial<MaintenanceSchedule> = {
-         intervalType: IntervalType.Days,
-         intervalValue: 10,
-       };
-       const from = new Date('2026-05-01T00:00:00Z');
-       const to = new Date('2026-05-31T00:00:00Z');
-       const dates = engine.forecast(schedule as MaintenanceSchedule, from, to, 'UTC');
+      const schedule: Partial<MaintenanceSchedule> = {
+        intervalType: IntervalType.Days,
+        intervalValue: 10,
+      };
+      const from = new Date('2026-05-01T00:00:00Z');
+      const to = new Date('2026-05-31T00:00:00Z');
+      const dates = engine.forecast(schedule as MaintenanceSchedule, from, to, 'UTC');
 
-       expect(dates.length).toBe(3);
-       expect(dates[0].toISOString()).toBe('2026-05-11T00:00:00.000Z');
-       expect(dates[1].toISOString()).toBe('2026-05-21T00:00:00.000Z');
-       expect(dates[2].toISOString()).toBe('2026-05-31T00:00:00.000Z');
+      expect(dates.length).toBe(3);
+      expect(dates[0].toISOString()).toBe('2026-05-11T00:00:00.000Z');
+      expect(dates[1].toISOString()).toBe('2026-05-21T00:00:00.000Z');
+      expect(dates[2].toISOString()).toBe('2026-05-31T00:00:00.000Z');
     });
   });
 });

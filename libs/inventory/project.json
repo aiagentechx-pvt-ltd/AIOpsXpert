@@ -1,0 +1,8 @@
+{
+  "name": "inventory",
+  "projectType": "library",
+  "sourceRoot": "libs/inventory/src",
+  "targets": {
+    "test": { "executor": "nx:run-commands", "options": { "command": "vitest run libs/inventory" } }
+  }
+}
