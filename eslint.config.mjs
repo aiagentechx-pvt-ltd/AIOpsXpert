@@ -28,8 +28,8 @@ const tooManyParamsSelectors = [
 // R22 / AGENTS.md Architecture Boundary: business libraries stay free of
 // frameworks and infrastructure. The library list matches the domain, auth and
 // pure engine rules in .dependency-cruiser.cjs, plus the business libraries
-// AGENTS.md names; keep both lists in step when one changes. dependency-cruiser
-// checks the resolved files and require() too, but does not see an import that is
+// AGENTS.md names. Keep the libraries and the packages in step with that file.
+// dependency-cruiser checks the resolved files and require() too, but does not see an import that is
 // used only as a type. This rule does.
 const BUSINESS_LIBRARY_FILES = [
   'domain',

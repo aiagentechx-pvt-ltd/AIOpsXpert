@@ -69,7 +69,7 @@ module.exports = {
       name: 'pure-engines-no-infra',
       severity: 'error',
       comment:
-        'Pure business engines (workflow, assignment, audit, preventive-maintenance, calibration, reporting, inventory, notification, feature-flags, predictive, gps) must not import NestJS, TypeORM, HTTP server, message brokers, Redis, or libs/database. They depend only on libs/domain and pure utility libraries.',
+        'Pure business engines (workflow, assignment, audit, preventive-maintenance, calibration, reporting, inventory, notification, feature-flags, predictive, gps) must not import NestJS, TypeORM, HTTP server, message brokers, Redis, or libs/database. They depend only on libs/domain and pure utility libraries. libs/cache is not one of them: it is an infrastructure adapter (ADR-0002).',
       from: {
         path: '^libs/(workflow|assignment|audit|preventive-maintenance|calibration|reporting|inventory|notification|feature-flags|predictive|gps|iot|migration|integration|billing)/',
       },
@@ -154,6 +154,7 @@ module.exports = {
         '\\.integration\\.ts$',
       ],
     },
+    // A package missing here, or matched by `exclude`, is not in the graph, and the rules that forbid it never fire.
     includeOnly: {
       path: ['^libs/', '^apps/', FRAMEWORK_AND_INFRASTRUCTURE_PACKAGES],
     },
