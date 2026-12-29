@@ -29,12 +29,7 @@ export class AzureOpenAiProvider implements LlmProvider {
   async complete(req: LlmRequest, ctx: ProviderInvokeContext): Promise<LlmResponse> {
     const start = Date.now();
     if (!ctx.endpointUrl) {
-      throw new LlmProviderError(
-        'Azure OpenAI requires endpointUrl (the resource base URL)',
-        'azure-openai',
-        400,
-        false,
-      );
+      throw new LlmProviderError('Azure OpenAI requires endpointUrl (the resource base URL)', 'azure-openai', 400, false);
     }
     const apiVersion = process.env.AZURE_OPENAI_API_VERSION ?? DEFAULT_API_VERSION;
     const url =
@@ -55,13 +50,7 @@ export class AzureOpenAiProvider implements LlmProvider {
     });
 
     if (!res.ok) {
-      const text = await res.text().catch(() => '');
-      throw new LlmProviderError(
-        `Azure OpenAI ${res.status}: ${text.slice(0, 500)}`,
-        'azure-openai',
-        res.status,
-        isRetryableStatus(res.status),
-      );
+      throw new LlmProviderError(`Azure OpenAI ${res.status}`, 'azure-openai', res.status, isRetryableStatus(res.status));
     }
 
     const json: any = await res.json();
@@ -98,9 +87,8 @@ export class AzureOpenAiProvider implements LlmProvider {
       body: JSON.stringify({ input: text }),
     });
     if (!res.ok) {
-      const body = await res.text().catch(() => '');
       throw new LlmProviderError(
-        `Azure OpenAI embeddings ${res.status}: ${body.slice(0, 500)}`,
+        `Azure OpenAI embeddings ${res.status}`,
         'azure-openai',
         res.status,
         isRetryableStatus(res.status),

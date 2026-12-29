@@ -23,9 +23,7 @@ export class GeminiProvider implements LlmProvider {
     const start = Date.now();
     const url = `${ctx.endpointUrl ?? DEFAULT_ENDPOINT}/v1beta/models/${encodeURIComponent(req.model)}:generateContent`;
 
-    const systemInstruction = req.messages
-      .filter((m) => m.role === 'system')
-      .map((m) => ({ parts: [{ text: m.content }] }))[0];
+    const systemInstruction = req.messages.filter((m) => m.role === 'system').map((m) => ({ parts: [{ text: m.content }] }))[0];
 
     const contents = req.messages
       .filter((m) => m.role !== 'system')
@@ -51,13 +49,7 @@ export class GeminiProvider implements LlmProvider {
     });
 
     if (!res.ok) {
-      const text = await res.text().catch(() => '');
-      throw new LlmProviderError(
-        `Gemini API ${res.status}: ${text.slice(0, 500)}`,
-        'gemini',
-        res.status,
-        isRetryableStatus(res.status),
-      );
+      throw new LlmProviderError(`Gemini API ${res.status}`, 'gemini', res.status, isRetryableStatus(res.status));
     }
 
     const json: any = await res.json();
@@ -87,13 +79,7 @@ export class GeminiProvider implements LlmProvider {
       body: JSON.stringify({ content: { parts: [{ text }] } }),
     });
     if (!res.ok) {
-      const body = await res.text().catch(() => '');
-      throw new LlmProviderError(
-        `Gemini embeddings ${res.status}: ${body.slice(0, 500)}`,
-        'gemini',
-        res.status,
-        isRetryableStatus(res.status),
-      );
+      throw new LlmProviderError(`Gemini embeddings ${res.status}`, 'gemini', res.status, isRetryableStatus(res.status));
     }
     const json: any = await res.json();
     return json.embedding?.values ?? [];
