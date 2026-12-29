@@ -132,7 +132,7 @@ export function UsageTab() {
       <Card className="glass border-border">
         <CardHeader className="pb-3 flex flex-row items-center justify-between">
           <div>
-            <CardTitle className="text-base text-white">Spend by credential (this month)</CardTitle>
+            <CardTitle className="text-base text-foreground">Spend by credential (this month)</CardTitle>
             <CardDescription className="text-xs">
               Hard caps are enforced server-side; the router skips a credential once it hits its monthly limit.
             </CardDescription>
@@ -157,7 +157,7 @@ export function UsageTab() {
                   <div key={credId} className="bg-background border border-border rounded-lg p-3">
                     <div className="flex items-center justify-between gap-2 mb-2">
                       <div className="min-w-0 flex-1">
-                        <div className="font-medium text-sm text-white truncate">
+                        <div className="font-medium text-sm text-foreground truncate">
                           {cred
                             ? `${cred.provider}${cred.accountLabel ? ` · ${cred.accountLabel}` : ''}`
                             : '(deleted credential)'}
@@ -167,7 +167,7 @@ export function UsageTab() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="font-semibold text-white">${stats.spend.toFixed(4)}</div>
+                        <div className="font-semibold text-foreground">${stats.spend.toFixed(4)}</div>
                         {cap != null && <div className="text-xs text-muted-foreground">of ${cap.toFixed(2)} cap</div>}
                       </div>
                     </div>
@@ -187,7 +187,7 @@ export function UsageTab() {
       {/* ── recent calls ──────────────────────────────────────────────── */}
       <Card className="glass border-border">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base text-white">Recent calls</CardTitle>
+          <CardTitle className="text-base text-foreground">Recent calls</CardTitle>
           <CardDescription className="text-xs">Latest 200 entries across all features.</CardDescription>
         </CardHeader>
         <CardContent className="p-0">
@@ -242,7 +242,7 @@ function SummaryCard({ icon, label, value }: { icon: React.ReactNode; label: str
         <div className="p-2.5 rounded-xl bg-background border border-border">{icon}</div>
         <div>
           <p className="text-xs text-muted-foreground">{label}</p>
-          <p className="text-2xl font-bold text-white">{value}</p>
+          <p className="text-2xl font-bold text-foreground">{value}</p>
         </div>
       </CardContent>
     </Card>

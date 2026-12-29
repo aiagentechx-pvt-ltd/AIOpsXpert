@@ -232,7 +232,7 @@ function FeatureChainEditor({
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <CardTitle className="text-base text-white">{feature.label}</CardTitle>
+            <CardTitle className="text-base text-foreground">{feature.label}</CardTitle>
             <CardDescription className="text-xs">{feature.description}</CardDescription>
           </div>
           <div className="flex items-center gap-2">

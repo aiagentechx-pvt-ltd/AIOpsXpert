@@ -69,7 +69,7 @@ export function CalibrationDashboard({ data, loading }: CalibrationDashboardProp
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-white font-heading">
+            <div className="text-3xl font-bold text-foreground font-heading">
               {metric.value}
               {metric.title === 'Compliance Rate' && '%'}
             </div>
