@@ -1,7 +1,7 @@
 import { Injectable, Inject, Logger } from '@nestjs/common';
-import { 
-  OEE_REPOSITORY, 
-  OeeRepository, 
+import {
+  OEE_REPOSITORY,
+  OeeRepository,
   OeeRecord,
   ASSET_REPOSITORY,
   AssetRepository,
@@ -13,7 +13,7 @@ import {
   PRODUCTION_RUN_REPOSITORY,
   ProductionRunRepository,
   ProductionRun,
-  TenantContext
+  TenantContext,
 } from '@aiopsxpert/domain';
 import { v4 as uuidv4 } from 'uuid';
 import { LogDowntimeRequest, LogProductionRunRequest } from '@aiopsxpert/api-contracts';
@@ -31,7 +31,7 @@ export class OeeService {
     private readonly downtimeRepository: DowntimeRepository,
     @Inject(PRODUCTION_RUN_REPOSITORY)
     private readonly productionRunRepository: ProductionRunRepository,
-    private readonly tenantContext: TenantContext
+    private readonly tenantContext: TenantContext,
   ) {}
 
   private get tenantId(): string {
@@ -46,21 +46,21 @@ export class OeeService {
     const to = new Date();
     const from = new Date();
     from.setDate(from.getDate() - days);
-    
+
     // In a real implementation, this would aggregate by period
     // For now, we fetch daily records and group them in memory or return as is
     const records = await this.oeeRepository.findSummary(this.tenantId, undefined, from, to);
-    const assetRecords = records.filter(r => r.assetId === assetId);
-    
+    const assetRecords = records.filter((r) => r.assetId === assetId);
+
     // Sort chronologically
     assetRecords.sort((a, b) => a.date.getTime() - b.date.getTime());
-    
-    return assetRecords.map(r => ({
+
+    return assetRecords.map((r) => ({
       date: r.date.toISOString().split('T')[0],
       oee: r.oee,
       availability: r.availability,
       performance: r.performance,
-      quality: r.quality
+      quality: r.quality,
     }));
   }
 
@@ -97,9 +97,12 @@ export class OeeService {
     const records = await this.oeeRepository.findSummary(this.tenantId, undefined, from, to);
 
     const assets = await this.assetRepository.listAllByTenant(this.tenantId);
-    const assetMap = new Map(assets.map(a => [a.id, a]));
+    const assetMap = new Map(assets.map((a) => [a.id, a]));
 
-    const groups = new Map<string, { oeeSum: number; count: number; availability: number; performance: number; quality: number }>();
+    const groups = new Map<
+      string,
+      { oeeSum: number; count: number; availability: number; performance: number; quality: number }
+    >();
 
     for (const record of records) {
       const asset = assetMap.get(record.assetId);
@@ -114,14 +117,16 @@ export class OeeService {
       });
     }
 
-    return Array.from(groups.entries()).map(([key, data]) => ({
-      group: key,
-      avgOee: Number((data.oeeSum / data.count).toFixed(1)),
-      avgAvailability: Number((data.availability / data.count).toFixed(1)),
-      avgPerformance: Number((data.performance / data.count).toFixed(1)),
-      avgQuality: Number((data.quality / data.count).toFixed(1)),
-      recordCount: data.count,
-    })).sort((a, b) => b.avgOee - a.avgOee);
+    return Array.from(groups.entries())
+      .map(([key, data]) => ({
+        group: key,
+        avgOee: Number((data.oeeSum / data.count).toFixed(1)),
+        avgAvailability: Number((data.availability / data.count).toFixed(1)),
+        avgPerformance: Number((data.performance / data.count).toFixed(1)),
+        avgQuality: Number((data.quality / data.count).toFixed(1)),
+        recordCount: data.count,
+      }))
+      .sort((a, b) => b.avgOee - a.avgOee);
   }
 
   async logProductionRun(request: LogProductionRunRequest): Promise<ProductionRun> {

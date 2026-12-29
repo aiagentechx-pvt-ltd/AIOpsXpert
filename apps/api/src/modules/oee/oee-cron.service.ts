@@ -75,96 +75,83 @@ export class OeeCronService {
       for (const tenant of tenants) {
         const tenantId = tenant.tenantId;
         const activeAssets = await this.assetRepository.listAllByTenant(tenantId);
-      
-      const yesterdayStart = new Date();
-      yesterdayStart.setDate(yesterdayStart.getDate() - 1);
-      yesterdayStart.setHours(0, 0, 0, 0);
 
-      const yesterdayEnd = new Date();
-      yesterdayEnd.setDate(yesterdayEnd.getDate() - 1);
-      yesterdayEnd.setHours(23, 59, 59, 999);
+        const yesterdayStart = new Date();
+        yesterdayStart.setDate(yesterdayStart.getDate() - 1);
+        yesterdayStart.setHours(0, 0, 0, 0);
 
-      for (const asset of activeAssets) {
-        if (asset.assetType !== 'machine') continue;
+        const yesterdayEnd = new Date();
+        yesterdayEnd.setDate(yesterdayEnd.getDate() - 1);
+        yesterdayEnd.setHours(23, 59, 59, 999);
 
-        // 1. Get Production Runs for yesterday
-        const runs = await this.productionRunRepository.listBySiteAndDate(
-          asset.siteId,
-          yesterdayStart,
-          yesterdayEnd,
-          tenantId
-        );
-        const assetRuns = runs.filter(r => r.assetId === asset.id);
+        for (const asset of activeAssets) {
+          if (asset.assetType !== 'machine') continue;
 
-        if (assetRuns.length === 0) continue;
+          // 1. Get Production Runs for yesterday
+          const runs = await this.productionRunRepository.listBySiteAndDate(asset.siteId, yesterdayStart, yesterdayEnd, tenantId);
+          const assetRuns = runs.filter((r) => r.assetId === asset.id);
 
-        // 2. Aggregate Production Data
-        let totalPlannedProductionTime = 0;
-        let totalGoodPieces = 0;
-        let totalPieces = 0;
-        let weightedIdealCycleTime = 0;
+          if (assetRuns.length === 0) continue;
 
-        for (const run of assetRuns) {
-          totalPlannedProductionTime += run.plannedProductionTimeMinutes;
-          totalGoodPieces += run.goodPiecesProduced;
-          totalPieces += run.totalPiecesProduced;
-          weightedIdealCycleTime += (run.idealCycleTimeSeconds * run.totalPiecesProduced);
-        }
+          // 2. Aggregate Production Data
+          let totalPlannedProductionTime = 0;
+          let totalGoodPieces = 0;
+          let totalPieces = 0;
+          let weightedIdealCycleTime = 0;
 
-        const avgIdealCycleTimeSeconds = totalPieces > 0 
-          ? weightedIdealCycleTime / totalPieces 
-          : 0;
+          for (const run of assetRuns) {
+            totalPlannedProductionTime += run.plannedProductionTimeMinutes;
+            totalGoodPieces += run.goodPiecesProduced;
+            totalPieces += run.totalPiecesProduced;
+            weightedIdealCycleTime += run.idealCycleTimeSeconds * run.totalPiecesProduced;
+          }
 
-        // 3. Get Downtime for yesterday
-        const downtimeRecords = await this.downtimeRepository.findByAssetId(tenantId, asset.id);
-        const yesterdayDowntime = downtimeRecords.filter(d => 
-          d.startedAt >= yesterdayStart && d.startedAt <= yesterdayEnd && !d.isPlanned
-        );
-        const totalDowntimeMinutes = yesterdayDowntime.reduce((sum, d) => sum + (d.durationMinutes || 0), 0);
+          const avgIdealCycleTimeSeconds = totalPieces > 0 ? weightedIdealCycleTime / totalPieces : 0;
 
-        // 4. Calculate Metrics
-        const actualRunTime = totalPlannedProductionTime - totalDowntimeMinutes;
-        
-        const availability = totalPlannedProductionTime > 0 
-          ? (actualRunTime / totalPlannedProductionTime) * 100 
-          : 0;
+          // 3. Get Downtime for yesterday
+          const downtimeRecords = await this.downtimeRepository.findByAssetId(tenantId, asset.id);
+          const yesterdayDowntime = downtimeRecords.filter(
+            (d) => d.startedAt >= yesterdayStart && d.startedAt <= yesterdayEnd && !d.isPlanned,
+          );
+          const totalDowntimeMinutes = yesterdayDowntime.reduce((sum, d) => sum + (d.durationMinutes || 0), 0);
 
-        const performance = actualRunTime > 0 
-          ? ((totalPieces * avgIdealCycleTimeSeconds) / (actualRunTime * 60)) * 100 
-          : 0;
+          // 4. Calculate Metrics
+          const actualRunTime = totalPlannedProductionTime - totalDowntimeMinutes;
 
-        const quality = totalPieces > 0 
-          ? (totalGoodPieces / totalPieces) * 100 
-          : 0;
+          const availability = totalPlannedProductionTime > 0 ? (actualRunTime / totalPlannedProductionTime) * 100 : 0;
 
-        const oee = (availability * performance * quality) / 10000;
+          const performance = actualRunTime > 0 ? ((totalPieces * avgIdealCycleTimeSeconds) / (actualRunTime * 60)) * 100 : 0;
 
-        const record: OeeRecord = {
-          id: uuidv4(),
-          tenantId: tenantId,
-          assetId: asset.id,
-          siteId: asset.siteId,
-          date: yesterdayStart,
-          plannedProductionTime: totalPlannedProductionTime,
-          actualRunTime: Math.max(0, actualRunTime),
-          idealCycleTime: avgIdealCycleTimeSeconds / 60,
-          totalPieces,
-          goodPieces: totalGoodPieces,
-          availability: Number(Math.min(100, Math.max(0, availability)).toFixed(2)),
-          performance: Number(Math.min(100, Math.max(0, performance)).toFixed(2)),
-          quality: Number(Math.min(100, Math.max(0, quality)).toFixed(2)),
-          oee: Number(Math.min(100, Math.max(0, oee)).toFixed(2))
-        };
+          const quality = totalPieces > 0 ? (totalGoodPieces / totalPieces) * 100 : 0;
 
-        await this.oeeRepository.save(record);
+          const oee = (availability * performance * quality) / 10000;
 
-        if (oee < LOW_OEE_THRESHOLD && oee > 0) {
-          this.logger.warn(`Critically low OEE detected for Asset ${asset.id}: ${oee.toFixed(2)}%`);
-          await this.checkConsecutiveLowOee(tenantId, asset.id, asset.siteId, oee);
+          const record: OeeRecord = {
+            id: uuidv4(),
+            tenantId: tenantId,
+            assetId: asset.id,
+            siteId: asset.siteId,
+            date: yesterdayStart,
+            plannedProductionTime: totalPlannedProductionTime,
+            actualRunTime: Math.max(0, actualRunTime),
+            idealCycleTime: avgIdealCycleTimeSeconds / 60,
+            totalPieces,
+            goodPieces: totalGoodPieces,
+            availability: Number(Math.min(100, Math.max(0, availability)).toFixed(2)),
+            performance: Number(Math.min(100, Math.max(0, performance)).toFixed(2)),
+            quality: Number(Math.min(100, Math.max(0, quality)).toFixed(2)),
+            oee: Number(Math.min(100, Math.max(0, oee)).toFixed(2)),
+          };
+
+          await this.oeeRepository.save(record);
+
+          if (oee < LOW_OEE_THRESHOLD && oee > 0) {
+            this.logger.warn(`Critically low OEE detected for Asset ${asset.id}: ${oee.toFixed(2)}%`);
+            await this.checkConsecutiveLowOee(tenantId, asset.id, asset.siteId, oee);
+          }
         }
       }
-      }
-      
+
       this.logger.log(`OEE calculation completed for yesterday.`);
     } catch (error) {
       this.logger.error('Failed to generate daily OEE records', error);
@@ -177,12 +164,12 @@ export class OeeCronService {
     const recent = await this.oeeRepository.listByAsset(assetId, tenantId, CONSECUTIVE_LOW_SHIFTS);
     if (recent.length < CONSECUTIVE_LOW_SHIFTS) return;
 
-    const allLow = recent.every(r => r.oee < LOW_OEE_THRESHOLD && r.oee > 0);
+    const allLow = recent.every((r) => r.oee < LOW_OEE_THRESHOLD && r.oee > 0);
     if (!allLow) return;
 
     const avgOee = recent.reduce((sum, r) => sum + r.oee, 0) / recent.length;
     this.logger.warn(
-      `Asset ${assetId} has had OEE < ${LOW_OEE_THRESHOLD}% for ${CONSECUTIVE_LOW_SHIFTS} consecutive shifts (avg ${avgOee.toFixed(1)}%). Triggering maintenance review.`
+      `Asset ${assetId} has had OEE < ${LOW_OEE_THRESHOLD}% for ${CONSECUTIVE_LOW_SHIFTS} consecutive shifts (avg ${avgOee.toFixed(1)}%). Triggering maintenance review.`,
     );
 
     await this.eventBus.publish({
