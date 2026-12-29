@@ -13,6 +13,9 @@ import {
   AssetScanResolution,
 } from '@aiopsxpert/domain';
 
+const FINISHED_STATUSES = [WorkOrderStatus.Completed, WorkOrderStatus.Approved, WorkOrderStatus.Cancelled];
+const MAX_LISTED_WORK_ORDERS = 10;
+
 @Injectable()
 export class AssetIdentificationService {
   constructor(
@@ -37,7 +40,7 @@ export class AssetIdentificationService {
    *   4. Asset.serialNumber (catch-all for barcode)
    *   5. Asset.id (direct lookup)
    *
-   * Returns the asset + active work orders so the mobile scan resolution
+   * Returns the asset + its newest active work orders so the mobile scan resolution
    * screen can display actionable context in one round-trip.
    */
   async resolveScan(event: AssetScanEvent): Promise<{
@@ -68,8 +71,8 @@ export class AssetIdentificationService {
 
     // 3. NFC tag on base asset or MedicalEquipmentProfile
     if (!assetId && modality === 'nfc') {
-      const allAssets = await this.assetRepo.findAll(tenantId);
-      const byNfc = allAssets.find((a) => (a as any).nfcTag === code);
+      const allAssets = await this.assetRepo.listAllByTenant(tenantId);
+      const byNfc = allAssets.find((asset) => asset.nfcTag === code);
       if (byNfc) {
         assetId = byNfc.id;
         resolvedVia = 'nfc';
@@ -107,10 +110,10 @@ export class AssetIdentificationService {
     const asset = await this.assetRepo.findById(tenantId, assetId);
     if (!asset) throw new EntityNotFoundError('Asset', assetId);
 
-    const allWos = await this.woRepo.listWorkOrders(tenantId);
-    const activeWorkOrders = allWos
-      .filter((wo) => wo.status !== WorkOrderStatus.Completed && wo.status !== WorkOrderStatus.Cancelled)
-      .slice(0, 10)
+    const workOrders = await this.woRepo.findByAsset(tenantId, assetId);
+    const activeWorkOrders = workOrders
+      .filter((wo) => !FINISHED_STATUSES.includes(wo.status))
+      .slice(0, MAX_LISTED_WORK_ORDERS)
       .map((wo) => ({
         id: wo.id,
         title: wo.title ?? '',
