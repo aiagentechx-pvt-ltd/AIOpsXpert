@@ -20,12 +20,7 @@ import {
 import { EventBus } from '@aiopsxpert/event-bus';
 import { DistributedLockService, type LockHandle } from '@aiopsxpert/database';
 import { MetricsService } from '../../common/metrics/metrics.service';
-import {
-  JOB,
-  QUEUE_MAINTENANCE,
-  isBullDriver,
-  tenantJobPriority,
-} from '../../scheduler/scheduler.constants';
+import { JOB, QUEUE_MAINTENANCE, isBullDriver, tenantJobPriority } from '../../scheduler/scheduler.constants';
 import { injectTraceContext } from '../../scheduler/tracing-helpers';
 import { WorkOrderService } from '../work-order/work-order.service';
 
@@ -125,40 +120,42 @@ export class CalibrationCronService {
 
     if (dueSchedules.length > 0) {
       const contextId = ContextIdFactory.create();
-      this.moduleRef.registerRequestByContextId({ tenantContext: TenantContext.create({ tenantId, userId: 'system-calibration-cron' }) }, contextId);
+      this.moduleRef.registerRequestByContextId(
+        { tenantContext: TenantContext.create({ tenantId, userId: 'system-calibration-cron' }) },
+        contextId,
+      );
       const workOrderService = await this.moduleRef.resolve(WorkOrderService, contextId, { strict: false });
 
+      for (const schedule of dueSchedules) {
+        if (schedule.autoCreateWorkOrder && !hasWorkOrderForDueDate(schedule)) {
+          try {
+            const asset = await this.assetRepo.findById(tenantId, schedule.assetId);
+            if (!asset) {
+              this.logger.warn(`Asset ${schedule.assetId} not found for calibration schedule ${schedule.id}`);
+              continue;
+            }
 
-    for (const schedule of dueSchedules) {
-      if (schedule.autoCreateWorkOrder && !hasWorkOrderForDueDate(schedule)) {
-        try {
-          const asset = await this.assetRepo.findById(tenantId, schedule.assetId);
-          if (!asset) {
-            this.logger.warn(`Asset ${schedule.assetId} not found for calibration schedule ${schedule.id}`);
-            continue;
+            await workOrderService.createWorkOrder({
+              tenantId,
+              siteId: asset.siteId || 'default-site',
+              title: `Calibration: ${schedule.standardReference}`,
+              description: `Auto-generated calibration task for asset ${schedule.assetId}. Standard: ${schedule.standardReference}`,
+              type: WorkOrderType.Maintenance,
+              priority: WorkOrderPriority.High,
+              createdBy: 'system-calibration-cron',
+              assetIds: [schedule.assetId],
+            });
+            await this.scheduleRepo.markWorkOrderCreated(tenantId, schedule.id, schedule.nextDueDate);
+
+            // Update asset status to Due
+            asset.calibrationStatus = CalibrationStatus.Due;
+            await this.assetRepo.save(asset);
+
+            this.logger.log(`Created calibration WO for asset ${schedule.assetId} (Tenant: ${tenantId})`);
+          } catch (err) {
+            this.logger.error(`Failed to create calibration WO for schedule ${schedule.id}`, (err as Error).stack);
           }
-
-          await workOrderService.createWorkOrder({
-            tenantId,
-            siteId: asset.siteId || 'default-site',
-            title: `Calibration: ${schedule.standardReference}`,
-            description: `Auto-generated calibration task for asset ${schedule.assetId}. Standard: ${schedule.standardReference}`,
-            type: WorkOrderType.Maintenance,
-            priority: WorkOrderPriority.High,
-            createdBy: 'system-calibration-cron',
-            assetIds: [schedule.assetId],
-          });
-          await this.scheduleRepo.markWorkOrderCreated(tenantId, schedule.id, schedule.nextDueDate);
-
-          // Update asset status to Due
-          asset.calibrationStatus = CalibrationStatus.Due;
-          await this.assetRepo.save(asset);
-
-          this.logger.log(`Created calibration WO for asset ${schedule.assetId} (Tenant: ${tenantId})`);
-        } catch (err) {
-          this.logger.error(`Failed to create calibration WO for schedule ${schedule.id}`, (err as Error).stack);
         }
-      }
       }
     }
   }

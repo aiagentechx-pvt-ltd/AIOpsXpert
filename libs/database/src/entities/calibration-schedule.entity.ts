@@ -16,7 +16,7 @@ export class CalibrationScheduleEntity extends BaseTenantEntity {
     name: 'interval_type',
     type: 'enum',
     enum: CalibrationIntervalType,
-    default: CalibrationIntervalType.Days
+    default: CalibrationIntervalType.Days,
   })
   intervalType!: CalibrationIntervalType;
 
