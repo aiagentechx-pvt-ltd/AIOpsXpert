@@ -5,9 +5,7 @@ import { inUnitOfWork } from '../typeorm-unit-of-work';
 import { updateKeepingIdentity } from './safe-updates';
 
 export class TypeOrmSparePartRepository implements SparePartRepository {
-  constructor(
-    private readonly repository: Repository<SparePartEntity>
-  ) {}
+  constructor(private readonly repository: Repository<SparePartEntity>) {}
 
   private mapToDomain(entity: SparePartEntity): SparePart {
     return {
@@ -37,7 +35,7 @@ export class TypeOrmSparePartRepository implements SparePartRepository {
 
   async findByTenant(tenantId: string): Promise<SparePart[]> {
     const entities = await this.repository.find({ where: { tenantId } });
-    return entities.map(e => this.mapToDomain(e));
+    return entities.map((e) => this.mapToDomain(e));
   }
 
   async findById(tenantId: string, id: string): Promise<SparePart | null> {
@@ -47,7 +45,7 @@ export class TypeOrmSparePartRepository implements SparePartRepository {
 
   async findBySite(tenantId: string, siteId: string): Promise<SparePart[]> {
     const entities = await this.repository.find({ where: { tenantId, siteId } });
-    return entities.map(e => this.mapToDomain(e));
+    return entities.map((e) => this.mapToDomain(e));
   }
 
   async findLowStock(tenantId: string): Promise<SparePart[]> {
@@ -57,7 +55,7 @@ export class TypeOrmSparePartRepository implements SparePartRepository {
       .andWhere('sp.current_stock <= sp.min_stock')
       .andWhere('sp.is_active = true')
       .getMany();
-    return entities.map(e => this.mapToDomain(e));
+    return entities.map((e) => this.mapToDomain(e));
   }
 
   async takeStock(tenantId: string, id: string, quantity: number): Promise<SparePart | null> {
@@ -72,7 +70,7 @@ export class TypeOrmSparePartRepository implements SparePartRepository {
           .andWhere('current_stock >= :quantity', { quantity })
           .execute();
         return result.affected === 1 ? manager.findOneBy(SparePartEntity, { id, tenantId }) : null;
-      })
+      }),
     );
     return entity ? this.mapToDomain(entity) : null;
   }

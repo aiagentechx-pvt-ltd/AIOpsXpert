@@ -1,9 +1,5 @@
 import { Repository } from 'typeorm';
-import {
-  AssetNote,
-  AssetNoteRepository,
-  EntityNotFoundError,
-} from '@aiopsxpert/domain';
+import { AssetNote, AssetNoteRepository, EntityNotFoundError } from '@aiopsxpert/domain';
 import { AssetNoteEntity } from '../entities/asset-note.entity';
 import { updateKeepingIdentity } from './safe-updates';
 
@@ -75,11 +71,7 @@ export class TypeOrmAssetNoteRepository implements AssetNoteRepository {
       qb.andWhere('note.is_pinned = true');
     }
 
-    const entities = await qb
-      .orderBy('note.is_pinned', 'DESC')
-      .addOrderBy('note.created_at', 'DESC')
-      .limit(limit)
-      .getMany();
+    const entities = await qb.orderBy('note.is_pinned', 'DESC').addOrderBy('note.created_at', 'DESC').limit(limit).getMany();
 
     return entities.map(toDomain);
   }

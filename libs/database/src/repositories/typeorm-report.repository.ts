@@ -12,7 +12,7 @@ export class TypeOrmReportRepository implements ReportRepository {
     @InjectRepository(ReportDefinitionEntity)
     private readonly definitionRepository: Repository<ReportDefinitionEntity>,
     @InjectRepository(ScheduledReportEntity)
-    private readonly scheduleRepository: Repository<ScheduledReportEntity>
+    private readonly scheduleRepository: Repository<ScheduledReportEntity>,
   ) {}
 
   private mapDefinitionToDomain(entity: ReportDefinitionEntity): ReportDefinition {
@@ -49,7 +49,7 @@ export class TypeOrmReportRepository implements ReportRepository {
 
   async findByTenant(tenantId: string): Promise<ReportDefinition[]> {
     const entities = await this.definitionRepository.find({ where: { tenantId } });
-    return entities.map(e => this.mapDefinitionToDomain(e));
+    return entities.map((e) => this.mapDefinitionToDomain(e));
   }
 
   async findById(tenantId: string, id: string): Promise<ReportDefinition | null> {
@@ -59,7 +59,7 @@ export class TypeOrmReportRepository implements ReportRepository {
 
   async findShared(tenantId: string): Promise<ReportDefinition[]> {
     const entities = await this.definitionRepository.find({ where: { tenantId, isShared: true } });
-    return entities.map(e => this.mapDefinitionToDomain(e));
+    return entities.map((e) => this.mapDefinitionToDomain(e));
   }
 
   async update(tenantId: string, id: string, updates: any): Promise<ReportDefinition> {
@@ -81,14 +81,14 @@ export class TypeOrmReportRepository implements ReportRepository {
 
   async findSchedulesByReport(tenantId: string, reportDefinitionId: string): Promise<ScheduledReport[]> {
     const entities = await this.scheduleRepository.find({ where: { tenantId, reportDefinitionId } });
-    return entities.map(e => this.mapScheduleToDomain(e));
+    return entities.map((e) => this.mapScheduleToDomain(e));
   }
 
   async findDueSchedules(): Promise<ScheduledReport[]> {
     // Basic logic: lastSentAt is null or old based on schedule
     // For now, return all active ones for the job to filter
     const entities = await this.scheduleRepository.find({ where: { isActive: true } });
-    return entities.map(e => this.mapScheduleToDomain(e));
+    return entities.map((e) => this.mapScheduleToDomain(e));
   }
 
   async updateScheduleLastSent(tenantId: string, id: string): Promise<void> {

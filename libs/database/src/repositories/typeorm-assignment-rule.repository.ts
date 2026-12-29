@@ -9,7 +9,7 @@ import { updateKeepingIdentity } from './safe-updates';
 export class TypeOrmAssignmentRuleRepository implements AssignmentRuleRepository {
   constructor(
     @InjectRepository(AssignmentRuleEntity)
-    private readonly repository: Repository<AssignmentRuleEntity>
+    private readonly repository: Repository<AssignmentRuleEntity>,
   ) {}
 
   async create(rule: AssignmentRule): Promise<AssignmentRule> {
@@ -21,22 +21,22 @@ export class TypeOrmAssignmentRuleRepository implements AssignmentRuleRepository
   async findByTenant(tenantId: string): Promise<AssignmentRule[]> {
     const entities = await this.repository.find({
       where: { tenantId, isDeleted: false },
-      order: { priority: 'ASC' }
+      order: { priority: 'ASC' },
     });
-    return entities.map(e => this.mapToDomain(e));
+    return entities.map((e) => this.mapToDomain(e));
   }
 
   async findActiveByTenant(tenantId: string): Promise<AssignmentRule[]> {
     const entities = await this.repository.find({
       where: { tenantId, isActive: true, isDeleted: false },
-      order: { priority: 'ASC' }
+      order: { priority: 'ASC' },
     });
-    return entities.map(e => this.mapToDomain(e));
+    return entities.map((e) => this.mapToDomain(e));
   }
 
   async findById(tenantId: string, id: string): Promise<AssignmentRule | null> {
     const entity = await this.repository.findOne({
-      where: { tenantId, id, isDeleted: false }
+      where: { tenantId, id, isDeleted: false },
     });
     return entity ? this.mapToDomain(entity) : null;
   }
@@ -72,7 +72,7 @@ export class TypeOrmAssignmentRuleRepository implements AssignmentRuleRepository
       priority: entity.priority,
       isActive: entity.isActive,
       conditions: entity.conditions as any,
-      strategy: entity.strategy as any
+      strategy: entity.strategy as any,
     };
   }
 

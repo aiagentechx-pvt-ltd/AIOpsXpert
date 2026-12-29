@@ -9,7 +9,7 @@ import { updateKeepingIdentity } from './safe-updates';
 export class TypeOrmEscalationRuleRepository implements EscalationRuleRepository {
   constructor(
     @InjectRepository(EscalationRuleEntity)
-    private readonly repository: Repository<EscalationRuleEntity>
+    private readonly repository: Repository<EscalationRuleEntity>,
   ) {}
 
   private mapToDomain(entity: EscalationRuleEntity): EscalationRule {
@@ -34,12 +34,12 @@ export class TypeOrmEscalationRuleRepository implements EscalationRuleRepository
 
   async findByTenant(tenantId: string): Promise<EscalationRule[]> {
     const entities = await this.repository.find({ where: { tenantId } });
-    return entities.map(e => this.mapToDomain(e));
+    return entities.map((e) => this.mapToDomain(e));
   }
 
   async findActive(tenantId: string): Promise<EscalationRule[]> {
     const entities = await this.repository.find({ where: { tenantId, isActive: true } });
-    return entities.map(e => this.mapToDomain(e));
+    return entities.map((e) => this.mapToDomain(e));
   }
 
   async findById(tenantId: string, id: string): Promise<EscalationRule | null> {

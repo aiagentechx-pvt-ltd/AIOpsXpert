@@ -9,7 +9,7 @@ import { updateKeepingIdentity } from './safe-updates';
 export class TypeOrmAutomationRuleRepository implements AutomationRuleRepository {
   constructor(
     @InjectRepository(AutomationRuleEntity)
-    private readonly repository: Repository<AutomationRuleEntity>
+    private readonly repository: Repository<AutomationRuleEntity>,
   ) {}
 
   private mapToDomain(entity: AutomationRuleEntity): AutomationRule {
@@ -36,12 +36,12 @@ export class TypeOrmAutomationRuleRepository implements AutomationRuleRepository
 
   async findByTenant(tenantId: string): Promise<AutomationRule[]> {
     const entities = await this.repository.find({ where: { tenantId } });
-    return entities.map(e => this.mapToDomain(e));
+    return entities.map((e) => this.mapToDomain(e));
   }
 
   async findByTriggerEvent(tenantId: string, event: AutomationTriggerEvent): Promise<AutomationRule[]> {
     const entities = await this.repository.find({ where: { tenantId, triggerEvent: event, isActive: true } });
-    return entities.map(e => this.mapToDomain(e));
+    return entities.map((e) => this.mapToDomain(e));
   }
 
   async findById(tenantId: string, id: string): Promise<AutomationRule | null> {

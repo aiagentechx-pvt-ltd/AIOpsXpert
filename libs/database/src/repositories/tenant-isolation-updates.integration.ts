@@ -140,20 +140,17 @@ describe('Tenant Isolation Integration (updates)', () => {
     }
   });
 
-  it.each(RECORDS)(
-    '#549 TC1 an updated $record keeps its id and its tenant',
-    async ({ entity, fields, change, repository }) => {
-      const table = AppDataSource.getRepository<BaseTenantEntity>(entity);
-      const { id, createdAt } = await table.save({ ...fields, tenantId: TENANT_A });
-      const updates = { ...change, ...otherIdentity() };
+  it.each(RECORDS)('#549 TC1 an updated $record keeps its id and its tenant', async ({ entity, fields, change, repository }) => {
+    const table = AppDataSource.getRepository<BaseTenantEntity>(entity);
+    const { id, createdAt } = await table.save({ ...fields, tenantId: TENANT_A });
+    const updates = { ...change, ...otherIdentity() };
 
-      const updated = await repository().update(TENANT_A, id, updates);
+    const updated = await repository().update(TENANT_A, id, updates);
 
-      expect(updated).toMatchObject({ ...change, id, tenantId: TENANT_A });
-      expect(await table.findOneBy({ id })).toMatchObject({ ...change, tenantId: TENANT_A, createdAt });
-      expect(await table.countBy({ tenantId: TENANT_B })).toBe(0);
-    },
-  );
+    expect(updated).toMatchObject({ ...change, id, tenantId: TENANT_A });
+    expect(await table.findOneBy({ id })).toMatchObject({ ...change, tenantId: TENANT_A, createdAt });
+    expect(await table.countBy({ tenantId: TENANT_B })).toBe(0);
+  });
 
   it.each(RECORDS)(
     '#549 TC2 the stored $record is returned when nothing is left to change',
