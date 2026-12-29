@@ -16,9 +16,10 @@ describe('buildWorkforceUserFromIdentity', () => {
     userId: 'iam-user-1',
     displayName: 'QA Mechanic',
     roleTypes: [RoleType.Executor],
+    siteIds: ['site-a', 'site-b'],
   };
 
-  it('keys the workforce user by the IAM user id and tenant', () => {
+  it('keys the workforce user by the IAM user id and tenant, with the sites of the token', () => {
     expect(buildWorkforceUserFromIdentity(identity)).toEqual({
       id: 'iam-user-1',
       tenantId: 'tenant-1',
@@ -26,6 +27,7 @@ describe('buildWorkforceUserFromIdentity', () => {
       role: UserRole.Mechanic,
       skills: [],
       skillLevel: 1,
+      siteIds: ['site-a', 'site-b'],
     });
   });
 
