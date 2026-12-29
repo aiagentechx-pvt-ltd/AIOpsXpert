@@ -87,7 +87,7 @@ describe('AiDraftService', () => {
       const failure = await service.draft('t1', { description: 'x' }).catch((error: unknown) => error);
 
       const logged = logMethods.flatMap((logMethod) => logMethod.mock.calls);
-      const written = inspect([failure, logged]);
+      const written = inspect([failure, logged], { depth: null });
       expect(written).toContain('AI_DRAFT_PARSE_FAILED');
       expect(written).not.toMatch(/Hydraulic|hose|burst/);
     });
