@@ -135,6 +135,35 @@
     "unspecified": "Unspecified",
     "notes": "Notes"
   },
+  "workOrderForm": {
+    "title": "New work order",
+    "titleLabel": "Title",
+    "titlePlaceholder": "e.g. Compressor bearing replacement",
+    "titleMissing": "Enter a title.",
+    "description": "Description",
+    "descriptionPlaceholder": "What has to be done",
+    "type": "Type",
+    "typePlaceholder": "Choose a type",
+    "typeMissing": "Choose a type.",
+    "site": "Site",
+    "sitePlaceholder": "Choose a site",
+    "siteMissing": "Choose a site.",
+    "sitesFailed": "The sites could not be loaded, so nothing can be sent. Close this window and open it again.",
+    "noSites": "There is no site yet. Add a site before you create a work order.",
+    "asset": "Asset",
+    "noAsset": "No specific asset",
+    "assetsFailed": "The assets could not be loaded. You can create the work order without one.",
+    "priority": "Priority",
+    "create": "Create work order",
+    "creating": "Creating…",
+    "unconfirmed": "It could not be confirmed that the work order was created. Look in the list before you try again.",
+    "types": {
+      "maintenance": "Maintenance",
+      "breakdown": "Breakdown",
+      "qco": "Quick changeover (QCO)",
+      "predictive": "Predictive"
+    }
+  },
   "breakdownSla": {
     "title": "Breakdown SLA Targets",
     "description": "How soon work on a breakdown must start and how soon it must be repaired, for each priority.",

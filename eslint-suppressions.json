@@ -2266,11 +2266,6 @@
       "count": 2
     }
   },
-  "apps/web/src/components/work-orders/CreateWorkOrderDialog.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 3
-    }
-  },
   "apps/web/src/components/workforce/UtilisationWidget.tsx": {
     "no-nested-ternary": {
       "count": 2
