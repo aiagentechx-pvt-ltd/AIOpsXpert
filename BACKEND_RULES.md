@@ -183,7 +183,7 @@ Layer 5: INFRASTRUCTURE (libs/database, libs/event-bus adapters)
 
 8. **Date format:** All dates in ISO 8601 UTC (`2026-05-08T10:00:00Z`).
 
-9. **ID format:** String-based IDs with entity prefix — `wo_abc123`, `asset_xyz789`, `task_def456`.
+9. **ID format:** The id of a stored row is a plain uuid, unless the migration of its table defines another key. Make it with `createId()` from `@aiopsxpert/utils`, never with a prefix: a `uuid` column refuses the id that `createId('<prefix>')` returns. Only an event on the event bus has a prefixed id (`createId('evt')`), because the bus does not store it in a `uuid` column. If you store an event in a table, give the row its own `createId()`.
 
 10. **Enum values:** Use `snake_case` strings — `in_progress`, `breakdown`, `high`. Never use integers or mixed case.
 
@@ -258,14 +258,14 @@ Layer 5: INFRASTRUCTURE (libs/database, libs/event-bus adapters)
    {
      "level": "info",
      "timestamp": "2026-05-08T10:00:00Z",
-     "requestId": "req_abc123",
+     "requestId": "d41c8e6a-3b7f-4925-a0c8-7f5e2d9b1a43",
      "correlationId": "corr_xyz",
      "traceId": "trace_def",
-     "tenantId": "tenant_demo",
-     "userId": "user_1",
+     "tenantId": "3f8a1c52-7d4e-4b6a-9c21-5e0d8f7a6b34",
+     "userId": "a6d2e9b7-15c3-4f08-8e4d-2b9c7f31d650",
      "service": "aiopsxpert-api",
      "message": "Work order created",
-     "data": { "workOrderId": "wo_abc123" }
+     "data": { "workOrderId": "5c7e0b1f-94a2-4d63-b8f5-e1a63c2d7098" }
    }
    ```
 4. **Request duration logging** — log start and end of every request with duration in ms.
