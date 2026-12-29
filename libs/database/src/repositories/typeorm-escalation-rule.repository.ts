@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { EscalationRule, EscalationRuleRepository } from '@aiopsxpert/domain';
 import { EscalationRuleEntity } from '../entities/escalation-rule.entity';
+import { updateKeepingIdentity } from './safe-updates';
 
 @Injectable()
 export class TypeOrmEscalationRuleRepository implements EscalationRuleRepository {
@@ -47,7 +48,7 @@ export class TypeOrmEscalationRuleRepository implements EscalationRuleRepository
   }
 
   async update(tenantId: string, id: string, updates: Partial<Omit<EscalationRule, 'id' | 'tenantId'>>): Promise<EscalationRule> {
-    await this.repository.update({ id, tenantId }, updates);
+    await updateKeepingIdentity(this.repository, { id, tenantId }, updates);
     const updated = await this.findById(tenantId, id);
     if (!updated) throw new Error('EscalationRule not found');
     return updated;

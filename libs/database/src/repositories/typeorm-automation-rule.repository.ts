@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AutomationRule, AutomationRuleRepository, AutomationTriggerEvent } from '@aiopsxpert/domain';
 import { AutomationRuleEntity } from '../entities/automation-rule.entity';
+import { updateKeepingIdentity } from './safe-updates';
 
 @Injectable()
 export class TypeOrmAutomationRuleRepository implements AutomationRuleRepository {
@@ -49,7 +50,7 @@ export class TypeOrmAutomationRuleRepository implements AutomationRuleRepository
   }
 
   async update(tenantId: string, id: string, updates: any): Promise<AutomationRule> {
-    await this.repository.update({ id, tenantId }, updates);
+    await updateKeepingIdentity(this.repository, { id, tenantId }, updates);
     const updated = await this.findById(tenantId, id);
     if (!updated) throw new Error('AutomationRule not found');
     return updated;

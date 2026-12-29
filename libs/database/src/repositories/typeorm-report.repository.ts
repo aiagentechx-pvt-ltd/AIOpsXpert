@@ -4,6 +4,7 @@ import { Repository, LessThanOrEqual } from 'typeorm';
 import { ReportDefinition, ScheduledReport, ReportRepository } from '@aiopsxpert/domain';
 import { ReportDefinitionEntity } from '../entities/report-definition.entity';
 import { ScheduledReportEntity } from '../entities/scheduled-report.entity';
+import { updateKeepingIdentity } from './safe-updates';
 
 @Injectable()
 export class TypeOrmReportRepository implements ReportRepository {
@@ -62,7 +63,7 @@ export class TypeOrmReportRepository implements ReportRepository {
   }
 
   async update(tenantId: string, id: string, updates: any): Promise<ReportDefinition> {
-    await this.definitionRepository.update({ id, tenantId }, updates);
+    await updateKeepingIdentity(this.definitionRepository, { id, tenantId }, updates);
     const updated = await this.findById(tenantId, id);
     if (!updated) throw new Error('Report not found');
     return updated;

@@ -4,6 +4,7 @@ import { Repository, In } from 'typeorm';
 import { Procedure, ProcedureStep, ProcedureRepository } from '@aiopsxpert/domain';
 import { ProcedureEntity } from '../entities/procedure.entity';
 import { ProcedureStepEntity } from '../entities/procedure-step.entity';
+import { updateKeepingIdentity } from './safe-updates';
 
 @Injectable()
 export class TypeOrmProcedureRepository implements ProcedureRepository {
@@ -115,7 +116,7 @@ export class TypeOrmProcedureRepository implements ProcedureRepository {
   }
 
   async update(tenantId: string, id: string, updates: Partial<Omit<Procedure, 'id' | 'tenantId'>>): Promise<Procedure> {
-    await this.procedureRepository.update({ id, tenantId }, updates);
+    await updateKeepingIdentity(this.procedureRepository, { id, tenantId }, updates);
     const updated = await this.findById(tenantId, id);
     if (!updated) throw new Error('Procedure not found');
     return updated;

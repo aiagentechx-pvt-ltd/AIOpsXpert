@@ -2933,17 +2933,6 @@
       "count": 1
     }
   },
-  "libs/database/src/repositories/asset-note.repository.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 3
-    },
-    "sonarjs/no-unused-vars": {
-      "count": 3
-    }
-  },
   "libs/database/src/repositories/task-claim-concurrency.integration.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
@@ -2986,7 +2975,7 @@
   },
   "libs/database/src/repositories/typeorm-assignment-rule.repository.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 6
+      "count": 4
     },
     "security/detect-object-injection": {
       "count": 1

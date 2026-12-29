@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Designation, DesignationRepository, DesignationTier, RoleType } from '@aiopsxpert/domain';
 import { DesignationEntity } from '../entities/designation.entity';
+import { updateKeepingIdentity } from './safe-updates';
 
 @Injectable()
 export class TypeOrmDesignationRepository implements DesignationRepository {
@@ -58,7 +59,7 @@ export class TypeOrmDesignationRepository implements DesignationRepository {
   }
 
   async update(tenantId: string, id: string, updates: Partial<Omit<Designation, 'id' | 'tenantId'>>): Promise<Designation> {
-    await this.repository.update({ tenantId, id }, updates);
+    await updateKeepingIdentity(this.repository, { tenantId, id }, updates);
     const updated = await this.findById(tenantId, id);
     if (!updated) throw new Error('Designation not found after update');
     return updated;

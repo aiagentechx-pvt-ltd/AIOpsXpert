@@ -2,6 +2,7 @@ import { Repository } from 'typeorm';
 import { SparePart, SparePartRepository, ValidationError } from '@aiopsxpert/domain';
 import { SparePartEntity } from '../entities/spare-part.entity';
 import { inUnitOfWork } from '../typeorm-unit-of-work';
+import { updateKeepingIdentity } from './safe-updates';
 
 export class TypeOrmSparePartRepository implements SparePartRepository {
   constructor(
@@ -94,7 +95,7 @@ export class TypeOrmSparePartRepository implements SparePartRepository {
   }
 
   async update(tenantId: string, id: string, updates: Partial<Omit<SparePart, 'id' | 'tenantId'>>): Promise<SparePart> {
-    await this.repository.update({ id, tenantId }, updates);
+    await updateKeepingIdentity(this.repository, { id, tenantId }, updates);
     const updated = await this.findById(tenantId, id);
     if (!updated) throw new Error('SparePart not found');
     return updated;
