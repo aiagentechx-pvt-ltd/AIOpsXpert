@@ -6,7 +6,7 @@ export interface CalibrationScheduleRepository {
   findAllActive(tenantId: string): Promise<CalibrationSchedule[]>;
   findDue(tenantId: string, now: Date): Promise<CalibrationSchedule[]>;
   findOverdue(tenantId: string, now: Date): Promise<CalibrationSchedule[]>;
-  /** Leaves `lastWorkOrderDueDate` as it is stored: only `markWorkOrderCreated` writes it. */
+  /** Leaves `lastWorkOrderDueDate` as it is stored, and out of the answer: only `markWorkOrderCreated` writes it. */
   save(schedule: CalibrationSchedule): Promise<CalibrationSchedule>;
   /** Stores that the schedule has a work order for this due date, and changes nothing else of it. */
   markWorkOrderCreated(tenantId: string, id: string, dueDate: Date): Promise<void>;

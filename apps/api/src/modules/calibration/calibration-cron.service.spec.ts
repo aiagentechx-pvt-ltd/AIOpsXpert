@@ -1,10 +1,19 @@
-import { Asset, CalibrationIntervalType, CalibrationSchedule, CalibrationScheduleRepository } from '@aiopsxpert/domain';
+import {
+  Asset,
+  AssetRepository,
+  CalibrationIntervalType,
+  CalibrationResult,
+  CalibrationSchedule,
+  CalibrationScheduleRepository,
+} from '@aiopsxpert/domain';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CalibrationCronService } from './calibration-cron.service';
+import { CalibrationService } from './calibration.service';
 
 const TENANT_ID = 'tenant-a';
-const DUE_DATE = new Date('2026-12-01T00:00:00.000Z');
-const NEXT_DUE_DATE = new Date('2026-12-31T00:00:00.000Z');
+// Long ago, so that the date after a recorded calibration is due as well.
+const DUE_DATE = new Date('2025-01-01T00:00:00.000Z');
+const CALIBRATED_AT = '2025-01-02T00:00:00.000Z';
 
 // A test double has only what the path under test uses; T comes from the parameter it is passed to.
 function stub<T>(implemented: Partial<NoInfer<T>> = {}): T {
@@ -32,6 +41,7 @@ describe('CalibrationCronService', () => {
   const saveAsset = vi.fn();
   let storedSchedules: CalibrationSchedule[];
   let service: CalibrationCronService;
+  let calibrationService: CalibrationService;
 
   beforeEach(() => {
     createWorkOrder.mockReset();
@@ -41,20 +51,37 @@ describe('CalibrationCronService', () => {
     const scheduleRepo: Partial<CalibrationScheduleRepository> = {
       // Every read gives new objects, dates included, as a database does.
       findDue: async () => structuredClone(storedSchedules),
+      findById: async (_tenantId, id) => structuredClone(storedSchedules.find((schedule) => schedule.id === id)) ?? null,
+      save: async (saved) => {
+        const stored = storedSchedules.find((schedule) => schedule.id === saved.id);
+        if (stored) stored.nextDueDate = saved.nextDueDate;
+        return saved;
+      },
       markWorkOrderCreated: async (tenantId, id, dueDate) => {
         const marked = storedSchedules.find((schedule) => schedule.tenantId === tenantId && schedule.id === id);
         if (marked) marked.lastWorkOrderDueDate = dueDate;
       },
     };
+    const assetRepo: Partial<AssetRepository> = {
+      findById: async () => stub<Asset>({ siteId: 'site-1' }),
+      save: saveAsset,
+    };
     service = new CalibrationCronService(
       stub() /* tenantConfigRepo */,
       stub(scheduleRepo),
-      stub({ findById: async () => stub<Asset>({ siteId: 'site-1' }), save: saveAsset }) /* assetRepo */,
+      stub(assetRepo),
       stub({ registerRequestByContextId: vi.fn(), resolve: vi.fn().mockResolvedValue({ createWorkOrder }) }),
       stub() /* lockService */,
       stub() /* eventBus */,
       stub() /* metrics */,
       stub() /* maintenanceQueue */,
+    );
+    calibrationService = new CalibrationService(
+      stub(scheduleRepo),
+      stub({ save: async (record) => record }) /* recordRepo */,
+      stub() /* certificateRepo */,
+      stub(assetRepo),
+      stub() /* tenantConfigRepo */,
     );
   });
 
@@ -77,7 +104,14 @@ describe('CalibrationCronService', () => {
 
   it('#416 TC2 the next due date gives a new one', async () => {
     await runOnDays(2);
-    storedSchedules[0].nextDueDate = NEXT_DUE_DATE;
+    await calibrationService.recordCalibration(TENANT_ID, {
+      assetId: 'asset-of-schedule-1',
+      scheduleId: 'schedule-1',
+      calibratedBy: 'technician-1',
+      calibratedAt: CALIBRATED_AT,
+      result: CalibrationResult.Pass,
+      referenceStandard: 'reference-weight',
+    });
     await runOnDays(2);
 
     expect(requestedAssetIds()).toEqual(['asset-of-schedule-1', 'asset-of-schedule-1']);

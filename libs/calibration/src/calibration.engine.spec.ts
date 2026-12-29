@@ -13,7 +13,8 @@ import {
   validateCalibrationRecord, 
   CalibrationToleranceExceededError,
   CalibrationMissingFieldError,
-  shouldAutoCreateWorkOrder
+  shouldAutoCreateWorkOrder,
+  hasWorkOrderForDueDate
 } from './index';
 
 describe('CalibrationEngine', () => {
@@ -117,5 +118,13 @@ describe('CalibrationEngine', () => {
       expect(shouldAutoCreateWorkOrder({ ...mockSchedule, isActive: false }, mockTenantConfig))
         .toBe(false);
     });
+  });
+
+  it.each([
+    { stored: 'the same date', lastWorkOrderDueDate: new Date('2026-05-20T10:00:00Z'), expected: true },
+    { stored: 'an earlier date', lastWorkOrderDueDate: new Date('2026-04-20T10:00:00Z'), expected: false },
+    { stored: 'no date', lastWorkOrderDueDate: undefined, expected: false },
+  ])('#416 a due date has its work order when $stored is stored: $expected', ({ lastWorkOrderDueDate, expected }) => {
+    expect(hasWorkOrderForDueDate({ ...mockSchedule, lastWorkOrderDueDate })).toBe(expected);
   });
 });

@@ -86,5 +86,10 @@ export function shouldAutoCreateWorkOrder(
   return tenantConfig.enableCalibration && schedule.autoCreateWorkOrder && schedule.isActive;
 }
 
+/** True when this due date already has its work order. A schedule without a stored date never had one. */
+export function hasWorkOrderForDueDate({ lastWorkOrderDueDate, nextDueDate }: CalibrationSchedule): boolean {
+  return lastWorkOrderDueDate?.getTime() === nextDueDate.getTime();
+}
+
 export * from './tolerance';
 export * from './certificate-pdf';
