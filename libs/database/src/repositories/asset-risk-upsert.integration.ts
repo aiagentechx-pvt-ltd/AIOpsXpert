@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { AssetRiskScore } from '@aiopsxpert/domain';
+import { TrendDirection, type AssetRiskScore } from '@aiopsxpert/domain';
+import { RuleBasedPredictor } from '@aiopsxpert/predictive';
 import { v4 as uuidv4 } from 'uuid';
 import { AppDataSource } from '../data-source';
 import { AssetRiskScoreEntity } from '../entities/asset-risk-score.entity';
@@ -129,5 +130,28 @@ describe('Asset risk score', () => {
     await riskRepo.upsert(riskScore());
 
     expect(await riskRepo.countHighRisk(TENANT_A)).toBe(1);
+  });
+  it.each([
+    { direction: TrendDirection.Increasing, slope: 0.3, hours: 332 },
+    { direction: TrendDirection.Stable, slope: 0, hours: null },
+  ])('#473 TC1 a predicted score can be saved: $direction', async ({ direction, slope, hours }) => {
+    const risk = new RuleBasedPredictor().predict(
+      {
+        id: uuidv4(),
+        tenantId: TENANT_A,
+        assetId: SHARED_ASSET_ID,
+        readingType: 'vibration',
+        direction,
+        slope,
+        confidence: 0.8,
+        periodStart: new Date('2026-12-01T00:00:00Z'),
+        periodEnd: new Date('2026-12-08T00:00:00Z'),
+      },
+      { productionImpact: 4, safetyImpact: 3, redundancyFactor: 2 },
+    );
+
+    await riskRepo.upsert(risk);
+
+    expect(await storedRows(TENANT_A)).toEqual([expect.objectContaining({ id: risk.id, estimatedTimeUntilFailureHours: hours })]);
   });
 });

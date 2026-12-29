@@ -50,6 +50,12 @@ export class TrendDetector {
   }
 }
 
+/** Whole hours, as the database stores them. Null when the reading is not rising, because then nothing can be estimated. */
+function estimateHoursUntilFailure({ direction, slope }: TrendAnalysis): number | null {
+  if (direction !== TrendDirection.Increasing) return null;
+  return Math.max(0, Math.round((100 - slope) / slope));
+}
+
 export class RuleBasedPredictor {
   predict(trend: TrendAnalysis, criticality: AssetCriticality): AssetRiskScore {
     let probability = 0.1;
@@ -62,7 +68,8 @@ export class RuleBasedPredictor {
     const impactScore = (criticality.productionImpact + criticality.safetyImpact + criticality.redundancyFactor) * 10;
 
     return {
-      id: createId('risk'),
+      // A plain uuid, never createId('<prefix>'): the asset_risk_scores table stores id as uuid.
+      id: createId(),
       tenantId: trend.tenantId,
       assetId: trend.assetId,
       score: probability * 100,
@@ -70,7 +77,7 @@ export class RuleBasedPredictor {
       factors: { trendDirection: trend.direction, slope: trend.slope },
       calculatedAt: new Date(),
       probabilityOfFailure: probability,
-      estimatedTimeUntilFailureHours: trend.slope > 0 ? (100 - trend.slope) / trend.slope : 0,
+      estimatedTimeUntilFailureHours: estimateHoursUntilFailure(trend),
       criticalityScore: impactScore,
       totalRiskScore: probability * impactScore,
       updatedAt: new Date()
