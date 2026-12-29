@@ -1384,19 +1384,16 @@
   },
   "apps/web/src/app/page.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 4
+      "count": 3
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 3
+      "count": 2
     },
     "sonarjs/no-dead-store": {
-      "count": 3
-    },
-    "sonarjs/no-nested-conditional": {
-      "count": 1
+      "count": 2
     },
     "sonarjs/no-unused-vars": {
-      "count": 3
+      "count": 2
     }
   },
   "apps/web/src/app/payments/page.tsx": {
@@ -2093,20 +2090,8 @@
     }
   },
   "apps/web/src/components/oee/OeeDashboardWidget.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-vars": {
-      "count": 4
-    },
-    "sonarjs/no-dead-store": {
-      "count": 1
-    },
-    "sonarjs/no-ignored-exceptions": {
-      "count": 1
-    },
-    "sonarjs/no-unused-vars": {
-      "count": 1
+      "count": 2
     },
     "sonarjs/unused-import": {
       "count": 2
