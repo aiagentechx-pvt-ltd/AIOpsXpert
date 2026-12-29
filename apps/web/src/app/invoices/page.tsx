@@ -164,7 +164,7 @@ export default function InvoicesPage() {
                               <Button
                                 size="sm"
                                 variant="default"
-                                className="bg-purple-600 hover:bg-purple-700"
+                                className="bg-purple-600 text-white hover:bg-purple-700"
                                 onClick={() => router.push(`/payments?invoiceId=${inv.id}`)}
                               >
                                 <DollarSign className="mr-2 h-4 w-4" /> Pay

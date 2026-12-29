@@ -124,7 +124,7 @@ function UpgradeModal({
                 <Button
                   onClick={() => handleUpgrade(plan.id)}
                   disabled={isCurrent || upgrading !== null}
-                  className={`w-full ${isPro ? 'bg-blue-600 hover:bg-blue-700' : ''}`}
+                  className={`w-full ${isPro ? 'bg-blue-600 text-white hover:bg-blue-700' : ''}`}
                   variant={isCurrent ? 'outline' : 'default'}
                 >
                   {isCurrent ? 'Current plan' : upgrading === plan.id ? 'Redirecting…' : 'Upgrade via UPI →'}
@@ -240,7 +240,7 @@ export default function BillingPage() {
           <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">Subscription & Billing</h1>
           <p className="text-gray-500 dark:text-gray-400 mt-1">Manage your plan, invoices, and payment methods.</p>
         </div>
-        <Button onClick={() => setShowUpgradeModal(true)} className="bg-blue-600 hover:bg-blue-700">
+        <Button onClick={() => setShowUpgradeModal(true)} className="bg-blue-600 text-white hover:bg-blue-700">
           {isFree ? '⚡ Upgrade' : 'Change Plan'}
         </Button>
       </div>

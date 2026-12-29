@@ -107,7 +107,7 @@ export default function WorkforcePage() {
                                 <Badge
                                   key={skill}
                                   variant="secondary"
-                                  className="text-[10px] py-0 px-1.5 h-5 bg-background border-border"
+                                  className="text-[10px] py-0 px-1.5 h-5 bg-background text-foreground border-border"
                                 >
                                   {skill}
                                 </Badge>

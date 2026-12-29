@@ -136,7 +136,10 @@ export const TopBar = () => {
                 <DropdownMenuSeparator />
               </>
             )}
-            <DropdownMenuItem className="cursor-pointer text-destructive focus:text-destructive gap-2" onClick={logout}>
+            <DropdownMenuItem
+              className="cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive gap-2"
+              onClick={logout}
+            >
               <LogOut size={14} />
               Sign Out
             </DropdownMenuItem>
