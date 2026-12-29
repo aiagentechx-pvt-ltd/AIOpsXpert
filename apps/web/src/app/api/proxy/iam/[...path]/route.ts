@@ -56,7 +56,7 @@ async function handleProxy(req: NextRequest, pathArray: string[]) {
     try {
       const payloadBase64 = token.split('.')[1];
       const decodedPayload = JSON.parse(Buffer.from(payloadBase64, 'base64').toString('utf8'));
-      
+
       const user = {
         token, // we still return token in memory, but not stored in localStorage
         userId: readUserId(decodedPayload),
@@ -65,9 +65,9 @@ async function handleProxy(req: NextRequest, pathArray: string[]) {
         name: decodedPayload.name || decodedPayload.username || '',
         email: decodedPayload.email || '',
         roles: decodedPayload.roles || decodedPayload.realm_access?.roles || [],
-        permissions: decodedPayload.permissions || []
+        permissions: decodedPayload.permissions || [],
       };
-      
+
       return NextResponse.json({ authenticated: true, user });
     } catch (e) {
       return NextResponse.json({ authenticated: false }, { status: 401 });
@@ -75,7 +75,7 @@ async function handleProxy(req: NextRequest, pathArray: string[]) {
   }
 
   const url = `${IAM_BACKEND_URL}/${path}`;
-  
+
   const headers = new Headers();
   req.headers.forEach((value, key) => {
     if (key.toLowerCase() !== 'host' && key.toLowerCase() !== 'cookie') {

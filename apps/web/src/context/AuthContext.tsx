@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
@@ -100,8 +100,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const isOutdated = () => sessionChangeCount.current !== countAtStart;
     // Re-hydrate session from Next.js proxy
     fetch('/api/proxy/iam/session')
-      .then(res => res.json())
-      .then(data => {
+      .then((res) => res.json())
+      .then((data) => {
         if (isOutdated()) return;
         if (data.authenticated && data.user) {
           const u: AuthUser = {
@@ -113,28 +113,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             menuPermissions: data.user.permissions || [],
             token: data.user.token, // held in memory only
           };
-          
+
           let savedMenus = [];
           try {
             const match = document.cookie.match(new RegExp('(^| )' + MENUS_COOKIE + '=([^;]+)'));
             if (match) savedMenus = JSON.parse(decodeURIComponent(match[2]));
           } catch (e) {}
-          
+
           u.menuPermissions = savedMenus.length ? savedMenus : u.menuPermissions;
-          
+
           setUser(u);
           // Set in api clients in memory
           setWebAuth(u.tenantId, u.token);
 
           // Background refresh menus
-          AuthenticationsClient.getMyMenus(u.token).then(menuRes => {
-            if (isOutdated()) return;
-            if (menuRes.status && (menuRes.data as any)?.menuPermissions) {
-              const freshMenus = (menuRes.data as any).menuPermissions;
-              setUser(prev => prev ? { ...prev, menuPermissions: freshMenus } : null);
-              setCookie(MENUS_COOKIE, JSON.stringify(freshMenus), 7 * 24 * 3600);
-            }
-          }).catch(() => { /* silent fail on bg refresh */ });
+          AuthenticationsClient.getMyMenus(u.token)
+            .then((menuRes) => {
+              if (isOutdated()) return;
+              if (menuRes.status && (menuRes.data as any)?.menuPermissions) {
+                const freshMenus = (menuRes.data as any).menuPermissions;
+                setUser((prev) => (prev ? { ...prev, menuPermissions: freshMenus } : null));
+                setCookie(MENUS_COOKIE, JSON.stringify(freshMenus), 7 * 24 * 3600);
+              }
+            })
+            .catch(() => {
+              /* silent fail on bg refresh */
+            });
         }
       })
       .finally(() => {
@@ -146,7 +150,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const handleSuccess = useCallback(async (accessToken: string, refreshToken?: string) => {
     sessionChangeCount.current += 1;
     const u = userFromToken(accessToken, refreshToken);
-    
+
     // Fetch fresh menus after login
     try {
       const menuRes = await AuthenticationsClient.getMyMenus(accessToken);
@@ -164,26 +168,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(u);
   }, []);
 
-  const login = useCallback(async (username: string, password: string, appId = 'mms') => {
-    const res = await AuthenticationsClient.login(username, password, appId);
-    if (!res.status || !res.data?.accessToken) {
-      throw new Error(res.message || 'Login failed');
-    }
-    await handleSuccess(res.data.accessToken, res.data.refreshToken);
-  }, [handleSuccess]);
+  const login = useCallback(
+    async (username: string, password: string, appId = 'mms') => {
+      const res = await AuthenticationsClient.login(username, password, appId);
+      if (!res.status || !res.data?.accessToken) {
+        throw new Error(res.message || 'Login failed');
+      }
+      await handleSuccess(res.data.accessToken, res.data.refreshToken);
+    },
+    [handleSuccess],
+  );
 
   const sendOtp = useCallback(async (username: string) => {
     const res = await AuthenticationsClient.sendOtp(username);
     if (!res.status) throw new Error(res.message || 'Failed to send OTP');
   }, []);
 
-  const verifyOtp = useCallback(async (username: string, otp: string, appId?: string) => {
-    const res = await AuthenticationsClient.verifyOtp(username, otp, appId);
-    if (!res.status || !res.data?.accessToken) {
-      throw new Error(res.message || 'OTP verification failed');
-    }
-    await handleSuccess(res.data.accessToken, res.data.refreshToken);
-  }, [handleSuccess]);
+  const verifyOtp = useCallback(
+    async (username: string, otp: string, appId?: string) => {
+      const res = await AuthenticationsClient.verifyOtp(username, otp, appId);
+      if (!res.status || !res.data?.accessToken) {
+        throw new Error(res.message || 'OTP verification failed');
+      }
+      await handleSuccess(res.data.accessToken, res.data.refreshToken);
+    },
+    [handleSuccess],
+  );
 
   const logout = useCallback(async () => {
     sessionChangeCount.current += 1;
@@ -198,11 +208,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     router.replace('/login');
   }, [user, router]);
 
-  return (
-    <AuthContext.Provider value={{ user, loading, login, sendOtp, verifyOtp, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={{ user, loading, login, sendOtp, verifyOtp, logout }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
