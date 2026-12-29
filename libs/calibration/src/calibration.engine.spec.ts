@@ -1,26 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { 
-  CalibrationIntervalType, 
-  CalibrationResult, 
-  CalibrationSchedule, 
+import {
+  CalibrationIntervalType,
+  CalibrationResult,
+  CalibrationSchedule,
   CalibrationRecord,
   PmCategory,
-  IndustryType
+  IndustryType,
 } from '@aiopsxpert/domain';
-import { 
-  checkCalibrationStatus, 
-  calculateNextDueDate, 
-  validateCalibrationRecord, 
+import {
+  checkCalibrationStatus,
+  calculateNextDueDate,
+  validateCalibrationRecord,
   CalibrationToleranceExceededError,
   CalibrationMissingFieldError,
   shouldAutoCreateWorkOrder,
-  hasWorkOrderForDueDate
+  hasWorkOrderForDueDate,
 } from './index';
 
 describe('CalibrationEngine', () => {
   const tenantId = 'tenant_pharma';
   const assetId = 'asset_scale_001';
-  
+
   const mockSchedule: CalibrationSchedule = {
     id: 'sched_001',
     tenantId,
@@ -33,7 +33,7 @@ describe('CalibrationEngine', () => {
     responsibleRole: 'calibration_tech',
     tolerance: '0.01',
     isActive: true,
-    version: 1
+    version: 1,
   };
 
   describe('checkCalibrationStatus', () => {
@@ -79,8 +79,8 @@ describe('CalibrationEngine', () => {
       result: CalibrationResult.Pass,
       referenceStandard: 'NIST Scale Weight',
       measuredValue: 100.005,
-      expectedValue: 100.000,
-      tolerance: 0.01
+      expectedValue: 100.0,
+      tolerance: 0.01,
     };
 
     it('passes for valid record within tolerance', () => {
@@ -89,20 +89,18 @@ describe('CalibrationEngine', () => {
 
     it('throws CalibrationToleranceExceededError when deviation > tolerance', () => {
       const failingRecord = { ...validRecord, measuredValue: 100.015 };
-      expect(() => validateCalibrationRecord(failingRecord, mockSchedule))
-        .toThrow(CalibrationToleranceExceededError);
+      expect(() => validateCalibrationRecord(failingRecord, mockSchedule)).toThrow(CalibrationToleranceExceededError);
     });
 
     it('throws CalibrationMissingFieldError for missing technician', () => {
       const invalidRecord = { ...validRecord, calibratedBy: '' };
-      expect(() => validateCalibrationRecord(invalidRecord, mockSchedule))
-        .toThrow(CalibrationMissingFieldError);
+      expect(() => validateCalibrationRecord(invalidRecord, mockSchedule)).toThrow(CalibrationMissingFieldError);
     });
   });
 
   describe('shouldAutoCreateWorkOrder', () => {
     const mockTenantConfig: any = {
-      enableCalibration: true
+      enableCalibration: true,
     };
 
     it('returns true when enabled and schedule is active', () => {
@@ -110,13 +108,11 @@ describe('CalibrationEngine', () => {
     });
 
     it('returns false when calibration disabled for tenant', () => {
-      expect(shouldAutoCreateWorkOrder(mockSchedule, { ...mockTenantConfig, enableCalibration: false }))
-        .toBe(false);
+      expect(shouldAutoCreateWorkOrder(mockSchedule, { ...mockTenantConfig, enableCalibration: false })).toBe(false);
     });
 
     it('returns false when schedule is inactive', () => {
-      expect(shouldAutoCreateWorkOrder({ ...mockSchedule, isActive: false }, mockTenantConfig))
-        .toBe(false);
+      expect(shouldAutoCreateWorkOrder({ ...mockSchedule, isActive: false }, mockTenantConfig)).toBe(false);
     });
   });
 

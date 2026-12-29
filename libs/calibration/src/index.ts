@@ -1,4 +1,10 @@
-import { CalibrationSchedule, CalibrationRecord, CalibrationIntervalType, CalibrationResult, TenantConfig } from '@aiopsxpert/domain';
+import {
+  CalibrationSchedule,
+  CalibrationRecord,
+  CalibrationIntervalType,
+  CalibrationResult,
+  TenantConfig,
+} from '@aiopsxpert/domain';
 
 export interface CalibrationCheckResult {
   isOverdue: boolean;
@@ -28,10 +34,7 @@ export class CalibrationNotEnabledError extends Error {
   }
 }
 
-export function checkCalibrationStatus(
-  schedule: CalibrationSchedule,
-  now: Date
-): CalibrationCheckResult {
+export function checkCalibrationStatus(schedule: CalibrationSchedule, now: Date): CalibrationCheckResult {
   const nextDueDate = new Date(schedule.nextDueDate);
   const diffTime = nextDueDate.getTime() - now.getTime();
   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
@@ -40,35 +43,29 @@ export function checkCalibrationStatus(
     isOverdue: diffTime < 0,
     isDue: diffDays <= 7 && diffTime >= 0, // Due if within 7 days
     daysUntilDue: Math.max(0, diffDays),
-    daysOverdue: Math.max(0, -diffDays)
+    daysOverdue: Math.max(0, -diffDays),
   };
 }
 
-export function calculateNextDueDate(
-  schedule: CalibrationSchedule,
-  completedAt: Date
-): Date {
+export function calculateNextDueDate(schedule: CalibrationSchedule, completedAt: Date): Date {
   const nextDueDate = new Date(completedAt);
-  
+
   if (schedule.intervalType === CalibrationIntervalType.Days) {
     nextDueDate.setDate(nextDueDate.getDate() + schedule.intervalValue);
   }
-  // Other interval types (usage hours, cycles) would require historical usage data 
+  // Other interval types (usage hours, cycles) would require historical usage data
   // which is typically handled at the service layer by querying usage logs.
-  
+
   return nextDueDate;
 }
 
-export function validateCalibrationRecord(
-  record: CalibrationRecord,
-  schedule: CalibrationSchedule
-): void {
+export function validateCalibrationRecord(record: CalibrationRecord, schedule: CalibrationSchedule): void {
   if (record.result === CalibrationResult.Pass || record.result === CalibrationResult.Adjusted) {
     if (record.measuredValue !== undefined && record.expectedValue !== undefined && record.tolerance !== undefined) {
       const deviation = Math.abs(record.measuredValue - record.expectedValue);
       if (deviation > record.tolerance) {
         throw new CalibrationToleranceExceededError(
-          `Measured value ${record.measuredValue} deviates from expected ${record.expectedValue} by ${deviation}, which exceeds tolerance ${record.tolerance}`
+          `Measured value ${record.measuredValue} deviates from expected ${record.expectedValue} by ${deviation}, which exceeds tolerance ${record.tolerance}`,
         );
       }
     }
@@ -79,10 +76,7 @@ export function validateCalibrationRecord(
   if (!record.referenceStandard) throw new CalibrationMissingFieldError('referenceStandard');
 }
 
-export function shouldAutoCreateWorkOrder(
-  schedule: CalibrationSchedule,
-  tenantConfig: TenantConfig
-): boolean {
+export function shouldAutoCreateWorkOrder(schedule: CalibrationSchedule, tenantConfig: TenantConfig): boolean {
   return tenantConfig.enableCalibration && schedule.autoCreateWorkOrder && schedule.isActive;
 }
 
