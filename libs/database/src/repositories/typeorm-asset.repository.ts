@@ -60,6 +60,14 @@ export class TypeOrmAssetRepository implements AssetRepository {
     return entities.map(entity => this.mapToDomain(entity));
   }
 
+  async listAllByTenant(tenantId: string): Promise<Asset[]> {
+    const entities = await this.repository.find({
+      where: { tenantId, isDeleted: false },
+      order: { createdAt: 'DESC', id: 'ASC' }
+    });
+    return entities.map(entity => this.mapToDomain(entity));
+  }
+
   async sumOwnershipCostByTenant(tenantId: string): Promise<number> {
     const result = await this.repository
       .createQueryBuilder('asset')
