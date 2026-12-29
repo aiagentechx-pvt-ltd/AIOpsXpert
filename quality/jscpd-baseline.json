@@ -78,10 +78,6 @@
       "31-47 as in apps/web/src/app/api/proxy/iam/[...path]/route.ts:57-73"
     ]
   },
-  "apps/web/src/app/assets/[id]/page.tsx": {
-    "copiedTokens": 250,
-    "copies": ["58-72 as in apps/web/src/app/work-orders/[id]/page.tsx:164-178"]
-  },
   "apps/web/src/app/automations/new/page.tsx": {
     "copiedTokens": 135,
     "copies": ["65-71 as in apps/web/src/app/procedures/new/page.tsx:82-88"]
@@ -132,10 +128,6 @@
   "apps/web/src/app/warehouse/stock/page.tsx": {
     "copiedTokens": 184,
     "copies": ["191-207 as in apps/web/src/app/warehouse/page.tsx:206-222"]
-  },
-  "apps/web/src/app/work-orders/[id]/page.tsx": {
-    "copiedTokens": 249,
-    "copies": ["164-178 as in apps/web/src/app/assets/[id]/page.tsx:58-72"]
   },
   "apps/web/src/components/settings/BreakdownReasonDialog.tsx": {
     "copiedTokens": 460,
