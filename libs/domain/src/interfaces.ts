@@ -1328,11 +1328,6 @@ export interface PricingPlanRepository {
   savePlan(plan: SubscriptionPlan): Promise<SubscriptionPlan>;
 }
 
-export const EMAIL_TRANSPORT = 'EMAIL_TRANSPORT';
-export interface EmailTransport {
-  sendEmail(to: string, subject: string, body: string, html?: string): Promise<void>;
-}
-
 export interface ReportDefinition extends TenantScoped {
   id: string;
   name: string;
