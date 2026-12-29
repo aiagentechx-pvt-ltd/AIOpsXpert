@@ -16,7 +16,7 @@ export const CONTRACT_CREDIT_ENGINE_VERSION = 1;
 export const AVG_HOURS_PER_MONTH = 730;
 
 /** Ownership categories that may earn credits from a vendor contract. */
-const ELIGIBLE_OWNERSHIPS: ReadonlySet<AssetOwnership> = new Set([
+export const ELIGIBLE_OWNERSHIPS: ReadonlySet<AssetOwnership> = new Set([
   AssetOwnership.Rented,
   AssetOwnership.Leased,
   AssetOwnership.Amc,

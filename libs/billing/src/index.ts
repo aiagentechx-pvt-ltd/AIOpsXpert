@@ -10,6 +10,8 @@ export {
   type ContractCreditResult,
 } from './contract-credit.engine';
 
+export { findContractSlaBreaches, type ContractSlaBreach, type ContractSlaBreachInput } from './contract-sla-breach.rules';
+
 export class PlanLimitExceededError extends Error {
   constructor(public metric: string, public limit: number, public current: number) {
     super(`Plan limit exceeded for ${metric}: limit is ${limit}, current is ${current}`);
