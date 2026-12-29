@@ -86,9 +86,6 @@
     "apps/web/src/i18n.ts": {
       "files": 1
     },
-    "apps/web/src/lib/api.ts": {
-      "exports": 1
-    },
     "apps/web/src/lib/breakdown-filters.ts": {
       "exports": 2
     },

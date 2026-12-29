@@ -3,6 +3,9 @@ import { NextRequest, NextResponse } from 'next/server';
 // Define the IAM Base URL directly or get from env (not the proxy one)
 const IAM_BACKEND_URL = process.env.IAM_BACKEND_URL || 'http://localhost:8001';
 
+/** Shorter than the browser waits (see `lib/iam-client.ts`), so that the browser still gets the answer that deletes its cookies. */
+const SIGN_OUT_TIMEOUT_MS = 3_000;
+
 interface ProxyRouteContext {
   params: Promise<{ path: string[] }>;
 }
@@ -79,6 +82,10 @@ async function handleProxy(req: NextRequest, pathArray: string[]) {
     body = await req.text();
   }
 
+  if (path.endsWith('logout')) {
+    return signOut(url, { method: req.method, headers, body });
+  }
+
   const response = await fetch(url, {
     method: req.method,
     headers,
@@ -129,21 +136,32 @@ async function handleProxy(req: NextRequest, pathArray: string[]) {
     }
   }
 
-  // If this is a logout request, clear the cookies
-  if (path.endsWith('logout')) {
-    const nextResponse = new NextResponse(text, {
-      status: response.status,
-      statusText: response.statusText,
-      headers: responseHeaders,
-    });
-    nextResponse.cookies.delete('mms_token');
-    nextResponse.cookies.delete('mms_tenant_id');
-    return nextResponse;
-  }
-
   return new NextResponse(text, {
     status: response.status,
     statusText: response.statusText,
     headers: responseHeaders,
   });
+}
+
+/** Ends the session at the sign-in service, and deletes this browser's session cookies whatever that service answers. */
+async function signOut(url: string, request: RequestInit): Promise<NextResponse> {
+  const response = await forwardSignOut(url, request);
+  response.cookies.delete('mms_token');
+  response.cookies.delete('mms_tenant_id');
+  return response;
+}
+
+async function forwardSignOut(url: string, request: RequestInit): Promise<NextResponse> {
+  try {
+    // The time limit also covers reading the content.
+    const upstream = await fetch(url, { ...request, signal: AbortSignal.timeout(SIGN_OUT_TIMEOUT_MS) });
+    const text = await upstream.text();
+    const headers = new Headers(upstream.headers);
+    headers.delete('set-cookie');
+    // A 204 may not have content, not even an empty text.
+    return new NextResponse(text || null, { status: upstream.status, statusText: upstream.statusText, headers });
+  } catch {
+    // Not thrown on, because the browser needs an answer that deletes its cookies.
+    return NextResponse.json({ status: false, message: 'The sign-in service did not answer' }, { status: 502 });
+  }
 }

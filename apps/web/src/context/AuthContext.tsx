@@ -1,9 +1,9 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { AuthenticationsClient } from '@/lib/iam-client';
-import { setWebAuth } from '@/lib/api';
+import { clearWebAuth, setWebAuth } from '@/lib/api';
 
 const TOKEN_KEY = 'mms_token';
 const REFRESH_KEY = 'mms_refresh_token';
@@ -61,6 +61,10 @@ function setCookie(name: string, value: string, maxAge: number) {
   document.cookie = `${name}=${value}; path=/; max-age=${maxAge}; SameSite=Lax`;
 }
 
+function hasCookie(name: string): boolean {
+  return document.cookie.split('; ').some((cookie) => cookie.startsWith(`${name}=`));
+}
+
 function deleteCookie(name: string) {
   if (typeof document === 'undefined') return;
   document.cookie = `${name}=; path=/; max-age=0`;
@@ -80,12 +84,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+  // Goes up with every sign-in and sign-out. An answer to a request from before that belongs to an earlier sign-in and is
+  // ignored, because it could bring that sign-in back.
+  const sessionChangeCount = useRef(0);
 
   useEffect(() => {
+    // Without this cookie the user signed out, also when the proxy could not delete its own cookies.
+    if (!hasCookie(AUTH_COOKIE)) {
+      setLoading(false);
+      return;
+    }
+
+    const countAtStart = sessionChangeCount.current;
+    const isOutdated = () => sessionChangeCount.current !== countAtStart;
     // Re-hydrate session from Next.js proxy
     fetch('/api/proxy/iam/session')
       .then(res => res.json())
       .then(data => {
+        if (isOutdated()) return;
         if (data.authenticated && data.user) {
           const u: AuthUser = {
             userId: String(data.user.userId || ''),
@@ -111,6 +127,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
           // Background refresh menus
           AuthenticationsClient.getMyMenus(u.token).then(menuRes => {
+            if (isOutdated()) return;
             if (menuRes.status && (menuRes.data as any)?.menuPermissions) {
               const freshMenus = (menuRes.data as any).menuPermissions;
               setUser(prev => prev ? { ...prev, menuPermissions: freshMenus } : null);
@@ -119,10 +136,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           }).catch(() => { /* silent fail on bg refresh */ });
         }
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        // A sign-out ends the loading itself.
+        if (!isOutdated()) setLoading(false);
+      });
   }, []);
 
   const handleSuccess = useCallback(async (accessToken: string, refreshToken?: string) => {
+    sessionChangeCount.current += 1;
     const u = userFromToken(accessToken, refreshToken);
     
     // Fetch fresh menus after login
@@ -164,11 +185,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [handleSuccess]);
 
   const logout = useCallback(async () => {
-    if (user?.token) {
-      await AuthenticationsClient.logout(user.token);
-    }
+    sessionChangeCount.current += 1;
+    clearWebAuth();
     clearSession();
+    // The answer deletes the session cookies. The login form stays hidden until then, so that it cannot delete those of the
+    // next user.
+    setLoading(true);
+    await AuthenticationsClient.logout(user?.token);
     setUser(null);
+    setLoading(false);
     router.replace('/login');
   }, [user, router]);
 
