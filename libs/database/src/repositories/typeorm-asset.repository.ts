@@ -24,9 +24,9 @@ export class TypeOrmAssetRepository implements AssetRepository {
 
   async findByIds(tenantId: string, ids: string[]): Promise<Asset[]> {
     if (ids.length === 0) return [];
-    const entities = await this.repository.find({
-      where: { tenantId, id: In(ids), isDeleted: false }
-    });
+    const entities = await inUnitOfWork(this.repository, (repository) =>
+      repository.find({ where: { tenantId, id: In(ids), isDeleted: false } })
+    );
     return entities.map(entity => this.mapToDomain(entity));
   }
 

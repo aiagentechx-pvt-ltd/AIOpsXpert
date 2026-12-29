@@ -12,6 +12,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { AppDataSource } from '../data-source';
 import { AssetEntity } from '../entities/asset.entity';
 import { ServiceContractEntity, VendorEntity } from '../entities/contract.entity';
+import { TypeOrmUnitOfWork } from '../typeorm-unit-of-work';
 import { TypeOrmAssetRepository } from './typeorm-asset.repository';
 import { TypeOrmProcurementRepository } from './typeorm-procurement.repository';
 
@@ -121,6 +122,14 @@ describe('Contract credit lookups', () => {
 
     expect(assets.map(({ id }) => id).sort()).toEqual([...assetIds].sort());
     expect(contracts.map(({ id }) => id).sort()).toEqual([...contractIds].sort());
+  });
+
+  it('#391 assets read by id include one saved in the same unit of work', async () => {
+    const assets = await new TypeOrmUnitOfWork(AppDataSource).runInTransaction(async () =>
+      assetRepo.findByIds(TENANT_A, [await storedAssetId()]),
+    );
+
+    expect(assets).toHaveLength(1);
   });
 
   it("#391 TC4 lookups by id never return deleted rows or another tenant's rows", async () => {
