@@ -109,11 +109,7 @@ export class AssetIdentificationService {
 
     const allWos = await this.woRepo.listWorkOrders(tenantId);
     const activeWorkOrders = allWos
-      .filter(
-        (wo) =>
-          wo.status !== WorkOrderStatus.Completed &&
-          wo.status !== WorkOrderStatus.Cancelled,
-      )
+      .filter((wo) => wo.status !== WorkOrderStatus.Completed && wo.status !== WorkOrderStatus.Cancelled)
       .slice(0, 10)
       .map((wo) => ({
         id: wo.id,
