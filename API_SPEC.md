@@ -161,6 +161,29 @@ Get a single asset category.
 
 ---
 
+## POST /assets
+
+Create an asset.
+
+**Request Body:**
+
+```json
+{ "name": "Press 4", "categoryId": "presses", "status": "active", "ownership": "owned", "siteId": "4be0643f-1d98-473b-97cd-ca98a65347dd" }
+```
+
+- `siteId`: optional; the site the asset belongs to. Without it, the only site of the tenant is used.
+- `description`, `requiresCalibration`, `currencyCode`, `vehicleProfile` and `machineProfile` are optional.
+
+**Response:** `201 Created` with the asset, as in `GET /assets/:id`.
+
+**Errors:**
+
+- `400` with `intlCode: "ERROR_VALIDATION"`: a field is missing or not valid, or `siteId` is left out and the tenant has no site or more than one.
+- `402` with `intlCode: "ERROR_PLAN_LIMIT_EXCEEDED"`: the plan of the tenant allows no more assets.
+- `404` with `intlCode: "ERROR_NOT_FOUND"`: the tenant has no such site.
+
+---
+
 ## PUT /assets/:id/contract
 
 Set how the tenant holds an asset, and the service contract it is rented, leased or maintained under.

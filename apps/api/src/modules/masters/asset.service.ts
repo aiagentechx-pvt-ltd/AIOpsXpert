@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { isUUID } from 'class-validator';
 import type {
   AssetRepository,
   AssetCategoryRepository,
@@ -8,6 +9,7 @@ import type {
   SubscriptionRepository,
   PricingPlanRepository,
   AssetDecisionRepository,
+  SiteRepository,
 } from '@aiopsxpert/domain';
 import {
   ASSET_REPOSITORY,
@@ -18,6 +20,7 @@ import {
   SUBSCRIPTION_REPOSITORY,
   PRICING_PLAN_REPOSITORY,
   ASSET_DECISION_REPOSITORY,
+  SITE_REPOSITORY,
   AssetType,
   AssetStatus,
   AssetTransferStatus,
@@ -66,6 +69,8 @@ export class AssetService {
     private readonly planRepo: PricingPlanRepository,
     @Inject(ASSET_DECISION_REPOSITORY)
     private readonly assetDecisionRepo: AssetDecisionRepository,
+    @Inject(SITE_REPOSITORY)
+    private readonly siteRepo: SiteRepository,
     private readonly tenantContext: TenantContext,
     private readonly engine: PlanEnforcementEngine,
     private readonly transferEngine: AssetTransferEngine,
@@ -100,6 +105,8 @@ export class AssetService {
     }
     // --------------------------------
 
+    const siteId = await this.chooseSiteId(dto.siteId);
+
     // 1. Create Asset
     const assetId = uuidv4();
     const asset = await this.assetRepository.save({
@@ -108,7 +115,7 @@ export class AssetService {
       tenantId,
       assetType: dto.vehicleProfile ? AssetType.Vehicle : dto.machineProfile ? AssetType.Machine : AssetType.Equipment,
       serialNumber: dto.name + '-' + Date.now(), // Placeholder for unique serial
-      siteId: 'site-default', // Placeholder
+      siteId,
       mobility: 'fixed',
       deployment: 'indoor',
       requiresCalibration: dto.requiresCalibration ?? false,
@@ -148,6 +155,26 @@ export class AssetService {
     // --------------------
 
     return this.toAssetResponse(asset, vehicleProfile, machineProfile);
+  }
+
+  /**
+   * The site of a new asset: the one that was asked for, or the only one of the tenant.
+   * Returns the id as the database holds it: the asset stores it as text, so an id in capitals would not match its site.
+   */
+  private async chooseSiteId(requestedId?: string): Promise<string> {
+    // The request class lets a null through, which also means that no site is given.
+    if (requestedId === undefined || requestedId === null) {
+      const [onlySite, ...otherSites] = await this.siteRepo.findAll(this.tenantId);
+      if (!onlySite) throw new ValidationError('Create a site first: an asset must belong to a site');
+      if (otherSites.length > 0) throw new ValidationError('Choose a site for the asset: the tenant has more than one');
+      return onlySite.id;
+    }
+
+    // The HTTP route refuses an id that is not a uuid earlier, but for any other caller the database would fail on it.
+    // Loose, like the database: it also stores ids without a UUID version.
+    const site = isUUID(requestedId, 'loose') ? await this.siteRepo.findById(this.tenantId, requestedId) : null;
+    if (!site) throw new EntityNotFoundError('Site', requestedId);
+    return site.id;
   }
 
   async getAsset(id: string): Promise<AssetResponseDto> {
