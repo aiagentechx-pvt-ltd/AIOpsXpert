@@ -15,8 +15,8 @@ import { AssetIdentificationService } from './asset-identification.service';
 const TENANT = 'tenant-a';
 const FIND_ALL_DEFAULT_LIMIT = 20;
 
-// A test double has only what the path under test uses; T comes from the parameter it is passed to, or is written out.
-function stub<T>(implemented: Partial<NoInfer<T>> = {}): T {
+// T comes from the parameter the test double is passed to, or is written out.
+function stub<T>(implemented: Partial<NoInfer<T>>): T {
   return implemented as T;
 }
 
@@ -29,8 +29,11 @@ const nfcScan = (code: string): AssetScanEvent => ({
   scannedAt: new Date('2026-12-29T06:00:00Z'),
 });
 
-/** A service whose tenant has these assets, newest first, and these work orders by asset id, newest first. */
-function serviceWith(assets: Asset[], workOrdersByAsset: Record<string, WorkOrder[]> = {}) {
+/**
+ * A service whose tenant has these assets, newest first, and these work orders by asset id, newest first.
+ * `findAll` and `listWorkOrders` answer as the real ones do, so a service that uses them fails these tests.
+ */
+function serviceWith(assets: Asset[], workOrdersByAsset = new Map<string, WorkOrder[]>()) {
   const ofTenant = <T>(tenantId: string, rows: T[]) => (tenantId === TENANT ? rows : []);
   const assetRepo = stub<AssetRepository>({
     findAll: async (tenantId) => ofTenant(tenantId, assets).slice(0, FIND_ALL_DEFAULT_LIMIT),
@@ -40,9 +43,8 @@ function serviceWith(assets: Asset[], workOrdersByAsset: Record<string, WorkOrde
   });
   const profileRepo = stub<ExtensionProfileRepository>({ findMedicalEquipmentProfileByNfc: async () => null });
   const workOrderRepo = stub<WorkOrderRepository>({
-    listWorkOrders: async (tenantId) => ofTenant(tenantId, Object.values(workOrdersByAsset).flat()),
-    findByAsset: async (tenantId, assetId) =>
-      ofTenant(tenantId, new Map(Object.entries(workOrdersByAsset)).get(assetId) ?? []),
+    listWorkOrders: async (tenantId) => ofTenant(tenantId, [...workOrdersByAsset.values()].flat()),
+    findByAsset: async (tenantId, assetId) => ofTenant(tenantId, workOrdersByAsset.get(assetId) ?? []),
   });
   return new AssetIdentificationService(assetRepo, profileRepo, workOrderRepo, new TenantContext(TENANT));
 }
@@ -60,18 +62,17 @@ describe('AssetIdentificationService', () => {
   it('#361 TC2 only the open work orders of the scanned asset are listed', async () => {
     const workOrder = (id: string, status: WorkOrderStatus) =>
       stub<WorkOrder>({ id, status, title: `Work order ${id}`, priority: WorkOrderPriority.High });
-    const openWorkOrders = Array.from({ length: 11 }, (_, index) =>
-      workOrder(`pump-${index + 1}`, WorkOrderStatus.InProgress),
-    );
-    const service = serviceWith([assetWithTag('fan'), assetWithTag('pump')], {
-      'asset-of-fan': [workOrder('fan-1', WorkOrderStatus.InProgress)],
-      'asset-of-pump': [
-        workOrder('pump-completed', WorkOrderStatus.Completed),
-        workOrder('pump-approved', WorkOrderStatus.Approved),
-        workOrder('pump-cancelled', WorkOrderStatus.Cancelled),
-        ...openWorkOrders,
-      ],
-    });
+    const openWorkOrders = Array.from({ length: 11 }, (_, index) => workOrder(`pump-${index + 1}`, WorkOrderStatus.InProgress));
+    const finishedWorkOrders = [
+      workOrder('pump-completed', WorkOrderStatus.Completed),
+      workOrder('pump-approved', WorkOrderStatus.Approved),
+      workOrder('pump-cancelled', WorkOrderStatus.Cancelled),
+    ];
+    const workOrdersByAsset = new Map([
+      ['asset-of-fan', [workOrder('fan-1', WorkOrderStatus.InProgress)]],
+      ['asset-of-pump', [...finishedWorkOrders, ...openWorkOrders]],
+    ]);
+    const service = serviceWith([assetWithTag('fan'), assetWithTag('pump')], workOrdersByAsset);
 
     const { activeWorkOrders } = await service.resolveScan(nfcScan('pump'));
 

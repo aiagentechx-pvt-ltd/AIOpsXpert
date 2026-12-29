@@ -13,7 +13,7 @@ import {
   AssetScanResolution,
 } from '@aiopsxpert/domain';
 
-const FINISHED_STATUSES = [WorkOrderStatus.Completed, WorkOrderStatus.Approved, WorkOrderStatus.Cancelled];
+const INACTIVE_STATUSES = [WorkOrderStatus.Completed, WorkOrderStatus.Approved, WorkOrderStatus.Cancelled];
 const MAX_LISTED_WORK_ORDERS = 10;
 
 @Injectable()
@@ -112,7 +112,7 @@ export class AssetIdentificationService {
 
     const workOrders = await this.woRepo.findByAsset(tenantId, assetId);
     const activeWorkOrders = workOrders
-      .filter((wo) => !FINISHED_STATUSES.includes(wo.status))
+      .filter((wo) => !INACTIVE_STATUSES.includes(wo.status))
       .slice(0, MAX_LISTED_WORK_ORDERS)
       .map((wo) => ({
         id: wo.id,
