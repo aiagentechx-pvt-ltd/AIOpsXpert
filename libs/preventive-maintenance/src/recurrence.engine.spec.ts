@@ -194,21 +194,37 @@ describe('RecurrenceEngine', () => {
     describe('when the stored interval is below 1', () => {
       const from = new Date('2026-05-01T00:00:00Z');
       const to = new Date('2026-05-03T00:00:00Z');
+      const storedSchedule: MaintenanceSchedule = {
+        id: 'pm1',
+        tenantId: 't1',
+        version: 1,
+        createdAt: from,
+        updatedAt: from,
+        code: 'PM-1',
+        name: 'Oil change',
+        category: PmCategory.Mechanical,
+        assetId: 'a1',
+        siteId: 's1',
+        checklistTemplateId: 'c1',
+        intervalType: IntervalType.Days,
+        intervalValue: 0,
+        timezone: 'UTC',
+        dualTriggerMode: 'time_only',
+        requiresLoto: false,
+        requiresPermit: false,
+        status: PmScheduleStatus.Active,
+        autoCreateWorkOrder: true,
+        isActive: true,
+      };
 
       it.each([0, -1])('#388 TC3 a stored interval below 1 gives no dates: %i', (intervalValue) => {
-        const schedule: Partial<MaintenanceSchedule> = { intervalType: IntervalType.Days, intervalValue };
-
-        expect(engine.forecast(schedule as MaintenanceSchedule, from, to, 'UTC')).toEqual([]);
+        expect(engine.forecast({ ...storedSchedule, intervalValue }, from, to, 'UTC')).toEqual([]);
       });
 
       it('#388 the recurrence rule still gives its dates', () => {
-        const schedule: Partial<MaintenanceSchedule> = {
-          intervalType: IntervalType.Days,
-          intervalValue: 0,
-          rrule: 'DTSTART:20260501T000000Z\nRRULE:FREQ=DAILY',
-        };
+        const daily = { ...storedSchedule, rrule: 'DTSTART:20260501T000000Z\nRRULE:FREQ=DAILY' };
 
-        expect(engine.forecast(schedule as MaintenanceSchedule, from, to, 'UTC')).toHaveLength(3);
+        expect(engine.forecast(daily, from, to, 'UTC')).toHaveLength(3);
       });
     });
   });

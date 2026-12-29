@@ -46,7 +46,7 @@ export class UpdatePmScheduleRequest extends BaseRequest {
   @IsString() @IsOptional() name?: string;
   @IsString() @IsOptional() description?: string;
   @IsEnum(IntervalType) @IsOptional() intervalType?: IntervalType;
-  // Only a missing interval is left as it is; with IsOptional a null would pass too.
+  // A change may leave the interval out. When it is sent, null is refused like any other wrong value.
   @ValidateIf((request: UpdatePmScheduleRequest) => request.intervalValue !== undefined)
   @IsInt()
   @Min(1)

@@ -105,6 +105,7 @@ export class RecurrenceEngine {
   /**
    * Generates a forecast of all PM occurrences for a date range.
    * Used for calendar view and resource planning.
+   * A stored schedule without an rrule and with an interval below 1 cannot be planned, so it has no dates.
    */
   forecast(
     schedule: MaintenanceSchedule,
