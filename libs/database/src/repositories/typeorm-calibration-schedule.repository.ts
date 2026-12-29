@@ -4,7 +4,7 @@ import { QueryFailedError, Repository, LessThanOrEqual, LessThan } from 'typeorm
 import { CalibrationSchedule, CalibrationScheduleRepository, ValidationError } from '@aiopsxpert/domain';
 import { CalibrationScheduleEntity } from '../entities/calibration-schedule.entity';
 
-/** Unique on (tenant_id, asset_id, standard_reference), created by the AddCalibrationTables migration. */
+/** Unique on (tenant_id, asset_id, standard_reference), deleted schedules included (#433). See the AddCalibrationTables migration. */
 const UNIQUE_STANDARD_CONSTRAINT = 'UQ_calibration_schedule_tenant_asset_standard';
 
 @Injectable()
