@@ -1,27 +1,12 @@
-﻿"use client";
+﻿'use client';
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { MasterViewContainer } from '@/components/MasterViewContainer';
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { 
-  MoreHorizontal, 
-  Calendar, 
-  FileText, 
-  ShieldCheck, 
-  AlertTriangle,
-  ExternalLink,
-  History
-} from 'lucide-react';
+import { MoreHorizontal, Calendar, FileText, ShieldCheck, AlertTriangle, ExternalLink, History } from 'lucide-react';
 import { calibrationClient } from '@/lib/api';
 import { CalibrationSchedule, CalibrationDashboard as DashboardData } from '@aiopsxpert/domain';
 import { CalibrationDashboard } from '@/components/calibration/CalibrationDashboard';
@@ -35,10 +20,7 @@ export default function CalibrationPage() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const [schedData, dashData] = await Promise.all([
-          calibrationClient.listSchedules(),
-          calibrationClient.getDashboard()
-        ]);
+        const [schedData, dashData] = await Promise.all([calibrationClient.listSchedules(), calibrationClient.getDashboard()]);
         setSchedules(schedData);
         setDashboard(dashData);
       } catch {
@@ -120,26 +102,26 @@ export default function CalibrationPage() {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <span className="text-sm">{schedule.intervalValue} {schedule.intervalType}</span>
+                      <span className="text-sm">
+                        {schedule.intervalValue} {schedule.intervalType}
+                      </span>
                     </TableCell>
                     <TableCell>{getStatusBadge(schedule.nextDueDate)}</TableCell>
-                    <TableCell className="text-sm">
-                      {new Date(schedule.nextDueDate).toLocaleDateString()}
-                    </TableCell>
+                    <TableCell className="text-sm">{new Date(schedule.nextDueDate).toLocaleDateString()}</TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-2">
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           className="hover:bg-primary/20 hover:text-primary text-muted-foreground"
                           onClick={() => router.push(`/calibration/records?scheduleId=${schedule.id}`)}
                           title="View History"
                         >
                           <History className="h-4 w-4" />
                         </Button>
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           className="hover:bg-white/10 text-muted-foreground"
                           onClick={() => router.push(`/calibration/edit/${schedule.id}`)}
                         >

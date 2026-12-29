@@ -1,27 +1,14 @@
-﻿"use client";
+﻿'use client';
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { 
-  Form, 
-  FormControl, 
-  FormField, 
-  FormItem, 
-  FormLabel, 
-  FormMessage 
-} from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
 import { assetClient, calibrationClient } from '@/lib/api';
@@ -36,7 +23,7 @@ const scheduleSchema = z.object({
   standardReference: z.string().min(2, 'Standard reference is required'),
   responsibleRole: z.string().min(2, 'Responsible role is required'),
   tolerance: z.string().optional(),
-  autoCreateWorkOrder: z.boolean()
+  autoCreateWorkOrder: z.boolean(),
 });
 
 type ScheduleFormValues = z.infer<typeof scheduleSchema>;
@@ -53,8 +40,8 @@ export default function NewCalibrationSchedulePage() {
       intervalType: CalibrationIntervalType.Days,
       intervalValue: 365,
       autoCreateWorkOrder: true,
-      standardReference: 'ISO 17025'
-    }
+      standardReference: 'ISO 17025',
+    },
   });
 
   useEffect(() => {
@@ -89,12 +76,7 @@ export default function NewCalibrationSchedulePage() {
     <div className="page-container max-w-3xl mx-auto py-8">
       <div className="mb-8 flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            onClick={() => router.back()}
-            className="rounded-full hover:bg-white/10"
-          >
+          <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full hover:bg-white/10">
             <ArrowLeft className="h-5 w-5 text-white" />
           </Button>
           <div>
@@ -111,7 +93,7 @@ export default function NewCalibrationSchedulePage() {
               <h3 className="text-lg font-semibold text-white flex items-center gap-2">
                 <ShieldCheck className="text-primary h-5 w-5" /> Asset Selection
               </h3>
-              
+
               <FormField
                 control={form.control}
                 name="assetId"
@@ -121,7 +103,7 @@ export default function NewCalibrationSchedulePage() {
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger className="glass border-border text-white">
-                          <SelectValue placeholder={fetchingAssets ? "Loading assets..." : "Select an instrument"} />
+                          <SelectValue placeholder={fetchingAssets ? 'Loading assets...' : 'Select an instrument'} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent className="glass border-border">
@@ -252,10 +234,7 @@ export default function NewCalibrationSchedulePage() {
                       </div>
                     </div>
                     <FormControl>
-                      <Switch
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
+                      <Switch checked={field.value} onCheckedChange={field.onChange} />
                     </FormControl>
                   </FormItem>
                 )}
@@ -263,20 +242,15 @@ export default function NewCalibrationSchedulePage() {
             </div>
 
             <div className="flex justify-end gap-4 pt-6">
-              <Button 
-                type="button" 
-                variant="ghost" 
-                onClick={() => router.back()}
-                className="text-muted-foreground"
-              >
+              <Button type="button" variant="ghost" onClick={() => router.back()} className="text-muted-foreground">
                 Cancel
               </Button>
-              <Button 
-                type="submit" 
+              <Button
+                type="submit"
                 className="bg-primary hover:bg-primary/90 text-white px-12 h-12 rounded-xl text-lg font-semibold shadow-lg shadow-primary/20"
                 disabled={loading}
               >
-                {loading ? "Creating..." : "Create Schedule"}
+                {loading ? 'Creating...' : 'Create Schedule'}
               </Button>
             </div>
           </form>
