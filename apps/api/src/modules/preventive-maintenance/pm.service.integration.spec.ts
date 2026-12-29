@@ -185,10 +185,11 @@ describe('PmService (Integration)', () => {
       expect(await savedScheduleFor({ code: 'LUB-1' })).toMatchObject({ code: 'LUB-1' });
     });
 
-    it('#415 TC3 the time zone of the request is stored or refused', async () => {
+    it('#415 TC3 the time zone of the request is stored', async () => {
       expect(await savedScheduleFor({ timezone: 'Europe/Berlin' })).toMatchObject({ timezone: 'Europe/Berlin' });
-      vi.clearAllMocks();
+    });
 
+    it('#415 TC3 a time zone that does not exist is refused', async () => {
       const refused = service.createSchedule({ ...REQUEST, timezone: 'Mars/Base' } as MaintenanceSchedule);
 
       await expect(refused).rejects.toThrow(new ValidationError('Mars/Base is not a time zone'));

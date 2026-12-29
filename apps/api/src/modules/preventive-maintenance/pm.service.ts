@@ -1,3 +1,4 @@
+import { isTimeZone } from 'class-validator';
 import { Injectable, Inject, Logger } from '@nestjs/common';
 import {
   PmScheduleRepository,
@@ -485,15 +486,5 @@ export class PmService {
     }
 
     return { totalLaborHours, skillRequirements: skillMap, partsNeeded: partMap };
-  }
-}
-
-function isTimeZone(name: string): boolean {
-  try {
-    new Intl.DateTimeFormat('en', { timeZone: name });
-    return true;
-  } catch {
-    // The only way to ask: Intl throws a RangeError for a name it does not know.
-    return false;
   }
 }
