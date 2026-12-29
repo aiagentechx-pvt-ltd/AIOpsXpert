@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { 
-  CalibrationScheduleRepository, 
-  CalibrationRecordRepository, 
+import {
+  CalibrationScheduleRepository,
+  CalibrationRecordRepository,
   CalibrationCertificateRepository,
   CALIBRATION_SCHEDULE_REPOSITORY,
   CALIBRATION_RECORD_REPOSITORY,
@@ -18,11 +18,11 @@ import {
   CalibrationStatus,
   EntityNotFoundError,
 } from '@aiopsxpert/domain';
-import { 
-  CreateCalibrationScheduleDto, 
-  UpdateCalibrationScheduleDto, 
-  RecordCalibrationDto, 
-  IssueCertificateDto 
+import {
+  CreateCalibrationScheduleDto,
+  UpdateCalibrationScheduleDto,
+  RecordCalibrationDto,
+  IssueCertificateDto,
 } from '@aiopsxpert/api-contracts';
 import {
   calculateNextDueDate,
@@ -46,7 +46,7 @@ export class CalibrationService {
     @Inject(ASSET_REPOSITORY)
     private readonly assetRepo: AssetRepository,
     @Inject(TENANT_CONFIG_REPOSITORY)
-    private readonly tenantConfigRepo: TenantConfigRepository
+    private readonly tenantConfigRepo: TenantConfigRepository,
   ) {}
 
   // --- Schedules ---
@@ -78,7 +78,7 @@ export class CalibrationService {
       responsibleRole: dto.responsibleRole,
       tolerance: dto.tolerance,
       isActive: true,
-      version: 1
+      version: 1,
     };
     return this.scheduleRepo.save(schedule);
   }
@@ -118,7 +118,7 @@ export class CalibrationService {
 
   async recordCalibration(tenantId: string, dto: RecordCalibrationDto): Promise<CalibrationRecord> {
     const schedule = dto.scheduleId ? await this.getSchedule(tenantId, dto.scheduleId) : null;
-    
+
     const record: CalibrationRecord = {
       id: uuid(),
       tenantId,
@@ -134,12 +134,12 @@ export class CalibrationService {
       tolerance: dto.tolerance,
       uncertainty: dto.uncertainty,
       environmentalConditions: dto.environmentalConditions,
-      notes: dto.notes
+      notes: dto.notes,
     };
 
     if (schedule) {
       validateCalibrationRecord(record, schedule);
-      
+
       // Update schedule's next due date
       schedule.lastCalibrationDate = record.calibratedAt;
       schedule.nextDueDate = calculateNextDueDate(schedule, record.calibratedAt);
@@ -176,7 +176,7 @@ export class CalibrationService {
       issuedBy: dto.issuedBy,
       issuedAt: new Date(),
       validUntil,
-      documentUrl: dto.documentUrl
+      documentUrl: dto.documentUrl,
     };
 
     const saved = await this.certificateRepo.save(certificate);
@@ -202,7 +202,11 @@ export class CalibrationService {
    * an Express response). Returns `false` when the certificate or its backing record
    * cannot be found; the controller maps that to a 404.
    */
-  async streamCertificatePdf(tenantId: string, id: string, sink: Writable & { setHeader?: (k: string, v: string) => void }): Promise<boolean> {
+  async streamCertificatePdf(
+    tenantId: string,
+    id: string,
+    sink: Writable & { setHeader?: (k: string, v: string) => void },
+  ): Promise<boolean> {
     const cert = await this.certificateRepo.findById(tenantId, id);
     if (!cert) return false;
 
@@ -245,10 +249,10 @@ export class CalibrationService {
   async getDashboard(tenantId: string): Promise<CalibrationDashboard> {
     const schedules = await this.scheduleRepo.findAllActive(tenantId);
     const now = new Date();
-    
+
     let dueCount = 0;
     let overdueCount = 0;
-    
+
     for (const schedule of schedules) {
       const status = checkCalibrationStatus(schedule, now);
       if (status.isOverdue) overdueCount++;
@@ -262,7 +266,7 @@ export class CalibrationService {
       dueCount,
       overdueCount,
       compliantCount,
-      compliancePercentage
+      compliancePercentage,
     };
   }
 }
