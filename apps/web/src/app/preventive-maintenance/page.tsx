@@ -1,8 +1,9 @@
 ﻿"use client";
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { CreatePmScheduleDialog } from '@/components/preventive-maintenance/CreatePmScheduleDialog';
+import { useAuth } from '@/context/AuthContext';
 import { pmClient } from '@/lib/api';
 import { MasterViewContainer } from '@/components/MasterViewContainer';
 import { 
@@ -18,9 +19,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal, Calendar, Clock, CheckCircle2, Play, AlertCircle } from 'lucide-react';
 
+type LoadState = 'loading' | 'ready' | 'loadFailed';
+
 export default function PmMasterPage() {
+  const { user, loading: signInLoading } = useAuth();
   const [schedules, setSchedules] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loadState, setLoadState] = useState<LoadState>('loading');
   const [createOpen, setCreateOpen] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams()!;
@@ -29,12 +33,22 @@ export default function PmMasterPage() {
     if (searchParams.get('create') === 'true') setCreateOpen(true);
   }, [searchParams]);
 
-  useEffect(() => {
-    pmClient.listSchedules()
-      .then(data => setSchedules(Array.isArray(data) ? data : (data as any)?.data ?? []))
-      .catch(() => setSchedules([]))
-      .finally(() => setLoading(false));
+  const loadPage = useCallback(async () => {
+    setLoadState('loading');
+    try {
+      const data = await pmClient.listSchedules();
+      setSchedules(Array.isArray(data) ? data : (data as any)?.data ?? []);
+      setLoadState('ready');
+    } catch {
+      setLoadState('loadFailed');
+    }
   }, []);
+
+  // The API client has no token until the sign-in is read, so an earlier request would be refused.
+  // A new token can belong to someone with other access, so it loads the page again.
+  useEffect(() => {
+    if (!signInLoading) void loadPage();
+  }, [signInLoading, user?.token, loadPage]);
 
   const getStatusBadge = (nextDue: string) => {
     const dueDate = new Date(nextDue);
@@ -77,8 +91,26 @@ export default function PmMasterPage() {
         onSearch={() => {}}
         onExport={() => {}}
       >
-        {(viewMode) => (
-          viewMode === 'table' ? (
+        {(viewMode) => {
+          if (loadState === 'loading') {
+            return <p role="status" className="py-12 text-center text-sm text-foreground">Loading schedules…</p>;
+          }
+          if (loadState === 'loadFailed') {
+            return (
+              <div role="alert" className="space-y-4 py-12 text-center text-sm text-foreground">
+                <p>The maintenance schedules could not be loaded.</p>
+                <Button variant="outline" className="min-h-11 text-foreground" onClick={loadPage}>Try again</Button>
+              </div>
+            );
+          }
+          if (schedules.length === 0) {
+            return (
+              <p role="status" className="py-12 text-center text-sm text-foreground">
+                No maintenance schedules yet. Click <strong>Add Schedule</strong> to create the first one.
+              </p>
+            );
+          }
+          return viewMode === 'table' ? (
             <div className="table-wrapper glass border-border overflow-hidden">
               <Table>
                 <TableHeader className="bg-white/[0.02]">
@@ -174,8 +206,8 @@ export default function PmMasterPage() {
                 </Card>
               ))}
             </div>
-          )
-        )}
+          );
+        }}
       </MasterViewContainer>
 
       <CreatePmScheduleDialog
