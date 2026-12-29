@@ -83,6 +83,7 @@ SAML authentication is handled entirely by the centralized IAM system. AIOpsXper
 | `tenant:configure` | ✅ | ❌ | ❌ | ❌ |
 | `settings:manage` | ✅ | ❌ | ❌ | ❌ |
 | `line-clearance:sign` | ✅ | ✅ | ❌ | ❌ |
+| `invoice:approve` | ✅ | ✅ | ❌ | ❌ |
 | `breakdown-control-center:read` | ✅ | ✅ | ❌ | ❌ |
 
 Plant managers also get `breakdown-control-center:read`; the matrix has no column for that role.
