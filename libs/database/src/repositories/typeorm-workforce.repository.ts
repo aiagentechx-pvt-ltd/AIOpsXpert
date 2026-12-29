@@ -84,7 +84,8 @@ export class TypeOrmWorkforceRepository implements WorkforceRepository {
       role: entity.role,
       skills: entity.skills,
       skillLevel: entity.skillLevel,
-      deviceToken: entity.deviceToken
+      deviceToken: entity.deviceToken,
+      siteIds: entity.siteIds
     };
   }
 
@@ -97,6 +98,7 @@ export class TypeOrmWorkforceRepository implements WorkforceRepository {
     entity.skills = domain.skills;
     entity.skillLevel = domain.skillLevel;
     entity.deviceToken = domain.deviceToken;
+    if (domain.siteIds !== undefined) entity.siteIds = domain.siteIds;
     return entity;
   }
 

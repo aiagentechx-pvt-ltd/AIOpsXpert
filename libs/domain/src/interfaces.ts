@@ -276,6 +276,7 @@ export enum NotificationType {
   Geofence = 'geofence',
   Transfer = 'transfer',
   RequestStatus = 'request_status',
+  WorkOrderCreated = 'work_order_created',
 }
 
 export enum PmCategory {
@@ -1543,6 +1544,8 @@ export interface User extends TenantScoped {
   skills: string[];
   skillLevel: number;
   deviceToken?: string;
+  /** An empty list means every site, as in `Principal.siteIds`. A user saved without a list keeps the stored one. */
+  siteIds?: string[];
 }
 
 export interface UserSkill extends TenantScoped {

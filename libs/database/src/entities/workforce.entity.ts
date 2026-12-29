@@ -29,6 +29,9 @@ export class UserEntity extends BaseTenantEntity {
 
   @Column({ type: 'timestamp', name: 'last_location_update', nullable: true })
   lastLocationUpdate?: Date;
+
+  @Column({ name: 'site_ids', type: 'jsonb', default: [] })
+  siteIds!: string[];
 }
 
 @Entity({ name: 'pool' })
