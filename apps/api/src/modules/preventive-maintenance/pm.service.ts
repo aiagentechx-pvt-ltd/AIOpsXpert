@@ -1,4 +1,4 @@
-import { Injectable, Inject } from '@nestjs/common';
+import { Injectable, Inject, Logger } from '@nestjs/common';
 import { 
   PmScheduleRepository, 
   MaintenanceSchedule, 
@@ -39,6 +39,7 @@ import {
   PmLifecycleEngine,
   PmNumberingEngine,
   applyAemRiskAdjustment,
+  assetIdsOf,
 } from '@aiopsxpert/preventive-maintenance';
 // Ids are plain uuids, never createId('<prefix>'): the tables written here store id as uuid.
 import { createId } from '@aiopsxpert/utils';
@@ -47,6 +48,8 @@ import dayjs from 'dayjs';
 
 @Injectable()
 export class PmService {
+  private readonly logger = new Logger(PmService.name);
+
   constructor(
     @Inject(PM_SCHEDULE_REPOSITORY)
     private readonly pmRepo: PmScheduleRepository,
@@ -190,7 +193,10 @@ export class PmService {
     } as WorkOrder;
     
     const savedWo = await this.woRepo.saveWorkOrder(workOrderToSave);
-    
+    for (const assetId of assetIdsOf(schedule)) {
+      await this.woRepo.saveWorkOrderAsset({ id: createId(), tenantId, workOrderId: savedWo.id, assetId });
+    }
+
     schedule.lastExecutedDate = new Date();
     const tenantConfig = await this.tenantConfigRepo.findByTenantId(tenantId);
     schedule.nextDueDate = this.recurrenceEngine.calculateNextDueDate(
@@ -240,10 +246,21 @@ export class PmService {
   async runAutoGeneration(): Promise<number> {
     const tenantId = this.tenantId;
     const dueSchedules = await this.pmRepo.findDueSchedules(tenantId, new Date());
+    return this.processEach(dueSchedules);
+  }
+
+  /** Goes on after a schedule that fails. Returns how many succeeded. */
+  private async processEach(schedules: MaintenanceSchedule[], meterValue?: number): Promise<number> {
+    const tenantId = this.tenantId;
     let count = 0;
-    for (const schedule of dueSchedules) {
-        await this.orchestrator.processDueSchedule(tenantId, schedule, new Date());
+    for (const schedule of schedules) {
+      try {
+        await this.orchestrator.processDueSchedule(tenantId, schedule, new Date(), meterValue);
         count++;
+      } catch (error) {
+        const stack = error instanceof Error ? error.stack : String(error);
+        this.logger.error(`Failed to process PM schedule ${schedule.id} of tenant ${tenantId}`, stack);
+      }
     }
     return count;
   }
@@ -269,9 +286,7 @@ export class PmService {
     
     const dueSchedules = this.engine.evaluateMeterDue(assetSchedules, meterType, value);
     
-    for (const schedule of dueSchedules) {
-       await this.orchestrator.processDueSchedule(tenantId, schedule, new Date(), value);
-    }
+    await this.processEach(dueSchedules, value);
 
     return saved;
   }
