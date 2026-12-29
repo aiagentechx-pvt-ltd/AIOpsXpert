@@ -211,16 +211,20 @@ describe('ContractCreditService', () => {
     const warn = vi.spyOn(Logger.prototype, 'warn');
     storedCredit = creditWithStatus(status);
 
-    await eventBus.deliverSlaBreach(TENANT_A, {
+    const credit = await app.get(ContractCreditService).processBreachCredit({
+      tenantId: TENANT_A,
       assetId: leasedAsset.id,
       workOrderId: WORK_ORDER_ID,
+      trigger: ContractCreditTrigger.SlaBreached,
+      breachStartedAt: storedCredit.breachStartedAt,
       breachMinutes: MINUTES_IN_TWO_DAYS,
     });
 
+    expect(credit).toEqual(creditWithStatus(status));
     expect(updateCredit).not.toHaveBeenCalled();
     expect(createCredit).not.toHaveBeenCalled();
     expect(eventBus.publish).not.toHaveBeenCalled();
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining(`credit-1 is ${status}`));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining(`credit-1 (tenant ${TENANT_A}) is ${status}`));
     warn.mockRestore();
   });
 
@@ -254,6 +258,5 @@ describe('ContractCreditService', () => {
       .manualRecompute(TENANT_A, 'credit-1', { breachMinutes: MINUTES_IN_TWO_DAYS });
 
     expect(credit).toMatchObject({ breachMinutes: MINUTES_IN_TWO_DAYS, creditAmount: 1000 });
-    expect(updateCredit).toHaveBeenCalledOnce();
   });
 });

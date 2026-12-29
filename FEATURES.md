@@ -232,7 +232,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] Idempotency / recompute path: deterministic output, larger credit on extended breach
   - [x] **Application service** (`apps/api/src/modules/contracts/contract-credit.service.ts`)
     - [x] `ContractCreditService` — `OnModuleInit` subscribes to `SlaBreached`; loads asset + contract; runs engine; persists; publishes `ContractCreditEarned`
-    - [x] Idempotency: `findOpenForWorkOrder` check before create — re-routes to recompute path on duplicate
+    - [x] Idempotency: `findOpenForWorkOrder` check before create — re-routes to recompute path on duplicate; a credit that is no longer `earned` stays unchanged
     - [x] Recompute path: re-runs engine, calls `updateForRecompute`, publishes `ContractCreditRecomputed`
     - [x] Status transitions: `claim()`, `dispute()`, `voidCredit()` — validate current status, update, publish event
     - [x] `manualRecompute()` — admin/test path for updating breach duration post-hoc
