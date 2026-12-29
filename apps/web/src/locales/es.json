@@ -93,6 +93,35 @@
     "unspecified": "Sin especificar",
     "notes": "Notas"
   },
+  "workOrderForm": {
+    "title": "Nueva orden de trabajo",
+    "titleLabel": "Título",
+    "titlePlaceholder": "p. ej., cambio del rodamiento del compresor",
+    "titleMissing": "Introduzca un título.",
+    "description": "Descripción",
+    "descriptionPlaceholder": "Qué hay que hacer",
+    "type": "Tipo",
+    "typePlaceholder": "Elija un tipo",
+    "typeMissing": "Elija un tipo.",
+    "site": "Sitio",
+    "sitePlaceholder": "Elija un sitio",
+    "siteMissing": "Elija un sitio.",
+    "sitesFailed": "No se pudieron cargar los sitios, así que no se puede enviar nada. Cierre esta ventana y vuelva a abrirla.",
+    "noSites": "Todavía no hay ningún sitio. Añada un sitio antes de crear una orden de trabajo.",
+    "asset": "Activo",
+    "noAsset": "Ningún activo en concreto",
+    "assetsFailed": "No se pudieron cargar los activos. Puede crear la orden de trabajo sin uno.",
+    "priority": "Prioridad",
+    "create": "Crear orden de trabajo",
+    "creating": "Creando…",
+    "unconfirmed": "No se pudo confirmar que la orden de trabajo se haya creado. Mire en la lista antes de volver a intentarlo.",
+    "types": {
+      "maintenance": "Mantenimiento",
+      "breakdown": "Avería",
+      "qco": "Cambio rápido (QCO)",
+      "predictive": "Predictivo"
+    }
+  },
   "breakdownSla": {
     "title": "Objetivos de SLA para averías",
     "description": "En cuánto tiempo debe empezar el trabajo en una avería y en cuánto debe repararse, para cada prioridad.",

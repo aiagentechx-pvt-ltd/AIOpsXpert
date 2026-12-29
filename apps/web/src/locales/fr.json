@@ -93,6 +93,35 @@
     "unspecified": "Non précisé",
     "notes": "Notes"
   },
+  "workOrderForm": {
+    "title": "Nouvel ordre de travail",
+    "titleLabel": "Titre",
+    "titlePlaceholder": "p. ex. remplacement du roulement du compresseur",
+    "titleMissing": "Saisissez un titre.",
+    "description": "Description",
+    "descriptionPlaceholder": "Ce qu’il faut faire",
+    "type": "Type",
+    "typePlaceholder": "Choisissez un type",
+    "typeMissing": "Choisissez un type.",
+    "site": "Site",
+    "sitePlaceholder": "Choisissez un site",
+    "siteMissing": "Choisissez un site.",
+    "sitesFailed": "Les sites n’ont pas pu être chargés, rien ne peut donc être envoyé. Fermez cette fenêtre et rouvrez-la.",
+    "noSites": "Il n’y a pas encore de site. Ajoutez un site avant de créer un ordre de travail.",
+    "asset": "Équipement",
+    "noAsset": "Aucun équipement précis",
+    "assetsFailed": "Les équipements n’ont pas pu être chargés. Vous pouvez créer l’ordre de travail sans équipement.",
+    "priority": "Priorité",
+    "create": "Créer l’ordre de travail",
+    "creating": "Création…",
+    "unconfirmed": "La création de l’ordre de travail n’a pas pu être confirmée. Regardez dans la liste avant de réessayer.",
+    "types": {
+      "maintenance": "Maintenance",
+      "breakdown": "Panne",
+      "qco": "Changement rapide (QCO)",
+      "predictive": "Prédictif"
+    }
+  },
   "breakdownSla": {
     "title": "Objectifs SLA des pannes",
     "description": "Délai pour commencer à traiter une panne et délai pour la réparer, pour chaque priorité.",
