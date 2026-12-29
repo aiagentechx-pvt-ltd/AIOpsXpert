@@ -136,7 +136,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       status = HttpStatus.UNPROCESSABLE_ENTITY;
       errorCode = 'AI_ROUTING_NOT_CONFIGURED';
       intlCode = 'ERROR_AI_ROUTING_NOT_CONFIGURED';
-      message = exception.message;
+      message = 'AI is not set up for this feature. An admin can choose a provider in Settings, AI.';
     } else if (exception.name === 'AiAirGappedError') {
       status = HttpStatus.FORBIDDEN;
       errorCode = 'AI_AIR_GAPPED';
