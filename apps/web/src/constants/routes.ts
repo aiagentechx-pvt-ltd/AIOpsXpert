@@ -6,6 +6,7 @@ export const ROUTES = {
   DASHBOARD: '/dashboard',
   WORK_ORDERS: '/work-orders',
   WORK_ORDERS_NEW: '/work-orders/new',
+  BREAKDOWN_CONTROL_CENTER: '/breakdown-control-center',
   CALIBRATION: '/calibration',
   APPROVALS: '/approvals',
   REPORTS: '/reports',

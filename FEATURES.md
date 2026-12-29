@@ -295,7 +295,8 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] classification, technician and filters in `libs/workflow/src/breakdown-filters.ts` (#98): draft and cancelled left out, technician is the latest assignee; unit-tested
     - [x] `BreakdownControlCenterClient` in `libs/api-client` (#103): summary and filter options; unit-tested
     - [x] `GET /breakdown-control-center/summary` and `/filter-options` (#102): behind `breakdown-control-center:read`, limited to the tenant and the user's sites; UTC when the tenant has no valid time zone; unit-tested. Usable once the sign-in system issues the permission
-    - [x] filter bar in `apps/web/src/components/breakdown-control-center` (#104): period and seven filters kept in the address bar, custom dates checked before any request; address-bar and date rules unit-tested. The page that shows it is pending (#105)
+    - [x] filter bar in `apps/web/src/components/breakdown-control-center` (#104): period and seven filters kept in the address bar, custom dates checked before any request; address-bar and date rules unit-tested
+    - [x] Analytics view at `/breakdown-control-center` (#105): seven KPI cards for the chosen period and filters, with loading, empty, failed and no-access states; the menu item shows when the sign-in system grants the path; formats unit-tested, screen checked by hand in a browser
 - [ ] Template layer (design time)
   - [x] `ChecklistTemplate`, `TaskTemplate`, `TaskTemplateDependency` domain models defined
   - [x] task generation and sorting logic implemented in `libs/workflow`
