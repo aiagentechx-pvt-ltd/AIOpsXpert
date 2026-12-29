@@ -18,11 +18,14 @@ describe('the OEE figures of the dashboard', () => {
   });
 
   it.each([
-    { user: 'without the page', menus: ['/', '/assets', '/oee/downtime'], expected: false },
-    { user: 'whose menus are not read yet', menus: undefined, expected: false },
-    { user: 'with the page', menus: ['/', '/oee'], expected: true },
-  ])('#496 TC1 without the OEE page there is no card and no request: a user $user', ({ menus, expected }) => {
-    expect(hasOeePage(menus)).toBe(expected);
+    { user: 'without the page', menus: ['/', '/assets', '/oee/downtime'] },
+    { user: 'whose menus are not read yet', menus: undefined },
+  ])('#496 TC1 without the OEE page there is no card and no request: a user $user', ({ menus }) => {
+    expect(hasOeePage(menus)).toBe(false);
+  });
+
+  it('#496 a user with the OEE page gets the card', () => {
+    expect(hasOeePage(['/', '/oee'])).toBe(true);
   });
 
   it('#496 TC2 an empty answer is explained', async () => {

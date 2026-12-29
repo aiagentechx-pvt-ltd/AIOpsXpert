@@ -14,7 +14,7 @@ export const OeeDashboardWidget = () => {
   return hasOeePage(user?.menuPermissions) ? <OeeCard /> : null;
 };
 
-/** Asks for the figures as soon as it is shown. */
+/** A component of its own, so that a user without the OEE page never sends the request. */
 const OeeCard = () => {
   const t = useTranslations('dashboard');
   const tCommon = useTranslations('common');

@@ -198,7 +198,7 @@ export default function DashboardPage() {
             </CardHeader>
           </div>
           <Link href="/assets">
-            <Button variant="outline" className="w-full justify-between glass border-border text-foreground text-xs h-10 px-4">
+            <Button variant="outline" className="w-full justify-between glass border-border text-foreground hover:bg-muted text-xs h-10 px-4">
               Launch Manager <ArrowUpRight size={14} />
             </Button>
           </Link>
@@ -213,7 +213,7 @@ export default function DashboardPage() {
             </CardHeader>
           </div>
           <Link href="/workforce">
-            <Button variant="outline" className="w-full justify-between glass border-border text-foreground text-xs h-10 px-4">
+            <Button variant="outline" className="w-full justify-between glass border-border text-foreground hover:bg-muted text-xs h-10 px-4">
               Manage Team <ArrowUpRight size={14} />
             </Button>
           </Link>
