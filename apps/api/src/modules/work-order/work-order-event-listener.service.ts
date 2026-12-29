@@ -121,9 +121,7 @@ export class WorkOrderEventListenerService implements OnModuleInit {
           `${risk?.failureMode ? `Failure mode: ${risk.failureMode}.` : ''}`,
         rollbackPolicy: 'cancel_work_order',
       });
-      this.logger.log(
-        `AI suggestion proposed for predictive risk on asset ${assetId} (confidence: ${confidence.toFixed(2)})`,
-      );
+      this.logger.log(`AI suggestion proposed for predictive risk on asset ${assetId} (confidence: ${confidence.toFixed(2)})`);
     } catch (err) {
       this.logger.error(`Failed to propose AI suggestion for asset ${assetId}`, err);
     }
@@ -140,8 +138,7 @@ export class WorkOrderEventListenerService implements OnModuleInit {
     const { tenantId, payload } = event;
     const { workOrderId, priority, assetId, title } = payload;
 
-    const isCriticalPriority =
-      priority === WorkOrderPriority.Critical || priority === WorkOrderPriority.High;
+    const isCriticalPriority = priority === WorkOrderPriority.Critical || priority === WorkOrderPriority.High;
 
     if (!isCriticalPriority || !assetId) return;
 

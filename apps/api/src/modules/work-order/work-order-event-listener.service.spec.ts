@@ -88,17 +88,14 @@ describe('WorkOrderEventListenerService', () => {
     { event: StandardEventType.PredictiveRiskDetected, payload: { assetId: 'asset-7', siteId: '' } },
     { event: StandardEventType.OeeThresholdBreached, payload: { assetId: 'asset-7' } },
     { event: StandardEventType.OeeThresholdBreached, payload: { assetId: 'asset-7', siteId: '' } },
-  ])(
-    '#484 TC3 $event without a site creates nothing: $payload',
-    async ({ event, payload }) => {
-      const warn = vi.spyOn(Logger.prototype, 'warn');
-      const { receive, saveWorkOrder, propose } = listening();
+  ])('#484 TC3 $event without a site creates nothing: $payload', async ({ event, payload }) => {
+    const warn = vi.spyOn(Logger.prototype, 'warn');
+    const { receive, saveWorkOrder, propose } = listening();
 
-      await receive(stub<IntegrationEvent>({ tenantId: 'tenant-a', eventType: event, payload }));
+    await receive(stub<IntegrationEvent>({ tenantId: 'tenant-a', eventType: event, payload }));
 
-      expect(saveWorkOrder).not.toHaveBeenCalled();
-      expect(propose).not.toHaveBeenCalled();
-      expect(warn.mock.calls).toEqual([[expect.stringMatching(/asset-7 .*tenant-a/)]]);
-    },
-  );
+    expect(saveWorkOrder).not.toHaveBeenCalled();
+    expect(propose).not.toHaveBeenCalled();
+    expect(warn.mock.calls).toEqual([[expect.stringMatching(/asset-7 .*tenant-a/)]]);
+  });
 });
