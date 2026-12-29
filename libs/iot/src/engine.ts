@@ -18,7 +18,8 @@ export class MqttIngestHandler {
     if (Array.isArray(payload?.metrics)) {
       for (const metric of payload.metrics) {
         readings.push({
-          id: createId('reading'),
+          // Ids are plain uuids, never createId('<prefix>'): the sensor_readings table stores id as uuid.
+          id: createId(),
           tenantId,
           deviceId: payload.deviceId,
           assetId: payload.assetId,
@@ -141,7 +142,8 @@ export class HealthScoreCalculator {
     const riskBand = finalScore >= 80 ? 'green' : finalScore >= 60 ? 'yellow' : finalScore >= 40 ? 'amber' : 'red';
 
     return {
-      id: createId('health'),
+      // Ids are plain uuids, never createId('<prefix>'): the asset_health_scores table stores id as uuid.
+      id: createId(),
       tenantId: readings[0]?.tenantId || '',
       assetId: readings[0]?.assetId || '',
       score: finalScore,
