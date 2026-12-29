@@ -1,6 +1,11 @@
 import { Controller, Get, Post, Body, Param, Query } from '@nestjs/common';
 import { InvoiceService } from './invoices.service';
-import { CreateInvoiceRequest, SubmitInvoiceRequest, ApproveInvoiceRequest, RejectInvoiceRequest } from '@aiopsxpert/api-contracts';
+import {
+  CreateInvoiceRequest,
+  SubmitInvoiceRequest,
+  ApproveInvoiceRequest,
+  RejectInvoiceRequest,
+} from '@aiopsxpert/api-contracts';
 import { RequirePermissions } from '../../common/guards/auth.guard';
 
 /** Only approving and rejecting need `invoice:approve`. The rule is set per route: a new route that decides an invoice must carry it too. */
@@ -9,10 +14,7 @@ export class InvoiceController {
   constructor(private readonly invoiceService: InvoiceService) {}
 
   @Get()
-  async listInvoices(
-    @Query('status') status?: string,
-    @Query('vendorId') vendorId?: string
-  ) {
+  async listInvoices(@Query('status') status?: string, @Query('vendorId') vendorId?: string) {
     if (vendorId) {
       return this.invoiceService.listByVendor(vendorId);
     }

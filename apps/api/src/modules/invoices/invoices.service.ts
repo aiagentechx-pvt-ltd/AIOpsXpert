@@ -10,7 +10,12 @@ import {
   InvalidStatusError,
   UnauthorizedError,
 } from '@aiopsxpert/domain';
-import { CreateInvoiceRequest, SubmitInvoiceRequest, ApproveInvoiceRequest, RejectInvoiceRequest } from '@aiopsxpert/api-contracts';
+import {
+  CreateInvoiceRequest,
+  SubmitInvoiceRequest,
+  ApproveInvoiceRequest,
+  RejectInvoiceRequest,
+} from '@aiopsxpert/api-contracts';
 import { v4 as uuid } from 'uuid';
 import { AppAuditService } from '../audit/app-audit.service';
 
@@ -51,14 +56,14 @@ export class InvoiceService {
   }
 
   async createInvoice(input: CreateInvoiceRequest): Promise<Invoice> {
-    const lineItems: InvoiceLineItem[] = (input.lineItems || []).map(li => ({
+    const lineItems: InvoiceLineItem[] = (input.lineItems || []).map((li) => ({
       id: uuid(),
       tenantId: this.tenantId,
       invoiceId: '', // will be set by repository
       description: li.description,
       quantity: li.quantity,
       unitPrice: li.unitPrice,
-      amount: li.quantity * li.unitPrice
+      amount: li.quantity * li.unitPrice,
     }));
 
     const totalAmount = lineItems.reduce((sum, li) => sum + li.amount, 0);
@@ -77,7 +82,7 @@ export class InvoiceService {
       createdBy: this.tenantContext.userId || '',
       createdAt: new Date(),
       updatedAt: new Date(),
-      version: 1
+      version: 1,
     };
 
     return this.invoiceRepo.save(invoice);
