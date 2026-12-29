@@ -1968,9 +1968,6 @@
     }
   },
   "apps/web/src/components/assets/PendingTransfersWidget.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     },
