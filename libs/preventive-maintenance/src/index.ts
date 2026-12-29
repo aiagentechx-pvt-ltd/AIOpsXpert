@@ -61,12 +61,19 @@ export class PmScheduleEngine {
   }
 
   /**
-   * Generates a unique idempotency key for a specific schedule execution cycle.
-   * Format: pm-cycle:{tenantId}:{scheduleId}:{YYYY-MM-DD}
+   * The key of a cycle. A schedule can be due more than once a day, so the key names the due time.
+   * Format: pm-cycle:{tenantId}:{scheduleId}:{YYYY-MM-DDTHH:mmZ}
    */
-  generateIdempotencyKey(tenantId: string, scheduleId: string, executionDate: Date, tz: string): string {
-    const dateStr = dayjs(executionDate).tz(tz).format('YYYY-MM-DD');
-    return `pm-cycle:${tenantId}:${scheduleId}:${dateStr}`;
+  generateIdempotencyKey(tenantId: string, scheduleId: string, dueAt: Date): string {
+    return `pm-cycle:${tenantId}:${scheduleId}:${toUtcMinute(dueAt)}`;
+  }
+
+  /**
+   * The key of a cycle that was missed for too long and is skipped.
+   * Format: pm-skip:{tenantId}:{scheduleId}:{YYYY-MM-DDTHH:mmZ}
+   */
+  generateSkipKey(tenantId: string, scheduleId: string, dueAt: Date): string {
+    return `pm-skip:${tenantId}:${scheduleId}:${toUtcMinute(dueAt)}`;
   }
 
   /**
@@ -91,7 +98,7 @@ export class PmScheduleEngine {
       const roundedValue = Math.floor(currentMeterValue / schedule.intervalValue) * schedule.intervalValue;
       idempotencyKey = `pm-meter:${schedule.tenantId}:${schedule.id}:${roundedValue}`;
     } else {
-      idempotencyKey = this.generateIdempotencyKey(schedule.tenantId, schedule.id, schedule.nextDueDate || now, tz);
+      idempotencyKey = this.generateIdempotencyKey(schedule.tenantId, schedule.id, schedule.nextDueDate || now);
     }
 
     const log: PmExecutionLog = {
@@ -151,4 +158,9 @@ export class PmScheduleEngine {
 
     return { log, workOrder, nextDueDate, nextDueOdometer, nextDueRuntimeHours };
   }
+}
+
+/** Written in UTC, so that every server and every tenant setting gives the same key, such as 2026-12-29T06:00Z. */
+function toUtcMinute(time: Date): string {
+  return `${time.toISOString().slice(0, 'YYYY-MM-DDTHH:mm'.length)}Z`;
 }

@@ -6,6 +6,8 @@ import { PmScheduleEngine, RecurrenceEngine } from './index';
 const NOW = new Date('2026-05-10T10:00:00Z');
 const TENANT_CONFIG = { defaultTimezone: 'UTC', pmAutoApproval: true } as TenantConfig;
 
+const KOLKATA_CONFIG = { ...TENANT_CONFIG, defaultTimezone: 'Asia/Kolkata' };
+
 const DUE_SCHEDULE: MaintenanceSchedule = {
   id: 'schedule_1',
   tenantId: 'tenant_a',
@@ -27,6 +29,18 @@ const DUE_SCHEDULE: MaintenanceSchedule = {
   isActive: true,
   version: 1,
 };
+
+/** Runs the check with the process in the given time zone, as on a server that is set to it. */
+function inTimeZone(timeZone: string, check: () => void): void {
+  const before = process.env.TZ;
+  process.env.TZ = timeZone;
+  try {
+    check();
+  } finally {
+    if (before === undefined) delete process.env.TZ;
+    else process.env.TZ = before;
+  }
+}
 
 describe('PmScheduleEngine', () => {
   const engine = new PmScheduleEngine(new RecurrenceEngine());
@@ -55,5 +69,21 @@ describe('PmScheduleEngine', () => {
     { stored: 'no list', assetIds: undefined, expected: ['asset_1'] },
   ])('#384 TC1 gives each asset of a schedule with $stored once', ({ assetIds, expected }) => {
     expect(engine.assetIdsOf({ ...DUE_SCHEDULE, assetIds })).toEqual(expected);
+  });
+
+  it.each([
+    { timeZone: 'UTC', minutesBehindUtc: 0 },
+    { timeZone: 'Asia/Kolkata', minutesBehindUtc: -330 },
+  ])('#406 TC3 the keys name the due time in UTC, whatever the time zone: $timeZone', ({ timeZone, minutesBehindUtc }) => {
+    inTimeZone(timeZone, () => {
+      // Already the next day in Kolkata.
+      const dueAt = new Date('2026-05-10T20:15:30Z');
+      expect(dueAt.getTimezoneOffset()).toBe(minutesBehindUtc);
+
+      const { log } = engine.prepareGeneration({ ...DUE_SCHEDULE, nextDueDate: dueAt }, KOLKATA_CONFIG, NOW);
+
+      expect(log.idempotencyKey).toBe('pm-cycle:tenant_a:schedule_1:2026-05-10T20:15Z');
+      expect(engine.generateSkipKey('tenant_a', 'schedule_1', dueAt)).toBe('pm-skip:tenant_a:schedule_1:2026-05-10T20:15Z');
+    });
   });
 });
