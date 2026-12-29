@@ -14,6 +14,7 @@ import {
   ValidateBy,
   ValidateIf,
 } from 'class-validator';
+import { Transform } from 'class-transformer';
 import { ContractCoverageType, ContractCreditModel, ServiceContractType } from '@aiopsxpert/domain';
 
 const COST_PERIODS = ['monthly', 'quarterly', 'annually'] as const;
@@ -26,17 +27,16 @@ const MAX_WHOLE_NUMBER = 2_147_483_647;
 // The database has no year 0.
 const CALENDAR_DATE_PATTERN = /^(?!0000)\d{4}-\d{2}-\d{2}$/;
 const NOT_BLANK_PATTERN = /\S/;
-/** The database refuses a text with a zero character. */
+/** The database refuses a zero character. The others, such as a tab or a new line, have no place in a number, a code or an address. */
 const NO_CONTROL_CHARACTERS_PATTERN = /^\P{Cc}*$/u;
 
 /** The fields that a contract may leave out. `null` clears a field; one that is left out keeps its value in a change. */
 class ServiceContractOptions {
-  // Ids are checked loosely, like in the database: it also stores ids without a UUID version.
-  @IsUUID('loose')
+  @IsRecordId()
   @IsOptional()
   assetId?: string | null;
 
-  @IsUUID('loose')
+  @IsRecordId()
   @IsOptional()
   assetCategoryId?: string | null;
 
@@ -95,6 +95,7 @@ class ServiceContractOptions {
   creditModel?: ContractCreditModel;
 }
 
+/** A new contract. Rules for two fields together, such as the order of the dates, are checked when it is saved. */
 export class CreateServiceContractRequest extends ServiceContractOptions {
   @IsContractNumber()
   contractNumber!: string;
@@ -102,7 +103,7 @@ export class CreateServiceContractRequest extends ServiceContractOptions {
   @IsEnum(ServiceContractType)
   contractType!: ServiceContractType;
 
-  @IsUUID('loose')
+  @IsRecordId()
   vendorId!: string;
 
   @IsEnum(ContractCoverageType)
@@ -127,7 +128,7 @@ export class UpdateServiceContractRequest extends ServiceContractOptions {
   @MayBeLeftOut()
   contractType?: ServiceContractType;
 
-  @IsUUID('loose')
+  @IsRecordId()
   @MayBeLeftOut()
   vendorId?: string;
 
@@ -149,6 +150,15 @@ export class UpdateServiceContractRequest extends ServiceContractOptions {
 /** Unlike `IsOptional`, it refuses `null`: the database needs a value in the field. */
 function MayBeLeftOut(): PropertyDecorator {
   return ValidateIf((_request, value) => value !== undefined);
+}
+
+/** Lower case, as the database gives ids: contracts store them as text and are found by them as text. */
+function IsRecordId(): PropertyDecorator {
+  return combine(
+    // Loose, like the database: it also stores ids without a UUID version.
+    IsUUID('loose'),
+    Transform(({ value }) => (typeof value === 'string' ? value.toLowerCase() : value)),
+  );
 }
 
 function IsContractNumber(): PropertyDecorator {

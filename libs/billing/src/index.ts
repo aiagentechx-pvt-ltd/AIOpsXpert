@@ -13,6 +13,8 @@ export {
 
 export { findContractSlaBreaches, type ContractSlaBreach, type ContractSlaBreachInput } from './contract-sla-breach.rules';
 
+export { assertContractTermsAreValid } from './contract-terms.rules';
+
 export class PlanLimitExceededError extends Error {
   constructor(
     public metric: string,

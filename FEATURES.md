@@ -231,7 +231,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
     - [x] Result envelope: version stamp, currency defaults to INR
     - [x] Idempotency / recompute path: deterministic output, larger credit on extended breach
   - [x] **Contract of an asset** (`apps/api/src/modules/masters/asset-contract.service.ts`, #395) — `PUT /assets/:id/contract` behind `settings:manage`: sets the ownership and the linked contract, one audit row per change; unit- and integration-tested. The form is pending (#396)
-  - [x] **Checks before a contract is saved** (`service-contract.dto.ts`, `apps/api/src/modules/masters/procurement.service.ts`, #543) — known types, amounts and dates that the database can hold, an end that is not before the start, a percentage of at most 100, a vendor of the tenant; unit-tested, and tested over HTTP
+  - [x] **Checks before a contract is saved** (`service-contract.dto.ts`, `libs/billing/src/contract-terms.rules.ts`, `procurement.service.ts`, #543) — known types, amounts and dates that the database can hold, an end that is not before the start, a percentage of at most 100, a vendor of the tenant; unit-tested, and tested over HTTP
   - [x] **Application service** (`apps/api/src/modules/contracts/contract-credit.service.ts`)
     - [x] `ContractCreditService` — `OnModuleInit` subscribes to `SlaBreached`; loads asset + contract; runs engine; persists; publishes `ContractCreditEarned`
     - [x] Idempotency: `findOpenForWorkOrder` check before create — re-routes to recompute path on duplicate; a credit that is no longer `earned` stays unchanged

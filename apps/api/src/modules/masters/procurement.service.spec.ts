@@ -79,14 +79,14 @@ describe('ProcurementService: service contracts', () => {
     expect(repo.contracts).toEqual([saved]);
   });
 
-  it('#543 an older contract whose vendor is no id needs a vendor before it can change', async () => {
+  it('#543 an older contract whose vendor is not a UUID needs a vendor before it can change', async () => {
     const { repo, service } = setUp();
     const saved = await service.createContract(CONTRACT);
     const older: ServiceContract = { ...saved, vendorId: 'Cooling Ltd' };
     repo.contracts = [older];
 
     await expect(service.updateContract(saved.id, { isActive: false })).rejects.toThrow(EntityNotFoundError);
-    await service.updateContract(saved.id, { isActive: false, vendorId: VENDOR_A.id.toUpperCase() });
+    await service.updateContract(saved.id, { isActive: false, vendorId: VENDOR_A.id });
 
     expect(repo.contracts).toEqual([{ ...saved, isActive: false }]);
   });

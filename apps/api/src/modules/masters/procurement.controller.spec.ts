@@ -11,7 +11,7 @@ import { ProcurementController } from './procurement.controller';
 import { ProcurementService } from './procurement.service';
 import { VendorIntelligenceService } from './vendor-intelligence.service';
 
-/** What the contract form sends for a new contract without a credit. */
+/** What the contract form sends for a contract without a credit. The four credit fields come with #396. */
 const FORM_CONTRACT = {
   contractNumber: 'AMC-7',
   contractType: 'amc',

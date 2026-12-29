@@ -87,6 +87,15 @@ describe('Service contract requests', () => {
     expect(await readRefusedFields(UpdateServiceContractRequest, cleared)).toEqual([]);
   });
 
+  it('#543 an id in capitals is read in lower case, as the database gives it', () => {
+    const { vendorId, assetId } = plainToInstance(CreateServiceContractRequest, {
+      vendorId: REQUIRED.vendorId.toUpperCase(),
+      assetId: REQUIRED.vendorId.toUpperCase(),
+    });
+
+    expect([vendorId, assetId]).toEqual([REQUIRED.vendorId, REQUIRED.vendorId]);
+  });
+
   it('#543 the largest values that the database holds are accepted, and ids without a UUID version', async () => {
     const largest = {
       vendorId: '00000000-0000-0000-0000-000000000001',
