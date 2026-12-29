@@ -363,6 +363,7 @@ Each feature is tracked by explicit implementation artifacts so any new engineer
 - [x] Supervisor dashboard API — DashboardService now uses real repo queries (no stub zeros)
 - [x] Supervisor dashboard web UI — implemented in `apps/web`
   - [x] shows only what the API reports, with a message when the OEE figures are missing or cannot be loaded (#470); unit-tested, tried in a browser
+  - [x] readable in the light and the dark theme; the OEE card only for a user with the OEE page (#496); unit-tested, contrast measured in a browser
 - [x] `BusinessCalendar` & `Holiday` domain models defined
 - [x] SLA calculations updated to use business hours/timezone logic
 - [x] SLA engine unit tests — 7 tests in `libs/workflow/src/sla.engine.spec.ts` (business calendar, timezone-aware, pause/resume)

@@ -44,10 +44,10 @@ export const EscalationAlertBanner = () => {
   const topAlert = alerts[0];
   const colorClass =
     topAlert.status === 'red'
-      ? 'bg-red-500/10 border-red-500/20 text-red-500'
+      ? 'bg-red-500/10 border-red-500/20 text-red-800 dark:text-red-400'
       : topAlert.status === 'orange'
-        ? 'bg-orange-500/10 border-orange-500/20 text-orange-500'
-        : 'bg-amber-500/10 border-amber-500/20 text-amber-500';
+        ? 'bg-orange-500/10 border-orange-500/20 text-orange-800 dark:text-orange-400'
+        : 'bg-amber-500/10 border-amber-500/20 text-amber-800 dark:text-amber-400';
 
   return (
     <div
@@ -66,7 +66,7 @@ export const EscalationAlertBanner = () => {
             {topAlert.status === 'red' ? 'SLA Breached' : 'SLA Warning'}
             {alerts.length > 1 && ` (+${alerts.length - 1} more)`}
           </h4>
-          <p className="text-xs opacity-80 mt-0.5">
+          <p className="text-xs mt-0.5">
             Work Order: <strong>{topAlert.title}</strong> is at {topAlert.slaPercentage}% SLA.
           </p>
         </div>
@@ -81,9 +81,9 @@ export const EscalationAlertBanner = () => {
           View WO
         </Button>
         <Button
-          variant="default"
+          variant="outline"
           size="sm"
-          className="w-full sm:w-auto gap-2"
+          className="w-full sm:w-auto gap-2 border-current/20 hover:bg-current/10"
           onClick={() => router.push(`/work-orders/${topAlert.workOrderId}?reassign=true`)}
         >
           Reassign <ArrowRight size={14} />
